@@ -23,6 +23,9 @@ final class MemoryTool: Tool {
         var longestWait: @Sendable () async -> TimeInterval?
         /// Tokens of a text, as the model reading it counts them.
         var tokens: @Sendable (String) async -> Int
+        /// What the step this call is part of takes in the next pass around the results (the call and the framing of its entries), and how many
+        /// calls share it: the result has to fit the free cells less this, or the window moves and the pass reads everything again.
+        var stepCells: @Sendable () async -> (cells: Int, calls: Int) = { (0, 1) }
     }
 
     let name = "search_memory"
@@ -74,8 +77,8 @@ final class MemoryTool: Tool {
         if Task.isCancelled { return result(.cancelled, "cancelled") }
         // With a limit the model asked for that many; without one the hits that pass the relevance gate.
         if let limit { hits = Array(hits.prefix(limit)) }
-        let bound = await self.bound()
         let free = await sources.freeCells()
+        let bound = await self.bound(free: free)
         if Task.isCancelled { return result(.cancelled, "cancelled") }
         let text = await render(hits, bound: bound, free: free)
         logger.info("[tool] search_memory hits=\(hits.count) limit=\(limit.map(String.init) ?? "none") bound=\(bound.map(String.init) ?? "none") from=\(from != nil) to=\(to != nil) chars=\(text.count)")
@@ -85,9 +88,13 @@ final class MemoryTool: Tool {
     /// The most tokens the result may take: the smaller of the free cells and what the model reads in the time the user
     /// accepts (`⌊v × w⌋`). A quantity not known yet does not bound (4.10: only the free cells until a read speed is
     /// measured); nil when neither is known.
-    func bound() async -> Int? {
+    func bound(free known: Int?? = nil) async -> Int? {
         var bounds: [Int] = []
-        if let free = await sources.freeCells() { bounds.append(max(0, free)) }
+        let step = await sources.stepCells()
+        let free: Int?
+        if let known { free = known } else { free = await sources.freeCells() }
+        // Less the step's own cells; when the free cells are not even those, they are all there is to bound by (the window moves, the answer stays right).
+        if let free { bounds.append(free > step.cells ? (free - step.cells) / max(1, step.calls) : max(0, free)) }
         if let v = await sources.readSpeed(), let w = await sources.longestWait(), v > 0, w > 0 { bounds.append(Int((v * w).rounded(.down))) }
         return bounds.min()
     }

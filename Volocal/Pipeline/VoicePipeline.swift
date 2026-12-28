@@ -1527,7 +1527,7 @@ final class VoicePipeline: ObservableObject {
         flushSpeechText()
         let prose = currentResponse.trimmingCharacters(in: .whitespacesAndNewlines)
         let proseRaw = writtenReply
-        runningToolStep = (calls, prose)
+        runningToolStep = (calls, proseRaw ?? prose)
         let results = await toolLoop.run(calls, context: toolContext())
         runningToolStep = nil
         guard !Task.isCancelled, revision == turnRevision else { logger.info("[tool] turn ended during the tools: step dropped"); return false }

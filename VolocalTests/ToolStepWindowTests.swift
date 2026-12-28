@@ -71,4 +71,20 @@ final class ToolStepWindowTests: XCTestCase {
         let pass2 = await assemble(stepped, limit: limit)
         XCTAssertGreaterThan(pass2.fit.droppedTurns, pass1.fit.droppedTurns, "without the bound the window slides, the cost the bound avoids")
     }
+
+    private func memoryTool(free: Int, cells: Int, calls: Int) -> MemoryTool {
+        MemoryTool(sources: MemoryTool.Sources(search: { _, _, _, _ in [] }, freeCells: { free }, readSpeed: { nil }, longestWait: { nil }, tokens: { $0.count },
+                                               stepCells: { (cells, calls) }))
+    }
+
+    func testTheResultIsBoundedByTheFreeCellsLessTheStepSharedAmongTheCalls() async {
+        let one = await memoryTool(free: 100, cells: 60, calls: 1).bound()
+        XCTAssertEqual(one, 40)
+        let two = await memoryTool(free: 100, cells: 60, calls: 2).bound()
+        XCTAssertEqual(two, 20)
+        let tight = await memoryTool(free: 50, cells: 60, calls: 1).bound()
+        XCTAssertEqual(tight, 50, "free cells that are not even the step's are all there is to bound by")
+        let plain = await memoryTool(free: 100, cells: 0, calls: 1).bound()
+        XCTAssertEqual(plain, 100, "a call outside a step is bounded as before")
+    }
 }
