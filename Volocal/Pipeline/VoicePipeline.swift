@@ -1511,6 +1511,8 @@ final class VoicePipeline: ObservableObject {
 
     /// Calls requested by the pass in flight (nil = none).
     private var pendingToolCalls: [ToolCall]?
+    /// The calls (and the text written before them) of the step the tool loop is running (nil between steps): what a tool bounds its result by (`toolStepCells`).
+    private(set) var runningToolStep: (calls: [ToolCall], prose: String)?
     /// Tokens the pass in flight has put into the reply (a pass that is only a call has none: no mood is made up for it).
     private var passTokens = 0
 
@@ -1525,7 +1527,9 @@ final class VoicePipeline: ObservableObject {
         flushSpeechText()
         let prose = currentResponse.trimmingCharacters(in: .whitespacesAndNewlines)
         let proseRaw = writtenReply
+        runningToolStep = (calls, prose)
         let results = await toolLoop.run(calls, context: toolContext())
+        runningToolStep = nil
         guard !Task.isCancelled, revision == turnRevision else { logger.info("[tool] turn ended during the tools: step dropped"); return false }
         rounds.record(results)
         toolSteps.append((calls, results))

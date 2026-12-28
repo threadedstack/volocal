@@ -1,5 +1,7 @@
 import Foundation
 
+private let logger = VLog.logger("pipeline")
+
 /// Where `search_memory` gets its inputs (context plan 4.11). Every dependency of the tool on another part of the app is
 /// in this one function; the tool itself (`MemoryTool`) knows none of them.
 extension VoicePipeline {
@@ -11,10 +13,12 @@ extension VoicePipeline {
                 guard let self else { throw MemorySearchError.timelineUnavailable }
                 return try await self.memoryToolSearch(query, from: from, to: to, limit: limit)
             },
-            // 4.1: the cells left in the window of the path that answers (the local context, or the remote window), as recall reads them.
+            // 4.1: the cells left in the window of the path that answers (the local context, or the remote window), as recall reads them, less what the
+            // step of this call takes around the result in the next pass (the call and the framing of both entries): the pass after the result then
+            // starts its window where this pass did and reads only the step.
             freeCells: { [weak self] in
                 guard let self else { return nil }
-                return await self.llmManager.recallBudget(conversation: self.conversationHistory.chatMessages).free
+                return await self.freeCellsForResult()
             },
             // The measured read speed of the model that answers, and the one wait recall uses (the user's setting, else the median first-word delay).
             readSpeed: { [weak self] in await self?.recallMeasurements().speed.tokensPerSecond },
@@ -26,6 +30,16 @@ extension VoicePipeline {
             tokens: { [weak self] text in
                 await MainActor.run { self?.llmManager.local.context?.tokenCountNow(text) } ?? RecallBlock.estimatedTokens(text)
             })
+    }
+
+    /// The cells a result may take: the free cells less the step's own cells (the call and the framing of its entries), shared by the calls of
+    /// the step. When the free cells are not even the step's, the free cells are all there is to bound by: the window then moves in the next pass.
+    func freeCellsForResult() async -> Int {
+        let free = await llmManager.recallBudget(conversation: conversationHistory.chatMessages).free
+        guard let step = runningToolStep else { return free }
+        let cells = llmManager.toolStepCells(calls: step.calls, callText: llmManager.lastToolCallText, prose: step.prose)
+        logger.info("[tool] result room free=\(free) step=\(cells) calls=\(step.calls.count)")
+        return free > cells ? (free - cells) / step.calls.count : free
     }
 
     /// With the model's `limit`: that many of the best-ranked rows. Without one: the rows that pass the recall gate (the gap rule and the
