@@ -110,6 +110,7 @@ struct FakeKnowledgeEmbedder: QueryEmbedding {
         if failing { throw Failed() }
         return Self.vector(text, dim: dim)
     }
+    func embedPassage(_ text: String) async throws -> [Float] { try await embedQuery(text) }
     func wordPieces(_ words: [String]) async -> [Int] { [] }
 }
 

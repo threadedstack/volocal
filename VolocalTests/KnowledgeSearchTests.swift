@@ -151,6 +151,7 @@ final class KnowledgeSearchTests: XCTestCase {
             guard let v = vectors[text] else { throw Missing() }
             return v
         }
+        func embedPassage(_ text: String) async throws -> [Float] { try await embedQuery(text) }
         func wordPieces(_ words: [String]) async -> [Int] { [] }
     }
 
