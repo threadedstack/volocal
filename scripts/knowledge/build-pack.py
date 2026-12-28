@@ -33,7 +33,7 @@ REPO = "threadedstack/volocal-knowledge"
 RELEASE_TAG = "packs-v1"
 MIN_WORDS, MAX_WORDS = 20, 55
 WORKERS = 3   # passage batches embedded at once while the next article is fetched
-EMBED_WORDS = 200   # the phone's embedder cuts a text at the model's 512-token input; here at this many words, well inside it
+EMBED_WORDS = 200   # llama-embedding refuses a text over the model's 512-token input; a longer text (only a sentence over 55 words) is embedded cut at this many words
 
 # --------------------------------------------------------------------------------------------------------------------
 # The splitter. The Swift copy (Volocal/Knowledge/PassageSplitter.swift) follows these rules exactly.
@@ -166,25 +166,17 @@ def clean_article(extract):
         if skip_level is None: out.append(line)
     return "\n".join(out)
 
-_last_request = [0.0]
-
 def api_get(params):
+    """One request. On "too many requests" (429, 503) it waits as long as the answer's Retry-After says, then asks again."""
     q = urllib.parse.urlencode(params)
     while True:
-        wait = 0.1 - (time.time() - _last_request[0])
-        if wait > 0: time.sleep(wait)
         req = urllib.request.Request(API + "?" + q, headers={"User-Agent": UA})
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
-                _last_request[0] = time.time()
-                data = json.load(r)
-            if "error" in data and data["error"].get("code") == "ratelimited":
-                time.sleep(30); continue
-            return data
+                return json.load(r)
         except urllib.error.HTTPError as e:
-            _last_request[0] = time.time()
-            if e.code in (429, 503):
-                time.sleep(float(e.headers.get("Retry-After") or 30)); continue
+            if e.code in (429, 503) and e.headers.get("Retry-After"):
+                time.sleep(float(e.headers["Retry-After"])); continue
             raise
 
 def fetch_article(title, cache):
