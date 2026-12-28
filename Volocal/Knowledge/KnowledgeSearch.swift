@@ -17,7 +17,7 @@ enum KnowledgeSearchError: Error, Equatable, CustomStringConvertible {
 }
 
 /// One passage the offline search returns (section 2 of the knowledge plan): the passage as stored and the title of its article.
-struct KnowledgeResult: Equatable, Sendable {
+struct KnowledgeHit: Equatable, Sendable {
     var passage: Int64
     var title: String
     var text: String
@@ -139,14 +139,38 @@ struct KnowledgeSearch: Sendable {
     }
 
     /// The results: the first three rows of the ranked list that are sized for a result and whose closeness reaches the cut, each judged alone.
-    func search(_ query: String) async throws -> [KnowledgeResult] {
+    func search(_ query: String) async throws -> [KnowledgeHit] {
         let ranking = try await rank(query)
-        var out: [KnowledgeResult] = []
+        var out: [KnowledgeHit] = []
         for row in ranking.rows {
             guard let c = row.cosine, Double(c) >= cut, let p = try await resultPassage(row.passage) else { continue }
-            out.append(KnowledgeResult(passage: row.passage, title: p.title, text: p.text, cosine: c))
+            out.append(KnowledgeHit(passage: row.passage, title: p.title, text: p.text, cosine: c))
             if out.count == Self.maxResults { break }
         }
         return out
+    }
+}
+
+/// The app's own knowledge file and the search over it, with the search model memory search uses.
+enum KnowledgeLive {
+    static let store = TimelineStore.knowledge()
+
+    /// The search with the shipped cut (nil when the app has no calibration for its own search model and pack format: a result then has no cut
+    /// to pass, so none is returned).
+    @MainActor static func search(cut: Double? = nil) -> KnowledgeSearch {
+        KnowledgeSearch(store: store, embedder: MemoryEmbedder.shared, cut: cut ?? KnowledgeCalibration.shipped?.cut ?? .infinity)
+    }
+}
+
+extension KnowledgeLive {
+    /// The offline source of `knowledge_search`: the installed packs' results for a question; nil when no pack is installed. Throws on a database or
+    /// embedding error.
+    @MainActor static func offline(_ query: String) async throws -> [KnowledgeResult]? {
+        try await open()
+        do {
+            return try await search().search(query).map { KnowledgeResult(title: $0.title, text: $0.text) }
+        } catch KnowledgeSearchError.noPacks {
+            return nil
+        }
     }
 }

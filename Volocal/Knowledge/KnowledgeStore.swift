@@ -27,11 +27,11 @@ enum KnowledgePackError: Error, Equatable, CustomStringConvertible {
 /// The `meta` table of a pack file (`<id>.vkp`, one SQLite file, section 4 of the knowledge plan).
 ///
 /// Pack file tables (numbers are local to the file and start at 1, the app gives each pack a block of numbers at install):
-/// - `meta(key TEXT PRIMARY KEY, value TEXT)`: `format`, `id`, `title`, `model_name`, `model_version`, `vector_size`, `data_date`,
+/// - `meta(key TEXT PRIMARY KEY, value TEXT)`: `format_version`, `pack_id`, `title`, `model_name`, `model_version`, `vector_size`, `data_date`,
 ///   `article_count`, `passage_count`.
-/// - `articles(id INTEGER PRIMARY KEY, title, url, licence, revision, first_passage, last_passage, vec BLOB)`: one row per article, its passages
-///   are the numbers `first_passage...last_passage`; `vec` is the article's own vector (the normalised average of its passage vectors).
-/// - `passages(id INTEGER PRIMARY KEY, text, vec BLOB)`: `vec` is `vector_size` little-endian float32 numbers, L2-normalised.
+/// - `articles(id INTEGER PRIMARY KEY, title, url, license, revision INTEGER, first_passage, last_passage, vector BLOB)`: one row per article, its passages
+///   are the numbers `first_passage...last_passage`; `vector` is the article's own vector (the normalised average of its passage vectors).
+/// - `passages(id INTEGER PRIMARY KEY, text, vector BLOB)`: `vector` is `vector_size` little-endian float32 numbers, L2-normalised.
 struct KnowledgePackMeta: Equatable, Sendable {
     static let formatVersion = 1
 
@@ -71,7 +71,7 @@ struct KnowledgePackMeta: Equatable, Sendable {
             guard let v = values[key], !v.isEmpty else { throw KnowledgePackError.corrupt("meta \(key)") }
             return v
         }
-        return KnowledgePackMeta(format: try int("format"), id: try str("id"), title: try str("title"), modelName: try str("model_name"),
+        return KnowledgePackMeta(format: try int("format_version"), id: try str("pack_id"), title: try str("title"), modelName: try str("model_name"),
                                  modelVersion: try str("model_version"), vectorSize: try int("vector_size"), dataDate: try str("data_date"),
                                  articles: try int("article_count"), passages: try int("passage_count"))
     }
@@ -126,8 +126,8 @@ enum KnowledgeSchema {
                                first_article INTEGER NOT NULL, last_article INTEGER NOT NULL)
             """,
             """
-            CREATE TABLE articles(num INTEGER PRIMARY KEY, pack TEXT NOT NULL, title TEXT NOT NULL, url TEXT NOT NULL, licence TEXT NOT NULL,
-                                  revision TEXT NOT NULL, first_passage INTEGER NOT NULL, last_passage INTEGER NOT NULL)
+            CREATE TABLE articles(num INTEGER PRIMARY KEY, pack TEXT NOT NULL, title TEXT NOT NULL, url TEXT NOT NULL, license TEXT NOT NULL,
+                                  revision INTEGER NOT NULL, first_passage INTEGER NOT NULL, last_passage INTEGER NOT NULL)
             """,
             "CREATE INDEX articles_first ON articles(first_passage)",
         ],
@@ -204,7 +204,7 @@ extension TimelineStore {
             guard counts.passageIDs == (1...Int64(counts.passages)), counts.articleIDs == (1...Int64(counts.articles)) else {
                 throw KnowledgePackError.corrupt("numbers are not 1...N")
             }
-            let wrongSize = try scalarInt("SELECT (SELECT COUNT(*) FROM pack.passages WHERE vec IS NULL OR length(vec) != \(meta.vectorSize * 4)) + (SELECT COUNT(*) FROM pack.articles WHERE vec IS NULL OR length(vec) != \(meta.vectorSize * 4))")
+            let wrongSize = try scalarInt("SELECT (SELECT COUNT(*) FROM pack.passages WHERE vector IS NULL OR length(vector) != \(meta.vectorSize * 4)) + (SELECT COUNT(*) FROM pack.articles WHERE vector IS NULL OR length(vector) != \(meta.vectorSize * 4))")
             guard wrongSize == 0 else { throw KnowledgePackError.corrupt("\(wrongSize) vectors have the wrong size") }
         } catch let e as TimelineError {
             throw KnowledgePackError.corrupt(e.description)
@@ -343,7 +343,7 @@ extension TimelineStore {
         sqlite3_bind_int64(text, 1, offset); sqlite3_bind_int64(text, 2, from); sqlite3_bind_int64(text, 3, to)
         try step(text)
         let vec = try statement("""
-            INSERT INTO vectors(kind, ref, model, dim, vec, ts, seq) SELECT 'passage', CAST(id + ?1 AS TEXT), ?4, ?5, vec, 0, id + ?1
+            INSERT INTO vectors(kind, ref, model, dim, vec, ts, seq) SELECT 'passage', CAST(id + ?1 AS TEXT), ?4, ?5, vector, 0, id + ?1
             FROM pack.passages WHERE id BETWEEN ?2 AND ?3
             """)
         sqlite3_bind_int64(vec, 1, offset); sqlite3_bind_int64(vec, 2, from); sqlite3_bind_int64(vec, 3, to)
@@ -353,13 +353,13 @@ extension TimelineStore {
 
     private func copyArticles(pack: String, offset: Int64, passageOffset: Int64, model: String, dim: Int) throws {
         let a = try statement("""
-            INSERT INTO articles(num, pack, title, url, licence, revision, first_passage, last_passage)
-            SELECT id + ?1, ?2, title, url, licence, revision, first_passage + ?3, last_passage + ?3 FROM pack.articles
+            INSERT INTO articles(num, pack, title, url, license, revision, first_passage, last_passage)
+            SELECT id + ?1, ?2, title, url, license, revision, first_passage + ?3, last_passage + ?3 FROM pack.articles
             """)
         sqlite3_bind_int64(a, 1, offset); bind(a, 2, pack); sqlite3_bind_int64(a, 3, passageOffset)
         try step(a)
         let v = try statement("""
-            INSERT INTO vectors(kind, ref, model, dim, vec, ts, seq) SELECT 'article', CAST(id + ?1 AS TEXT), ?2, ?3, vec, 0, id + ?1 FROM pack.articles
+            INSERT INTO vectors(kind, ref, model, dim, vec, ts, seq) SELECT 'article', CAST(id + ?1 AS TEXT), ?2, ?3, vector, 0, id + ?1 FROM pack.articles
             """)
         sqlite3_bind_int64(v, 1, offset); bind(v, 2, model); sqlite3_bind_int64(v, 3, Int64(dim))
         try step(v)
@@ -401,11 +401,11 @@ extension TimelineStore {
     }
 
     /// Source link, licence and revision of an article (the credit the Settings screen shows).
-    func articleCredit(num: Int64) throws -> (title: String, url: String, licence: String, revision: String)? {
-        let s = try statement("SELECT title, url, licence, revision FROM articles WHERE num = ?")
+    func articleCredit(num: Int64) throws -> (title: String, url: String, license: String, revision: Int64)? {
+        let s = try statement("SELECT title, url, license, revision FROM articles WHERE num = ?")
         defer { sqlite3_reset(s) }
         sqlite3_bind_int64(s, 1, num)
         guard sqlite3_step(s) == SQLITE_ROW else { return nil }
-        return (text(s, 0) ?? "", text(s, 1) ?? "", text(s, 2) ?? "", text(s, 3) ?? "")
+        return (text(s, 0) ?? "", text(s, 1) ?? "", text(s, 2) ?? "", sqlite3_column_int64(s, 3))
     }
 }

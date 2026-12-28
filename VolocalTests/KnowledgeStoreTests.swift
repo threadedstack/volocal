@@ -20,8 +20,8 @@ enum KnowledgeTestPack {
         }
         try exec("""
             CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);
-            CREATE TABLE articles(id INTEGER PRIMARY KEY, title TEXT, url TEXT, licence TEXT, revision TEXT, first_passage INTEGER, last_passage INTEGER, vec BLOB);
-            CREATE TABLE passages(id INTEGER PRIMARY KEY, text TEXT, vec BLOB);
+            CREATE TABLE articles(id INTEGER PRIMARY KEY, title TEXT, url TEXT, license TEXT, revision INTEGER, first_passage INTEGER, last_passage INTEGER, vector BLOB);
+            CREATE TABLE passages(id INTEGER PRIMARY KEY, text TEXT, vector BLOB);
             """)
         func blob(_ v: [Float]) -> Data {
             var v = v
@@ -48,18 +48,18 @@ enum KnowledgeTestPack {
                 passageNumber += 1
                 let v = FakeKnowledgeEmbedder.vector(p, dim: dim)
                 for k in 0..<dim { sum[k] += v[k] }
-                try insert("INSERT INTO passages(id, text, vec) VALUES(?,?,?)") { s in
+                try insert("INSERT INTO passages(id, text, vector) VALUES(?,?,?)") { s in
                     sqlite3_bind_int64(s, 1, passageNumber); text(s, 2, p); data(s, 3, blob(v))
                 }
             }
             MemoryEmbedder.normalize(&sum)
-            try insert("INSERT INTO articles(id, title, url, licence, revision, first_passage, last_passage, vec) VALUES(?,?,?,?,?,?,?,?)") { s in
+            try insert("INSERT INTO articles(id, title, url, license, revision, first_passage, last_passage, vector) VALUES(?,?,?,?,?,?,?,?)") { s in
                 sqlite3_bind_int64(s, 1, Int64(i + 1)); text(s, 2, a.title); text(s, 3, "https://en.wikipedia.org/wiki/\(a.title)")
-                text(s, 4, "CC BY-SA 4.0"); text(s, 5, "rev\(i)"); sqlite3_bind_int64(s, 6, first); sqlite3_bind_int64(s, 7, passageNumber)
+                text(s, 4, "CC BY-SA 4.0"); sqlite3_bind_int64(s, 5, Int64(1000 + i)); sqlite3_bind_int64(s, 6, first); sqlite3_bind_int64(s, 7, passageNumber)
                 data(s, 8, blob(sum))
             }
         }
-        let meta: [(String, String)] = [("format", String(format)), ("id", id), ("title", title ?? id), ("model_name", model), ("model_version", version),
+        let meta: [(String, String)] = [("format_version", String(format)), ("pack_id", id), ("title", title ?? id), ("model_name", model), ("model_version", version),
                                         ("vector_size", String(dim)), ("data_date", "2026-12-01"), ("article_count", String(articles.count)),
                                         ("passage_count", String(metaPassages ?? Int(passageNumber)))]
         for (k, v) in meta { try insert("INSERT INTO meta(key, value) VALUES(?,?)") { s in text(s, 1, k); text(s, 2, v) } }
@@ -196,8 +196,8 @@ final class KnowledgeStoreTests: XCTestCase {
         XCTAssertEqual(passage?.title, "Printing press")
         XCTAssertTrue(passage?.text.hasPrefix("Johannes Gutenberg") == true)
         let credit = try await k.articleCredit(num: 3)
-        XCTAssertEqual(credit?.licence, "CC BY-SA 4.0")
-        XCTAssertEqual(credit?.revision, "rev0")
+        XCTAssertEqual(credit?.license, "CC BY-SA 4.0")
+        XCTAssertEqual(credit?.revision, 1000)
     }
 
     func testProgressReachesOne() async throws {

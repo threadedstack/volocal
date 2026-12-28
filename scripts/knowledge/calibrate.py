@@ -53,8 +53,8 @@ def read_packs(paths):
     for p in paths:
         con = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
         meta = dict(con.execute("select key, value from meta"))
-        metas.append({"id": meta["id"], "articles": int(meta["article_count"]), "passages": int(meta["passage_count"]),
-                      "format": int(meta["format"]), "model_name": meta["model_name"], "model_version": meta["model_version"]})
+        metas.append({"id": meta["pack_id"], "articles": int(meta["article_count"]), "passages": int(meta["passage_count"]),
+                      "format": int(meta["format_version"]), "model_name": meta["model_name"], "model_version": meta["model_version"]})
         for aid, title, first, last in con.execute("select id, title, first_passage, last_passage from articles order by id"):
             rows = con.execute("select text from passages where id between ? and ? order by id", (first, last)).fetchall()
             articles[title] = [r[0] for r in rows]
