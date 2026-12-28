@@ -93,8 +93,20 @@ Device, then remote mode against the Mac server (Remote settings: server type ll
 5. Automatic recall on: a question about a saved fact is answered correctly.
 6. "What was the name of that restaurant I mentioned last week?" finds the saved restaurant.
 7. Device: a 10-minute conversation using both tools without running out of memory; speed and peak memory recorded.
+
+   Result (iPhone 13 Pro Max, local Volocal v3, real front camera, automatic recall off, 8 saved exchanges outside the live window; `docs/ai/evidence/V3SWITCH/conversation.json`): 31 turns in 637 s, `look` called on 11 of 11 camera turns, `search_memory` called on 3 of 10 memory questions (all 3 answered from the result; the other 7 were answered without the tool), the app stayed on its launch (no jetsam), no turn errored. Peak `phys_footprint` 1680 MB (1600 MB at the first turn; ceiling 4096 MB).
+
+   | Turn kind | Turns | First token, median (min to max) | Tokens/s, median (min to max) |
+   |---|---|---|---|
+   | camera (`look`) | 11 | 17.0 s (3.2 to 26.4 s) | 3.0 (1.9 to 11.9) |
+   | memory question | 10 | 6.4 s (5.3 to 10.9 s) | 3.9 (3.3 to 11.4) |
+   | plain chat | 10 | 2.0 s (0.9 to 2.9 s) | 6.7 (4.6 to 10.4) |
+
+   Speed fell over the run (first camera turn 3.2 s / 11.9 tokens/s, later ones 13 to 26 s / 2 to 3 tokens/s) as the phone warmed; footprint grew about 80 MB over the 10 minutes.
 8. Fresh install: the model and projector download, the hash check passes, the model loads; a paused download resumes.
 9. The server stops during remote mode: the app falls back to Volocal v3 on the device.
+
+   Result (`docs/ai/evidence/V3SWITCH/fallback.json`): mode remote-preferred with local fallback, llama.cpp, model `local`, `http://100.119.72.125:8080/v1`. Server running: route `remote`, model `local`. After `scripts/mac-llm-server.sh stop` mid-session: route `local` (`local(fallback)`), model `volocal-v3-Q4_K_S.gguf`, a normal reply. LLM mode and remote settings restored to local only.
 
 ## 4. Done when
 - A fresh install uses Volocal v3 by default with no manual step.
