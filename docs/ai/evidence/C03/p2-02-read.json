@@ -1,9 +1,65 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 768972692.67324996,
-  "error" : "timeout: history=941 state=listening",
-  "id" : "c179846514913647",
-  "launch" : "20261228-063841-68dd",
-  "ok" : false,
-  "startMs" : 768672689.31837499
+  "endMs" : 779516479.99212503,
+  "id" : "c17984757463303",
+  "launch" : "20261228-093427-c568",
+  "ok" : true,
+  "result" : {
+    "backend" : "local",
+    "firstTokenMs" : 238843.27470837161,
+    "history" : 944,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 35119,
+      "total" : 35182
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 0,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "What was the very first question I asked?",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 0,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 0,
+      "seq" : 941,
+      "skipped" : "off",
+      "spread" : 0,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 0,
+      "used" : 0
+    },
+    "reply" : "I couldn't find it, so I don't know. I can try again with different words if you like.",
+    "toolCalls" : [
+      "search_memory"
+    ],
+    "toolResults" : [
+      {
+        "name" : "search_memory",
+        "text" : "nothing found"
+      }
+    ],
+    "totalMs" : 247128.52808332536
+  },
+  "startMs" : 779269349.39066601
 }

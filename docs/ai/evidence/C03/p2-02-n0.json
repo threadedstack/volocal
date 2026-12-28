@@ -1,9 +1,62 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 769036814.97175002,
-  "error" : "timeout: history=941 state=processing",
-  "id" : "c1798465453691",
-  "launch" : "20261228-063841-68dd",
-  "ok" : false,
-  "startMs" : 768976811.02437496
+  "endMs" : 779532834.157583,
+  "id" : "c179847599812001",
+  "launch" : "20261228-093427-c568",
+  "ok" : true,
+  "result" : {
+    "backend" : "local",
+    "firstTokenMs" : 3361.9036666350439,
+    "history" : 946,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 35119,
+      "total" : 35227
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 0,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "Say one short sentence about the number 0.",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 0,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 0,
+      "seq" : 944,
+      "skipped" : "off",
+      "spread" : 0,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 0,
+      "used" : 0
+    },
+    "reply" : "Fact 1: the number 0 is a number you can count to, and that is all I will say about it.",
+    "toolCalls" : [
+
+    ],
+    "toolResults" : [
+
+    ],
+    "totalMs" : 10825.455958372913
+  },
+  "startMs" : 779522006.58304095
 }
