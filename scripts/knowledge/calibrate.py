@@ -108,7 +108,10 @@ def harness(name, payload, timeout=300):
     r = subprocess.run([str(DEVICE), "cmd", name, json.dumps(payload), str(timeout)], capture_output=True, text=True, cwd=ROOT)
     if r.returncode != 0:
         raise SystemExit(f"{name} failed: {r.stdout[-400:]} {r.stderr[-400:]}")
-    return json.loads(r.stdout)
+    d = json.loads(r.stdout)
+    if not d.get("ok", True):
+        raise SystemExit(f"{name} failed: {d.get('error')}")
+    return d.get("result", d)
 
 
 def run(args):
