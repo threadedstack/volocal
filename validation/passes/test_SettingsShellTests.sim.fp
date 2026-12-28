@@ -1,4 +1,4 @@
-a38d51b1bcc653499f24c00b08151d29bf6e91ce0d1ac64936ee3952bc461c3c
+8a0481f84fa78536d48c76af48352824050c7db7649897cebd2ee542c23084e3
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -51,6 +51,8 @@ cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 8065176c2b791bd6  VolocalTests/Resources/knowledge-fixture-b.vkp :: <file>
 e2573b56346d54ab  VolocalTests/Resources/knowledge-fixture.vkp :: <file>
+e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
+2646583a3c8704a1  VolocalTests/Resources/knowledge-tool-section.txt :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
 3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
@@ -69,6 +71,7 @@ aac78ff1dfa96685  VolocalTests/Resources/tool-phrases.json :: <file>
 ae287d09a8a66328  VolocalTests/Resources/vision/blue-square.png :: <file>
 3445ac41065fb5dc  VolocalTests/Resources/vision/red-circle.png :: <file>
 63335940356b934d  VolocalTests/Resources/vision/stop-text.png :: <file>
+1f285f40a3d258ba  VolocalTests/Resources/vision/tortoise.png :: <file>
 3d345ad326ef8ef8  VolocalTests/Resources/x05-templates.json :: <file>
 3427deb3c0f96076  VolocalTests/SettingsShellTests.swift :: <rest>
 953ce50acf035895  VolocalTests/SettingsShellTests.swift :: SettingsShellTests.testClosingTheDrawerLeavesThePersonaEditor#0

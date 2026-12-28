@@ -1,4 +1,4 @@
-dc0c2581e0285326bacadbdb1aabc1ff7ec21596fd5f26ee241eeec917552177
+e49427c6342b6c4a77b243c0cc9bafeb5b50e9905007e63639fb1ec964e0bfdb
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/LLM/ChatTemplates.swift :: <rest>
@@ -231,7 +231,7 @@ a6c3cba072156d1b  Volocal/Tools/Formats/ToolJSON.swift :: ToolValue.obj#0
 55aac2c2aa641984  Volocal/Tools/LookTool.swift :: <rest>
 59745ddd136c0c1e  Volocal/Tools/LookTool.swift :: LookTool.description#0
 aeb1ec571f9acf67  Volocal/Tools/LookTool.swift :: LookTool.enabledProvider#0
-a667d8c182610a37  Volocal/Tools/LookTool.swift :: LookTool.final#0
+ee75b4b7b5e510bc  Volocal/Tools/LookTool.swift :: LookTool.final#0
 9f857f93042df6ce  Volocal/Tools/LookTool.swift :: LookTool.localDescription#0
 9e4f26beac078f3c  Volocal/Tools/LookTool.swift :: LookTool.name#0
 30f8128d0cfda86d  Volocal/Tools/LookTool.swift :: LookTool[hdr]#0
@@ -242,10 +242,11 @@ dc5ed21335a111c8  Volocal/Tools/LookToolText.swift :: LookToolText.resultNote#0
 da447602436b2d37  Volocal/Tools/LookToolText.swift :: LookToolText[hdr]#0
 55aac2c2aa641984  Volocal/Tools/NativeToolCalling.swift :: <rest>
 644f2192b1185a75  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calibratedThreshold#0
+84f414c1e801e2d4  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.knowledgeOfferThreshold#0
 6b49c9977932b93b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.memoryOnlyThreshold#0
 22c048edcf1a5f4b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#0
 45330d764690db21  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#1
-5d19b4ac73e14e07  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.threshold#0
+473554e13f0ce1ec  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.threshold#0
 15de29f31f34df63  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling[hdr]#0
 b93adce452b57858  Volocal/Tools/NativeToolCalling.swift :: NativeToolPass.calls#0
 9417d26d44566ace  Volocal/Tools/NativeToolCalling.swift :: NativeToolPass.droppedAfterCall#0
@@ -394,6 +395,8 @@ cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 8065176c2b791bd6  VolocalTests/Resources/knowledge-fixture-b.vkp :: <file>
 e2573b56346d54ab  VolocalTests/Resources/knowledge-fixture.vkp :: <file>
+e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
+2646583a3c8704a1  VolocalTests/Resources/knowledge-tool-section.txt :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
 3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
@@ -412,6 +415,7 @@ aac78ff1dfa96685  VolocalTests/Resources/tool-phrases.json :: <file>
 ae287d09a8a66328  VolocalTests/Resources/vision/blue-square.png :: <file>
 3445ac41065fb5dc  VolocalTests/Resources/vision/red-circle.png :: <file>
 63335940356b934d  VolocalTests/Resources/vision/stop-text.png :: <file>
+1f285f40a3d258ba  VolocalTests/Resources/vision/tortoise.png :: <file>
 3d345ad326ef8ef8  VolocalTests/Resources/x05-templates.json :: <file>
 3427deb3c0f96076  VolocalTests/TrainedTextTests.swift :: <rest>
 aca472b61356a3b9  VolocalTests/TrainedTextTests.swift :: TrainedTextTests.testCallLimitsAndToolOrder#0
