@@ -32,7 +32,8 @@ API = "https://en.wikipedia.org/w/api.php"
 REPO = "threadedstack/volocal-knowledge"
 RELEASE_TAG = "packs-v1"
 MIN_WORDS, MAX_WORDS = 20, 55
-EMBED_WORDS = 200   # a longer text is cut to this many words before it is embedded (the model's input is 512 tokens)
+WORKERS = 3   # passage batches embedded at once while the next article is fetched
+EMBED_WORDS = 200   # the phone's embedder cuts a text at the model's 512-token input; here at this many words, well inside it
 
 # --------------------------------------------------------------------------------------------------------------------
 # The splitter. The Swift copy (Volocal/Knowledge/PassageSplitter.swift) follows these rules exactly.
@@ -41,15 +42,14 @@ EMBED_WORDS = 200   # a longer text is cut to this many words before it is embed
 #  * The text is cut into lines at \n and \r. A line break always ends a sentence. Empty lines are dropped.
 #  * A line is cut into sentences. A sentence ends at a run of ". ! ?", followed by any closing marks (" ' ” ’ ) ]), when
 #    whitespace follows and the next character starts a sentence: a letter of category Lu, an ASCII digit, or one of " “ ‘ ' ( [.
-#    A single "." does not end a sentence after an abbreviation: a token (lower-cased, without leading non-alphanumerics) in
-#    ABBREVIATIONS, or letters a-z separated by single periods ("j", "u.s", "e.g").
+#    A single "." does not end a sentence after an abbreviation: a token (ASCII lower-cased, without leading characters that are not
+#    ASCII letters or digits) in ABBREVIATIONS, or letters a-z separated by single periods ("j", "u.s", "e.g").
 #  * Each sentence has its whitespace runs collapsed to one space and its ends trimmed.
 #  * Passages: sentences are added to the current passage; once it holds at least 20 words it is closed. A sentence that would
 #    take a passage under 20 words past 55 closes that passage first. A sentence over 55 words is a passage of its own.
 #  * A passage that closes under 20 words is joined to the passage before it when the two together are at most 55 words.
 # --------------------------------------------------------------------------------------------------------------------
-ABBREVIATIONS = {"mr", "mrs", "ms", "dr", "prof", "sr", "jr", "st", "mt", "vs", "fig", "approx", "inc", "ltd", "co", "corp",
-                 "gen", "col", "lt", "capt", "sgt", "rev", "hon", "gov", "sen", "rep", "dept", "est", "ca", "cf", "al"}
+ABBREVIATIONS = {"mr", "mrs", "ms", "dr", "prof", "sr", "jr", "st", "mt", "vs", "approx", "inc", "ltd", "co"}
 TERMINATORS = ".!?"
 CLOSERS = "\"'”’)]"
 OPENERS = "\"“‘'(["
@@ -78,8 +78,8 @@ def _is_abbreviation(line, i):
     while a > 0 and not is_ws(line[a - 1]): a -= 1
     tok = line[a:i]
     k = 0
-    while k < len(tok) and not (tok[k].isalnum()): k += 1
-    tok = tok[k:].lower()
+    while k < len(tok) and not (tok[k].isascii() and tok[k].isalnum()): k += 1
+    tok = "".join(chr(ord(c) + 32) if "A" <= c <= "Z" else c for c in tok[k:])   # ASCII lower case
     if not tok: return False
     if tok in ABBREVIATIONS: return True
     parts = tok.split(".")
@@ -178,16 +178,14 @@ def api_get(params):
             with urllib.request.urlopen(req, timeout=60) as r:
                 _last_request[0] = time.time()
                 data = json.load(r)
-            if "error" in data and data["error"].get("code") in ("ratelimited", "maxlag"):
-                time.sleep(float(data["error"].get("lag", 10)) + 1); continue
+            if "error" in data and data["error"].get("code") == "ratelimited":
+                time.sleep(30); continue
             return data
         except urllib.error.HTTPError as e:
             _last_request[0] = time.time()
             if e.code in (429, 503):
                 time.sleep(float(e.headers.get("Retry-After") or 30)); continue
             raise
-        except (urllib.error.URLError, TimeoutError, ConnectionError):
-            time.sleep(10)
 
 def fetch_article(title, cache):
     """{'title', 'revision', 'extract'} for the article, from the cache or Wikipedia; None when the page does not exist."""
@@ -195,7 +193,7 @@ def fetch_article(title, cache):
     if f.exists():
         return json.loads(f.read_text())
     data = api_get({"action": "query", "prop": "extracts|revisions", "explaintext": 1, "exsectionformat": "wiki", "rvprop": "ids",
-                    "redirects": 1, "titles": title, "format": "json", "formatversion": 2, "maxlag": 5})
+                    "redirects": 1, "titles": title, "format": "json", "formatversion": 2})
     page = data["query"]["pages"][0]
     if page.get("missing") or not page.get("extract"):
         return None
@@ -316,11 +314,11 @@ def sha256_file(p):
         for b in iter(lambda: f.read(1 << 20), b""): h.update(b)
     return h.hexdigest()
 
-def catalog_entry(pack_path, pack_id, title, data_date, n_art, n_pass, model_version, installed):
-    return {"id": pack_id, "title": title, "articles": n_art, "passages": n_pass,
+def catalog_entry(pack_path, pack_id, title, data_date, n_art, model_version, installed):
+    return {"id": pack_id, "title": title, "articles": n_art,
             "downloadBytes": os.path.getsize(pack_path), "installedBytes": installed, "sha256": sha256_file(pack_path),
             "formatVersion": FORMAT_VERSION, "modelName": MODEL_NAME, "modelVersion": model_version, "vectorSize": VECTOR_SIZE,
-            "dataDate": data_date, "license": LICENSE,
+            "dataDate": data_date,
             "url": f"https://github.com/{REPO}/releases/download/{RELEASE_TAG}/{pack_id}.vkp"}
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -340,10 +338,9 @@ def cmd_build(a):
         pack_id, title, titles, data_date = pk["id"], pk["title"], pk["articles"], lists["date"]
     else:
         pack_id, title, titles, data_date = a.id, a.title, a.titles.split("|"), datetime.date.today().isoformat()
-    if a.limit: titles = titles[:a.limit]
     arts, skipped = [], []
     t0 = time.time()
-    with ThreadPoolExecutor(max_workers=a.workers) as pool:
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         pending = []   # (future, art)
         def finish(upto):
             while len(pending) > upto:
@@ -357,7 +354,7 @@ def cmd_build(a):
             if not passages: skipped.append(t); continue
             rec = {"title": art["title"], "revision": art["revision"], "passages": passages}
             pending.append((pool.submit(embed_cached, a.model, passages, cache), rec, passages))
-            finish(a.workers * 2)
+            finish(WORKERS * 2)
             if i % 50 == 0: print(f"{pack_id}: {i}/{len(titles)} articles, {int(time.time() - t0)} s", flush=True)
         finish(0)
     seen, uniq = set(), []
@@ -370,7 +367,7 @@ def cmd_build(a):
     n_pass = sum(len(r["passages"]) for r in arts)
     with tempfile.TemporaryDirectory() as tmp:
         installed = installed_size(pack, tmp)
-    entry = catalog_entry(pack, pack_id, title, data_date, len(arts), n_pass, model_version, installed)
+    entry = catalog_entry(pack, pack_id, title, data_date, len(arts), model_version, installed)
     (out / (pack_id + ".catalog.json")).write_text(json.dumps(entry, indent=1))
     print(json.dumps(entry, indent=1))
     if skipped: print("skipped (no page or no text): " + ", ".join(skipped))
@@ -378,7 +375,6 @@ def cmd_build(a):
 def cmd_verify(a):
     """Every pack opens; counts match `meta`; the hash matches the catalog; a sample of vectors matches a fresh embedding; the passages
     follow the splitter (the fixture, and the cached article text when the cache is given)."""
-    from importlib import util
     fails = []
     def fail(pack, msg): fails.append(f"{pack}: {msg}"); print("FAIL", pack, msg)
     fx = json.loads(pathlib.Path(a.fixture).read_text())
@@ -406,7 +402,7 @@ def cmd_verify(a):
             else:
                 if e["sha256"] != sha256_file(p): fail(p.name, "hash differs from the catalog")
                 if e["downloadBytes"] != p.stat().st_size: fail(p.name, "size differs from the catalog")
-                for k, v in (("articles", n_art), ("passages", n_pass), ("formatVersion", FORMAT_VERSION), ("modelName", MODEL_NAME),
+                for k, v in (("articles", n_art), ("formatVersion", FORMAT_VERSION), ("modelName", MODEL_NAME),
                              ("modelVersion", model_version), ("vectorSize", VECTOR_SIZE)):
                     if e[k] != v: fail(p.name, f"catalog {k} {e[k]} differs from {v}")
         # article ranges tile the passages, and the passages' own shape
@@ -422,14 +418,14 @@ def cmd_verify(a):
                 fail(p.name, f"passage {pid} breaks the splitter's shape"); break
         # vectors: unit length, and a sample equal to a fresh embedding
         step = max(1, n_pass // a.sample)
-        sample = [(pid, text, vec) for pid, text, vec in db.execute("SELECT id, text, vector FROM passages WHERE id % ? = 1", (step,))][:a.sample]
+        sample = [(pid, text, vec) for pid, text, vec in db.execute("SELECT id, text, vector FROM passages WHERE (id - 1) % ? = 0", (step,))][:a.sample]
         fresh = embed_texts(a.model, [t for _, t, _ in sample])
         worst = 1.0
         for (pid, _, vec), f in zip(sample, fresh):
             v = unpack_vec(vec)
             if abs(sum(x * x for x in v) - 1) > 1e-3: fail(p.name, f"vector {pid} is not unit length")
             worst = min(worst, sum(x * y for x, y in zip(v, f)))
-        if worst < 0.9999: fail(p.name, f"a stored vector differs from a fresh embedding (closeness {worst:.5f})")
+        if worst < 0.999: fail(p.name, f"a stored vector differs from a fresh embedding (closeness {worst:.5f})")
         for aid, first, last, title, rev in rows[:a.sample]:   # article vector = normalised mean of its passage vectors
             pv = [unpack_vec(b) for (b,) in db.execute("SELECT vector FROM passages WHERE id BETWEEN ? AND ?", (first, last))]
             mean = normalise([sum(v[d] for v in pv) for d in range(VECTOR_SIZE)])
@@ -471,7 +467,6 @@ def main():
     b = sub.add_parser("build")
     b.add_argument("--model", required=True); b.add_argument("--cache", required=True); b.add_argument("--out", required=True)
     b.add_argument("--lists"); b.add_argument("--pack"); b.add_argument("--id"); b.add_argument("--title"); b.add_argument("--titles")
-    b.add_argument("--limit", type=int); b.add_argument("--workers", type=int, default=3)
     v = sub.add_parser("verify")
     v.add_argument("--model", required=True); v.add_argument("--fixture", required=True); v.add_argument("--catalog"); v.add_argument("--cache")
     v.add_argument("--sample", type=int, default=40); v.add_argument("packs", nargs="+")

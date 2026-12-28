@@ -9,7 +9,7 @@ earlier pack is left out of a topic pack, so nothing is stored twice. Page text 
 """
 import sys
 sys.dont_write_bytecode = True
-import datetime, json, pathlib, re, time, urllib.parse, urllib.request
+import datetime, json, pathlib, re, urllib.parse, urllib.request
 
 UA = "volocal-knowledge/1.0 (https://github.com/threadedstack/volocal; pack builder)"
 API = "https://en.wikipedia.org/w/api.php"
@@ -75,7 +75,6 @@ def main(out):
             arts.append(key)
         packs.append({"id": pid, "title": title, "level": 3 if pid == "general" else 4, "articles": arts})
         print(f"{pid}: {len(arts)} articles (revision {rev})")
-        time.sleep(1)
     (out / "lists.json").write_text(json.dumps({"date": datetime.date.today().isoformat(), "pages": pages, "packs": packs}, indent=1))
 
 if __name__ == "__main__":
