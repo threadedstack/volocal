@@ -1,3 +1,4 @@
+import SQLite3
 import XCTest
 @testable import Volocal
 
@@ -139,5 +140,63 @@ final class KnowledgeSearchTests: XCTestCase {
         try await store.markRemoving(id: "science")
         let r = try await search(store).search("Which planet is called the Red Planet?")
         XCTAssertFalse(r.contains { $0.title == "Mars" })
+    }
+
+    // MARK: The fixture packs (real search-model vectors); the query's vector is a stored passage's own
+
+    /// A stand-in for the search model on the fixture packs: a query is given the stored vector of the passage that holds `needle`.
+    private struct PassageVectorEmbedder: QueryEmbedding {
+        let modelID = EmbedderModel.modelID
+        var vectors: [String: [Float]]
+        func embedQuery(_ text: String) async -> [Float]? { vectors[text] }
+        func wordPieces(_ words: [String]) async -> [Int]? { nil }
+    }
+
+    private func storedVector(pack: String, containing needle: String) throws -> [Float] {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: pack, withExtension: "vkp"), "\(pack).vkp is missing from the test bundle")
+        var db: OpaquePointer?
+        XCTAssertEqual(sqlite3_open_v2(url.path, &db, SQLITE_OPEN_READONLY, nil), SQLITE_OK)
+        defer { sqlite3_close(db) }
+        var s: OpaquePointer?
+        sqlite3_prepare_v2(db, "SELECT vector FROM passages WHERE text LIKE '%' || ? || '%' LIMIT 1", -1, &s, nil)
+        defer { sqlite3_finalize(s) }
+        sqlite3_bind_text(s, 1, needle, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
+        XCTAssertEqual(sqlite3_step(s), SQLITE_ROW, needle)
+        let n = Int(sqlite3_column_bytes(s, 0)) / 4
+        return Array(UnsafeBufferPointer(start: sqlite3_column_blob(s, 0).assumingMemoryBound(to: Float.self), count: n))
+    }
+
+    private func installFixture(_ name: String, into store: TimelineStore) async throws {
+        let src = try XCTUnwrap(Bundle(for: Self.self).url(forResource: name, withExtension: "vkp"))
+        let copy = helper.tempDir().appendingPathComponent("\(name).vkp")
+        try FileManager.default.copyItem(at: src, to: copy)
+        _ = try await store.installPack(file: copy)
+    }
+
+    func testFixturePacksTogetherGiveOneRankedListAndRemovingOneLeavesTheOther() async throws {
+        let store = try await helper.openKnowledge()
+        try await installFixture("knowledge-fixture", into: store)
+        try await installFixture("knowledge-fixture-b", into: store)
+        let tortoise = "How long do tortoises live?", eiffel = "How tall is the Eiffel Tower?"
+        let embedder = PassageVectorEmbedder(vectors: [
+            tortoise: try storedVector(pack: "knowledge-fixture", containing: "Tortoises have among the longest lifespans"),
+            eiffel: try storedVector(pack: "knowledge-fixture-b", containing: "The tower is 330 metres"),
+            "both": try storedVector(pack: "knowledge-fixture", containing: "Tortoises have among the longest lifespans"),
+        ])
+        let s = KnowledgeSearch(store: store, embedder: embedder, cut: 0.9)
+        let t = try await s.search(tortoise)
+        XCTAssertEqual(t.first?.title, "Tortoise")
+        XCTAssertTrue(t.first?.text.hasPrefix("Tortoises have among the longest lifespans") == true)
+        let e = try await s.search(eiffel)
+        XCTAssertEqual(e.first?.title, "Eiffel Tower")
+        XCTAssertTrue(e.first?.text.contains("330 metres") == true)
+        XCTAssertTrue(t.allSatisfy { $0.cosine >= 0.9 } && e.allSatisfy { $0.cosine >= 0.9 })
+        // The answer of a pack is never found through the other pack's articles: numbers of the second pack follow the first's.
+        XCTAssertGreaterThan(e.first?.passage ?? 0, 865)
+        try await store.removePack(id: "knowledge-fixture")
+        let again = try await s.search(eiffel)
+        XCTAssertEqual(again.first?.title, "Eiffel Tower")
+        let none = try await s.search(tortoise)
+        XCTAssertFalse(none.contains { $0.title == "Tortoise" })
     }
 }
