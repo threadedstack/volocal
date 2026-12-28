@@ -42,6 +42,11 @@ targets:
         buildPhase: resources
       - path: docs/ai/evidence/T03/calibration.json   # the committed recall calibration (context plan 4.10): the app reads its cut from here
         buildPhase: resources
+      - path: docs/ai/evidence/K01/calibration.json   # the committed web cut of knowledge_search (plan section 3), bundled under K01/ beside the recall file
+        buildPhase:
+          copyFiles:
+            destination: resources
+            subpath: K01
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.threadedstack.volocal
