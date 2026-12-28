@@ -1,4 +1,4 @@
-67785ab3a9ec92020e2b5f8b519b25684ca788e505f76d894fae97506faa2e50
+54e6a9cb8ffa3999590941f8c0522de823060bcfc424ae865b36eae3a0465d3d
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/LLM/SSEParser.swift :: <rest>
@@ -20,7 +20,7 @@ fe97bf1a236ef99b  Volocal/LLM/SSEParser.swift :: SSEParser.parse#0
 a7cd629bd4f1f3d0  Volocal/LLM/SSEParser.swift :: SSEParser[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

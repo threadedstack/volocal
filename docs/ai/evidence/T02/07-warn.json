@@ -1,24 +1,24 @@
 {
   "cmd" : "embed_model",
-  "endMs" : 719686938.74983299,
-  "id" : "c17984161639110",
-  "launch" : "20261227-165840-b1c5",
+  "endMs" : 737690477.29354095,
+  "id" : "c179843416624958",
+  "launch" : "20261227-215907-be2b",
   "ok" : true,
   "result" : {
     "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 8.52203369140625,
-      "loaded" : false,
-      "loadMs" : 31.499981880187988,
+      "lastEmbedMs" : 8.7950229644775391,
+      "loaded" : true,
+      "loadMs" : 40.651917457580566,
       "maxTokens" : 512,
-      "meanEmbedMs" : 21.314171796127567,
-      "residentMB" : 3.3999999999999999,
-      "texts" : 6042,
+      "meanEmbedMs" : 15.201593684629186,
+      "residentMB" : 31.100000000000001,
+      "texts" : 6041,
       "threads" : 2
     },
-    "footprintMB" : 1518.5,
+    "footprintMB" : 874.70000000000005,
     "idle" : {
       "blocker" : null,
       "break" : true,
@@ -27,7 +27,6 @@
       "jobs" : [
         "prewarm",
         "build-read",
-        "embedder-load",
         "notes",
         "topics",
         "embedding",
@@ -39,7 +38,6 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "embedder-load" : 1,
         "embedding" : 16,
         "prewarm" : 7
       },
@@ -58,22 +56,15 @@
     },
     "job" : {
       "cursor" : 6033,
-      "embedded" : 6023,
+      "embedded" : 6024,
       "embeddedEntries" : 0,
       "failed" : 0,
-      "stoppedMidText" : 7
+      "stoppedMidText" : 8
     },
     "model" : {
-      "downloadAttempts" : 1,
       "file" : "bge-small-en-v1.5-q8_0.gguf",
-      "fitsNow" : true,
-      "freedByMemoryWarning" : true,
-      "lastRelease" : "memory-warning",
-      "loaded" : false,
-      "measured" : true,
+      "loaded" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-      "reserveMB" : 3.3999999999999999,
-      "residentMB" : 3.3999999999999999,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -85,5 +76,5 @@
     },
     "vectors" : 56024
   },
-  "startMs" : 719686565.99662495
+  "startMs" : 737690059.58287501
 }

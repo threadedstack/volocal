@@ -1,4 +1,4 @@
-edc2d55421fa9752b3bf1315d83c1832a6b1de13741de4e0a80143e305760246
+a257ed77c9db90caf60386b8eaaa055830d0d2108242c9c1f16ff3f5f9d9ebfd
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -499,7 +499,7 @@ aba6796e44e37e26  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.onT
 cae4eda23e8f3c3a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.parkForBackground#0
 eeb5d6dca2ba7494  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.parkedForBackground#0
 226b836a50ab5f46  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.pendingReturnBytes#0
-a5364458142fc993  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
+c44bd249c5f708dd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
 1efcfbc4926ef916  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.persona#0
 2ae5cdb8c489c0dc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.plannedFootprintBytes#0
 b624cff2d76bf7ef  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixHints#0
@@ -816,7 +816,7 @@ fe6bc2385b5564a9  Volocal/Vision/VisionImage.swift :: VisionImage.load#0
 be1fbb498ea54e0f  Volocal/Vision/VisionImage.swift :: VisionImage[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

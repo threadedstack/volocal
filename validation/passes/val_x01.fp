@@ -1,4 +1,4 @@
-248b12517efb7f78c6e7a4d87e733bc35cc66c3c5967ab6206ddc6bc578b447a
+ae077be6be0d4c0bbb2d24b0bd9c31840f454c63bc5d9bbf3801732ebe6b209a
 v2
 6e6828d696424e58  Volocal/App/DrawerOverlay.swift :: <rest>
 85c5655c006b5776  Volocal/App/DrawerOverlay.swift :: DrawerOverlay.body#0
@@ -49,7 +49,7 @@ bea0bc9ffdb95e82  Volocal/App/NetworkGate.swift :: NetworkKind[hdr]#0
 39b29ec7c80edf7c  Volocal/App/NetworkGate.swift :: logger#0
 6e6828d696424e58  Volocal/App/VolocalApp.swift :: <rest>
 0a6fbc6a15cd260e  Volocal/App/VolocalApp.swift :: VolocalApp.appDelegate#0
-7a56a67b0179fd1c  Volocal/App/VolocalApp.swift :: VolocalApp.body#0
+4185c2e111fd58c4  Volocal/App/VolocalApp.swift :: VolocalApp.body#0
 895b4f707e42ba97  Volocal/App/VolocalApp.swift :: VolocalApp.bootStart#0
 a0d033b533e4fe6e  Volocal/App/VolocalApp.swift :: VolocalApp.debugScreen#0
 7b88d27d52858859  Volocal/App/VolocalApp.swift :: VolocalApp.init#0
@@ -255,12 +255,12 @@ a038c720f0348437  Volocal/Debug/OfflineGuard.swift :: OfflineGuard.swizzled#0
 ff6c607ab13caf46  Volocal/Debug/OfflineGuard.swift :: URLSessionConfiguration.vl_ephemeral#0
 3ddd9e1ad8e1cfeb  Volocal/Debug/OfflineGuard.swift :: URLSessionConfiguration[hdr]#0
 a1d511bff463a637  Volocal/Models/ModelRegistry.swift :: <rest>
-4d5d9fdf75903b49  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.detail#0
-ecca09c7fa8d156c  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.displayName#0
-9de4e0ad7b509ea6  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.icon#0
+55776a0ea512a579  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.detail#0
+9e1571ed784aaf47  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.displayName#0
+fb48c4721b47471b  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.icon#0
 f53728ec3a21f88e  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.id#0
-a465be4982fb0aa9  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.sizeDescription#0
-3ea11ed4107e7fa2  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType[hdr]#0
+73db09ebb39cf265  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.sizeDescription#0
+cb3526d49f554df8  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType[hdr]#0
 f532467842d9a079  Volocal/Models/ModelRegistry.swift :: ModelRegistry.compiledModelPresent#0
 613ff364e17b3af0  Volocal/Models/ModelRegistry.swift :: ModelRegistry.legacyTTSRepoDirectory#0
 76bedfbaf0a22d6b  Volocal/Models/ModelRegistry.swift :: ModelRegistry.llmFilename#0
@@ -301,11 +301,11 @@ ee09924e64ccb39c  Volocal/Models/OnboardingView.swift :: OnboardingView.body#0
 6a5b100aa31e5421  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.ModelState.progress#0
 f9c2f26bf979afc8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.ModelState[hdr]#0
 6001e737dcb658bb  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.allModelsReady#0
-c78bc930bbc63f21  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.checkExistingModels#0
-56003ee4249d1f1f  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.downloadAllModels#0
+3ced088e6e362b72  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.checkExistingModels#0
+aa9a7be7920e3f7d  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.downloadAllModels#0
 1010826d1b353e7b  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.downloadLLM#0
 0dabf1e270364028  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.downloadSTT#0
-b1e3b0167c7b7996  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.downloadSearchModel#0
+0d670a2cba82b9b1  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.downloadSearch#0
 8f947e48ce659de7  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.downloadTTS#0
 81b9e9ef3811b0d4  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.error#0
 0088add8fe7ec60e  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.gateDownloads#0
@@ -313,7 +313,7 @@ d4c485d5538b1f06  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManage
 10f88264f82887d8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.llmModelPath#0
 774cbd412b1af09d  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.missingNotice#0
 6ed6255e0b9efce8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.modelStates#0
-c571c52a4d0fd5c3  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.retryModel#0
+7559b2ee63e08829  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.retryModel#0
 6d0f66ac110ac1d5  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager[hdr]#0
 e4eaa09ef16eb559  Volocal/Models/UnifiedModelManager.swift :: logger#0
 fb1a1ed99b72e7c6  Volocal/STT/STTManager.swift :: <rest>

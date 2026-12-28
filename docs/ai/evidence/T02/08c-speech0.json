@@ -1,33 +1,32 @@
 {
   "cmd" : "idle_state",
-  "endMs" : 719748301.31550002,
-  "id" : "c179841622432021",
-  "launch" : "20261227-165840-b1c5",
+  "endMs" : 737761459.164083,
+  "id" : "c179843423733",
+  "launch" : "20261227-215907-be2b",
   "ok" : true,
   "result" : {
-    "backlog" : 18687,
+    "backlog" : 18510,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 15.380978584289551,
+      "lastEmbedMs" : 17.733931541442871,
       "loaded" : true,
-      "loadMs" : 46.159982681274414,
+      "loadMs" : 40.651917457580566,
       "maxTokens" : 512,
-      "meanEmbedMs" : 19.572989759134384,
-      "residentMB" : 2.3999999999999999,
-      "texts" : 7763,
+      "meanEmbedMs" : 15.066877474611358,
+      "residentMB" : 31.100000000000001,
+      "texts" : 7943,
       "threads" : 2
     },
-    "footprintMB" : 1675.9000000000001,
+    "footprintMB" : 941.5,
     "idle" : {
       "blocker" : null,
       "break" : true,
       "breakSamples" : 2,
-      "breakSeconds" : 96.483121500001289,
+      "breakSeconds" : 76.022596854134463,
       "jobs" : [
         "prewarm",
         "build-read",
-        "embedder-load",
         "notes",
         "topics",
         "embedding",
@@ -39,7 +38,6 @@
       "pending" : true,
       "running" : "embedding",
       "runs" : {
-        "embedder-load" : 3,
         "embedding" : 23,
         "prewarm" : 9
       },
@@ -73,23 +71,16 @@
       }
     },
     "job" : {
-      "cursor" : 57749,
-      "embedded" : 7738,
+      "cursor" : 57926,
+      "embedded" : 7916,
       "embeddedEntries" : 0,
       "failed" : 0,
-      "stoppedMidText" : 11
+      "stoppedMidText" : 14
     },
     "model" : {
-      "downloadAttempts" : 1,
       "file" : "bge-small-en-v1.5-q8_0.gguf",
-      "fitsNow" : true,
-      "freedByMemoryWarning" : false,
-      "lastRelease" : "chat-load",
       "loaded" : true,
-      "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-      "reserveMB" : 0,
-      "residentMB" : 2.3999999999999999,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -99,7 +90,7 @@
       "lowPower" : false,
       "system" : false
     },
-    "vectors" : 57741
+    "vectors" : 57918
   },
-  "startMs" : 719747823.45779097
+  "startMs" : 737760947.06525004
 }

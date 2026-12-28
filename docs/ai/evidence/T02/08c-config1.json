@@ -1,33 +1,32 @@
 {
   "cmd" : "idle_state",
-  "endMs" : 719741320.52383304,
-  "id" : "c179841621717289",
-  "launch" : "20261227-165840-b1c5",
+  "endMs" : 737749868.62804103,
+  "id" : "c179843422612771",
+  "launch" : "20261227-215907-be2b",
   "ok" : true,
   "result" : {
-    "backlog" : 19045,
-    "ceilingMB" : 4095.9000000000001,
+    "backlog" : 19082,
+    "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 12.546062469482422,
+      "lastEmbedMs" : 20.472049713134766,
       "loaded" : true,
-      "loadMs" : 46.159982681274414,
+      "loadMs" : 40.651917457580566,
       "maxTokens" : 512,
-      "meanEmbedMs" : 19.789218017051567,
-      "residentMB" : 2.3999999999999999,
-      "texts" : 7404,
+      "meanEmbedMs" : 14.938031353965384,
+      "residentMB" : 31.100000000000001,
+      "texts" : 7369,
       "threads" : 2
     },
-    "footprintMB" : 1713.8,
+    "footprintMB" : 940.79999999999995,
     "idle" : {
       "blocker" : null,
       "break" : true,
       "breakSamples" : 2,
-      "breakSeconds" : 96.483121500001289,
+      "breakSeconds" : 76.022596854134463,
       "jobs" : [
         "prewarm",
         "build-read",
-        "embedder-load",
         "notes",
         "topics",
         "embedding",
@@ -39,7 +38,6 @@
       "pending" : true,
       "running" : "embedding",
       "runs" : {
-        "embedder-load" : 3,
         "embedding" : 22,
         "prewarm" : 8
       },
@@ -69,23 +67,16 @@
       }
     },
     "job" : {
-      "cursor" : 57390,
-      "embedded" : 7379,
+      "cursor" : 57354,
+      "embedded" : 7344,
       "embeddedEntries" : 0,
       "failed" : 0,
-      "stoppedMidText" : 10
+      "stoppedMidText" : 11
     },
     "model" : {
-      "downloadAttempts" : 1,
       "file" : "bge-small-en-v1.5-q8_0.gguf",
-      "fitsNow" : true,
-      "freedByMemoryWarning" : false,
-      "lastRelease" : "chat-load",
       "loaded" : true,
-      "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-      "reserveMB" : 0,
-      "residentMB" : 2.3999999999999999,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -95,7 +86,7 @@
       "lowPower" : false,
       "system" : false
     },
-    "vectors" : 57382
+    "vectors" : 57346
   },
-  "startMs" : 719740784.45016599
+  "startMs" : 737749354.12808299
 }

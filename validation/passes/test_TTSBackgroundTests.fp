@@ -1,4 +1,4 @@
-d54652ddde8b77b53081a6b71f5e7803dd2cae1cc09311cc9cd817aefdb38448
+96158aadc1d8aefdf95b056085d163b67e4fdabe7d9aa5b43ca5aac2fd478db2
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 2d2c844936690688  Volocal/TTS/TTSManager.swift :: <rest>
@@ -44,7 +44,7 @@ e3787169d2e38a2f  Volocal/TTS/TTSManager.swift :: TTSManager[hdr]#0
 6e9c0381c77149c4  Volocal/TTS/TTSManager.swift :: logger#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

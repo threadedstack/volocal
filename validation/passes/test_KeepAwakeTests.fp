@@ -1,4 +1,4 @@
-fc4854619b442026f895ab41df147841fb01302808d625797b29a94043ba22f2
+b75da893c9179d2b5962dd6e6b1e47a3f3ac9976ee2c288c62015fca1f95dc03
 v2
 0a38dc65e85be386  Volocal/App/SceneTracker.swift :: <rest>
 725c2be504137068  Volocal/App/SceneTracker.swift :: SceneTracker.AwakeHolder[hdr]#0
@@ -23,7 +23,7 @@ bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: OfflineGuard.lock#0
 0bbe390f3491c132  VolocalTests/KeepAwakeTests.swift :: KeepAwakeTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

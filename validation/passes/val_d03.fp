@@ -1,4 +1,4 @@
-dd851dd19bf3cbacc012235d3724c3c048f8fc5635b7670df0d3ac945c58985e
+7fd1f779e26a29ced6506f344f02620698d60cb302c6068978a428c3c241f74e
 v2
 6e6828d696424e58  Volocal/App/VolocalApp.swift :: <rest>
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
@@ -314,7 +314,7 @@ c646e8310937cc7a  Volocal/Models/ModelFileStore.swift :: ModelFileStore[hdr]#0
 88fb5ead14e3dcdc  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.ModelState.isReady#0
 6a5b100aa31e5421  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.ModelState.progress#0
 f9c2f26bf979afc8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.ModelState[hdr]#0
-c78bc930bbc63f21  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.checkExistingModels#0
+3ced088e6e362b72  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.checkExistingModels#0
 81b9e9ef3811b0d4  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.error#0
 d4c485d5538b1f06  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.init#0
 10f88264f82887d8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.llmModelPath#0

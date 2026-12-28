@@ -1,24 +1,24 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 611176742.71124995,
-  "id" : "c179830399630753",
-  "launch" : "20261226-095251-ad13",
+  "endMs" : 739505931.52999997,
+  "id" : "c179843598222474",
+  "launch" : "20261227-223230-fa00",
   "ok" : true,
   "result" : {
     "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 17.375946044921875,
+      "lastEmbedMs" : 9.3469619750976562,
       "loaded" : true,
-      "loadMs" : 104.41207885742188,
+      "loadMs" : 81.465959548950195,
       "maxTokens" : 512,
-      "meanEmbedMs" : 17.375946044921875,
-      "residentMB" : 6.0999999999999996,
+      "meanEmbedMs" : 9.3469619750976562,
+      "residentMB" : 20.5,
       "texts" : 1,
       "threads" : 2
     },
-    "footprintMB" : 796,
+    "footprintMB" : 825.70000000000005,
     "idle" : {
       "blocker" : null,
       "break" : true,
@@ -32,19 +32,22 @@
         "embedding",
         "rollup"
       ],
-      "lastStop" : null,
+      "lastStop" : "reset",
       "maxConcurrent" : 1,
       "paused" : false,
       "pending" : true,
       "running" : null,
       "runs" : {
-        "topics" : 1
+        "rollup" : 3
       },
       "stops" : {
-
+        "configuration" : 1,
+        "reset" : 1
       },
       "stopStates" : {
-
+        "reset" : {
+          "job" : "rollup"
+        }
       }
     },
     "job" : {
@@ -55,16 +58,9 @@
       "stoppedMidText" : 0
     },
     "model" : {
-      "downloadAttempts" : 0,
       "file" : "bge-small-en-v1.5-q8_0.gguf",
-      "fitsNow" : true,
-      "freedByMemoryWarning" : false,
-      "lastRelease" : "",
       "loaded" : true,
-      "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-      "reserveMB" : 0,
-      "residentMB" : 6.0999999999999996,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -76,8 +72,8 @@
     },
     "seeded" : 0,
     "seededVectors" : 0,
-    "vectors" : 4,
-    "waitedMs" : 1.4540833653882146
+    "vectors" : 92,
+    "waitedMs" : 5.8893333189189434
   },
-  "startMs" : 611176738.68712497
+  "startMs" : 739505919.50170803
 }

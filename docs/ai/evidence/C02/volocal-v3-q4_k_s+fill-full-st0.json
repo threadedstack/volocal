@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_state",
-  "endMs" : 710620503.74458301,
-  "id" : "c17984070979499",
-  "launch" : "20261227-142637-260b",
+  "endMs" : 742627837.60087502,
+  "id" : "c179843910422184",
+  "launch" : "20261227-230509-8a76",
   "ok" : true,
   "result" : {
     "build" : {
@@ -11,20 +11,19 @@
       "readMs" : 0
     },
     "exchangesFinal" : true,
-    "footprintMB" : 1438.2,
+    "footprintMB" : 1444.4000000000001,
     "forced" : null,
-    "historyKept" : 167,
-    "historyMessages" : 168,
-    "historyStart" : 36,
+    "historyKept" : 169,
+    "historyMessages" : 170,
+    "historyStart" : 40,
     "idle" : {
       "blocker" : null,
       "break" : true,
       "breakSamples" : 2,
-      "breakSeconds" : 4.4383474582573399,
+      "breakSeconds" : 5.1464026250760071,
       "jobs" : [
         "prewarm",
         "build-read",
-        "embedder-load",
         "notes",
         "topics",
         "embedding",
@@ -36,30 +35,38 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "build-read" : 1,
-        "embedder-load" : 2,
-        "prewarm" : 4
+        "build-read" : 8,
+        "prewarm" : 11,
+        "rollup" : 19
       },
       "stops" : {
-        "configuration" : 1
+        "configuration" : 6,
+        "input" : 1,
+        "reset" : 8,
+        "speech" : 9
       },
       "stopStates" : {
-        "configuration" : {
-          "job" : "embedder-load"
+        "reset" : {
+          "job" : "rollup"
+        },
+        "speech" : {
+          "done" : 256,
+          "job" : "build-read",
+          "total" : 1787
         }
       }
     },
     "inPlaceRewrites" : 0,
     "jobs" : {
       "build-read" : {
-        "restarts" : 0,
+        "restarts" : 1,
         "swaps" : 1,
-        "tokensRead" : 12904
+        "tokensRead" : 14670
       },
       "notes" : {
         "accepted" : 0,
         "c" : {
-          "volocal-v3-Q4_K_S.gguf" : 84
+          "volocal-v3-Q4_K_S.gguf" : 105
         },
         "exits" : {
 
@@ -79,41 +86,41 @@
         }
       },
       "prewarm" : {
-        "doneKey" : 7663433919620851333,
-        "reads" : 2,
-        "tokensRead" : 64
+        "doneKey" : 8634557384737501536,
+        "reads" : 3,
+        "tokensRead" : 114
       }
     },
     "lanes" : {
       "build" : 0,
       "buildCells" : 0,
-      "checkpointBytes" : 207116044,
+      "checkpointBytes" : 204715984,
       "contextCells" : 36864,
-      "live" : 12904,
-      "liveCells" : 12904,
+      "live" : 12709,
+      "liveCells" : 12709,
       "sideSequence" : true,
       "trimsInPlace" : false
     },
     "lastBuild" : {
-      "buildTokens" : 13051,
-      "cellsRead" : 12904,
-      "footprintMB" : 1438,
+      "buildTokens" : 12872,
+      "cellsRead" : 12709,
+      "footprintMB" : 1449.3,
       "forced" : false,
-      "k" : 21,
-      "leaving" : 18,
-      "readMs" : 81233.71445699998
+      "k" : 20,
+      "leaving" : 20,
+      "readMs" : 77882.998209999976
     },
     "lastPrefix" : {
-      "maxChunkMs" : 876.75199999999995,
+      "maxChunkMs" : 1256.091917,
       "mode" : "checkpoint",
-      "ms" : 84655.514958999993,
-      "reused" : 705,
-      "total" : 16194
+      "ms" : 99406.030916999996,
+      "reused" : 715,
+      "total" : 16392
     },
     "lastSwap" : {
-      "entries" : 12904,
-      "ms" : 2.6582080000000001,
-      "positions" : 12904,
+      "entries" : 12709,
+      "ms" : 4.032292,
+      "positions" : 12709,
       "way" : 1
     },
     "mechanism" : 2,
@@ -122,18 +129,18 @@
     "model" : "volocal-v3-Q4_K_S.gguf",
     "nCtx" : 36864,
     "plan" : {
-      "build" : 13051,
+      "build" : 12872,
       "due" : false,
-      "k" : 23,
+      "k" : 20,
       "leaving" : 0,
       "path" : "sharedCells",
-      "threshold" : 21228.545454545456
+      "threshold" : 19977.23076923077
     },
-    "readCells" : 29141,
-    "readTokensPerSecond" : 173.03976987302426,
+    "readCells" : 29144,
+    "readTokensPerSecond" : 162.01475982688964,
     "stepInProgress" : false,
     "swaps" : 1,
     "swapWay" : 1
   },
-  "startMs" : 710620502.820333
+  "startMs" : 742627836.85899997
 }

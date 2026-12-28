@@ -1,8 +1,8 @@
 {
   "cmd" : "set_setting",
-  "endMs" : 704849517.85608304,
-  "id" : "c179840132620362",
-  "launch" : "20261227-125508-7f9a",
+  "endMs" : 727272838.56304097,
+  "id" : "c179842374920896",
+  "launch" : "20261227-190739-2c06",
   "ok" : true,
   "result" : {
     "activeModelID" : "volocal-v3-Q4_K_S.gguf",
@@ -24,7 +24,7 @@
     },
     "camera" : {
       "intervalMs" : 1000,
-      "mode" : "off",
+      "mode" : "onRequest",
       "position" : "front"
     },
     "catalogRefresh" : false,
@@ -64,7 +64,7 @@
       }
     },
     "debug" : {
-      "moodPrefill" : false,
+      "moodPrefill" : true,
       "sleepScale" : 1
     },
     "face" : {
@@ -114,6 +114,7 @@
     "loadingOverride" : null,
     "memory" : {
       "autoRecall" : true,
+      "longestWaitSeconds" : 60,
       "summariseEvery" : "2weeks"
     },
     "migratedFrom" : null,
@@ -133,5 +134,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 704849508.68829095
+  "startMs" : 727272831.462708
 }

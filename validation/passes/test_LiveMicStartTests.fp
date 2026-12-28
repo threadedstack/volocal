@@ -1,4 +1,4 @@
-ad072adb8048a89da91f54b826bdbaad97bb98ee41b39f9f66ee7c74c9192db0
+806828feac5acfdd7ad8779c13f3449d117a7182b11aa2dbce42f599b48f93c7
 v2
 94bccfe5f9e717b8  Volocal/Audio/SharedAudioEngine.swift :: <rest>
 0764b7948cdf7a89  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.Guarded.accumulator#0
@@ -171,7 +171,7 @@ e517c78406eab3ef  VolocalTests/LiveMicStartTests.swift :: LiveMicStartTests.test
 1966aa928b723eea  VolocalTests/LiveMicStartTests.swift :: LiveMicStartTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

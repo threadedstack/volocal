@@ -1,24 +1,24 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 719692484.413625,
-  "id" : "c17984161692518",
-  "launch" : "20261227-165840-b1c5",
+  "endMs" : 737700654.63049996,
+  "id" : "c179843417731494",
+  "launch" : "20261227-215907-be2b",
   "ok" : true,
   "result" : {
     "backlog" : 400,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 8.8579654693603516,
+      "lastEmbedMs" : 8.5560083389282227,
       "loaded" : true,
-      "loadMs" : 43.069958686828613,
+      "loadMs" : 40.651917457580566,
       "maxTokens" : 512,
-      "meanEmbedMs" : 21.314764874885604,
-      "residentMB" : 0.20000000000000001,
-      "texts" : 6044,
+      "meanEmbedMs" : 15.205790998523545,
+      "residentMB" : 31.100000000000001,
+      "texts" : 6045,
       "threads" : 2
     },
-    "footprintMB" : 1530.2,
+    "footprintMB" : 884.79999999999995,
     "idle" : {
       "blocker" : null,
       "break" : true,
@@ -27,7 +27,6 @@
       "jobs" : [
         "prewarm",
         "build-read",
-        "embedder-load",
         "notes",
         "topics",
         "embedding",
@@ -39,7 +38,6 @@
       "pending" : true,
       "running" : null,
       "runs" : {
-        "embedder-load" : 2,
         "embedding" : 16,
         "prewarm" : 7
       },
@@ -58,22 +56,15 @@
     },
     "job" : {
       "cursor" : 6033,
-      "embedded" : 6023,
+      "embedded" : 6024,
       "embeddedEntries" : 0,
       "failed" : 0,
-      "stoppedMidText" : 7
+      "stoppedMidText" : 8
     },
     "model" : {
-      "downloadAttempts" : 1,
       "file" : "bge-small-en-v1.5-q8_0.gguf",
-      "fitsNow" : true,
-      "freedByMemoryWarning" : false,
-      "lastRelease" : "memory-warning",
       "loaded" : true,
-      "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-      "reserveMB" : 0,
-      "residentMB" : 0.20000000000000001,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -88,5 +79,5 @@
     "vectors" : 56024,
     "waitedMs" : 0
   },
-  "startMs" : 719692259.68766606
+  "startMs" : 737700424.58508301
 }

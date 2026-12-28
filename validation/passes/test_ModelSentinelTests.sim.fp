@@ -1,4 +1,4 @@
-c43a563898f779542e8ee0328303404f9598ecf133fea621f8057d9b551756ce
+13382cc188b84608b5736456a4a6561e59a2093ffd5bda7e86a0415d6bb7ac72
 v2
 cf9e5b5c17a72cad  Volocal/Debug/GGUFFixtures.swift :: <rest>
 0e444fe7433ecd34  Volocal/Debug/GGUFFixtures.swift :: GGUFBuilder.Tensor.dims#0
@@ -643,7 +643,7 @@ aba6796e44e37e26  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.onT
 cae4eda23e8f3c3a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.parkForBackground#0
 eeb5d6dca2ba7494  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.parkedForBackground#0
 226b836a50ab5f46  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.pendingReturnBytes#0
-a5364458142fc993  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
+c44bd249c5f708dd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
 1efcfbc4926ef916  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.persona#0
 2ae5cdb8c489c0dc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.plannedFootprintBytes#0
 0a28dba5886c21b1  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixTurns#0
@@ -788,10 +788,10 @@ dd79f539f3e7a8a1  Volocal/LLM/ThinkFilter.swift :: ThinkFilter.promptEndsInsideT
 af93d97005d0b80a  Volocal/LLM/ThinkFilter.swift :: ThinkFilter.tags#0
 b7c1d161a776af3e  Volocal/LLM/ThinkFilter.swift :: ThinkFilter[hdr]#0
 a1d511bff463a637  Volocal/Models/ModelRegistry.swift :: <rest>
-4d5d9fdf75903b49  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.detail#0
-ecca09c7fa8d156c  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.displayName#0
+55776a0ea512a579  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.detail#0
+9e1571ed784aaf47  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.displayName#0
 f53728ec3a21f88e  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.id#0
-3ea11ed4107e7fa2  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType[hdr]#0
+cb3526d49f554df8  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType[hdr]#0
 76bedfbaf0a22d6b  Volocal/Models/ModelRegistry.swift :: ModelRegistry.llmFilename#0
 97411cec92747421  Volocal/Models/ModelRegistry.swift :: ModelRegistry.llmModelPath#0
 bc808dcde388ce66  Volocal/Models/ModelRegistry.swift :: ModelRegistry.modelsDirectory#0
@@ -882,7 +882,7 @@ e0f2e141731e1fbc  VolocalTests/GGUFMetadataTests.swift :: ModelSentinelTests[hdr
 8c087da2a2db4897  VolocalTests/GGUFMetadataTests.swift :: tempFile#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

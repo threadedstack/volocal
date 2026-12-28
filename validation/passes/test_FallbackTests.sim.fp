@@ -1,4 +1,4 @@
-9e3c8ffe5bfc937543e90ab9f4a4f148436bd277499eb41a4fc27843bac56f67
+5a87086f96d1ec9e33da8d12ee049ecf7993bae458c0a281ec10d4bf2e5bfeab
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -609,7 +609,7 @@ aba6796e44e37e26  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.onT
 cae4eda23e8f3c3a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.parkForBackground#0
 eeb5d6dca2ba7494  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.parkedForBackground#0
 226b836a50ab5f46  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.pendingReturnBytes#0
-a5364458142fc993  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
+c44bd249c5f708dd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
 1efcfbc4926ef916  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.persona#0
 2ae5cdb8c489c0dc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.plannedFootprintBytes#0
 3b3f1ae7e5ae502a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.preDecode#0
@@ -1249,7 +1249,7 @@ f9c5ac14137271d4  VolocalTests/FallbackTests.swift :: FallbackTests.text#0
 65a357d7bf08bddd  VolocalTests/FallbackTests.swift :: FallbackTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

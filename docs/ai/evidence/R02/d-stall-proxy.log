@@ -1,8 +1,12 @@
-[chaos +8ms] listening on 100.119.72.125:8094 -> http://100.119.72.125:8080 faults={'stall_after_chars': 110}
-[chaos +4434ms] GET /props bytes=0
-[chaos +4673ms] POST /v1/chat/completions bytes=6423
-[chaos +5109ms] fault stall at event boundary chars=113 events=30 (holding socket open)
-[chaos +7288ms] client closed during stall
-[chaos +14215ms] POST /v1/chat/completions bytes=1507
-[chaos +14594ms] fault stall at event boundary chars=112 events=26 (holding socket open)
-[chaos +17330ms] client closed during stall
+[chaos +6ms] listening on 100.119.72.125:8095 -> http://100.119.72.125:8080 faults={'stall_after_chars': 110}
+[chaos +4283ms] POST /v1/chat/completions bytes=1412
+[chaos +4619ms] stream complete bytes=4668
+[chaos +4657ms] POST /v1/chat/completions bytes=1492
+[chaos +4830ms] stream complete bytes=3451
+[chaos +5921ms] GET /props bytes=0
+[chaos +5993ms] POST /v1/chat/completions bytes=2762
+[chaos +6953ms] stream complete bytes=6329
+[chaos +10587ms] POST /v1/chat/completions bytes=1415
+[chaos +11025ms] stream complete bytes=6345
+[chaos +11251ms] POST /v1/chat/completions bytes=1520
+[chaos +11489ms] stream complete bytes=4178

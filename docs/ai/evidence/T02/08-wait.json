@@ -1,24 +1,24 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 719708991.30579102,
-  "id" : "c17984161806173",
-  "launch" : "20261227-165840-b1c5",
+  "endMs" : 737717170.61283302,
+  "id" : "c179843418915199",
+  "launch" : "20261227-215907-be2b",
   "ok" : true,
   "result" : {
     "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 13.484001159667969,
+      "lastEmbedMs" : 14.780044555664062,
       "loaded" : true,
-      "loadMs" : 43.069958686828613,
+      "loadMs" : 40.651917457580566,
       "maxTokens" : 512,
-      "meanEmbedMs" : 20.678507388608853,
-      "residentMB" : 0.20000000000000001,
-      "texts" : 6447,
+      "meanEmbedMs" : 14.981628351708499,
+      "residentMB" : 31.100000000000001,
+      "texts" : 6448,
       "threads" : 2
     },
-    "footprintMB" : 1517.5999999999999,
+    "footprintMB" : 870.60000000000002,
     "idle" : {
       "blocker" : null,
       "break" : true,
@@ -27,7 +27,6 @@
       "jobs" : [
         "prewarm",
         "build-read",
-        "embedder-load",
         "notes",
         "topics",
         "embedding",
@@ -39,7 +38,6 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "embedder-load" : 2,
         "embedding" : 18,
         "prewarm" : 7
       },
@@ -62,22 +60,15 @@
     },
     "job" : {
       "cursor" : 56433,
-      "embedded" : 6423,
+      "embedded" : 6424,
       "embeddedEntries" : 0,
       "failed" : 0,
-      "stoppedMidText" : 8
+      "stoppedMidText" : 9
     },
     "model" : {
-      "downloadAttempts" : 1,
       "file" : "bge-small-en-v1.5-q8_0.gguf",
-      "fitsNow" : true,
-      "freedByMemoryWarning" : false,
-      "lastRelease" : "memory-warning",
       "loaded" : true,
-      "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-      "reserveMB" : 0,
-      "residentMB" : 0.20000000000000001,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -90,7 +81,7 @@
     "seeded" : 0,
     "seededVectors" : 0,
     "vectors" : 56425,
-    "waitedMs" : 5010.6991248903796
+    "waitedMs" : 3957.65395835042
   },
-  "startMs" : 719703813.27829099
+  "startMs" : 737713046.04758298
 }

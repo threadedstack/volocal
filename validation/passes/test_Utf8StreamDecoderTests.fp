@@ -1,4 +1,4 @@
-c3390f027a79f656643141dc0430af15c6d7ff8c71bf022f05662bc8e5e9e2b5
+de1d81d5944deb067e91c1a753654eef8b90225852a108f64d4b1fa71ecccb64
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/LLM/Utf8StreamDecoder.swift :: <rest>
@@ -33,7 +33,7 @@ dccb093833f827e7  Volocal/Pipeline/SentenceBuffer.swift :: SentenceBuffer.splitF
 63365795b7bd1bd1  Volocal/Pipeline/SentenceBuffer.swift :: SentenceBuffer[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

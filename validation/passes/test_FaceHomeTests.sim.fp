@@ -1,4 +1,4 @@
-c888c5e41d7e4a88f02995fc15678037812a3435ea1d742086b3a03f7c997a96
+fbabef55590e4186e4a48f688540725dd3049852bfed3eb4582e3eb78ddd06db
 v2
 6e6828d696424e58  Volocal/App/FaceHomeView.swift :: <rest>
 0975495fb1e5357f  Volocal/App/FaceHomeView.swift :: FaceHomeState.drawerVisible#0
@@ -271,7 +271,7 @@ c047f807fa76bb02  VolocalTests/FaceHomeTests.swift :: FaceHomeTests.testStreamed
 fa58931bbed9abba  VolocalTests/FaceHomeTests.swift :: FaceHomeTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

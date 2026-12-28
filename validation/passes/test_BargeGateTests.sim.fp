@@ -1,4 +1,4 @@
-42daecb4276635c1c48c844a869e3c2f6da1031da57ce0e2f24202b994b81bb4
+427835dfc737ba1d3f90db1707b20d4978d54ac825d162a4806f928d4c1692a0
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -440,7 +440,7 @@ a3471817a8fcce64  VolocalTests/BargeGateTests.swift :: BargeGateTests.testVoiceO
 3d94d6fbb396cdaf  VolocalTests/BargeGateTests.swift :: BargeGateTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

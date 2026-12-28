@@ -1,4 +1,4 @@
-08976b35b60e0afcf0b0e34b6e114d8e9f34bc28060aa25a5e7ca5656ae72bc6
+bd5122986a73fb007d254b65753d3ef90227f9471f44a2be475fd6ebb00a20a8
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -175,6 +175,7 @@ f5837c2c880afff7  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.Too
 78c1f06a9473979a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.ToolPassReport.pOpener#0
 cc9be69a0568d005  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.ToolPassReport[hdr]#0
 c0cc44721640c822  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.activeSeq#0
+6a0d4516f0ee6c1d  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.adoptFittedWindow#0
 f8331404a0915b90  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.alwaysRuleTexts#0
 e18b91949b518886  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.applyPendingVisionDrop#0
 f05d5f1c2597b068  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.applySettledReading#0
@@ -273,7 +274,7 @@ aba6796e44e37e26  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.onT
 cae4eda23e8f3c3a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.parkForBackground#0
 eeb5d6dca2ba7494  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.parkedForBackground#0
 226b836a50ab5f46  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.pendingReturnBytes#0
-a5364458142fc993  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
+c44bd249c5f708dd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
 1efcfbc4926ef916  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.persona#0
 2ae5cdb8c489c0dc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.plannedFootprintBytes#0
 b624cff2d76bf7ef  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixHints#0
@@ -297,7 +298,7 @@ de8bc9b5d2e86ce4  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.ren
 bbd1e10fd650f652  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.response#0
 5f4ede713fdeff9a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.retainedID#0
 40f946142dd178ab  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.ruleSelection#0
-54682a84bf5c215c  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.run#0
+d35754a0c2a6db47  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.run#0
 a0633984101d4090  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.sampling#0
 496518316ceb89c7  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.samplingIsUserSet#0
 cd3ae691fdbde9f9  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.selectGGUFTemplate#0
@@ -400,10 +401,10 @@ d41dccf96784e071  Volocal/LLM/SamplingParams.swift :: SamplingParams.tau#0
 efa07b24882c2048  Volocal/LLM/SamplingParams.swift :: SamplingParams.voiceDefault#0
 1a0c7dc91066a92b  Volocal/LLM/SamplingParams.swift :: SamplingParams[hdr]#0
 a1d511bff463a637  Volocal/Models/ModelRegistry.swift :: <rest>
-4d5d9fdf75903b49  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.detail#0
-ecca09c7fa8d156c  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.displayName#0
+55776a0ea512a579  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.detail#0
+9e1571ed784aaf47  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.displayName#0
 f53728ec3a21f88e  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.id#0
-3ea11ed4107e7fa2  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType[hdr]#0
+cb3526d49f554df8  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType[hdr]#0
 76bedfbaf0a22d6b  Volocal/Models/ModelRegistry.swift :: ModelRegistry.llmFilename#0
 97411cec92747421  Volocal/Models/ModelRegistry.swift :: ModelRegistry.llmModelPath#0
 094565b5e6538420  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#0
@@ -474,7 +475,7 @@ c550d1cbb9a3c370  VolocalTests/ContextBudgetModelTests.swift :: ContextBudgetMod
 74f7e21704084719  VolocalTests/ContextBudgetModelTests.swift :: ContextBudgetModelTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

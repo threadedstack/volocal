@@ -1,4 +1,4 @@
-1f3948d9006f3a8abcf24e398e7a0acc5b80f457d77b0129ccd9de2ac90d646e
+d93480c52e7acf04b6e2c9dc074fba3b505f948f0f1292a41c50378b2b119113
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -540,8 +540,8 @@ aa4de3096335e667  Volocal/Models/ModelRecord.swift :: ModelRecord.templateVerdic
 1d9625e0c35b26b5  Volocal/Models/ModelRecord.swift :: ModelRecord.visionCapable#0
 48026f2430e614e9  Volocal/Models/ModelRecord.swift :: ModelRecord[hdr]#0
 55aac2c2aa641984  Volocal/Models/ModelResolver.swift :: <rest>
-4260c7f4858a350e  Volocal/Models/ModelResolver.swift :: ModelFit.classify#0
-cb43b2f909ed3194  Volocal/Models/ModelResolver.swift :: ModelFit.contextPlan#0
+c0863cc3c04d2e01  Volocal/Models/ModelResolver.swift :: ModelFit.classify#0
+23ff16cadb9d7188  Volocal/Models/ModelResolver.swift :: ModelFit.contextPlan#0
 4b6801042b120553  Volocal/Models/ModelResolver.swift :: ModelFit.othersBytes#0
 c4b634ed9fbb677f  Volocal/Models/ModelResolver.swift :: ModelFit[hdr]#0
 e391d8a90304909f  Volocal/Models/ModelResolver.swift :: ModelLoadState.label#0
@@ -660,7 +660,7 @@ bca157fb05c8ab05  VolocalTests/ModelSwapTests.swift :: SwapHost.untrustedLoads#0
 576a2ccb98e20205  VolocalTests/ModelSwapTests.swift :: SwapHost[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

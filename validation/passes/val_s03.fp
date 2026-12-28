@@ -1,4 +1,4 @@
-7609e22e29efad5c8f9d812fb934da78d4fc329c6522fe3e0605297a7b4922fc
+7c9c5a3203ad6711ceb9a0fdcd5fff170043a2ddc030d0c1b987800c71f2b792
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -542,20 +542,17 @@ a342ce2ea8924ead  Volocal/Settings/HFSearchView.swift :: HFSearchView.downloader
 f4920217811c3f61  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.about#0
 51992e05fbc6d2ff  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.eraseDetail#0
 31740083def5ae70  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.recallDetail#0
-1fe22b5b4c9c1c12  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.searchDetail#0
-0608c52f2dee4b01  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.searchState#0
 84cf18f7fd0ee385  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.statsLine#0
 3950996d9f7e0539  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.summariseDetail#0
 eb03738e5b48ec79  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.waitDetail#0
 aaf3aeaab0075cfc  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy[hdr]#0
-8538882b3f9314c0  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.body#0
+9c53bd01d0ed1e40  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.body#0
 b0ea25db9c00107a  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.confirming#0
 a6ad8356b65c2b4f  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.cycleSummariseEvery#0
 1c6eaa3b10769a15  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.erase#0
 ed247d37f0f6689c  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.erasing#0
-27879265ebe68d85  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.init#0
+7e5e7a73f9865af8  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.init#0
 fa1fd0fc6b5eae99  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.manualWait#0
-57388a2ff8a30d72  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.search#0
 b195034d9fca3c07  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.setAutomaticWait#0
 c973a611b0bb588a  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.status#0
 d3a17c0d0f2543c7  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.store#0

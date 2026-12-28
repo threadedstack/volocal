@@ -1,4 +1,4 @@
-f22243408b564b807058b29587baaf22f79ef5bbef3b0c342e14a24b87cc99d4
+cb43ca34ac3bf78788007b615bbe5a488909dffa1dcae2fcbe5b61c7c56bfe27
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -335,7 +335,7 @@ efa07b24882c2048  Volocal/LLM/SamplingParams.swift :: SamplingParams.voiceDefaul
 1a0c7dc91066a92b  Volocal/LLM/SamplingParams.swift :: SamplingParams[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

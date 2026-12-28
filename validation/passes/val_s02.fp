@@ -1,4 +1,4 @@
-ebfdcc6a12322b5b413b51cd6cdae84b38ae2a35e8e7245c3da75ea34541d4f7
+06381f30a1553d025610584e4d669cc10ea97ea7d7ec5d677b07f98749d52a78
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -515,7 +515,7 @@ aba6796e44e37e26  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.onT
 cae4eda23e8f3c3a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.parkForBackground#0
 eeb5d6dca2ba7494  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.parkedForBackground#0
 226b836a50ab5f46  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.pendingReturnBytes#0
-a5364458142fc993  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
+c44bd249c5f708dd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
 1efcfbc4926ef916  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.persona#0
 2ae5cdb8c489c0dc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.plannedFootprintBytes#0
 b624cff2d76bf7ef  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixHints#0
@@ -1160,12 +1160,12 @@ aa4de3096335e667  Volocal/Models/ModelRecord.swift :: ModelRecord.templateVerdic
 1d9625e0c35b26b5  Volocal/Models/ModelRecord.swift :: ModelRecord.visionCapable#0
 48026f2430e614e9  Volocal/Models/ModelRecord.swift :: ModelRecord[hdr]#0
 a1d511bff463a637  Volocal/Models/ModelRegistry.swift :: <rest>
-4d5d9fdf75903b49  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.detail#0
-ecca09c7fa8d156c  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.displayName#0
-9de4e0ad7b509ea6  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.icon#0
+55776a0ea512a579  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.detail#0
+9e1571ed784aaf47  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.displayName#0
+fb48c4721b47471b  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.icon#0
 f53728ec3a21f88e  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.id#0
-a465be4982fb0aa9  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.sizeDescription#0
-3ea11ed4107e7fa2  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType[hdr]#0
+73db09ebb39cf265  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.sizeDescription#0
+cb3526d49f554df8  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType[hdr]#0
 f532467842d9a079  Volocal/Models/ModelRegistry.swift :: ModelRegistry.compiledModelPresent#0
 613ff364e17b3af0  Volocal/Models/ModelRegistry.swift :: ModelRegistry.legacyTTSRepoDirectory#0
 76bedfbaf0a22d6b  Volocal/Models/ModelRegistry.swift :: ModelRegistry.llmFilename#0
@@ -1186,8 +1186,8 @@ cfaf92fb61d36a85  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ttsComplet
 094565b5e6538420  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#0
 a916254124264b5d  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#1
 55aac2c2aa641984  Volocal/Models/ModelResolver.swift :: <rest>
-4260c7f4858a350e  Volocal/Models/ModelResolver.swift :: ModelFit.classify#0
-cb43b2f909ed3194  Volocal/Models/ModelResolver.swift :: ModelFit.contextPlan#0
+c0863cc3c04d2e01  Volocal/Models/ModelResolver.swift :: ModelFit.classify#0
+23ff16cadb9d7188  Volocal/Models/ModelResolver.swift :: ModelFit.contextPlan#0
 4b6801042b120553  Volocal/Models/ModelResolver.swift :: ModelFit.othersBytes#0
 7bc7c9dde6988721  Volocal/Models/ModelResolver.swift :: ModelFit.plannedContext#0
 c4b634ed9fbb677f  Volocal/Models/ModelResolver.swift :: ModelFit[hdr]#0
@@ -1277,10 +1277,11 @@ ee09924e64ccb39c  Volocal/Models/OnboardingView.swift :: OnboardingView.body#0
 6a5b100aa31e5421  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.ModelState.progress#0
 f9c2f26bf979afc8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.ModelState[hdr]#0
 6001e737dcb658bb  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.allModelsReady#0
-c78bc930bbc63f21  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.checkExistingModels#0
-56003ee4249d1f1f  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.downloadAllModels#0
+3ced088e6e362b72  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.checkExistingModels#0
+aa9a7be7920e3f7d  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.downloadAllModels#0
 1010826d1b353e7b  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.downloadLLM#0
 0dabf1e270364028  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.downloadSTT#0
+0d670a2cba82b9b1  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.downloadSearch#0
 8f947e48ce659de7  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.downloadTTS#0
 81b9e9ef3811b0d4  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.error#0
 0088add8fe7ec60e  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.gateDownloads#0
@@ -1288,7 +1289,7 @@ d4c485d5538b1f06  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManage
 10f88264f82887d8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.llmModelPath#0
 774cbd412b1af09d  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.missingNotice#0
 6ed6255e0b9efce8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.modelStates#0
-c571c52a4d0fd5c3  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.retryModel#0
+7559b2ee63e08829  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.retryModel#0
 6d0f66ac110ac1d5  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager[hdr]#0
 e4eaa09ef16eb559  Volocal/Models/UnifiedModelManager.swift :: logger#0
 bc46dd04d40b8eda  Volocal/Settings/BrainSettingsModel.swift :: <rest>
@@ -1490,20 +1491,17 @@ a342ce2ea8924ead  Volocal/Settings/HFSearchView.swift :: HFSearchView.downloader
 f4920217811c3f61  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.about#0
 51992e05fbc6d2ff  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.eraseDetail#0
 31740083def5ae70  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.recallDetail#0
-1fe22b5b4c9c1c12  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.searchDetail#0
-0608c52f2dee4b01  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.searchState#0
 84cf18f7fd0ee385  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.statsLine#0
 3950996d9f7e0539  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.summariseDetail#0
 eb03738e5b48ec79  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.waitDetail#0
 aaf3aeaab0075cfc  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy[hdr]#0
-8538882b3f9314c0  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.body#0
+9c53bd01d0ed1e40  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.body#0
 b0ea25db9c00107a  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.confirming#0
 a6ad8356b65c2b4f  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.cycleSummariseEvery#0
 1c6eaa3b10769a15  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.erase#0
 ed247d37f0f6689c  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.erasing#0
-27879265ebe68d85  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.init#0
+7e5e7a73f9865af8  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.init#0
 fa1fd0fc6b5eae99  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.manualWait#0
-57388a2ff8a30d72  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.search#0
 b195034d9fca3c07  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.setAutomaticWait#0
 c973a611b0bb588a  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.status#0
 d3a17c0d0f2543c7  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.store#0

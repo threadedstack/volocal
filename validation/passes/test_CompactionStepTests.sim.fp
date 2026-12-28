@@ -1,4 +1,4 @@
-74cbaa53c56313013e50d27bb2be9319fb19a07545bd76b33cfc444ecd682b00
+ac85cf33c431ca11fa4c00299d03e5fe96a32c659a89aea9a96b06de6bb6dd15
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/LLM/ContextBudget.swift :: <rest>
@@ -152,7 +152,7 @@ b93a4a3fb5899626  VolocalTests/CompactionStepTests.swift :: CompactionStepTests.
 f8ff1945d3b0b716  VolocalTests/CompactionStepTests.swift :: CompactionStepTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

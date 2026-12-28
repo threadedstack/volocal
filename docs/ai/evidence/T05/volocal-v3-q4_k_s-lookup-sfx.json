@@ -1,0 +1,65 @@
+{
+  "cmd" : "timeline_turn",
+  "endMs" : 754660683.26245797,
+  "id" : "c17984511165908",
+  "launch" : "20261228-022615-5d6d",
+  "ok" : true,
+  "result" : {
+    "backend" : "local",
+    "firstTokenMs" : 15337.095500086434,
+    "history" : 4,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 1731,
+      "total" : 1895
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 3.1549872653504707,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gap" : 0.95942080489642534,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "Look it up in your memory.",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 101,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 36.260375054553151,
+      "seq" : 530,
+      "spread" : 0.089257666335578578,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 36.262375069782138,
+      "used" : 0
+    },
+    "reply" : "Found it, I live in Lisbon and you're my name. Nice to meet you there too.",
+    "toolCalls" : [
+      "search_memory"
+    ],
+    "toolResults" : [
+      {
+        "name" : "search_memory",
+        "text" : "[2026-11-23, user] My name is Dana and I live in Lisbon.\n[2026-11-23, assistant] Nice to meet you Dana, Lisbon is lovely.\n[2026-12-28, user] Say hello in one short sentence.\n[2026-12-28, assistant] Hello, I'm Dana, and I'm glad to be here with you."
+      }
+    ],
+    "totalMs" : 20902.794375084341
+  },
+  "startMs" : 754639779.892416
+}

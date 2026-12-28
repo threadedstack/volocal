@@ -1,4 +1,4 @@
-62851a6f1dadcaba3aa3e0dd5d2064ef724ea0cf5aa28035b6c59ec28713531b
+1d7e443e26254ecf0ef4ec516d4ea7c3080add7d02e23b7cab4cbe29990b5e4c
 v2
 3af21863cee00159  Volocal/Debug/HarnessCommandsMemory.swift :: <rest>
 50cac79bd936e7a1  Volocal/Debug/HarnessCommandsMemory.swift :: HarnessCommandsMemory.local:h#0
@@ -183,8 +183,8 @@ cd6cd50401b80dc3  Volocal/Models/ModelGeometry.swift :: ModelGeometry.recurrentB
 fa8064f22b29fa2c  Volocal/Models/ModelGeometry.swift :: ModelGeometry.valueLength#0
 45d0d1eb045049fc  Volocal/Models/ModelGeometry.swift :: ModelGeometry[hdr]#0
 55aac2c2aa641984  Volocal/Models/ModelResolver.swift :: <rest>
-4260c7f4858a350e  Volocal/Models/ModelResolver.swift :: ModelFit.classify#0
-cb43b2f909ed3194  Volocal/Models/ModelResolver.swift :: ModelFit.contextPlan#0
+c0863cc3c04d2e01  Volocal/Models/ModelResolver.swift :: ModelFit.classify#0
+23ff16cadb9d7188  Volocal/Models/ModelResolver.swift :: ModelFit.contextPlan#0
 4b6801042b120553  Volocal/Models/ModelResolver.swift :: ModelFit.othersBytes#0
 c4b634ed9fbb677f  Volocal/Models/ModelResolver.swift :: ModelFit[hdr]#0
 0051c4a5c9673c4f  Volocal/Models/ModelResolver.swift :: ModelResolution.entry#0
@@ -214,7 +214,7 @@ e3106bedb673ef98  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTest
 f87cf6b26251a746  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

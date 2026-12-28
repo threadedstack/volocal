@@ -1,24 +1,24 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 719503934.66799998,
-  "id" : "c179841598018385",
-  "launch" : "20261227-165840-b1c5",
+  "endMs" : 737549516.07633305,
+  "id" : "c179843402623062",
+  "launch" : "20261227-215907-be2b",
   "ok" : true,
   "result" : {
     "backlog" : 6000,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 4.8519372940063477,
+      "lastEmbedMs" : 5.3200721740722656,
       "loaded" : true,
-      "loadMs" : 31.499981880187988,
+      "loadMs" : 40.651917457580566,
       "maxTokens" : 512,
-      "meanEmbedMs" : 9.8244470098744276,
-      "residentMB" : 3.3999999999999999,
-      "texts" : 23,
+      "meanEmbedMs" : 8.465550162575461,
+      "residentMB" : 31.100000000000001,
+      "texts" : 22,
       "threads" : 2
     },
-    "footprintMB" : 1529.2,
+    "footprintMB" : 874.79999999999995,
     "idle" : {
       "blocker" : null,
       "break" : true,
@@ -27,7 +27,6 @@
       "jobs" : [
         "prewarm",
         "build-read",
-        "embedder-load",
         "notes",
         "topics",
         "embedding",
@@ -39,7 +38,6 @@
       "pending" : true,
       "running" : null,
       "runs" : {
-        "embedder-load" : 1,
         "embedding" : 7,
         "prewarm" : 6
       },
@@ -52,22 +50,15 @@
     },
     "job" : {
       "cursor" : 21,
-      "embedded" : 15,
+      "embedded" : 16,
       "embeddedEntries" : 0,
       "failed" : 0,
       "stoppedMidText" : 0
     },
     "model" : {
-      "downloadAttempts" : 1,
       "file" : "bge-small-en-v1.5-q8_0.gguf",
-      "fitsNow" : true,
-      "freedByMemoryWarning" : false,
-      "lastRelease" : "",
       "loaded" : true,
-      "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-      "reserveMB" : 0,
-      "residentMB" : 3.3999999999999999,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -82,5 +73,5 @@
     "vectors" : 16,
     "waitedMs" : 0
   },
-  "startMs" : 719503746.02420795
+  "startMs" : 737549322.25083303
 }

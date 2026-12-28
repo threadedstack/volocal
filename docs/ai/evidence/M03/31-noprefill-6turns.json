@@ -1,34 +1,35 @@
 {
   "cmd" : "mood_compliance",
-  "endMs" : 610267271.41508305,
-  "id" : "c179830306715097",
-  "launch" : "20261226-093259-b11e",
+  "endMs" : 745573882.68637502,
+  "id" : "c179844202613985",
+  "launch" : "20261228-000938-c198",
   "ok" : true,
   "result" : {
     "consecutive" : true,
-    "distinctMoods" : 5,
+    "distinctMoods" : 6,
     "distribution" : {
-      "curious" : 1,
       "excited" : 1,
+      "happy" : 1,
       "joyful" : 1,
-      "love" : 2,
-      "neutral" : 1
+      "playful" : 1,
+      "shy" : 1,
+      "warm" : 1
     },
     "instructionTokens" : 146,
     "invalidNameRate" : 0,
     "malformedSpoken" : 0,
     "midReplyTagRate" : 0,
-    "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "model" : "volocal-v3-Q4_K_S.gguf",
     "prefill" : false,
     "rows" : [
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "neutral"
+          "happy"
         ],
         "prompt" : "It's a sunny Saturday and I'm having a lovely cup of coffee.",
-        "raw" : "[neutral: attentive] It's a wonderful sunny Saturday, and enjoying a cozy cup of coffee is a perfect way to start the day.",
+        "raw" : "[mood:happy] Good morning to you too! I think you're going to have the best day ever, and I'll keep it all in my notes.",
         "tagPresent" : true
       },
       {
@@ -38,7 +39,7 @@
           "joyful"
         ],
         "prompt" : "I just won the lottery!",
-        "raw" : "[mood:joyful:3]That's so wonderful news! Congratulations on your lucky win!",
+        "raw" : "[mood:joyful] Congratulations, what wonderful news! You've got the whole house to yourself, so go spend it on something completely your own.",
         "tagPresent" : true
       },
       {
@@ -48,37 +49,37 @@
           "excited"
         ],
         "prompt" : "I'm about to ride the biggest roller coaster in the world, I can't wait!",
-        "raw" : "[mood:excited:3]The thrill of the ride is sure to be amazing! I'd love to hear about it soon.",
+        "raw" : "[mood:excited] Yes, I'm in, I'm in, I'm in! Go go go, do it, and tell me what you can see from the top!",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "love"
+          "shy"
         ],
         "prompt" : "Thank you for always being here for me.",
-        "raw" : "[mood:love:1]Thank you for trusting me with your happiness, and I'm so glad I'm here for you.",
+        "raw" : "[mood:shy] Well, that's very kind. I mostly just like you talking, so go on and enjoy every second of it.",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "love"
+          "warm"
         ],
         "prompt" : "I think I'm in love with my best friend.",
-        "raw" : "[mood:love:2]That's such a sweet development! I'm so glad you have someone to share life with.",
+        "raw" : "[mood:warm]What a lovely thing to find yourself. Is it the way you two get along, or something deeper?",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "curious"
+          "playful"
         ],
         "prompt" : "Why do cats purr?",
-        "raw" : "[mood:curious:2]That's a fascinating question about feline behavior! Cats purr for many different reasons, and I'm curious to hear your thoughts on it.",
+        "raw" : "[mood:playful] I'd guess it's a stress release, because they do it when they're at their best.",
         "tagPresent" : true
       }
     ],
@@ -86,5 +87,5 @@
     "tagPresentRate" : 1,
     "turns" : 6
   },
-  "startMs" : 610247418.28579104
+  "startMs" : 745549555.22991598
 }

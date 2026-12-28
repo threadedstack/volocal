@@ -1,4 +1,4 @@
-9b22b8c07e40944414d6ceb5a96de6e758cd051b219176f41317c3cbf2f12638
+23c9a7feead3671ee42b76c77af7187b9cebdc2c8dafa3a4d25c4f75ce29c116
 v2
 94bccfe5f9e717b8  Volocal/Audio/AudioLevels.swift :: <rest>
 1e02da9d09cae474  Volocal/Audio/AudioLevels.swift :: AudibleSpanTracker.first#0
@@ -339,7 +339,7 @@ f61b516114eca164  Volocal/STT/ASRControl.swift :: SilenceArming.bridge#0
 f24549ea59bb66ca  Volocal/STT/ASRControl.swift :: SilenceArming[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

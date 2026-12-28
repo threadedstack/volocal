@@ -1,65 +1,62 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 662187691.48254097,
-  "id" : "c179835864724431",
-  "launch" : "20261227-005421-ce49",
+  "endMs" : 755696974.53058302,
+  "id" : "c17984521695048",
+  "launch" : "20261228-025720-ca26",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 12356.293375021778,
-    "history" : 42,
+    "firstTokenMs" : 338.01891666371375,
+    "history" : 4,
     "prefix" : {
-      "mode" : "full",
+      "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 0,
-      "total" : 2098
+      "reused" : 1896,
+      "total" : 1921
     },
     "recall" : {
-      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-27, the user said: My locker number at the Quillfeather gym is 4417, please remember it.\n2026-12-27, you replied: Nothing's saved in my notes, so I don't know it. I can store it right now if you like.\n[End of memory]",
-      "ceiling" : 103,
+      "block" : "",
+      "ceiling" : 0,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 2936,
+      "freeCells" : 0,
       "gapRows" : [
 
       ],
-      "passed" : 1,
+      "passed" : 0,
       "query" : "What is my locker number at the Quillfeather gym?",
-      "readSpeed" : 315.50236170918294,
       "rows" : [
-        19,
-        21
+
       ],
-      "rowsSearched" : 4,
+      "rowsSearched" : 0,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 55.96620833966881,
-      "seq" : 66,
-      "spread" : 0.42680548792955436,
+      "searchMs" : 43.865666724741459,
+      "seq" : 766,
+      "spread" : 0,
       "termRows" : [
-        19
+
       ],
-      "tokens" : 99,
+      "tokens" : 0,
       "top" : [
 
       ],
       "topicMatched" : [
 
       ],
-      "totalMs" : 62.263291678391397,
-      "undefined" : "fewer than two rows above the mean",
-      "used" : 2,
-      "waitSeconds" : 0.32923197746276855
+      "totalMs" : 43.868541717529297,
+      "undefined" : "fewer than two rows",
+      "used" : 0
     },
-    "reply" : "I don't know it, and I'm sorry. I can store it now if you like.",
+    "reply" : "I don't know that one. I can save it now if you like.",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 16772.186625050381
+    "totalMs" : 4167.9259167285636
   },
-  "startMs" : 662170918.833125
+  "startMs" : 755692806.19841599
 }

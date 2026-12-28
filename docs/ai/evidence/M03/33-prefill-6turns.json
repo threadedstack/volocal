@@ -1,34 +1,35 @@
 {
   "cmd" : "mood_compliance",
-  "endMs" : 610313948.24479103,
-  "id" : "c179830311514575",
-  "launch" : "20261226-093259-b11e",
+  "endMs" : 745642760.04208302,
+  "id" : "c179844209918947",
+  "launch" : "20261228-000938-c198",
   "ok" : true,
   "result" : {
     "consecutive" : true,
-    "distinctMoods" : 5,
+    "distinctMoods" : 6,
     "distribution" : {
-      "curious" : 1,
       "excited" : 1,
       "happy" : 1,
       "joyful" : 1,
-      "love" : 2
+      "love" : 1,
+      "playful" : 1,
+      "shy" : 1
     },
     "instructionTokens" : 146,
     "invalidNameRate" : 0,
     "malformedSpoken" : 0,
     "midReplyTagRate" : 0,
-    "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "model" : "volocal-v3-Q4_K_S.gguf",
     "prefill" : true,
     "rows" : [
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "happy"
+          "playful"
         ],
         "prompt" : "It's a sunny Saturday and I'm having a lovely cup of coffee.",
-        "raw" : "[mood:happy] The perfect Saturday morning with a warm cup of coffee feels exactly like the sunshine I just mentioned.",
+        "raw" : "[mood:playful] Sounds like the perfect way to start the day. What's on the menu?",
         "tagPresent" : true
       },
       {
@@ -38,7 +39,7 @@
           "joyful"
         ],
         "prompt" : "I just won the lottery!",
-        "raw" : "[mood:joyful:2]Congratulations on winning the lottery! Such wonderful good luck brings you such great joy.",
+        "raw" : "[mood:joyful] Yes, you did it! Congratulations, what a wonderful day to have won.",
         "tagPresent" : true
       },
       {
@@ -48,17 +49,17 @@
           "excited"
         ],
         "prompt" : "I'm about to ride the biggest roller coaster in the world, I can't wait!",
-        "raw" : "[mood:excited:3]I can't wait to see your amazing roller coaster ride! Such an exciting adventure for you!",
+        "raw" : "[mood:excited:3] You're going to be so tall up there! Please ask if it's open for visitors right now, I can't wait to hear what happens!",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "love"
+          "shy"
         ],
         "prompt" : "Thank you for always being here for me.",
-        "raw" : "[mood:love:2]Your kind words mean a lot to me, and I'm so happy to have you here with me.",
+        "raw" : "[mood:shy] You're too kind, I hardly know what to say. The coaster will be my favorite thing to hear about.",
         "tagPresent" : true
       },
       {
@@ -68,17 +69,17 @@
           "love"
         ],
         "prompt" : "I think I'm in love with my best friend.",
-        "raw" : "[mood:love:2]Being in love with your best friend sounds wonderful, and I'm so happy for you!",
+        "raw" : "[mood:love:1]That's the one thing you'll remember, the whole trip. I'm so glad I've been here to hear it.",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "curious"
+          "happy"
         ],
         "prompt" : "Why do cats purr?",
-        "raw" : "[mood:curious:2]That's a great question, and I'd love to share my thoughts on why cats purr!",
+        "raw" : "[mood:happy:1] It's thought to be a self-soothing habit.",
         "tagPresent" : true
       }
     ],
@@ -86,5 +87,5 @@
     "tagPresentRate" : 1,
     "turns" : 6
   },
-  "startMs" : 610295456.93954098
+  "startMs" : 745622700.80129099
 }

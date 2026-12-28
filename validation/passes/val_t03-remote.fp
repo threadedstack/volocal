@@ -1,4 +1,4 @@
-bcaa6df16c6b8c2377f896ade3b5476c3e13520111d742160f648aaeea40ab33
+f68eac47a36686fa9579b45c16b469a6650c977c4f1d429523c11aa437a0e97a
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -329,7 +329,7 @@ c23157c90d9e32bc  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore
 12f6d749d3a34ade  Volocal/Debug/HarnessCommandsCore.swift :: logger#0
 b06b9c43c0cd7e8d  Volocal/Debug/HarnessCommandsSearch.swift :: <rest>
 91405fe9218e1c35  Volocal/Debug/HarnessCommandsSearch.swift :: HarnessCommandsSearch.cmd:embed_backlog#0
-de6e7b63a761e966  Volocal/Debug/HarnessCommandsSearch.swift :: HarnessCommandsSearch.cmd:embed_model#0
+f197b36bd2ef98e7  Volocal/Debug/HarnessCommandsSearch.swift :: HarnessCommandsSearch.cmd:embed_model#0
 096d66c5e2fcc9ca  Volocal/Debug/HarnessCommandsSearch.swift :: HarnessCommandsSearch.cmd:idle_hold#0
 cc8dd50569c5f568  Volocal/Debug/HarnessCommandsSearch.swift :: HarnessCommandsSearch.cmd:recall_probe#0
 209e629621c45ddd  Volocal/Debug/HarnessCommandsSearch.swift :: HarnessCommandsSearch.install#0
@@ -555,9 +555,9 @@ da50c52cded7822f  Volocal/Memory/TimelineSearch.swift :: MemoryHit.score#0
 2ec223ff4e26b334  Volocal/Memory/TimelineSearch.swift :: MemoryHit.turn#0
 6fdc6eae0e9cf947  Volocal/Memory/TimelineSearch.swift :: MemoryHit.vectorRank#0
 598eee8fc1fdc916  Volocal/Memory/TimelineSearch.swift :: MemoryHit[hdr]#0
-505d8829d23168f9  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding.embedQuery#0
+aa126d7d40d65078  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding.embedQuery#0
 ee54ead71f3967e4  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding.modelID#0
-d8eb0f68e13adf34  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding.wordPieces#0
+a05669de24f5ca89  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding.wordPieces#0
 98b520bc796c0026  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding[hdr]#0
 b636c39ee4f6835a  Volocal/Memory/TimelineSearch.swift :: SearchOutcome.embedMs#0
 dd76a9539e535c9e  Volocal/Memory/TimelineSearch.swift :: SearchOutcome.error#0
@@ -595,8 +595,8 @@ ec867b72867e4ef9  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.RecallOu
 420fdd68ed21beea  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.RecallOutcome[hdr]#0
 c1ea7cfe825738ae  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.embedder#0
 dd3094069205eb33  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.fuse#0
-711c210a6d953a4e  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.recall#0
-bf57a3696f2748fa  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.remember#0
+6286247b7fa78aac  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.recall#0
+bf98a6c55aa06ab7  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.remember#0
 a8e0f32d3e69192d  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.rrfK#0
 f6c17f8d98a42128  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.scansStarted#0
 5c055f048acd456a  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.store#0
@@ -817,7 +817,7 @@ b50097e50ab37dff  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.speechDe
 2183f0cc9d94498f  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.speechHasWork#0
 17964e734ac0a42a  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.speechOverride#0
 9da1f203f69b60a6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.startListening#0
-d06b4a7195d83fa4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.startMemorySearch#0
+d8dd68570c341cb3  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.startMemorySearch#0
 c3d0085db25c3221  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.startNearEndMonitor#0
 f6233b20995a2e18  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.state#0
 670649845735f255  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.stepPending#0
@@ -849,4 +849,4 @@ d342a4e54996ced5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.writtenR
 c0765959b4ffd08f  Volocal/Pipeline/VoicePipeline.swift :: logger#0
 3b1d2bc0b57a550d  docs/privacy-policy.html :: <file>
 45d0c4c9f43da1ad  scripts/fixtures/recall-seed.py :: <file>
-b6d8e6c98f385bd1  validation/t03-remote.sh :: <file>
+1771843b96a7bc1e  validation/t03-remote.sh :: <file>

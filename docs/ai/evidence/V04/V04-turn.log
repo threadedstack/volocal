@@ -1,23 +1,23 @@
 == look turn
-718111116.5 20261227-163428-06d9 INFO [pipeline] [turn] begin rev=1
-718111141.9 20261227-163428-06d9 INFO [tool] [tool] format=qwen35 source=template arch=qwen35
-718114353.0 20261227-163428-06d9 INFO [llm] [tool] first position top="<tool_call>" p_opener=0.9996 call=true
-718114353.2 20261227-163428-06d9 INFO [llm] [tool] first position decided ms=0
-718114880.3 20261227-163428-06d9 INFO [llm] [tool] grammar armed ms=0.5
-718119397.1 20261227-163428-06d9 INFO [llm] [tool] pass format=qwen35 first="<tool_call>" call=true grammar=triggered calls=1 dropped_after_call=0
-718119398.6 20261227-163428-06d9 INFO [pipeline] [tool] calls=look
-718119453.9 20261227-163428-06d9 INFO [tool] [tool] look source=fixture image=7464A63B-52FB-4B3A-A32C-9B225D081E33 size=512x512
-718119454.0 20261227-163428-06d9 INFO [tool] [tool] look -> ok final=true chars=124 images=1
-718119474.2 20261227-163428-06d9 INFO [llm] [vision] prompt tokens=849+256 positions=865 images=1
-718121981.7 20261227-163428-06d9 INFO [vision] [vision] encode ms=2500 tokens=256 pos=16 footprint_delta_mb=0.0 thermal=2 avail_mb=2379.4 phases tok_ms=0 gpu_ms=2500 copy_ms=1 gpu=true n_threads=2 qos=25
-718124534.0 20261227-163428-06d9 INFO [pipeline] [mood] event=playful@1 seg=0
-718127057.2 20261227-163428-06d9 INFO [pipeline] [mood] fire seg=0 mood=playful@1 at_ms=718127056 reason=playback
-718132320.2 20261227-163428-06d9 INFO [pipeline] [turn] end reason=complete rev=1
+747885815.8 20261228-005036-e9ec INFO [pipeline] [turn] begin rev=1
+747885819.0 20261228-005036-e9ec INFO [tool] [tool] format=qwen35 source=template arch=qwen35
+747888954.1 20261228-005036-e9ec INFO [llm] [tool] first position top="<tool_call>" p_opener=0.9975 call=true
+747888954.4 20261228-005036-e9ec INFO [llm] [tool] first position decided ms=1
+747889171.8 20261228-005036-e9ec INFO [llm] [tool] grammar armed ms=0.7
+747890434.6 20261228-005036-e9ec INFO [llm] [tool] pass format=qwen35 first="<tool_call>" call=true grammar=triggered calls=1 dropped_after_call=0
+747890436.4 20261228-005036-e9ec INFO [pipeline] [tool] calls=look
+747890484.7 20261228-005036-e9ec INFO [tool] [tool] look source=fixture image=921E8B7F-6B55-4AC5-A450-FFA3DF1ED198 size=512x512
+747890486.0 20261228-005036-e9ec INFO [tool] [tool] look -> ok final=true chars=124 images=1
+747890505.7 20261228-005036-e9ec INFO [llm] [vision] prompt tokens=929+256 positions=945 images=1
+747893644.9 20261228-005036-e9ec INFO [vision] [vision] encode ms=3132 tokens=256 pos=16 footprint_delta_mb=0.0 thermal=2 avail_mb=2407.7 phases tok_ms=0 gpu_ms=3131 copy_ms=1 gpu=true n_threads=2 qos=25
+747896336.6 20261228-005036-e9ec INFO [pipeline] [mood] event=playful@1 seg=0
+747899555.6 20261228-005036-e9ec INFO [pipeline] [mood] fire seg=0 mood=playful@1 at_ms=747899555 reason=playback
+747906579.9 20261228-005036-e9ec INFO [pipeline] [turn] end reason=complete rev=1
 == follow-up
-718145893.5 20261227-163428-06d9 INFO [pipeline] [turn] begin rev=2
-718145922.5 20261227-163428-06d9 INFO [llm] [vision] prompt tokens=886+256 positions=902 images=1
-718146068.9 20261227-163428-06d9 INFO [llm] [tool] first position top="[m" p_opener=0.0767 call=false
-718146069.0 20261227-163428-06d9 INFO [llm] [tool] first position decided ms=0
-718146069.5 20261227-163428-06d9 INFO [llm] [tool] grammar armed ms=0.0
-718146414.5 20261227-163428-06d9 INFO [llm] [tool] pass format=qwen35 first="[m" call=false grammar=armed calls=0 dropped_after_call=0
-718147794.4 20261227-163428-06d9 INFO [pipeline] [turn] end reason=complete rev=2
+747922030.3 20261228-005036-e9ec INFO [pipeline] [turn] begin rev=2
+747922052.7 20261228-005036-e9ec INFO [llm] [vision] prompt tokens=981+256 positions=997 images=1
+747922360.3 20261228-005036-e9ec INFO [llm] [tool] first position top="[m" p_opener=0.3800 call=false
+747922360.5 20261228-005036-e9ec INFO [llm] [tool] first position decided ms=0
+747922363.5 20261228-005036-e9ec INFO [llm] [tool] grammar armed ms=0.6
+747923646.1 20261228-005036-e9ec INFO [llm] [tool] pass format=qwen35 first="[m" call=false grammar=armed calls=0 dropped_after_call=0
+747926718.8 20261228-005036-e9ec INFO [pipeline] [turn] end reason=complete rev=2

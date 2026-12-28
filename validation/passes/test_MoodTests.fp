@@ -1,4 +1,4 @@
-f7e192c0f72f24dbe600d2608bb4af925c8888440d5b899998d1e49227943b98
+019b43e6203df6844d2240d9c57fc9994b52df288ef115e069ba92f4d4aaca53
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -424,10 +424,10 @@ a7516d36f43f2538  Volocal/Models/LocalModelStore.swift :: ModelStoreError.errorD
 3dc4764fd5cd72d3  Volocal/Models/LocalModelStore.swift :: ModelStoreError[hdr]#0
 e4eaa09ef16eb559  Volocal/Models/LocalModelStore.swift :: logger#0
 a1d511bff463a637  Volocal/Models/ModelRegistry.swift :: <rest>
-4d5d9fdf75903b49  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.detail#0
-ecca09c7fa8d156c  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.displayName#0
+55776a0ea512a579  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.detail#0
+9e1571ed784aaf47  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.displayName#0
 f53728ec3a21f88e  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.id#0
-3ea11ed4107e7fa2  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType[hdr]#0
+cb3526d49f554df8  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType[hdr]#0
 76bedfbaf0a22d6b  Volocal/Models/ModelRegistry.swift :: ModelRegistry.llmFilename#0
 97411cec92747421  Volocal/Models/ModelRegistry.swift :: ModelRegistry.llmModelPath#0
 094565b5e6538420  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#0
@@ -505,7 +505,7 @@ a6e6a8953ccb5a26  VolocalTests/MoodTests.swift :: MoodTests.testUnknownGoesNeutr
 c1323e2cf8115bc7  VolocalTests/MoodTests.swift :: MoodTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

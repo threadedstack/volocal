@@ -1,4 +1,4 @@
-34a00cbf4813b27fff40653e165bc63d14388077427396b7583b07301be1411f
+aa3884bce8f39d8af29ecd3cee432132e519676eebfb00dd34ba4f8bc0eaf912
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -187,7 +187,7 @@ e4f0856200e74eb4  Volocal/App/SettingsStore.swift :: VoiceSettings[hdr]#0
 f660884847aa9fbd  Volocal/App/SettingsStore.swift :: logger#0
 6e6828d696424e58  Volocal/App/VolocalApp.swift :: <rest>
 0a6fbc6a15cd260e  Volocal/App/VolocalApp.swift :: VolocalApp.appDelegate#0
-7a56a67b0179fd1c  Volocal/App/VolocalApp.swift :: VolocalApp.body#0
+4185c2e111fd58c4  Volocal/App/VolocalApp.swift :: VolocalApp.body#0
 895b4f707e42ba97  Volocal/App/VolocalApp.swift :: VolocalApp.bootStart#0
 a0d033b533e4fe6e  Volocal/App/VolocalApp.swift :: VolocalApp.debugScreen#0
 7b88d27d52858859  Volocal/App/VolocalApp.swift :: VolocalApp.init#0
@@ -495,7 +495,7 @@ aba6796e44e37e26  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.onT
 cae4eda23e8f3c3a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.parkForBackground#0
 eeb5d6dca2ba7494  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.parkedForBackground#0
 226b836a50ab5f46  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.pendingReturnBytes#0
-a5364458142fc993  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
+c44bd249c5f708dd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
 1efcfbc4926ef916  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.persona#0
 2ae5cdb8c489c0dc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.plannedFootprintBytes#0
 4b14a39af5301ce5  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixReuseEnabled#0
@@ -556,8 +556,8 @@ ef3aefe8050a9afd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.war
 2b500241f8dc2aec  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider[hdr]#0
 c53f2f6281522d61  Volocal/LLM/LocalLlamaProvider.swift :: logger#0
 55aac2c2aa641984  Volocal/Models/ModelResolver.swift :: <rest>
-4260c7f4858a350e  Volocal/Models/ModelResolver.swift :: ModelFit.classify#0
-cb43b2f909ed3194  Volocal/Models/ModelResolver.swift :: ModelFit.contextPlan#0
+c0863cc3c04d2e01  Volocal/Models/ModelResolver.swift :: ModelFit.classify#0
+23ff16cadb9d7188  Volocal/Models/ModelResolver.swift :: ModelFit.contextPlan#0
 4b6801042b120553  Volocal/Models/ModelResolver.swift :: ModelFit.othersBytes#0
 7bc7c9dde6988721  Volocal/Models/ModelResolver.swift :: ModelFit.plannedContext#0
 c4b634ed9fbb677f  Volocal/Models/ModelResolver.swift :: ModelFit[hdr]#0

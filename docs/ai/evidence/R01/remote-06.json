@@ -1,13 +1,13 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 611586392.75241601,
-  "id" : "c179830439718388",
-  "launch" : "20261226-095747-42e2",
+  "endMs" : 726701190.05200005,
+  "id" : "c179842316818586",
+  "launch" : "20261227-185737-c1c7",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 2050.4260833840817,
-    "history" : 2,
+    "firstTokenMs" : 3511.4922083448619,
+    "history" : 4,
     "recall" : {
       "block" : "",
       "ceiling" : 0,
@@ -27,7 +27,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 4664,
+      "seq" : 902,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -43,14 +43,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "Zbigniew is my neighbour who gave me his new phone number and loves pasta with fresh basil.",
+    "reply" : "He was a neighbour you ran into at the market, and I don't quite know what that day's like, but that's his story.",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "[2026-12-27, user] Tell me about Zbigniew in one short sentence.\n[2026-12-27, assistant] He was a neighbour you ran into at the market, and I don't quite know what that day's like, but that's his story! KUMQUAT\n[2026-12-27, user] What does Zbigniew like to eat?\n[2026-12-27, assistant] I don't know that. Ask him a different way, or someone he's known. KUMQUAT\n[2026-12-27, user] Tell me about Zbigniew in one short sentence.\n[2026-12-27, assistant] He was the one you ran into at the market, a neighbour whose face you'll remember. KUMQUAT\n[2026-12-08, user] I ran into my old neighbour Zbigniew at the market today and he gave me his new phone number, 555 0142.\n[2026-12-08, assistant] Nice to catch up with an old neighbour."
+      }
     ],
-    "totalMs" : 8328.4497917629778
+    "totalMs" : 9769.9319167295471
   },
-  "startMs" : 611578063.79716599
+  "startMs" : 726691419.57191598
 }

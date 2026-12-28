@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_state",
-  "endMs" : 710418185.37141597,
-  "id" : "c179840689511353",
-  "launch" : "20261227-142637-260b",
+  "endMs" : 742412472.12687504,
+  "id" : "c179843888923574",
+  "launch" : "20261227-230509-8a76",
   "ok" : true,
   "result" : {
     "build" : {
@@ -11,9 +11,9 @@
       "readMs" : 0
     },
     "exchangesFinal" : true,
-    "footprintMB" : 763.60000000000002,
+    "footprintMB" : 1003.9,
     "forced" : null,
-    "historyKept" : 0,
+    "historyKept" : 339,
     "historyMessages" : 0,
     "historyStart" : 0,
     "idle" : {
@@ -24,7 +24,6 @@
       "jobs" : [
         "prewarm",
         "build-read",
-        "embedder-load",
         "notes",
         "topics",
         "embedding",
@@ -36,28 +35,38 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "embedder-load" : 2
+        "build-read" : 7,
+        "prewarm" : 7,
+        "rollup" : 19
       },
       "stops" : {
-        "configuration" : 1
+        "configuration" : 6,
+        "input" : 1,
+        "reset" : 8,
+        "speech" : 9
       },
       "stopStates" : {
-        "configuration" : {
-          "job" : "embedder-load"
+        "reset" : {
+          "job" : "rollup"
+        },
+        "speech" : {
+          "done" : 256,
+          "job" : "build-read",
+          "total" : 1787
         }
       }
     },
     "inPlaceRewrites" : 0,
     "jobs" : {
       "build-read" : {
-        "restarts" : 0,
+        "restarts" : 1,
         "swaps" : 0,
-        "tokensRead" : 0
+        "tokensRead" : 1961
       },
       "notes" : {
         "accepted" : 0,
         "c" : {
-          "volocal-v3-Q4_K_S.gguf" : 84
+          "volocal-v3-Q4_K_S.gguf" : 105
         },
         "exits" : {
 
@@ -78,8 +87,8 @@
       },
       "prewarm" : {
         "doneKey" : null,
-        "reads" : 0,
-        "tokensRead" : 0
+        "reads" : 1,
+        "tokensRead" : 40
       }
     },
     "lanes" : {
@@ -92,6 +101,13 @@
       "sideSequence" : true,
       "trimsInPlace" : false
     },
+    "lastPrefix" : {
+      "maxChunkMs" : 264.663792,
+      "mode" : "checkpoint",
+      "ms" : 779.24233400000003,
+      "reused" : 32989,
+      "total" : 33065
+    },
     "mechanism" : 2,
     "mechanismLabel" : "second sequence in shared cells",
     "memoryWarnings" : 0,
@@ -103,5 +119,5 @@
     "swaps" : 0,
     "swapWay" : 1
   },
-  "startMs" : 710418183.09383297
+  "startMs" : 742412470.74987495
 }

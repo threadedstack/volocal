@@ -1,8 +1,8 @@
 {
   "cmd" : "embed_model",
-  "endMs" : 611171986.22683299,
-  "id" : "c179830399125959",
-  "launch" : "20261226-095251-ad13",
+  "endMs" : 739499547.243958,
+  "id" : "c179843597622588",
+  "launch" : "20261227-223230-fa00",
   "ok" : true,
   "result" : {
     "backlog" : 0,
@@ -11,14 +11,14 @@
       "dims" : 384,
       "lastEmbedMs" : 0,
       "loaded" : true,
-      "loadMs" : 104.41207885742188,
+      "loadMs" : 81.465959548950195,
       "maxTokens" : 512,
       "meanEmbedMs" : 0,
-      "residentMB" : 6.0999999999999996,
+      "residentMB" : 20.5,
       "texts" : 0,
       "threads" : 2
     },
-    "footprintMB" : 801.60000000000002,
+    "footprintMB" : 824.39999999999998,
     "idle" : {
       "blocker" : null,
       "break" : true,
@@ -32,16 +32,16 @@
         "embedding",
         "rollup"
       ],
-      "lastStop" : null,
-      "maxConcurrent" : 0,
+      "lastStop" : "configuration",
+      "maxConcurrent" : 1,
       "paused" : false,
-      "pending" : false,
-      "running" : null,
+      "pending" : true,
+      "running" : "rollup",
       "runs" : {
-
+        "rollup" : 2
       },
       "stops" : {
-
+        "configuration" : 1
       },
       "stopStates" : {
 
@@ -55,16 +55,9 @@
       "stoppedMidText" : 0
     },
     "model" : {
-      "downloadAttempts" : 0,
       "file" : "bge-small-en-v1.5-q8_0.gguf",
-      "fitsNow" : true,
-      "freedByMemoryWarning" : false,
-      "lastRelease" : "",
       "loaded" : true,
-      "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-      "reserveMB" : 0,
-      "residentMB" : 6.0999999999999996,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -74,7 +67,7 @@
       "lowPower" : false,
       "system" : false
     },
-    "vectors" : 4
+    "vectors" : 92
   },
-  "startMs" : 611171878.88470805
+  "startMs" : 739499545.95566595
 }

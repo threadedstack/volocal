@@ -1,4 +1,4 @@
-096c63d971845a3c95c40fb04e055d3b29ca4f9ae96b5006c435fe4f472da319
+33828310697a5609f2164042ed1cfbed7370bdb0125d7d0b4306bc5dd217fa69
 v2
 6e6828d696424e58  Volocal/App/DrawerOverlay.swift :: <rest>
 85c5655c006b5776  Volocal/App/DrawerOverlay.swift :: DrawerOverlay.body#0
@@ -25,7 +25,7 @@ e19d1e4a0c8d3c7a  Volocal/App/ModelLoadingView.swift :: ModelLoadingView.pipelin
 295b136803f79249  Volocal/App/ModelLoadingView.swift :: ModelLoadingView[hdr]#0
 6e6828d696424e58  Volocal/App/VolocalApp.swift :: <rest>
 0a6fbc6a15cd260e  Volocal/App/VolocalApp.swift :: VolocalApp.appDelegate#0
-7a56a67b0179fd1c  Volocal/App/VolocalApp.swift :: VolocalApp.body#0
+4185c2e111fd58c4  Volocal/App/VolocalApp.swift :: VolocalApp.body#0
 895b4f707e42ba97  Volocal/App/VolocalApp.swift :: VolocalApp.bootStart#0
 a0d033b533e4fe6e  Volocal/App/VolocalApp.swift :: VolocalApp.debugScreen#0
 7b88d27d52858859  Volocal/App/VolocalApp.swift :: VolocalApp.init#0
@@ -343,7 +343,7 @@ aba6796e44e37e26  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.onT
 cae4eda23e8f3c3a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.parkForBackground#0
 eeb5d6dca2ba7494  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.parkedForBackground#0
 226b836a50ab5f46  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.pendingReturnBytes#0
-a5364458142fc993  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
+c44bd249c5f708dd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
 1efcfbc4926ef916  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.persona#0
 2ae5cdb8c489c0dc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.plannedFootprintBytes#0
 4b14a39af5301ce5  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixReuseEnabled#0
@@ -506,8 +506,7 @@ a26c1f8b22d5fb94  Volocal/Models/ModelSelector.swift :: logger#0
 6a5b100aa31e5421  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.ModelState.progress#0
 f9c2f26bf979afc8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.ModelState[hdr]#0
 6001e737dcb658bb  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.allModelsReady#0
-c78bc930bbc63f21  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.checkExistingModels#0
-b1e3b0167c7b7996  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.downloadSearchModel#0
+3ced088e6e362b72  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.checkExistingModels#0
 81b9e9ef3811b0d4  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.error#0
 d4c485d5538b1f06  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.init#0
 10f88264f82887d8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.llmModelPath#0

@@ -1,4 +1,4 @@
-fcf3cf48480e2121c11b9a90f38da3ecc326c35d776e2cf691b005d333df5ddf
+d6c3ea22af7c3ee4b8bdacf4a8bc93c643f14768c1733755a422c791fa206648
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -406,7 +406,6 @@ e0c1aeeff41237cc  Volocal/Memory/RollupJob.swift :: RollupJob.overflow#0
 613251ecd5030330  Volocal/Memory/RollupJob.swift :: RollupJob.run#0
 f2fda523464a8c85  Volocal/Memory/RollupJob.swift :: RollupJob.splitLimit#0
 23cee1d39fe67337  Volocal/Memory/RollupJob.swift :: RollupJob.standing#0
-6dacf485f4cb6161  Volocal/Memory/RollupJob.swift :: RollupJob.state#0
 bae5c5b6d211766b  Volocal/Memory/RollupJob.swift :: RollupJob.stepPending#0
 7573ef3b5bf284e5  Volocal/Memory/RollupJob.swift :: RollupJob.store#0
 31b2e2690c3c3a00  Volocal/Memory/RollupJob.swift :: RollupJob.usesChatModel#0
@@ -472,34 +471,20 @@ d167ce1a183066ef  Volocal/Pipeline/IdleWork.swift :: BuildStep.keepFrom#0
 b6416d658799852e  Volocal/Pipeline/IdleWork.swift :: BuildStep.path#0
 70d074677593c71e  Volocal/Pipeline/IdleWork.swift :: BuildStep.plan#0
 a0eee57d1fde50b6  Volocal/Pipeline/IdleWork.swift :: BuildStep[hdr]#0
-6e5a1154f4e4c570  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.discardProgress#0
-453c0b365ef4f429  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.embedder#0
-ea363855de2305bc  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.hasWork#0
-f2b8877ee5289202  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.init#0
-9e1c7fbc3792dffc  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.jobOrder#0
-aed98b2263ee000c  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.json#0
-a10f3942db15ae31  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.loads#0
-d380dd6123422db9  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.model#0
-18ff33728cafffe7  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.name#0
-c56cc6af8ecc108a  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.order#0
-e99f9c20956e71d5  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.preemptsRunningJob#0
-26d23165fe010498  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.run#0
-ab19e8bc579c5b36  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob[hdr]#0
 99cc2250ef9bde3e  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.cursor#0
 6e5a1154f4e4c570  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.discardProgress#0
 74f203ea05fba9a7  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.embedded#0
 ef702b841e2bfa55  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.embeddedEntries#0
 453c0b365ef4f429  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.embedder#0
 73d1f2493ccc7532  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.failed#0
-8bf8860ef6037f42  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.hasWork#0
-464d48b0e3ecd782  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.init#0
+5c8d8b0cba78391d  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.hasWork#0
+8bf95b93798b6727  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.init#0
 2ae99f6fa5b3942e  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.json#0
-d380dd6123422db9  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.model#0
 56fc4085885fc96e  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.name#0
 63779243d32a68c9  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.nextEntries#0
 f5f5d56e59fbba68  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.nextRows#0
 d72290d94162a99b  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.order#0
-88bfdbd2574cddd5  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.run#0
+4f5baa4090c3ea70  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.run#0
 9fa32ced932ecbec  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.skipped#0
 629ba3dd12dcfce9  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.stoppedMidText#0
 7573ef3b5bf284e5  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.store#0
@@ -724,7 +709,7 @@ f7854dc8e86be773  VolocalTests/BackgroundJobTests.swift :: BackgroundJobTests.te
 542879e5a9886881  VolocalTests/BackgroundJobTests.swift :: BackgroundJobTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

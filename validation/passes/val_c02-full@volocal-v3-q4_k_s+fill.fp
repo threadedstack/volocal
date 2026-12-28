@@ -1,4 +1,4 @@
-e202dccad6ec48ea8888de25af5443a015e905dfdea49cfcab06a43fa14966c8
+1ace5e143e86a4b534f29bc86c4f5d5dc033496623d9dbfef025ff7de8f5cb4f
 v2
 f3bdecaa1fcfb3d5  Volocal/Debug/HarnessCommands.swift :: <rest>
 663c519b5498b74a  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.cmd:get_settings#0
@@ -857,7 +857,7 @@ cae4eda23e8f3c3a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.par
 eeb5d6dca2ba7494  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.parkedForBackground#0
 226b836a50ab5f46  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.pendingReturnBytes#0
 7639be1a1de5adbe  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.perMessageTemplateTokens#0
-a5364458142fc993  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
+c44bd249c5f708dd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
 1efcfbc4926ef916  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.persona#0
 2ae5cdb8c489c0dc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.plannedFootprintBytes#0
 3b3f1ae7e5ae502a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.preDecode#0
@@ -977,34 +977,20 @@ d167ce1a183066ef  Volocal/Pipeline/IdleWork.swift :: BuildStep.keepFrom#0
 b6416d658799852e  Volocal/Pipeline/IdleWork.swift :: BuildStep.path#0
 70d074677593c71e  Volocal/Pipeline/IdleWork.swift :: BuildStep.plan#0
 a0eee57d1fde50b6  Volocal/Pipeline/IdleWork.swift :: BuildStep[hdr]#0
-6e5a1154f4e4c570  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.discardProgress#0
-453c0b365ef4f429  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.embedder#0
-ea363855de2305bc  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.hasWork#0
-f2b8877ee5289202  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.init#0
-9e1c7fbc3792dffc  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.jobOrder#0
-aed98b2263ee000c  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.json#0
-a10f3942db15ae31  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.loads#0
-d380dd6123422db9  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.model#0
-18ff33728cafffe7  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.name#0
-c56cc6af8ecc108a  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.order#0
-e99f9c20956e71d5  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.preemptsRunningJob#0
-26d23165fe010498  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.run#0
-ab19e8bc579c5b36  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob[hdr]#0
 99cc2250ef9bde3e  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.cursor#0
 6e5a1154f4e4c570  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.discardProgress#0
 74f203ea05fba9a7  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.embedded#0
 ef702b841e2bfa55  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.embeddedEntries#0
 453c0b365ef4f429  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.embedder#0
 73d1f2493ccc7532  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.failed#0
-8bf8860ef6037f42  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.hasWork#0
-464d48b0e3ecd782  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.init#0
+5c8d8b0cba78391d  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.hasWork#0
+8bf95b93798b6727  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.init#0
 2ae99f6fa5b3942e  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.json#0
-d380dd6123422db9  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.model#0
 56fc4085885fc96e  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.name#0
 63779243d32a68c9  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.nextEntries#0
 f5f5d56e59fbba68  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.nextRows#0
 d72290d94162a99b  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.order#0
-88bfdbd2574cddd5  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.run#0
+4f5baa4090c3ea70  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.run#0
 9fa32ced932ecbec  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.skipped#0
 629ba3dd12dcfce9  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.stoppedMidText#0
 7573ef3b5bf284e5  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.store#0

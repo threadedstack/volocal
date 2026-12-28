@@ -1,4 +1,4 @@
-c6037d5bf726179e7044771eaa92c01a3d0914e0bccf4a39536232e4245f9b76
+9d56302a7ca6719e14e4745cfd1aed8b8f9f3f771409c6afa07bdf7abdf7bc9b
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -267,8 +267,8 @@ f71f302ace955f57  Volocal/Models/MemoryEstimator.swift :: ModelFit.classify#0
 8f62149bdee7d16e  Volocal/Models/MemoryEstimator.swift :: ModelFit.tightFraction#0
 afa1bebfac9f2d6c  Volocal/Models/MemoryEstimator.swift :: ModelFit[hdr]#0
 55aac2c2aa641984  Volocal/Models/ModelResolver.swift :: <rest>
-4260c7f4858a350e  Volocal/Models/ModelResolver.swift :: ModelFit.classify#0
-cb43b2f909ed3194  Volocal/Models/ModelResolver.swift :: ModelFit.contextPlan#0
+c0863cc3c04d2e01  Volocal/Models/ModelResolver.swift :: ModelFit.classify#0
+23ff16cadb9d7188  Volocal/Models/ModelResolver.swift :: ModelFit.contextPlan#0
 4b6801042b120553  Volocal/Models/ModelResolver.swift :: ModelFit.othersBytes#0
 c4b634ed9fbb677f  Volocal/Models/ModelResolver.swift :: ModelFit[hdr]#0
 e391d8a90304909f  Volocal/Models/ModelResolver.swift :: ModelLoadState.label#0
@@ -293,7 +293,7 @@ f8776e8cac082c3c  VolocalTests/ModelResolverTests.swift :: ModelResolverTests.te
 828a1b31f2d0b48e  VolocalTests/ModelResolverTests.swift :: ModelResolverTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

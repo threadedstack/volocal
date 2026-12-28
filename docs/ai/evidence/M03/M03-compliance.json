@@ -1,43 +1,50 @@
 {
   "gate": {
-    "distinctMoods>=15": false,
-    "failures": [
-      "no-prefill tag-present 0.87 >= 0.95",
-      "no-prefill distinct moods 9 >= 15",
-      "no malformed tag text left in speech"
-    ],
-    "tagPresentRate>=0.95": false
+    "distinctMoods>=15": true,
+    "failures": [],
+    "tagPresentRate>=0.95": true
   },
   "instructionTokens": 146,
-  "model": "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+  "model": "volocal-v3-Q4_K_S.gguf",
   "noPrefill30": {
-    "distinctMoods": 9,
+    "distinctMoods": 19,
     "distribution": {
-      "annoyed": 3,
-      "anxious": 2,
-      "curious": 1,
-      "embarrassed": 1,
-      "excited": 1,
-      "happy": 2,
-      "joyful": 4,
-      "neutral": 11,
-      "smug": 1
+      "amazed": 2,
+      "angry": 2,
+      "anxious": 1,
+      "attentive": 2,
+      "bored": 1,
+      "determined": 1,
+      "disappointed": 1,
+      "excited": 2,
+      "happy": 3,
+      "joyful": 3,
+      "lonely": 1,
+      "mischievous": 1,
+      "relieved": 2,
+      "sad": 2,
+      "skeptical": 1,
+      "sleepy": 1,
+      "thinking": 1,
+      "tired": 2,
+      "warm": 3
     },
     "invalidNameRate": 0,
-    "malformedSpoken": 3,
-    "midReplyTagRate": 0,
-    "tagPresent": 26,
-    "tagPresentRate": 0.8666666666666667,
+    "malformedSpoken": 0,
+    "midReplyTagRate": 0.06666666666666667,
+    "tagPresent": 30,
+    "tagPresentRate": 1,
     "turns": 30
   },
   "noPrefill6Turns": {
-    "distinctMoods": 5,
+    "distinctMoods": 6,
     "distribution": {
-      "curious": 1,
       "excited": 1,
+      "happy": 1,
       "joyful": 1,
-      "love": 2,
-      "neutral": 1
+      "playful": 1,
+      "shy": 1,
+      "warm": 1
     },
     "invalidNameRate": 0,
     "malformedSpoken": 0,
@@ -47,31 +54,35 @@
     "turns": 6
   },
   "prefill10": {
-    "distinctMoods": 7,
+    "distinctMoods": 10,
     "distribution": {
       "amazed": 1,
-      "anxious": 2,
-      "curious": 1,
+      "anxious": 3,
       "excited": 1,
-      "happy": 3,
+      "happy": 1,
       "joyful": 1,
-      "surprised": 1
+      "love": 1,
+      "neutral": 1,
+      "playful": 1,
+      "sad": 1,
+      "shy": 1
     },
     "invalidNameRate": 0,
     "malformedSpoken": 0,
-    "midReplyTagRate": 0,
+    "midReplyTagRate": 0.2,
     "tagPresent": 10,
     "tagPresentRate": 1,
     "turns": 10
   },
   "prefill6Turns": {
-    "distinctMoods": 5,
+    "distinctMoods": 6,
     "distribution": {
-      "curious": 1,
       "excited": 1,
       "happy": 1,
       "joyful": 1,
-      "love": 2
+      "love": 1,
+      "playful": 1,
+      "shy": 1
     },
     "invalidNameRate": 0,
     "malformedSpoken": 0,

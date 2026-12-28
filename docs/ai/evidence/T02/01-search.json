@@ -1,40 +1,42 @@
 {
   "cmd" : "memory_search",
-  "endMs" : 719440579.81175005,
-  "id" : "c179841591710863",
-  "launch" : "20261227-165807-02b5",
+  "endMs" : 737464874.87454104,
+  "id" : "c179843394123727",
+  "launch" : "20261227-215829-fd0e",
   "ok" : true,
   "result" : {
-    "embedMs" : 0.0049170000000000004,
+    "embedMs" : 25.545750000000002,
     "excluded" : [
 
     ],
     "fts" : "\"hello\"*",
     "hits" : [
       {
-        "id" : "AA268AB6-F54C-4933-9F80-FB7BC99EEC34",
+        "cosine" : 0.83135765790939331,
+        "id" : "00260A36-5360-4FBF-BF3F-F8095EBC5B05",
         "neighbour" : {
-          "id" : "76FB6C41-1662-4FC3-848B-73ABE382E470",
+          "id" : "BCEB4D37-339C-4F49-83CD-252384B0F195",
           "seq" : 1,
           "speaker" : "user",
           "text" : "Say hello in three words.",
-          "ts" : 1798415904.073745
+          "ts" : 1798433927.466552
         },
-        "score" : 0.016393442622950821,
+        "score" : 0.032786885245901641,
         "seq" : 2,
         "speaker" : "assistant",
-        "text" : "Hello, hello, hello!",
+        "text" : "Hello there!",
         "textRank" : 1,
-        "ts" : 1798415907.0637989
+        "ts" : 1798433929.8654561,
+        "vectorRank" : 1
       }
     ],
-    "scanMs" : 0,
+    "scanMs" : 2.0125829999999998,
     "textCandidates" : 2,
-    "textMs" : 3.0925410000000002,
-    "totalMs" : 5.5190416751429439,
-    "usedVectors" : false,
-    "vectorCandidates" : 0,
-    "vectorsScanned" : 0
+    "textMs" : 4.0770419999999996,
+    "totalMs" : 45.612458372488618,
+    "usedVectors" : true,
+    "vectorCandidates" : 2,
+    "vectorsScanned" : 2
   },
-  "startMs" : 719440573.19779098
+  "startMs" : 737464828.61670804
 }

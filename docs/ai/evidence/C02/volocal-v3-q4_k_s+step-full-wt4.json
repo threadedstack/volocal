@@ -1,0 +1,91 @@
+{
+  "cmd" : "bg_wait",
+  "endMs" : 742810996.33424997,
+  "id" : "c17984392874805",
+  "launch" : "20261227-230509-8a76",
+  "ok" : true,
+  "result" : {
+    "background" : {
+      "build" : {
+        "cellsRead" : 769,
+        "footprintMB" : 1289.3,
+        "readMs" : 2585.1566659999999
+      },
+      "forced" : null,
+      "inPlaceRewrites" : 0,
+      "lastBuild" : {
+        "buildTokens" : 12872,
+        "cellsRead" : 12709,
+        "footprintMB" : 1449.3,
+        "forced" : false,
+        "k" : 20,
+        "leaving" : 20,
+        "readMs" : 77882.998209999976
+      },
+      "lastSwap" : {
+        "entries" : 12709,
+        "ms" : 4.032292,
+        "positions" : 12709,
+        "way" : 1
+      },
+      "mechanism" : 2,
+      "mechanismLabel" : "second sequence in shared cells",
+      "plan" : {
+        "build" : 17538,
+        "due" : true,
+        "k" : 4,
+        "leaving" : 1,
+        "path" : "sharedCells",
+        "threshold" : 18926.425531914894
+      },
+      "readCells" : 35013,
+      "readTokensPerSecond" : 167.90417164098355,
+      "stepInProgress" : true,
+      "swaps" : 1,
+      "swapWay" : 1
+    },
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 7,
+      "breakSeconds" : 31.32858028578838,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : "configuration",
+      "maxConcurrent" : 1,
+      "paused" : false,
+      "pending" : true,
+      "running" : "build-read",
+      "runs" : {
+        "build-read" : 9,
+        "prewarm" : 16,
+        "rollup" : 19
+      },
+      "stops" : {
+        "configuration" : 6,
+        "input" : 1,
+        "reset" : 8,
+        "speech" : 9
+      },
+      "stopStates" : {
+        "reset" : {
+          "job" : "rollup"
+        },
+        "speech" : {
+          "done" : 256,
+          "job" : "build-read",
+          "total" : 1787
+        }
+      }
+    },
+    "reached" : true,
+    "waitedMs" : 0.0070333480834960938
+  },
+  "startMs" : 742810995.79270804
+}

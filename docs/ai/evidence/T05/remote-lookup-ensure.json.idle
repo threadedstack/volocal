@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_wait",
-  "endMs" : 700862930.91945803,
-  "id" : "c17983973393907",
-  "launch" : "20261227-114216-8651",
+  "endMs" : 752313074.790416,
+  "id" : "c179844878617893",
+  "launch" : "20261228-015716-dee6",
   "ok" : true,
   "result" : {
     "background" : {
@@ -13,46 +13,22 @@
       },
       "forced" : null,
       "inPlaceRewrites" : 0,
-      "lastBuild" : {
-        "buildTokens" : 685,
-        "cellsRead" : 1741,
-        "footprintMB" : 1101.9000000000001,
-        "forced" : true,
-        "k" : null,
-        "leaving" : 3,
-        "readMs" : 5302.2944579999994
-      },
-      "lastSwap" : {
-        "entries" : 1741,
-        "ms" : 0.50020900000000001,
-        "positions" : 1741,
-        "way" : 1
-      },
       "mechanism" : 2,
       "mechanismLabel" : "second sequence in shared cells",
-      "plan" : {
-        "build" : 1808,
-        "due" : false,
-        "k" : 1,
-        "leaving" : 1,
-        "path" : "sharedCells",
-        "threshold" : 1875
-      },
-      "readCells" : 9159,
-      "readTokensPerSecond" : 323.07702814268947,
+      "readCells" : 5123,
+      "readTokensPerSecond" : 145.17650479340739,
       "stepInProgress" : false,
-      "swaps" : 3,
+      "swaps" : 0,
       "swapWay" : 1
     },
     "idle" : {
       "blocker" : null,
       "break" : true,
-      "breakSamples" : 1,
-      "breakSeconds" : 18.06488454178907,
+      "breakSamples" : 0,
+      "breakSeconds" : null,
       "jobs" : [
         "prewarm",
         "build-read",
-        "embedder-load",
         "notes",
         "topics",
         "embedding",
@@ -64,25 +40,23 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "build-read" : 3,
-        "embedder-load" : 1,
-        "embedding" : 43,
-        "notes" : 22,
-        "prewarm" : 25,
-        "rollup" : 7
+        "embedding" : 12,
+        "notes" : 4,
+        "prewarm" : 2,
+        "rollup" : 2
       },
       "stops" : {
-        "configuration" : 1,
-        "turn" : 4
+        "reset" : 1,
+        "turn" : 1
       },
       "stopStates" : {
         "turn" : {
-          "job" : "rollup"
+          "job" : "notes"
         }
       }
     },
     "reached" : true,
-    "waitedMs" : 504.96304035186768
+    "waitedMs" : 3220.0731039047241
   },
-  "startMs" : 700862425.72208297
+  "startMs" : 752309854.033916
 }

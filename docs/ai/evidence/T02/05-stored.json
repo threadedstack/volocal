@@ -1,8 +1,8 @@
 {
   "cmd" : "embed_probe",
-  "endMs" : 719658178.88887501,
-  "id" : "c179841613521019",
-  "launch" : "20261227-165840-b1c5",
+  "endMs" : 737659706.91595805,
+  "id" : "c17984341363823",
+  "launch" : "20261227-215907-be2b",
   "ok" : true,
   "result" : {
     "backlog" : 0,
@@ -13,16 +13,16 @@
     "dims" : 384,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 28.226971626281738,
+      "lastEmbedMs" : 29.041051864624023,
       "loaded" : true,
-      "loadMs" : 31.499981880187988,
+      "loadMs" : 40.651917457580566,
       "maxTokens" : 512,
-      "meanEmbedMs" : 21.313403757144631,
-      "residentMB" : 3.3999999999999999,
-      "texts" : 6036,
+      "meanEmbedMs" : 15.194048284990489,
+      "residentMB" : 31.100000000000001,
+      "texts" : 6035,
       "threads" : 2
     },
-    "footprintMB" : 1555.4000000000001,
+    "footprintMB" : 870.20000000000005,
     "idle" : {
       "blocker" : null,
       "break" : true,
@@ -31,7 +31,6 @@
       "jobs" : [
         "prewarm",
         "build-read",
-        "embedder-load",
         "notes",
         "topics",
         "embedding",
@@ -43,7 +42,6 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "embedder-load" : 1,
         "embedding" : 16,
         "prewarm" : 7
       },
@@ -62,28 +60,21 @@
     },
     "job" : {
       "cursor" : 6033,
-      "embedded" : 6023,
+      "embedded" : 6024,
       "embeddedEntries" : 0,
       "failed" : 0,
-      "stoppedMidText" : 7
+      "stoppedMidText" : 8
     },
-    "meanMs" : 28.301250073127449,
+    "meanMs" : 29.177625081501901,
     "model" : {
-      "downloadAttempts" : 1,
       "file" : "bge-small-en-v1.5-q8_0.gguf",
-      "fitsNow" : true,
-      "freedByMemoryWarning" : false,
-      "lastRelease" : "",
       "loaded" : true,
-      "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-      "reserveMB" : 0,
-      "residentMB" : 3.3999999999999999,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
     "ms" : [
-      28.301250073127449
+      29.177625081501901
     ],
     "norms" : [
       0.99999988079070334
@@ -96,5 +87,5 @@
     },
     "vectors" : 6024
   },
-  "startMs" : 719658088.22625005
+  "startMs" : 737659615.63987505
 }

@@ -1,4 +1,4 @@
-aca72c693c0b362016d590bcec1fefa2cd801ffce0253065fec515c5970724a0
+ef66e7006febdf4b99657d769101fd7a053461a39a70ba03e483cd6e44a0afdd
 v2
 6e6828d696424e58  Volocal/App/ColumnGrid.swift :: <rest>
 ff83153f966b4cde  Volocal/App/ColumnGrid.swift :: ColumnGrid.cellWidth#0
@@ -226,11 +226,12 @@ f6955fb86bb78cf6  Volocal/App/SettingsStore.swift :: LoadingSentinel.modelID#0
 a93c6f12475b02f2  Volocal/App/SettingsStore.swift :: LoadingSentinel.staleLaunches#0
 8a6230d14abef14f  Volocal/App/SettingsStore.swift :: LoadingSentinel.startedAt#0
 9e348fb16d3f34a8  Volocal/App/SettingsStore.swift :: LoadingSentinel[hdr]#0
-5ddeb42375c43b44  Volocal/App/SettingsStore.swift :: MemorySettings.CodingKeys[hdr]#0
+ffe4d5e984b28972  Volocal/App/SettingsStore.swift :: MemorySettings.CodingKeys[hdr]#0
 a7bf6b1b492da6fd  Volocal/App/SettingsStore.swift :: MemorySettings.autoRecall#0
 03b89b2f9e0c7a5d  Volocal/App/SettingsStore.swift :: MemorySettings.init#0
-aa788cc4e2bf725d  Volocal/App/SettingsStore.swift :: MemorySettings.init#1
+fea85f7cf0a31bdf  Volocal/App/SettingsStore.swift :: MemorySettings.init#1
 a58cc5c03ca3e572  Volocal/App/SettingsStore.swift :: MemorySettings.longestWaitSeconds#0
+f49d14dab57cf5be  Volocal/App/SettingsStore.swift :: MemorySettings.summariseEvery#0
 d39da40e3be6ce9d  Volocal/App/SettingsStore.swift :: MemorySettings[hdr]#0
 dfd421323b3231a4  Volocal/App/SettingsStore.swift :: OrientationLock[hdr]#0
 f6955fb86bb78cf6  Volocal/App/SettingsStore.swift :: OverrideMarker.modelID#0
@@ -303,7 +304,7 @@ eab74b1d6d15ab3f  Volocal/App/SettingsStore.swift :: SettingsStore.json#0
 2c1a40fc915018b2  Volocal/App/SettingsStore.swift :: SettingsStore.keychain#0
 d8d07d558005b035  Volocal/App/SettingsStore.swift :: SettingsStore.keychainCache#0
 bdaffdf638a96bbc  Volocal/App/SettingsStore.swift :: SettingsStore.keychainReadError#0
-fa636780b8353056  Volocal/App/SettingsStore.swift :: SettingsStore.keys#0
+25ca84966d5b176c  Volocal/App/SettingsStore.swift :: SettingsStore.keys#0
 a040271efe135baa  Volocal/App/SettingsStore.swift :: SettingsStore.lastGoodModelID#0
 6c049a37165c8dfd  Volocal/App/SettingsStore.swift :: SettingsStore.lastSaveError#0
 11288a364110863c  Volocal/App/SettingsStore.swift :: SettingsStore.llm#0
@@ -322,7 +323,7 @@ c51a85dd5b62679f  Volocal/App/SettingsStore.swift :: SettingsStore.remoteConfigP
 848b0f15147d7694  Volocal/App/SettingsStore.swift :: SettingsStore.save#0
 b4e43176a9dda025  Volocal/App/SettingsStore.swift :: SettingsStore.saveCount#0
 0c280a7b002a5775  Volocal/App/SettingsStore.swift :: SettingsStore.saveDisabled#0
-5658d5ae80edb28e  Volocal/App/SettingsStore.swift :: SettingsStore.set#0
+a05c9ec01d711560  Volocal/App/SettingsStore.swift :: SettingsStore.set#0
 00699ee4f0f0c1b1  Volocal/App/SettingsStore.swift :: SettingsStore.setAutoCompact#0
 a1b2b79a915ae1bb  Volocal/App/SettingsStore.swift :: SettingsStore.setContextParams#0
 b9a0c2fe4ce1dc8e  Volocal/App/SettingsStore.swift :: SettingsStore.setSampling#0
@@ -344,7 +345,7 @@ e4f0856200e74eb4  Volocal/App/SettingsStore.swift :: VoiceSettings[hdr]#0
 f660884847aa9fbd  Volocal/App/SettingsStore.swift :: logger#0
 6e6828d696424e58  Volocal/App/VolocalApp.swift :: <rest>
 0a6fbc6a15cd260e  Volocal/App/VolocalApp.swift :: VolocalApp.appDelegate#0
-7a56a67b0179fd1c  Volocal/App/VolocalApp.swift :: VolocalApp.body#0
+4185c2e111fd58c4  Volocal/App/VolocalApp.swift :: VolocalApp.body#0
 895b4f707e42ba97  Volocal/App/VolocalApp.swift :: VolocalApp.bootStart#0
 a0d033b533e4fe6e  Volocal/App/VolocalApp.swift :: VolocalApp.debugScreen#0
 7b88d27d52858859  Volocal/App/VolocalApp.swift :: VolocalApp.init#0
@@ -1075,18 +1076,17 @@ a342ce2ea8924ead  Volocal/Settings/HFSearchView.swift :: HFSearchView.downloader
 f4920217811c3f61  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.about#0
 51992e05fbc6d2ff  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.eraseDetail#0
 31740083def5ae70  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.recallDetail#0
-1fe22b5b4c9c1c12  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.searchDetail#0
-0608c52f2dee4b01  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.searchState#0
 84cf18f7fd0ee385  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.statsLine#0
+3950996d9f7e0539  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.summariseDetail#0
 eb03738e5b48ec79  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy.waitDetail#0
 aaf3aeaab0075cfc  Volocal/Settings/MemorySettingsView.swift :: MemoryCopy[hdr]#0
-e643a80b0f616bf1  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.body#0
+9c53bd01d0ed1e40  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.body#0
 b0ea25db9c00107a  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.confirming#0
+a6ad8356b65c2b4f  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.cycleSummariseEvery#0
 1c6eaa3b10769a15  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.erase#0
 ed247d37f0f6689c  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.erasing#0
-27879265ebe68d85  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.init#0
+7e5e7a73f9865af8  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.init#0
 fa1fd0fc6b5eae99  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.manualWait#0
-57388a2ff8a30d72  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.search#0
 b195034d9fca3c07  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.setAutomaticWait#0
 c973a611b0bb588a  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.status#0
 d3a17c0d0f2543c7  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.store#0
@@ -1228,13 +1228,14 @@ cd407e4c7b91fad7  Volocal/Settings/RemoteSettingsView.swift :: RemoteSettingsVie
 d3a17c0d0f2543c7  Volocal/Settings/RemoteSettingsView.swift :: RemoteSettingsView.store#0
 6aeb937376fb2254  Volocal/Settings/RemoteSettingsView.swift :: RemoteSettingsView[hdr]#0
 6e6828d696424e58  Volocal/Settings/RuleEditorView.swift :: <rest>
-0f9f6a7453ffcebc  Volocal/Settings/RuleEditorView.swift :: RuleEditorView.body#0
+ff9639c15b935a17  Volocal/Settings/RuleEditorView.swift :: RuleEditorView.body#0
 6b5a46c686421a56  Volocal/Settings/RuleEditorView.swift :: RuleEditorView.delete#0
 437078cf3876fa6e  Volocal/Settings/RuleEditorView.swift :: RuleEditorView.enabled#0
-2b30907a7de9a5a4  Volocal/Settings/RuleEditorView.swift :: RuleEditorView.init#0
-0a9e849ff8aecc62  Volocal/Settings/RuleEditorView.swift :: RuleEditorView.measure#0
+43ea9d45814ee5c3  Volocal/Settings/RuleEditorView.swift :: RuleEditorView.init#0
+2c437cf3b9a7d70f  Volocal/Settings/RuleEditorView.swift :: RuleEditorView.measure#0
+060b655532e8bb52  Volocal/Settings/RuleEditorView.swift :: RuleEditorView.memory#0
 2b521d8eab234973  Volocal/Settings/RuleEditorView.swift :: RuleEditorView.ruleID#0
-50deb294bea568b2  Volocal/Settings/RuleEditorView.swift :: RuleEditorView.save#0
+504cf5401cc18df7  Volocal/Settings/RuleEditorView.swift :: RuleEditorView.save#0
 29b743a88c743007  Volocal/Settings/RuleEditorView.swift :: RuleEditorView.saved#0
 985447ac271135b3  Volocal/Settings/RuleEditorView.swift :: RuleEditorView.sheet#0
 6ee5c821c0ffa068  Volocal/Settings/RuleEditorView.swift :: RuleEditorView.sizeLine#0
@@ -1243,7 +1244,7 @@ f4281513a9302de0  Volocal/Settings/RuleEditorView.swift :: RuleEditorView.text#0
 e7354d567ffd4e84  Volocal/Settings/RuleEditorView.swift :: RuleEditorView.topic#0
 f3b9b6fbdfffbae7  Volocal/Settings/RuleEditorView.swift :: RuleEditorView[hdr]#0
 6e6828d696424e58  Volocal/Settings/RuleListView.swift :: <rest>
-f9e06d655fe98c46  Volocal/Settings/RuleListView.swift :: RuleListView.body#0
+457d071a134e7b67  Volocal/Settings/RuleListView.swift :: RuleListView.body#0
 a337d0930bb5dbbb  Volocal/Settings/RuleListView.swift :: RuleListView.init#0
 c2b7a314228d1835  Volocal/Settings/RuleListView.swift :: RuleListView.message#0
 dfbb041cfa7edd89  Volocal/Settings/RuleListView.swift :: RuleListView.move#0

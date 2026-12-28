@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 704998169.33612502,
-  "id" : "c179840147010738",
-  "launch" : "20261227-125508-7f9a",
+  "endMs" : 727459479.52049994,
+  "id" : "c17984239182127",
+  "launch" : "20261227-190739-2c06",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 1509.963083313778,
-    "history" : 20,
+    "firstTokenMs" : 6503.2079584198073,
+    "history" : 22,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 1108,
-      "total" : 1293
+      "reused" : 1396,
+      "total" : 1586
     },
     "recall" : {
       "block" : "",
@@ -49,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "What do you want to know about him?",
+    "reply" : "He's your old neighbour, and he gave you his new number, 555 0142. Nice to catch up with him.",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "[2026-12-27, user] Zbigniew\n[2026-12-27, assistant] He's your old neighbour, and he gave you his new number, 555 0142.\n[2026-12-08, user] I ran into my old neighbour Zbigniew at the market today and he gave me his new phone number, 555 0142.\n[2026-12-08, assistant] Nice to catch up with an old neighbour."
+      }
     ],
-    "totalMs" : 3986.3866249797866
+    "totalMs" : 17338.029583333991
   },
-  "startMs" : 704994182.15266597
+  "startMs" : 727442140.99208295
 }

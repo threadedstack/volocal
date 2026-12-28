@@ -1,4 +1,4 @@
-c5c1b90d50faf7a2dde30b9be98fbd6695ea0b1c51238a2849f436c499f60b80
+ef3a8183ee0e3cfe0e5d5b94d268c0acba6a0d9affc7fff13e639fe642d01584
 v2
 94bccfe5f9e717b8  Volocal/Audio/SharedAudioEngine.swift :: <rest>
 0764b7948cdf7a89  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.Guarded.accumulator#0
@@ -60,7 +60,7 @@ af2cc1bb9f751ba1  VolocalTests/PlaybackLeadTests.swift :: PlaybackLeadTests.test
 6fa10d981e82309b  VolocalTests/PlaybackLeadTests.swift :: PlaybackLeadTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

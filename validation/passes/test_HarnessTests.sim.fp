@@ -1,4 +1,4 @@
-ec58a9b7124cbd5553fe971f00fb8456f8de78a07c1e79b50ea7b6de4fc86b56
+62a928c39bb069f5f27f08975fc7e09e0dfefef6081bfb00f5f8ca02191a4ef0
 v2
 cf9e5b5c17a72cad  Volocal/Debug/FileLogSink.swift :: <rest>
 21cddec068bb49c8  Volocal/Debug/FileLogSink.swift :: FileLogSink.append#0
@@ -282,7 +282,7 @@ d51c9d54905a408d  VolocalTests/HarnessTests.swift :: HarnessTests.testVLogWrites
 92e9b12133c6d027  VolocalTests/HarnessTests.swift :: HarnessTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
