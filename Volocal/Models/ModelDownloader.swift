@@ -5,6 +5,8 @@ import Darwin
 
 private let logger = VLog.logger("dl")
 
+enum DownloadKind: String, Codable, Sendable { case model, pack }
+
 /// What to download. `sha256` is mandatory (HF tree LFS oid or the bundled catalog); `url` overrides the HF resolve URL (a catalog entry's own download URL, tests).
 struct DownloadSpec: Codable, Equatable, Sendable {
     var repo: String
@@ -15,7 +17,12 @@ struct DownloadSpec: Codable, Equatable, Sendable {
     /// V01: downloads queued right after this one finishes (a vision model's projector). A cancelled or failed model does not
     /// chain them; they are persisted with the spec, so a relaunch mid-model still ends with the projector.
     var companions: [DownloadSpec]?
+    /// What the file is. nil is a model (`.gguf`); a pack is a knowledge pack file (`.vkp`, a SQLite file) in the store's own directory.
+    var kind: DownloadKind?
+    /// A pack only: the space the install needs besides the file itself (the pack's rows are copied while the file still exists).
+    var installBytes: Int64?
 
+    var isPack: Bool { kind == .pack }
     var id: String { "\(repo)/\(file)" }
     var resolveURL: URL? {
         if let url { return url }
@@ -178,7 +185,7 @@ final class ModelDownloader: ObservableObject {
         var item = DownloadItem(spec: spec)
         item.total = spec.size
         item.skipPreflight = skipPreflight
-        item.bytes = store.size(of: store.partURL(repo: spec.repo, file: spec.file))
+        item.bytes = store.size(of: store.partURL(spec))
         downloads.insert(item, at: 0)
         logger.info("queued id=\(spec.id) size=\(spec.size) part=\(item.bytes)")
         persist()
@@ -268,8 +275,8 @@ final class ModelDownloader: ObservableObject {
     }
 
     private func removePart(_ s: DownloadSpec) {
-        try? FileManager.default.removeItem(at: store.partURL(repo: s.repo, file: s.file))
-        try? FileManager.default.removeItem(at: store.metaURL(repo: s.repo, file: s.file))
+        try? FileManager.default.removeItem(at: store.partURL(s))
+        try? FileManager.default.removeItem(at: store.metaURL(s))
     }
 
     private func persist() {
@@ -292,22 +299,22 @@ final class ModelDownloader: ObservableObject {
     private func perform(_ id: String) async {
         guard let it = item(id) else { return }
         let spec = it.spec
-        guard let url = spec.resolveURL, ModelFileStore.validSegments(repo: spec.repo, file: spec.file) else {
+        guard let url = spec.resolveURL, store.isValid(spec) else {
             finish(id, .failed(.invalidSpec(spec.id))); return
         }
         guard let want = spec.sha256, want.count == 64 else {
             logger.error("refuse id=\(id): no sha256"); finish(id, .failed(.noChecksum)); return
         }
-        let final = store.finalURL(repo: spec.repo, file: spec.file)
-        let part = store.partURL(repo: spec.repo, file: spec.file)
-        let meta = store.metaURL(repo: spec.repo, file: spec.file)
+        let final = store.finalURL(spec)
+        let part = store.partURL(spec)
+        let meta = store.metaURL(spec)
         do { try store.prepareDirectory(for: final) } catch {
             finish(id, .failed(.invalidSpec("cannot create folder: \(error.localizedDescription)"))); return
         }
         if store.size(of: final) == spec.size, spec.size > 0, FileManager.default.fileExists(atPath: final.path) {
             // Already installed: verify in place rather than downloading again.
-            update(id) { $0.state = .verifying; $0.bytes = spec.size; $0.finalPath = store.relativePath(repo: spec.repo, file: spec.file) }
-            if let err = await Self.verify(file: final, expectedSize: spec.size, expectedSHA: want, precomputed: nil) {
+            update(id) { $0.state = .verifying; $0.bytes = spec.size; $0.finalPath = store.relativePath(spec) }
+            if let err = await Self.verify(file: final, expectedSize: spec.size, expectedSHA: want, precomputed: nil, kind: spec.kind) {
                 logger.warning("existing file failed verify (\(err.code)); replacing"); try? FileManager.default.removeItem(at: final)
             } else {
                 logger.info("already installed id=\(id)"); finish(id, .done); return
@@ -324,7 +331,7 @@ final class ModelDownloader: ObservableObject {
             guard let cur = item(id), !cur.state.isTerminal else { return }
             update(id) { $0.state = .preflight; $0.attempts += 1 }
             let have = store.size(of: part)
-            let need = Int64(Double(max(0, spec.size - have)) * 1.1) + 200 * 1_048_576
+            let need = Int64(Double(max(0, spec.size - have)) * 1.1) + 200 * 1_048_576 + (spec.installBytes ?? 0)
             let free = freeForPreflight()
             let skip = item(id)?.skipPreflight ?? false
             if free < need && !skip {
@@ -421,7 +428,7 @@ final class ModelDownloader: ObservableObject {
 
             // Verify (the hash was streamed while writing), then atomic move.
             update(id) { $0.state = .verifying; $0.bytes = outcome.bytesOnDisk; $0.resumedFromBytes = outcome.resumedFrom }
-            if let err = await Self.verify(file: part, expectedSize: spec.size, expectedSHA: want, precomputed: outcome.sha256) {
+            if let err = await Self.verify(file: part, expectedSize: spec.size, expectedSHA: want, precomputed: outcome.sha256, kind: spec.kind) {
                 logger.error("verify failed id=\(id) error=\(err.code); part removed")
                 removePart(spec); finish(id, .failed(err)); return
             }
@@ -438,7 +445,7 @@ final class ModelDownloader: ObservableObject {
             let mbps = moved / 1_048_576 / wall
             let cpu = (Self.cpuSeconds() - cpu0) / wall * 100
             update(id) {
-                $0.finalPath = store.relativePath(repo: spec.repo, file: spec.file)
+                $0.finalPath = store.relativePath(spec)
                 $0.elapsedMs = ms; $0.avgMBps = mbps; $0.cpuPercent = cpu; $0.speedBps = 0; $0.etaSeconds = 0
             }
             logger.info("verify gguf=ok size=ok sha256=ok id=\(id)")
@@ -448,16 +455,20 @@ final class ModelDownloader: ObservableObject {
         }
     }
 
-    /// Validates a finished file: size within 0.1% of the HF size, `GGUF` magic, sha256 (streamed again when the transfer
-    /// did not produce one). Returns nil when everything holds.
-    nonisolated static func verify(file: URL, expectedSize: Int64, expectedSHA: String, precomputed: String?) async -> DownloadError? {
+    /// The first bytes of a SQLite file: what a pack file starts with, in place of a model's `GGUF`.
+    nonisolated static let sqliteMagic = Data("SQLite format 3\0".utf8)
+
+    /// Validates a finished file: size within 0.1% of the expected size, `GGUF` magic (a pack: the SQLite header), sha256 (streamed
+    /// again when the transfer did not produce one). Returns nil when everything holds.
+    nonisolated static func verify(file: URL, expectedSize: Int64, expectedSHA: String, precomputed: String?, kind: DownloadKind? = nil) async -> DownloadError? {
         await Task.detached { () -> DownloadError? in
             let size = ((try? FileManager.default.attributesOfItem(atPath: file.path))?[.size] as? NSNumber)?.int64Value ?? 0
             if expectedSize > 0, Double(abs(size - expectedSize)) > Double(expectedSize) * 0.001 { return .sizeMismatch(got: size, expected: expectedSize) }
             guard let h = try? FileHandle(forReadingFrom: file) else { return .invalidSpec("cannot read file") }
-            let magic = (try? h.read(upToCount: 4)) ?? Data()
+            let want = kind == .pack ? sqliteMagic : Data("GGUF".utf8)
+            let magic = (try? h.read(upToCount: want.count)) ?? Data()
             try? h.close()
-            guard magic == Data("GGUF".utf8) else { return .badMagic }
+            guard magic == want else { return .badMagic }
             var sha = precomputed
             if sha == nil, let (hasher, _) = try? DownloadTransfer.hashFile(file) { sha = DownloadTransfer.hex(hasher.finalize()) }
             guard sha?.lowercased() == expectedSHA.lowercased() else { return .hashMismatch }

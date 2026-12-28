@@ -50,7 +50,35 @@ final class UIRegistryCompletenessTests: XCTestCase {
         let metrics = SystemMetrics()
         let pipeline = VoicePipeline()
         pipeline.metrics = metrics
-        let onboarding = AnyView(OnboardingView().environmentObject(models))
+        // K04: the knowledge packs over a seeded state (a catalog of three, one installed, one downloading) and the first-launch row.
+        let knowledgeDir = FileManager.default.temporaryDirectory.appendingPathComponent("ui-knowledge-\(UUID().uuidString)")
+        let knowledgeSettings = SettingsStore(fileURL: knowledgeDir.appendingPathComponent("settings.json"), keychain: Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)"))
+        let knowledgePacks = KnowledgePacks(store: TimelineStore.knowledge(url: knowledgeDir.appendingPathComponent("knowledge.sqlite")),
+                                            downloader: ModelDownloader(store: ModelFileStore(root: knowledgeDir), setIdleTimerDisabled: { _ in }, persistQueue: false),
+                                            settings: knowledgeSettings, fetch: { _ in throw URLError(.notConnectedToInternet) })
+        func catalogPack(_ id: String) -> CatalogPack {
+            let json: [String: Any] = ["id": id, "title": id.capitalized, "articles": 10, "downloadBytes": 1_000_000, "installedBytes": 2_000_000, "sha256": String(repeating: "a", count: 64),
+                                       "formatVersion": 1, "modelName": EmbedderModel.modelID, "modelVersion": EmbedderModel.sha256, "vectorSize": EmbedderModel.dims,
+                                       "dataDate": "2026-12-27", "url": "https://github.com/threadedstack/volocal-knowledge/releases/download/packs-v1/\(id).vkp"]
+            return try! JSONDecoder().decode(CatalogPack.self, from: JSONSerialization.data(withJSONObject: json))
+        }
+        knowledgePacks.seedForTests(catalog: [catalogPack("general"), catalogPack("history"), catalogPack("mathematics")],
+                                    installed: [InstalledKnowledgePack(id: "history", title: "History", articles: 10, passages: 80, downloadBytes: 1, installedBytes: 2, dataDate: "2026-12-27",
+                                                                       state: "ready", passageBlock: 1...80, articleBlock: 1...10)],
+                                    phases: ["mathematics": .downloading(0.4)])
+        let knowledgeTab = AnyView(KnowledgeSettingsView(packs: knowledgePacks, keychain: Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)")))
+        let keyedKeychain = Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)")
+        try? BraveKey.set("ui-test-key", keychain: keyedKeychain)
+        let knowledgeKeyed = AnyView(KnowledgeSettingsView(packs: knowledgePacks, keychain: keyedKeychain))
+        // Without a connection: the list is the installed packs and the screen offers to read the catalog again.
+        let offlinePacks = KnowledgePacks(store: TimelineStore.knowledge(url: knowledgeDir.appendingPathComponent("offline.sqlite")),
+                                          downloader: ModelDownloader(store: ModelFileStore(root: knowledgeDir), setIdleTimerDisabled: { _ in }, persistQueue: false),
+                                          settings: knowledgeSettings, fetch: { _ in throw URLError(.notConnectedToInternet) })
+        offlinePacks.seedForTests(catalog: [], installed: [InstalledKnowledgePack(id: "history", title: "History", articles: 10, passages: 80, downloadBytes: 1, installedBytes: 2,
+                                                                                  dataDate: "2026-12-27", state: "ready", passageBlock: 1...80, articleBlock: 1...10)],
+                                  state: .failed("offline"))
+        let knowledgeOffline = AnyView(KnowledgeSettingsView(packs: offlinePacks, keychain: Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)")))
+        let onboarding = AnyView(OnboardingView(settings: knowledgeSettings, packs: knowledgePacks).environmentObject(models))
         // The retry control only exists for a failed model: render one card per model type in the error state.
         let cards = AnyView(VStack {
             ForEach(ModelRegistry.ModelType.allCases) { type in
@@ -123,6 +151,9 @@ final class UIRegistryCompletenessTests: XCTestCase {
                 (["Volocal/Settings/CameraSettingsView.swift"], cameraDenied),
                 (["Volocal/Settings/MemorySettingsView.swift"], memoryTab),
                 (["Volocal/Settings/MemorySettingsView.swift"], memoryConfirm),
+                (["Volocal/Settings/KnowledgeSettingsView.swift"], knowledgeTab),
+                (["Volocal/Settings/KnowledgeSettingsView.swift"], knowledgeKeyed),
+                (["Volocal/Settings/KnowledgeSettingsView.swift"], knowledgeOffline),
                 (["Volocal/Settings/RemoteSettingsView.swift"], remoteView),
                 (["Volocal/Settings/VoiceSettingsView.swift"], voiceOn),
                 (["Volocal/Settings/VoiceSettingsView.swift"], voiceOff),

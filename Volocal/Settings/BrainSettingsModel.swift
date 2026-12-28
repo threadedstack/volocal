@@ -372,7 +372,8 @@ final class BrainSettingsModel: ObservableObject {
 
     // MARK: Downloads
 
-    var downloads: [DownloadItem] { testDownloads ?? downloader.downloads }
+    /// Model downloads only: a knowledge pack's download belongs to the Knowledge tab.
+    var downloads: [DownloadItem] { testDownloads ?? downloader.downloads.filter { !$0.spec.isPack } }
     func download(_ id: String) -> DownloadItem? { downloads.first { $0.id == id } }
     /// Rows for the Downloads section: everything not finished (queued, running, paused, failed, cancelled).
     var pendingDownloads: [DownloadItem] { downloads.filter { $0.state != .done } }

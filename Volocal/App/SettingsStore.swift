@@ -222,6 +222,18 @@ struct MemorySettings: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey { case autoRecall, longestWaitSeconds, summariseEvery }
 }
 
+/// The first-launch offer of the General knowledge pack (section 4 of the knowledge plan).
+enum KnowledgeOffer: String, Codable, Sendable {
+    /// The first-launch screen has not been shown: an app that was installed before the offer existed never gets it.
+    case notShown
+    /// The switch is on: General downloads in the background once the required models are on the phone.
+    case on
+    /// The switch is off, or the download was cancelled.
+    case off
+    /// General is installed.
+    case finished
+}
+
 /// D06 crash-loop guard: written (and flushed) BEFORE a model load, cleared when the load returns. One found
 /// at launch means the previous process died mid-load; `staleLaunches` counts consecutive such launches.
 struct LoadingSentinel: Codable, Equatable, Sendable {
@@ -291,6 +303,7 @@ struct SettingsDocument: Codable, Equatable, Sendable {
     var templateOverrideID = ""
     /// D01: opt-in online model-catalog refresh (never needed at boot; off by default).
     var catalogRefresh = false
+    var knowledgeOffer = KnowledgeOffer.notShown
     var samplingByModelID: [String: SamplingParams] = [:]
     var ctxByModelID: [String: ContextInitParams] = [:]
     /// Auto-compact (context plan 4.7), per model: only the models it is switched off for are stored (the default is on).
@@ -303,7 +316,7 @@ struct SettingsDocument: Codable, Equatable, Sendable {
     init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case schemaVersion, llm, voice, face, camera, audio, debug, memory, activeModelID, activePersonaID, templateOverrideID, catalogRefresh
+        case schemaVersion, llm, voice, face, camera, audio, debug, memory, activeModelID, activePersonaID, templateOverrideID, catalogRefresh, knowledgeOffer
         case samplingByModelID, ctxByModelID, autoCompactOffByModelID, loadingModelSentinel, loadingOverride, lastGoodModelID
     }
 
@@ -322,6 +335,7 @@ struct SettingsDocument: Codable, Equatable, Sendable {
         activePersonaID = c.lenient(String.self, .activePersonaID, d.activePersonaID)
         templateOverrideID = c.lenient(String.self, .templateOverrideID, d.templateOverrideID)
         catalogRefresh = c.lenient(Bool.self, .catalogRefresh, d.catalogRefresh)
+        knowledgeOffer = c.lenient(KnowledgeOffer.self, .knowledgeOffer, d.knowledgeOffer)
         samplingByModelID = c.lenientDict(SamplingParams.self, .samplingByModelID)
         ctxByModelID = c.lenientDict(ContextInitParams.self, .ctxByModelID).mapValues { $0.normalized() }
         autoCompactOffByModelID = c.lenientDict(Bool.self, .autoCompactOffByModelID)
@@ -431,6 +445,7 @@ final class SettingsStore: ObservableObject {
     @Published var activePersonaID: String { didSet { save() } }
     @Published var templateOverrideID: String { didSet { save() } }
     @Published var catalogRefresh: Bool { didSet { save() } }
+    @Published var knowledgeOffer: KnowledgeOffer { didSet { save() } }
     @Published private(set) var samplingByModelID: [String: SamplingParams] { didSet { save() } }
     @Published private(set) var ctxByModelID: [String: ContextInitParams] { didSet { save() } }
     @Published private(set) var autoCompactOffByModelID: [String: Bool] { didSet { save() } }
@@ -525,6 +540,7 @@ final class SettingsStore: ObservableObject {
         activePersonaID = doc.activePersonaID
         templateOverrideID = doc.templateOverrideID
         catalogRefresh = doc.catalogRefresh
+        knowledgeOffer = doc.knowledgeOffer
         samplingByModelID = doc.samplingByModelID
         ctxByModelID = doc.ctxByModelID
         autoCompactOffByModelID = doc.autoCompactOffByModelID
@@ -573,6 +589,7 @@ final class SettingsStore: ObservableObject {
         d.activePersonaID = activePersonaID
         d.templateOverrideID = templateOverrideID
         d.catalogRefresh = catalogRefresh
+        d.knowledgeOffer = knowledgeOffer
         d.samplingByModelID = samplingByModelID
         d.ctxByModelID = ctxByModelID
         d.autoCompactOffByModelID = autoCompactOffByModelID
@@ -694,7 +711,7 @@ final class SettingsStore: ObservableObject {
         "camera.mode", "camera.position", "camera.intervalMs",
         "audio.preferredIOBufferMs", "audio.bargeMinWords", "audio.bargeInputFloor", "audio.bargeMargin", "audio.bargeGraceMs", "audio.bargeNearEndMs", "audio.bargeDuckGain", "audio.bargeDuckHoldMs", "debug.moodPrefill", "debug.sleepScale",
         "memory.autoRecall", "memory.longestWaitSeconds", "memory.summariseEvery",
-        "activeModelID", "activePersonaID", "templateOverrideID", "catalogRefresh",
+        "activeModelID", "activePersonaID", "templateOverrideID", "catalogRefresh", "knowledge.offer",
         "samplingByModelID.<id>", "ctxByModelID.<id>", "autoCompactByModelID.<id>",
     ]
 
@@ -812,6 +829,9 @@ final class SettingsStore: ObservableObject {
         case "activePersonaID": activePersonaID = try str()
         case "templateOverrideID": activeTemplateOverride(try str())
         case "catalogRefresh": catalogRefresh = try bool()
+        case "knowledge.offer":
+            guard let o = KnowledgeOffer(rawValue: try str()) else { throw bad("notShown, on, off or finished") }
+            knowledgeOffer = o
         default:
             if key.hasPrefix("samplingByModelID.") {
                 let id = String(key.dropFirst("samplingByModelID.".count)); guard !id.isEmpty else { throw bad("model id") }

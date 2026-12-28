@@ -1,5 +1,6 @@
 import Foundation
 import FluidAudio
+import Combine
 import os
 
 private let logger = VLog.logger("models")
@@ -44,6 +45,8 @@ final class UnifiedModelManager: ObservableObject {
             : "Missing on this device: \(names)."
     }
 
+    private var offerBag: AnyCancellable?
+
     var llmModelPath: String? {
         ModelRegistry.llmModelPath
     }
@@ -58,6 +61,15 @@ final class UnifiedModelManager: ObservableObject {
         // D04: a delete or import changes what is on disk (deleting the default returns the LLM card to "not downloaded").
         NotificationCenter.default.addObserver(forName: .modelFilesChanged, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.checkExistingModels() }
+        }
+        // Knowledge packs (section 4 of the knowledge plan): once the required models are on the phone, a pack file a kill left behind is installed and the
+        // first-launch offer of General starts, in the background. Hosted unit tests never start it.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil, !ProcessInfo.processInfo.arguments.contains("-VolocalTestHost") {
+            offerBag = $modelStates
+                .map { states in ModelRegistry.ModelType.allCases.allSatisfy { states[$0]?.isReady == true } }
+                .removeDuplicates()
+                .filter { $0 }
+                .sink { _ in Task { await KnowledgePacks.shared.runFirstLaunchOffer() } }
         }
     }
 
