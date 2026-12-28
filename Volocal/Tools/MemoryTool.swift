@@ -12,7 +12,7 @@ final class MemoryTool: Tool {
     struct Sources: Sendable {
         /// The search of 4.9 over the saved conversation outside the live window and outside what the memory block shows,
         /// best hit first. `limit` nil = the hits that pass the relevance gate of 4.10 (the gate lives with the search, `VoicePipeline+MemoryTool`).
-        /// Without the embedding model the gate does not exist (4.10), so the full-text ranking answers ungated, as plan 4.9 says.
+        /// When the embedding call throws the gate does not exist (4.10), so the full-text ranking answers ungated, as plan 4.9 says.
         /// Throws when the timeline is not available or the search failed: that is an error to tell the model, never "nothing found".
         var search: @Sendable (_ query: String, _ from: Date?, _ to: Date?, _ limit: Int?) async throws -> [MemoryHit]
         /// Cells the prompt has left for the result (4.1); nil = not known.

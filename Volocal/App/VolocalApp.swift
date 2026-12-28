@@ -138,6 +138,13 @@ struct VolocalApp: App {
                             await personas.applyActive(switchModel: false)
                             // `LLMManager` writes and clears the `loading <id>` sentinel around the load itself.
                             await pipeline.attachTimeline(.shared)
+                            // The search model is required (context plan 4.9): loaded before the chat model, and never freed.
+                            pipeline.loadingStatus = "Loading search model..."
+                            do { try await EmbedderModel.shared.load() } catch {
+                                logger.error("[embed] boot load failed: \(error.localizedDescription)")
+                                pipeline.loadingStatus = "The search model could not be loaded."
+                                return
+                            }
                             await pipeline.configure(llmModelPath: boot.path ?? modelManager.llmModelPath, trusted: boot.trusted)
                             if let err = pipeline.currentError, !pipeline.isReady { selector.recordBootFailure(id: modelID, reason: err) }
                             else if pipeline.isReady, boot.path != nil { settings.lastGoodModelID = modelID }
@@ -146,7 +153,6 @@ struct VolocalApp: App {
                             await personas.applyActive()
                             // Search (context plan 4.9): vectors are written in the breaks of the conversation.
                             pipeline.startMemorySearch()
-                            Task { await modelManager.downloadSearchModel() }   // not tied to this view, which goes away now
                         }
                 } else {
                     ContentView()

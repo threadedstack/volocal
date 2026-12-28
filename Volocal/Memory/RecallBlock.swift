@@ -102,7 +102,7 @@ enum RecallBlock {
 
 /// What one recall did: shown in `state.timeline.recall` and returned by `recall_probe`.
 struct RecallReport: Sendable {
-    /// Why nothing was searched (`off`, `kept` = the message already carries a block, `no timeline`, `embedder not loaded`, ...); nil = searched.
+    /// Why nothing was searched (`off`, `kept` = the message already carries a block, `no timeline`, `embedding failed`, ...); nil = searched.
     var skipped: String?
     var query = ""
     var seq: Int64?

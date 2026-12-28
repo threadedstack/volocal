@@ -243,8 +243,8 @@ final class MemoryToolTests: XCTestCase {
     private struct SeamEmbedder: QueryEmbedding {
         let modelID = EmbedderModel.modelID
         var vectors: [String: [Float]] = [:]
-        func embedQuery(_ text: String) async -> [Float]? { vectors[text] ?? SeamEmbedder.far }
-        func wordPieces(_ words: [String]) async -> [Int]? { words.map { _ in 1 } }
+        func embedQuery(_ text: String) async throws -> [Float] { vectors[text] ?? SeamEmbedder.far }
+        func wordPieces(_ words: [String]) async -> [Int] { words.map { _ in 1 } }
         static var far: [Float] { var v = [Float](repeating: 0, count: 64); v[63] = 1; return v }
     }
 

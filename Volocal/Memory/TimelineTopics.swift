@@ -124,8 +124,8 @@ extension TimelineStore {
 
 /// Keeps the topic phrases indexed (context plan 4.13): a row of its own kind in the search table, with a vector of the loaded search model.
 enum TopicIndex {
-    /// Writes the phrase rows, then a vector for each phrase that has none of `model`, as far as `embed` gives one (nil = the search model
-    /// is not loaded; the vector is written in a later break). Returns whether a phrase row changed and how many vectors were written.
+    /// Writes the phrase rows, then a vector for each phrase that has none of `model`, as far as `embed` gives one (nil = no vector now;
+    /// it is written in a later break). Returns whether a phrase row changed and how many vectors were written.
     @discardableResult
     static func sync(store: TimelineStore, phrases: [TopicPhrase], model: String, embed: (String) async -> [Float]?) async throws -> (changed: Bool, vectors: Int) {
         let changed = try await store.syncTopicTexts(phrases)
@@ -150,8 +150,8 @@ enum TopicIndex {
 }
 
 extension TopicIndex {
-    /// Indexes the phrases when a rule is saved (context plan 4.13): the text rows, then a vector for each phrase that has none. `ready` makes
-    /// the search model available (loads it when it is not loaded yet; false when it cannot be now). A phrase whose vector could not be written
+    /// Indexes the phrases when a rule is saved (context plan 4.13): the text rows, then a vector for each phrase that has none. `ready`
+    /// says whether the search model is loaded (false: the vector is left for a break). A phrase whose vector could not be written
     /// keeps its text row and gets the vector in a break (`TopicIndexJob`), as at launch and after Erase memory.
     static func indexOnSave(store: TimelineStore, phrases: [TopicPhrase], model: String, ready: () async -> Bool, embed: (String) async -> [Float]?) async {
         guard (try? await store.syncTopicTexts(phrases)) != nil,
@@ -183,17 +183,13 @@ final class TopicIndexJob: IdleJob {
         let need = await TopicIndex.needsWork(store: store, phrases: p, model: embedder.modelID)
         if need.text { return true }
         guard need.vectors else { return false }
-        // A vector needs the search model: loading it is the embedding job's own rule (after launch or the background, or when a search missed it).
-        guard model.state == .ready, model.fitsNow else { return false }
-        return model.isLoaded || !model.freedByMemoryWarning || embedder.wanted.value
+        return model.isLoaded
     }
 
     func run(stop: IdleStop) async -> Bool {
         let p = phrases()
         var needsVectors = false
-        if let need = Optional(await TopicIndex.needsWork(store: store, phrases: p, model: embedder.modelID)), need.vectors, model.state == .ready, model.fitsNow {
-            needsVectors = await model.loadIfPossible()
-        }
+        if await TopicIndex.needsWork(store: store, phrases: p, model: embedder.modelID).vectors { needsVectors = model.isLoaded }
         let embedder = embedder
         do {
             let r = try await TopicIndex.sync(store: store, phrases: p, model: embedder.modelID) { text in

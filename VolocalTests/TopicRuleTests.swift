@@ -19,8 +19,8 @@ final class TopicRuleTests: XCTestCase {
         var modelID = EmbedderModel.modelID
         var vectors: [String: [Float]] = [:]
         var pieces: [String: Int] = ["garage": 2, "wedding": 2]
-        func embedQuery(_ text: String) async -> [Float]? { vectors[text] ?? Self.far }
-        func wordPieces(_ words: [String]) async -> [Int]? { words.map { pieces[$0] ?? 1 } }
+        func embedQuery(_ text: String) async throws -> [Float] { vectors[text] ?? Self.far }
+        func wordPieces(_ words: [String]) async -> [Int] { words.map { pieces[$0] ?? 1 } }
         static var far: [Float] { var v = [Float](repeating: 0, count: 64); v[63] = 1; return v }
     }
 

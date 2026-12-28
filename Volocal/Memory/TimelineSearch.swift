@@ -73,7 +73,7 @@ struct MemoryEntryHit: Equatable, Sendable {
 
 struct SearchOutcome: Sendable {
     var hits: [MemoryHit] = []
-    /// False = the full-text branch answered alone (no embedding model loaded, or no vectors).
+    /// False = the full-text branch answered alone (the embedding call failed, or no vectors).
     var usedVectors = false
     /// Set when the search itself failed (the store could not be read): `hits` is then empty because of the failure, not because nothing matched.
     var error: String?
@@ -87,12 +87,12 @@ struct SearchOutcome: Sendable {
     var scanMs = 0.0
 }
 
-/// Gives the query its vector. Returns nil at once when the embedding model is not loaded: a search never waits for it.
+/// Gives the query its vector, or throws when the embedding call fails.
 protocol QueryEmbedding: Sendable {
     var modelID: String { get }
-    func embedQuery(_ text: String) async -> [Float]?
-    /// The number of word pieces the embedding model's own tokenizer splits each word into (no special tokens); nil when the model is not loaded.
-    func wordPieces(_ words: [String]) async -> [Int]?
+    func embedQuery(_ text: String) async throws -> [Float]
+    /// The number of word pieces the embedding model's own tokenizer splits each word into (no special tokens).
+    func wordPieces(_ words: [String]) async -> [Int]
 }
 
 /// Search over the saved conversation (context plan 4.9): full text (BM25) and embeddings (cosine), every matching
@@ -132,7 +132,7 @@ struct TimelineSearch: Sendable {
             }
             if mode != .text, let embedder {
                 let t0 = clock.now
-                let q = await embedder.embedQuery(query)
+                let q = try? await embedder.embedQuery(query)
                 out.embedMs = (clock.now - t0).ms
                 if let q {
                     let t1 = clock.now
@@ -171,7 +171,7 @@ struct TimelineSearch: Sendable {
             let matches = SearchQuery.termMatches(query)
             if !matches.isEmpty { text = try await store.entryTextCandidates(matches: matches, from: from, to: to) }
         }
-        if mode != .text, let embedder, let q = await embedder.embedQuery(query) {
+        if mode != .text, let embedder, let q = try? await embedder.embedQuery(query) {
             vector = try await store.entryVectorCandidates(model: embedder.modelID, query: q, from: from, to: to)
         }
         // Each entry gets a number for the fusion; the fusion is the turns'.
@@ -196,7 +196,7 @@ struct TimelineSearch: Sendable {
 
     /// What one recall search found and why (context plan 4.10).
     struct RecallOutcome: Sendable {
-        /// Why recall was skipped (`embedder not loaded`, `calibration is for another embedding model`); nil = searched.
+        /// Why recall was skipped (`embedding failed`, `calibration is for another embedding model`); nil = searched.
         var skipped: String?
         var hits: [MemoryHit] = []
         var decision = RecallGate.Decision(rows: 0)
@@ -215,7 +215,7 @@ struct TimelineSearch: Sendable {
     }
 
     /// Recall: the gap rule and the term-kind rule over the stored turns outside `excluding`, best first by fused rank. Needs the embedding model
-    /// (its vectors and its vocabulary); without it nothing is searched and the turn does not wait.
+    /// (its vectors and its vocabulary); when the embedding call throws nothing is searched and the turn does not wait.
     /// `topics`: the topic rules to gate with the same query (the rule ids that are on, in list order): the same union gate over their phrases,
     /// the one query embedding shared. `memory: false` runs only that (the Memory tab's switch is for recalled memory, not for rules).
     func recall(_ query: String, calibration: RecallCalibration?, from: Date? = nil, to: Date? = nil, excluding: [ClosedRange<Int64>] = [], newest: TimelineTurn? = nil, survey: Int = 0,
@@ -226,7 +226,7 @@ struct TimelineSearch: Sendable {
         guard calibration.embedder.id == embedder.modelID else { out.skipped = "calibration is for another embedding model"; return out }
         let clock = ContinuousClock()
         let t0 = clock.now
-        guard let q = await embedder.embedQuery(query) else { out.skipped = "embedder not loaded"; return out }
+        guard let q = try? await embedder.embedQuery(query) else { out.skipped = "embedding failed"; return out }
         out.embedMs = (clock.now - t0).ms
         if Task.isCancelled { out.skipped = "cancelled"; return out }
         Self.scansStarted += 1
@@ -248,9 +248,7 @@ struct TimelineSearch: Sendable {
                 var passing = Set(decision.rowsAbove(cut: calibration.phraseCut).filter { $0 < 0 }.map { rows[Int(-$0 - 1)].ref })
                 let matches = SearchQuery.termMatches(query), words = SearchQuery.terms(query)
                 var kindMatches: [String] = []
-                if let pieces = await embedder.wordPieces(words) {
-                    for (i, n) in pieces.enumerated() where n > 1 && i < matches.count { kindMatches.append(matches[i]) }
-                }
+                for (i, n) in (await embedder.wordPieces(words)).enumerated() where n > 1 && i < matches.count { kindMatches.append(matches[i]) }
                 out.topicTermRefs = try await store.topicTermRefs(matches: kindMatches, refs: topics)
                 passing.formUnion(out.topicTermRefs)
                 out.topicRefs = topics.filter { passing.contains($0) }
@@ -269,9 +267,7 @@ struct TimelineSearch: Sendable {
             let words = SearchQuery.terms(query)
             try Task.checkCancellation()
             var kindMatches: [String] = []
-            if let pieces = await embedder.wordPieces(words) {
-                for (i, n) in pieces.enumerated() where n > 1 && i < matches.count { kindMatches.append(matches[i]) }
-            }
+            for (i, n) in (await embedder.wordPieces(words)).enumerated() where n > 1 && i < matches.count { kindMatches.append(matches[i]) }
             out.termRows = try await store.termRows(matches: kindMatches, from: from, to: to, excluding: excluding)
             try Task.checkCancellation()
             let passing = out.gapRows.union(out.termRows)
@@ -294,7 +290,7 @@ struct TimelineSearch: Sendable {
 
     /// Writes the vector of the newest user turn after its search has answered, so the turn does not wait for it.
     private func remember(_ turn: TimelineTurn) {
-        guard let embedder = embedder as? MemoryEmbedder, embedder.loadedFlag.value,
+        guard let embedder = embedder as? MemoryEmbedder,
               !turn.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         let store = store
         Task.detached(priority: .utility) {

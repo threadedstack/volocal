@@ -252,18 +252,13 @@ final class VoicePipeline: ObservableObject {
     /// Search vectors are written in the breaks from here on (called once the models are up).
     func startMemorySearch(model: EmbedderModel = .shared) {
         guard !idle.jobs.contains(where: { $0 is EmbeddingJob }) else { return }
-        idle.register(EmbedderLoadJob(model: model))
-        idle.register(EmbeddingJob(store: TimelineRecorder.shared.store, model: model))
+        idle.register(EmbeddingJob(store: TimelineRecorder.shared.store))
         // The topic phrases of the rules (context plan 4.13) are indexed in the same breaks: on save, at launch, after Erase memory, with a new embedder.
         idle.register(TopicIndexJob(store: TimelineRecorder.shared.store, model: model, phrases: { [weak self] in self?.topicPhrasesSource() ?? [] }))
         NotificationCenter.default.addObserver(forName: .topicPhrasesChanged, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.idle.poke() }
         }
-        model.onChange = { [weak self] in self?.idle.poke() }
         PowerMonitor.shared.onChange = { [weak self] in self?.idle.evaluate() }
-        NotificationCenter.default.addObserver(forName: .searchModelWanted, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in self?.idle.poke() }
-        }
         idle.poke()
     }
 
@@ -377,7 +372,7 @@ final class VoicePipeline: ObservableObject {
                 guard let store = recorder?.store else { return }
                 let model = EmbedderModel.shared, embedder = MemoryEmbedder.shared
                 await TopicIndex.indexOnSave(store: store, phrases: phrases, model: embedder.modelID,
-                                             ready: { await MainActor.run { model.state == .ready && model.fitsNow } ? await model.loadIfPossible() : false },
+                                             ready: { await MainActor.run { model.isLoaded } },
                                              embed: { try? await embedder.embed($0, query: false) })
             }
             await recorder.open()
@@ -1142,7 +1137,7 @@ final class VoicePipeline: ObservableObject {
 
     // MARK: - Automatic recall (context plan 4.10)
 
-    /// Gives a query its vector; nil at once while the search model is not loaded (the turn then uses full text only).
+    /// Gives a query its vector; when the call throws the turn uses full text only.
     var recallEmbedder: QueryEmbedding? = MemoryEmbedder.shared
     /// The Memory tab's switch.
     var recallEnabled: () -> Bool = { SettingsStore.shared.memory.autoRecall }
@@ -1182,7 +1177,7 @@ final class VoicePipeline: ObservableObject {
 
     /// Runs recall for `query` (context plan 4.10): the gap rule and the term-kind rule over the saved turns outside what the prompt already
     /// shows, then the block within the ceiling of free cells and wait. `newest` is the saved row of the utterance, when the query is one.
-    /// `survey`: also lists that many best rows by corrected score (the probe). Without the search model loaded nothing is searched.
+    /// `survey`: also lists that many best rows by corrected score (the probe). When the embedding call throws nothing is searched.
     /// The topic rules (context plan 4.13) ride in the same search: `topics` are the rules to gate with the utterance (on, and not already in the
     /// window), `memory: false` leaves out the recalled memory (its switch is off). The rules take the ceiling first, whole and in list order;
     /// the recall block gets what is left.

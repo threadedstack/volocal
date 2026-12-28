@@ -161,7 +161,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// Model swaps strictly one at a time, last request wins (A07).
     private var loadGeneration = 0
     private var loadsInFlight = 0
-    /// A model load is queued or running (idle work waits: the search model must not load in the middle of it).
+    /// A model load is queued or running (idle work waits).
     var isLoadingModel: Bool { loadsInFlight > 0 }
     private(set) var swapCount = 0
     /// `LlamaContext.liveContexts` right after the last context was created (1 means the old one was freed first).
@@ -370,7 +370,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         // Validated first: a bad file must not cost the user the model that is already loaded.
         if !isReload { visionPath = nil }   // a projector belongs to its model
         if llamaContext != nil { swapCount += 1 }
-        await EmbedderModel.shared.giveWay()   // the search model comes back in a break, when it fits beside this one
         await releaseForSwap()
         // Last request wins: a newer load/unload issued while this one waited supersedes it.
         guard myLoad == loadGeneration else {

@@ -23,8 +23,12 @@ final class TimelineSearchTests: XCTestCase {
     private struct FakeEmbedder: QueryEmbedding {
         let modelID = "fake"
         var vectors: [String: [Float]] = [:]
-        func embedQuery(_ text: String) async -> [Float]? { vectors[text] }
-        func wordPieces(_ words: [String]) async -> [Int]? { nil }
+        struct Failed: Error {}
+        func embedQuery(_ text: String) async throws -> [Float] {
+            guard let v = vectors[text] else { throw Failed() }
+            return v
+        }
+        func wordPieces(_ words: [String]) async -> [Int] { [] }
     }
 
     /// A unit vector pointing mostly along `axis`.
@@ -216,11 +220,11 @@ final class TimelineSearchTests: XCTestCase {
         XCTAssertNotNil(out.hits.first?.textRank)
     }
 
-    func testWithoutVectorsOrWithoutTheModelFullTextAnswersAlone() async throws {
+    func testWithoutVectorsOrWhenTheEmbeddingCallThrowsFullTextAnswersAlone() async throws {
         let s = try await store(conversation)
-        let noModel = await TimelineSearch(store: s, embedder: FakeEmbedder()).search("Maya")   // embedQuery returns nil: not loaded
-        XCTAssertEqual(noModel.hits.first?.turn.seq, 1)
-        XCTAssertFalse(noModel.usedVectors)
+        let throwing = await TimelineSearch(store: s, embedder: FakeEmbedder()).search("Maya")   // embedQuery throws
+        XCTAssertEqual(throwing.hits.first?.turn.seq, 1)
+        XCTAssertFalse(throwing.usedVectors)
         let noVectors = await TimelineSearch(store: s, embedder: FakeEmbedder(vectors: ["Maya": unit(0)])).search("Maya")
         XCTAssertEqual(noVectors.hits.first?.turn.seq, 1)
         XCTAssertFalse(noVectors.usedVectors, "no row has a vector yet")
@@ -411,6 +415,18 @@ final class TimelineSearchTests: XCTestCase {
 
     // MARK: The model file
 
+    func testTheSearchModelIsTheFourthRequiredModel() {
+        XCTAssertTrue(ModelRegistry.ModelType.allCases.contains(.search))
+        XCTAssertEqual(ModelRegistry.ModelType.allCases.count, 4)
+        let manager = UnifiedModelManager()
+        for t in ModelRegistry.ModelType.allCases { manager.modelStates[t] = .downloaded }
+        XCTAssertTrue(manager.allModelsReady)
+        manager.modelStates[.search] = .notDownloaded
+        XCTAssertFalse(manager.allModelsReady, "the conversation does not open without the search model")
+        XCTAssertNotNil(manager.missingNotice)
+        XCTAssertTrue(manager.missingNotice?.contains(ModelRegistry.ModelType.search.displayName) == true)
+    }
+
     func testTheSearchModelFileIsNeverAChatModel() async throws {
         let dir = tempDir()
         let files = ModelFileStore(root: dir.appendingPathComponent("models"))
@@ -428,29 +444,5 @@ final class TimelineSearchTests: XCTestCase {
         XCTAssertEqual(models.records.map(\.fileName), ["chat-q4.gguf"])
         XCTAssertTrue(EmbedderModel.isEmbedderFile("hf/CompendiumLabs/bge-small-en-v1.5-gguf/BGE-small-en-v1.5-q8_0.gguf"))
         XCTAssertFalse(EmbedderModel.isEmbedderFile("hf/x/bge-small-en-v1.5-f16.gguf"))
-    }
-
-    func testADownloadRefusedByTheGateLeavesTheModelNotDownloaded() async {
-        let files = ModelFileStore(root: tempDir().appendingPathComponent("models"))
-        var asked = 0
-        let model = EmbedderModel(files: files, observe: false, downloader: { asked += 1; return .shared },
-                                  gate: { throw NetworkGateError.offline(.download) })
-        XCTAssertEqual(model.state, .notDownloaded)
-        await model.download()
-        XCTAssertEqual(model.state, .notDownloaded)
-        XCTAssertEqual(model.downloadAttempts, 0)
-        XCTAssertEqual(asked, 0, "the downloader is never reached")
-        XCTAssertNil(model.path)
-        XCTAssertEqual(MemoryCopy.searchState(model.state), "Not downloaded")
-    }
-
-    func testTheSearchModelGivesWayWhenItDoesNotFitBesideTheChatModel() {
-        // Its own defaults: a size measured by an earlier load on this device (kept in the app's defaults) must not decide the verdict.
-        let model = EmbedderModel(files: ModelFileStore(root: tempDir()), observe: false, state: .ready,
-                                  defaults: UserDefaults(suiteName: "embedder-fit-\(UUID().uuidString)")!)
-        let ceiling: UInt64 = 3_000 * 1_048_576
-        XCTAssertTrue(model.fits(beside: 2_000 * 1_048_576, ceilingBytes: ceiling))
-        XCTAssertFalse(model.fits(beside: UInt64(Double(ceiling) * 0.85) - 1_048_576, ceilingBytes: ceiling), "past the tight line with the search model added")
-        XCTAssertEqual(model.reserveBytes, model.residentBytes, "on the device and not loaded: counted")
     }
 }

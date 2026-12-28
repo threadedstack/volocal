@@ -22,8 +22,12 @@ final class MemoryStoreTests: XCTestCase {
     private struct FakeEmbedder: QueryEmbedding {
         let modelID = "fake"
         var vectors: [String: [Float]] = [:]
-        func embedQuery(_ text: String) async -> [Float]? { vectors[text] }
-        func wordPieces(_ words: [String]) async -> [Int]? { nil }
+        struct Failed: Error {}
+        func embedQuery(_ text: String) async throws -> [Float] {
+            guard let v = vectors[text] else { throw Failed() }
+            return v
+        }
+        func wordPieces(_ words: [String]) async -> [Int] { [] }
     }
 
     private func unit(_ axis: Int) -> [Float] { var v = [Float](repeating: 0, count: 8); v[axis] = 1; return v }

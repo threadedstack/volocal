@@ -4,8 +4,8 @@ import os
 
 private let logger = VLog.logger("models")
 
-/// Unified model manager tracking download state for all 3 models (LLM, STT, TTS).
-/// Downloads LLM from HuggingFace, STT and TTS via FluidAudio with progress.
+/// Unified model manager tracking download state for all 4 required models (LLM, STT, TTS, search).
+/// Downloads LLM and the search model from HuggingFace, STT and TTS via FluidAudio with progress.
 @MainActor
 final class UnifiedModelManager: ObservableObject {
     @Published var modelStates: [ModelRegistry.ModelType: ModelState] = [:]
@@ -72,6 +72,10 @@ final class UnifiedModelManager: ObservableObject {
         // STT / TTS: every required file must be present (X01), not one sentinel.
         modelStates[.stt] = ModelRegistry.sttComplete() ? .downloaded : .notDownloaded
         modelStates[.tts] = ModelRegistry.ttsComplete() ? .downloaded : .notDownloaded
+
+        // Search: the model file, complete.
+        EmbedderModel.shared.refresh()
+        modelStates[.search] = EmbedderModel.shared.state == .ready ? .downloaded : .notDownloaded
     }
 
     // MARK: - Download
@@ -88,14 +92,10 @@ final class UnifiedModelManager: ObservableObject {
             if modelStates[.tts]?.isReady != true {
                 group.addTask { await self.downloadTTS() }
             }
+            if modelStates[.search]?.isReady != true {
+                group.addTask { await self.downloadSearch() }
+            }
         }
-    }
-
-    /// The search embedding model (context plan 4.9): fetched in the background once the three core models are
-    /// there. One attempt per launch; offline it stays "not downloaded" and nothing is asked of the network gate.
-    func downloadSearchModel() async {
-        guard allModelsReady, !NetworkGate.shared.isOffline else { return }
-        await EmbedderModel.shared.download()
     }
 
     /// Every download starts here: offline it ends with a clear message and no request at all.
@@ -118,6 +118,7 @@ final class UnifiedModelManager: ObservableObject {
         case .llm: await downloadLLM()
         case .stt: await downloadSTT()
         case .tts: await downloadTTS()
+        case .search: await downloadSearch()
         }
     }
 
@@ -149,6 +150,33 @@ final class UnifiedModelManager: ObservableObject {
             logger.error("LLM download failed: \(e.description)")
         default:
             modelStates[.llm] = .notDownloaded
+        }
+    }
+
+    // MARK: - Search model Download (ModelDownloader: resume, sha256, preflight)
+
+    private func downloadSearch() async {
+        modelStates[.search] = .downloading(progress: 0)
+        let downloader = ModelDownloader.shared
+        let spec = EmbedderModel.spec
+        let bag = downloader.$downloads.sink { [weak self] items in
+            guard let it = items.first(where: { $0.id == spec.id }), case .downloading = self?.modelStates[.search] ?? .notDownloaded else { return }
+            self?.modelStates[.search] = .downloading(progress: it.progress)
+        }
+        defer { bag.cancel() }
+        downloader.enqueue(spec)
+        let result = await downloader.wait(id: spec.id)
+        switch result?.state {
+        case .done:
+            EmbedderModel.shared.refresh()
+            modelStates[.search] = EmbedderModel.shared.state == .ready ? .downloaded : .error("Search model file incomplete after download")
+            logger.info("Search model downloaded successfully")
+        case .failed(let e):
+            modelStates[.search] = .error(e.description)
+            self.error = "Search model download failed: \(e.description)"
+            logger.error("Search model download failed: \(e.description)")
+        default:
+            modelStates[.search] = .notDownloaded
         }
     }
 

@@ -29,7 +29,7 @@ extension VoicePipeline {
     }
 
     /// With the model's `limit`: that many of the best-ranked rows. Without one: the rows that pass the recall gate (the gap rule and the
-    /// term-kind rule), computed inside the days asked for; when the gate passes nothing, the rows that hold the words of the query answer. Without the embedding model the gate does not exist (4.10), so the full-text
+    /// term-kind rule), computed inside the days asked for; when the gate passes nothing, the rows that hold the words of the query answer. When the embedding call throws the gate does not exist (4.10), so the full-text
     /// ranking answers ungated, as plan 4.9 says.
     func memoryToolSearch(_ query: String, from: Date?, to: Date?, limit: Int?) async throws -> [MemoryHit] {
         guard let timeline, timeline.isOpen else { throw MemorySearchError.timelineUnavailable }

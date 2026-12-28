@@ -49,8 +49,8 @@ protocol IdleJob: AnyObject {
     func run(stop: IdleStop) async -> Bool
     /// Reset, or a model, persona or context change: partial work that no longer applies is dropped.
     func discardProgress()
-    /// True for a job that is served between the chunks of a running job of a higher order number, because what it does is a load the
-    /// conversation asked for (the search model for a search), not a share of a backlog.
+    /// True for a job that is served between the chunks of a running job of a higher order number, because what it does is not a
+    /// share of a backlog (no job is one today).
     var preemptsRunningJob: Bool { get }
     /// The job decodes with the chat model (prewarm, compaction read, notes, summaries). The search-model jobs do not.
     var usesChatModel: Bool { get }
@@ -68,7 +68,7 @@ struct IdleSignals: Equatable {
     var turnInProgress = false
     /// The user is speaking while nothing is playing.
     var userSpeaking = false
-    /// A chat model is being loaded: its memory is measured and fitted without the search model beside it.
+    /// A chat model is being loaded: its memory is measured.
     var modelLoading = false
     var lowPower = false
     /// Continuous camera frames are being pre-decoded into the chat model (V05): the model is that work's, so no job that decodes
@@ -247,8 +247,8 @@ final class IdleWork {
     private var passIdle = Set<ObjectIdentifier>()
     private var preemptCheck: Task<Void, Never>?
 
-    /// A load the conversation asked for (a search found the search model not loaded) is served at the next chunk boundary of the running
-    /// job, not after the whole backlog of a job of a lower order: the running job stops, keeps its progress and the next pass starts with the load.
+    /// Work the conversation asked for is served at the next chunk boundary of the running job, not after the whole backlog of a job of
+    /// a lower order: the running job stops, keeps its progress and the next pass starts with that work.
     private func checkPreemption() {
         guard preemptCheck == nil, stop?.requested == false, let running = jobs.first(where: { $0.name == runningJob }) else { return }
         let candidates = jobs.filter { $0.preemptsRunningJob && $0.order < running.order && !passIdle.contains(ObjectIdentifier($0)) }
@@ -353,44 +353,6 @@ final class IdleWork {
     }
 }
 
-// MARK: - Search model load
-
-/// Order 25 (4.5: the load a search asked for, and the load after launch or the background, is served at the next break and is not
-/// the embedding backlog): loads the search model when it is on the device, fits now and is needed. It sits ahead of the notes, so a
-/// note backlog that takes every break cannot keep the model away from a search. The vectors themselves stay the embedding job's work (order 40).
-@MainActor
-final class EmbedderLoadJob: IdleJob {
-    nonisolated static let jobOrder = 25
-    let name = "embedder-load"
-    let order = EmbedderLoadJob.jobOrder
-    var preemptsRunningJob: Bool { true }
-    private let model: EmbedderModel
-    private let embedder: MemoryEmbedder
-    private(set) var loads = 0
-
-    init(model: EmbedderModel, embedder: MemoryEmbedder = .shared) {
-        self.model = model
-        self.embedder = embedder
-    }
-
-    func hasWork() async -> Bool {
-        model.yieldIfTight()
-        guard model.state == .ready, model.fitsNow, !model.isLoaded else { return false }
-        // After a memory warning it comes back only when a search asked for it.
-        return !model.freedByMemoryWarning || embedder.wanted.value
-    }
-
-    func run(stop: IdleStop) async -> Bool {
-        guard await model.loadIfPossible() else { return false }
-        loads += 1
-        return true
-    }
-
-    func discardProgress() {}
-
-    var json: [String: Any] { ["loads": loads] }
-}
-
 // MARK: - Embedding job
 
 /// Writes the search vector of every saved turn that has text (context plan 4.9), one text at a time.
@@ -400,7 +362,6 @@ final class EmbeddingJob: IdleJob {
     let order = 40
 
     private let store: TimelineStore
-    private let model: EmbedderModel
     private let embedder: MemoryEmbedder
     /// Rows up to here have their vector.
     private var cursor: Int64 = 0
@@ -411,9 +372,8 @@ final class EmbeddingJob: IdleJob {
     private var skipped = Set<String>()
     private(set) var embeddedEntries = 0
 
-    init(store: TimelineStore, model: EmbedderModel, embedder: MemoryEmbedder = .shared) {
+    init(store: TimelineStore, embedder: MemoryEmbedder = .shared) {
         self.store = store
-        self.model = model
         self.embedder = embedder
     }
 
@@ -426,11 +386,6 @@ final class EmbeddingJob: IdleJob {
     }
 
     func hasWork() async -> Bool {
-        model.yieldIfTight()
-        guard model.state == .ready, model.fitsNow else { return false }
-        // Loading is work too: after launch and after the background, or when a search missed the model. After a
-        // memory warning it comes back only for one of those needs or for turns waiting for a vector.
-        if !model.isLoaded, !model.freedByMemoryWarning || embedder.wanted.value { return true }
         if !(await nextRows(1)).isEmpty { return true }
         return !(await nextEntries(1)).isEmpty
     }
@@ -441,13 +396,11 @@ final class EmbeddingJob: IdleJob {
     }
 
     func run(stop: IdleStop) async -> Bool {
-        let wasLoaded = model.isLoaded
-        guard await model.loadIfPossible() else { return false }
         let abort = embedder.abort
         let run = abort.beginRun()
         defer { abort.endRun(run) }
         stop.onRequest { abort.stop(run: run) }
-        var worked = !wasLoaded
+        var worked = false
         while !stop.requested {
             let rows = await nextRows(16)
             if rows.isEmpty { break }
@@ -461,13 +414,12 @@ final class EmbeddingJob: IdleJob {
                 } catch let e as EmbedderError where e.description == EmbedderError.stopped.description {
                     stoppedMidText += 1
                     // A stop: the text is embedded at the next break. A query that went first: the text is tried again now.
-                    if stop.requested || abort.requested || !embedder.loadedFlag.value { return worked }   // stopped, or being freed
+                    if stop.requested || abort.requested { return worked }
                     await Task.yield()
                     break
                 } catch {
                     failed += 1
                     logger.error("[idle] embedding seq=\(row.seq) failed: \(String(describing: error))")
-                    if !embedder.loadedFlag.value { return worked }   // freed under us (memory warning, background)
                 }
                 cursor = max(cursor, row.seq)
             }
@@ -485,14 +437,13 @@ final class EmbeddingJob: IdleJob {
                     worked = true
                 } catch let err as EmbedderError where err.description == EmbedderError.stopped.description {
                     stoppedMidText += 1
-                    if stop.requested || abort.requested || !embedder.loadedFlag.value { return worked }
+                    if stop.requested || abort.requested { return worked }
                     await Task.yield()
                     break
                 } catch {
                     failed += 1
                     skipped.insert(e.ref)
                     logger.error("[idle] embedding \(e.kind) \(e.ref) failed: \(String(describing: error))")
-                    if !embedder.loadedFlag.value { return worked }
                 }
             }
         }

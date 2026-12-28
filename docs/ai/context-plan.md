@@ -511,8 +511,7 @@ because jobs resume.
 **Order:** 1. prewarm (once the reply is final), 2. read for a pending compaction step or rebuild, 3. note jobs,
 4. embedding of new turns and summaries (4.9; CPU only, it needs no side sequence), 5. day and period
 summaries. While the reply is still playing, 2 to 5 run and prewarm follows when playback ends.
-The load of the search model that a search asked for (4.6) is not embedding work: it runs ahead of the note jobs, so a
-notes backlog never keeps meaning search off.
+The search model is always loaded (4.9), so no job loads it.
 
 **Stopping:**
 
@@ -531,13 +530,13 @@ notes backlog never keeps meaning search off.
   until the camera stops. Embedding and the topic index use the search model and run as usual.
 - **Low Power Mode** (a new observer): the running job pauses at its next boundary and nothing new starts. The bounded
   read keeps every turn inside the window.
-- **Memory warning:** side sequence, job progress and the embedding model are dropped; the projector and the checkpoints are
+- **Memory warning:** side sequence and job progress are dropped (the embedding model stays loaded); the projector and the checkpoints are
   dropped only for the distance the process is beyond its design point, less the bytes the dropped build held (its second context and its checkpoints; its cells in the shared buffer free nothing) (the plan's footprint, the checkpoints it holds and the
   extra the app measured at its settled state; available memory below the limit minus those), the cheapest to rebuild first (projector, then the checkpoints by the tokens their loss makes the next
   turn read again at the measured reading speed; the rolling one last), and nothing when the floor is kept. Everything in
   the timeline store stays. If the memory cap lowers the context size, the model reloads, the budget is recomputed and
   the next turn uses the bounded read.
-- **Background:** the model is freed as today. On return the model reloads and, where notes cover the old turns, the first reply reads the step-form
+- **Background:** the chat model is freed as today (the embedding model stays loaded). On return the chat model reloads and, where notes cover the old turns, the first reply reads the step-form
   prompt; otherwise it is as in 4.4.
 - **Router:** the hedge warm-up and idle jobs are mutually exclusive through the scheduler; a warm-up stops the job
   first. Jobs never run while a turn is being answered on either path.
@@ -557,7 +556,7 @@ section 1): the automatic size of each model the checks load and one user-overri
 | Turn that interrupts a background job | the extra time over a normal turn, next to the measured stop latency of 4.5 |
 | Turn on a bounded read (window full without a ready prompt; sequence 0 lost) | the extra time over a normal turn, next to the measured size of what it read |
 | First turn after returning from background | model reload + the turn above |
-| Turn with automatic recall on, nothing recalled | the extra time over a normal turn (a turn never waits for the embedding model to load: while it is not loaded recall is skipped for that turn and the model loads in the next break) |
+| Turn with automatic recall on, nothing recalled | the extra time over a normal turn (a turn never waits for the embedding model: when its call fails recall is skipped for that turn) |
 | Turn that carries a recall block | the extra time over a normal turn, next to the block's measured size over the reading speed |
 
 C01 measures the baseline and the per-model numbers; the checks of C02 to C04 apply the rows to the new code (C03 uses its
@@ -588,8 +587,6 @@ proves recall and the mood tag at the loaded size.
   (4.13).
 - **Rules** (item 13): the list of rules, 4.13.
 - **Summarise history every:** 2 weeks / 1 month (default 2 weeks).
-- **Search model:** state of the 37 MB embedding model (not downloaded / downloading / ready) with download and
-  remove; without it search uses full text only.
 - A read-only line: turns saved, since which date, notes and summaries, size on disk.
 - **Erase memory:** with confirmation; deletes every saved turn, note, summary, fact and vector, and clears the live
   conversation.
@@ -653,7 +650,7 @@ findable, which is how a fact whose note was cut still reaches the model.
   weights; a ranking parameter, not a bound). Both branches rank every row they match: the full-text branch every FTS5
   match, the vector branch every scored vector. There is no candidate depth and no default result count: `limit` is
   optional, recall passes none, and the memory tool passes the model's own `limit` argument when its call gives one.
-  Without the embedding model, or for rows that have no vector yet, the full-text branch alone answers. T02 merged with a
+  For rows that have no vector yet, and when an embedding call fails, the full-text branch alone answers. T02 merged with a
   depth of 30 per branch, a minimum of three words for a turn to be embedded and a default limit of 5; T03 removes all
   three (`TimelineSearch.branchTop`, `EmbeddingJob.minWords`, the default `limit`).
 - **Results:** each hit is `{id, date, speaker or level, text}` with its cosine and both ranks; a turn hit comes with its
@@ -662,15 +659,12 @@ findable, which is how a fact whose note was cut still reaches the model.
 - **The embedding model** is not a chat model. File: `bge-small-en-v1.5-q8_0.gguf` from
   `CompendiumLabs/bge-small-en-v1.5-gguf` on Hugging Face, 36 806 944 bytes, sha256
   `ec38e8da142596baa913124ae50550de284b6916bf59577ef2f0cb9660c2f514`, pinned in code. It is downloaded by the
-  existing downloader (sha256 verified) in the background after the three core models are ready, only when
-  `NetworkGate` allows downloads; offline the state stays "not downloaded", nothing is retried in a loop, and boot,
-  turns and full-text search are unaffected. It is kept out of the Brain model list.
-- It is loaded in a break: the first one after launch or after the background, and after a memory warning the
-  first one in which a search has asked for it or a turn waits for its vector. It costs the measured 27 MB while loaded
-  (`ctx-fit-measurements.json`, counted in the fit check: it is freed before a chat model loads, never counts against
-  that model's verdict, and is loaded again in the next break only when its memory fits beside the new model), runs on
-  CPU threads that leave STT and TTS theirs, and is freed on a memory warning and in the background. A chat model
-  load is not a break. A turn never waits for it: a search that finds it not loaded answers from full text.
+  existing downloader (sha256 verified) as the fourth required model, with the other three at first launch (only when
+  `NetworkGate` allows downloads); the conversation screen does not open without it. It is kept out of the Brain model list.
+- It is loaded while the loading screen is up, ahead of the chat model, and never freed: not on a memory warning, not in
+  the background, not for a chat model load. The footprint the fit check starts from already holds it, so a chat model is
+  always fitted beside it. It runs on CPU threads that leave STT and TTS theirs. `embedQuery` returns a vector or throws; when
+  an embedding call throws, search answers from full text alone and recall is skipped for that turn.
 - It is its own class with its own `llama_model` and `llama_context` (embeddings on, CLS pooling); from
   `LlamaContext` it shares only the reference-counted `llama_backend_init` / `llama_backend_free`. The spec rule
   "never two contexts resident" is about chat models during a swap: never two chat models; the embedding model and (C02)
@@ -682,10 +676,9 @@ On every user turn, before the prompt is built, the app searches the timeline ou
 user's words and adds the relevant hits itself. No decision by the model and no extra model pass.
 
 - **Gate (no model call):** relevance is decided on the query's own score distribution and on the row's own text, not on the
-  fused rank. A row enters the recall block if either rule passes. Both need the embedding model to be loaded (the first
-  needs the vectors, the second counts word pieces with the model's vocabulary); when it is not loaded recall is skipped for
-  that turn, as search answers from full text only in that case (4.9), the turn does not wait for it (it loads in the next
-  break), and no new mechanism is added.
+  fused rank. A row enters the recall block if either rule passes. Both need the embedding model (the first
+  needs the vectors, the second counts word pieces with the model's vocabulary); when its call throws recall is skipped for
+  that turn, as search answers from full text only in that case (4.9), the turn does not wait, and no new mechanism is added.
   1. **The gap after the largest drop, on the hub-corrected cosine.** For the query `q` and each candidate row `r` (the stored
      turn vectors outside the excluded ranges), the corrected score is `s(r) = 2·cos(q, r) − hq − hr`, where `hq` is the mean
      cosine of `q` to the candidate rows and `hr` the mean cosine of `r` to all the other stored turn vectors of the model.
@@ -855,8 +848,8 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   embedding, the scan of the cost line above, the gate, the term search and the block, all under that wait; `t03.sh` records the
   embedding and scan times of every recall turn on the phone.
 - **When recall is skipped.** The code skips recall for the turn, recording the reason, when there is no calibration, when the
-  calibration is for another embedding model than the loaded one, or when the embedding model is not loaded; the turn does not
-  wait, the model loads in the next break, and no new mechanism is added.
+  calibration is for another embedding model than the loaded one, or when the embedding call throws; the turn does not
+  wait and no new mechanism is added.
 - **The cut and where it is committed.** `g*` is in `docs/ai/evidence/T03/calibration.json` (the embedder id and sha256, `vectors`:
   `phone`, the depth name `bd_mean`, the cut and its derivation, the counts, the strict-label figures beside the headline and
   the phone-against-Mac drift), copied into the app bundle and read by `RecallCalibration`; it is not typed into the code. The
@@ -955,7 +948,7 @@ user's words and adds the relevant hits itself. No decision by the model and no 
 - `docs/privacy-policy.html` is rewritten: conversations are saved as text on the device, are never uploaded by the
   app, are included in the user's own device backup, and can be erased in Settings; no audio or pictures are kept;
   when a remote LLM is configured, the conversation and recalled memory snippets are sent to that server; the
-  embedding model is one more download.
+  embedding model is one more required download.
 - Nothing leaves the device for search or compaction on the local path.
 - The policy text is written in T01 and checked again at the end of T02 (the download) and T03 (recall on the
   remote path).
@@ -1116,7 +1109,7 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
   the statistic does not exist at `N` = 0 and 1 and with all rows identical (`σ` = 0), and only the term-kind rule decides
   then; the statistic is undefined at `N` = 2 (fewer than two rows above the mean) and with fewer than two rows above the mean; a fact stated in 0, 1, 2 and 4 turns (different and identical text) is
   found by the rows above the largest drop; the behaviour at `N` = 2, 3, 5 and 24 matches the evidence; the term-kind rule accepts a multi-piece name that the row's text matches and rejects a one-piece word, with no
-  cut, and prefix matching gives the same result; with the embedder not loaded recall is skipped and the turn does not wait;
+  cut, and prefix matching gives the same result; when the embedding call throws recall is skipped and the turn does not wait;
   a message that passes neither rule adds nothing; when the wait passes before the recall has finished the turn goes on without recall, the recall is cancelled (checked after the embedding, per scan batch, before the term search and before the block) and its result dropped; the winner stops the timer; a cut turn cancels the recall; with no wait set or measured nothing bounds it; the committed set at the shipped cut accepts none of the unrelated queries
   at any padded `N`, and the counts of accepted positives equal the evidence file; the calibration evidence names the embedder
   id and the check fails for another; the block holds whole lines only and every
@@ -1509,8 +1502,8 @@ Runs after T05 and every item before it, because the defaults depend on the fini
 - **Memory:** a second context (mechanism 3) can lower the automatic size of a heavy-KV
   model; the fit check and badge show that. Checkpoints are not part of the automatic size: a memory warning frees by the
   design point (4.5).
-- **Embedding model next to the chat model:** if it does not fit beside a heavy-KV chat model, the fit check shows it
-  and search runs on full text for that model.
+- **Embedding model next to the chat model:** it is always loaded, so the footprint the fit check starts from holds it and a
+  chat model is always fitted beside it.
 - **Recall precision:** a wrong snippet can mislead a small model. The gate's cut is measured in T03, with its limits stated in 4.10, and the block
   is framed as possibly irrelevant to the model.
 - **Tool calling on small local models** is unreliable; automatic recall is the base and the tool an addition.
@@ -1545,8 +1538,8 @@ Runs after T05 and every item before it, because the defaults depend on the fini
 10. Scheduled compaction is layered: notes at every break, a summary per finished day, a summary per finished period
     (default two weeks; one month selectable). Each is written once, from the raw turns when they fit the job and
     otherwise from the notes; never from another day or period summary.
-11. Search is full text and embeddings fused; the embedding model is a separate 37 MB download and search works on
-    full text without it.
+11. Search is full text and embeddings fused; the embedding model is a required 37 MB download, loaded at launch ahead of
+    the chat model and never freed.
 12. Memories reach the model two ways: automatic recall on every turn (no model decision) and the `search_memory`
     tool. Recalled snippets ride on the newest user message, not the system block, so prompt reuse is kept.
 13. An interrupted reply is saved (flagged) although it is not put back into the live window.
