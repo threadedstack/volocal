@@ -155,10 +155,18 @@ struct KnowledgeSearch: Sendable {
 enum KnowledgeLive {
     static let store = TimelineStore.knowledge()
 
-    /// The search with the shipped cut (nil when the app has no calibration for its own search model and pack format: a result then has no cut
-    /// to pass, so none is returned).
+    /// Opens the file and finishes what a kill left half done (an install or removal that did not end). Safe to call again.
+    static func open() async throws {
+        guard !(await store.isOpen) else { return }
+        try await store.open()
+        try await store.cleanUpInterruptedPacks()
+    }
+
+    /// The search with the shipped cut. A cut fitted for another search model or pack format is not used: with none for this app, no result
+    /// passes (section 6: the cut belongs to one model and one pack format).
     @MainActor static func search(cut: Double? = nil) -> KnowledgeSearch {
-        KnowledgeSearch(store: store, embedder: MemoryEmbedder.shared, cut: cut ?? KnowledgeCalibration.shipped?.cut ?? .infinity)
+        let shipped = KnowledgeCalibration.shipped.flatMap { $0.isForThisApp ? $0.cut : nil }
+        return KnowledgeSearch(store: store, embedder: MemoryEmbedder.shared, cut: cut ?? shipped ?? .infinity)
     }
 }
 

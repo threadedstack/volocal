@@ -53,7 +53,7 @@ enum HarnessCommandsKnowledge {
         // install, which deletes the file. Returns the pack's row and how long the install took.
         h.register("knowledge_install") { args in
             guard let file = args["file"] as? String else { throw HarnessError("missing file") }
-            try await store.open()
+            try await KnowledgeLive.open()
             let t0 = CACurrentMediaTime()
             let pack = try await store.installPack(file: documents(file))
             return ["pack": packJSON(pack), "ms": (CACurrentMediaTime() - t0) * 1000]
@@ -62,14 +62,14 @@ enum HarnessCommandsKnowledge {
         // knowledge_remove {id}: removes an installed pack as the Settings screen's Remove does.
         h.register("knowledge_remove") { args in
             guard let id = args["id"] as? String else { throw HarnessError("missing id") }
-            try await store.open()
+            try await KnowledgeLive.open()
             try await store.removePack(id: id)
             return ["packs": try await store.installedPacks().map(packJSON), "fileBytes": await store.fileSize(), "freeBytes": await store.freeBytes()]
         }
 
         // knowledge_packs: the installed packs, and the store's counts and size.
         h.register("knowledge_packs") { _ in
-            try await store.open()
+            try await KnowledgeLive.open()
             return ["packs": try await store.installedPacks().map(packJSON), "passages": await store.count("search"), "vectors": await store.count("vectors"),
                     "articles": await store.count("articles"), "fileBytes": await store.fileSize(), "freeBytes": await store.freeBytes(),
                     "cut": KnowledgeCalibration.shipped?.cut ?? NSNull(), "calibrationForThisApp": KnowledgeCalibration.shipped?.isForThisApp ?? false]
@@ -81,7 +81,7 @@ enum HarnessCommandsKnowledge {
         h.register("knowledge_calibrate") { args in
             guard let questions = args["questions"] as? [String] else { throw HarnessError("missing questions") }
             let top = args["top"] as? Int ?? 50
-            try await store.open()
+            try await KnowledgeLive.open()
             let search = KnowledgeLive.search(cut: 0)
             var results: [[String: Any]] = []
             for q in questions {

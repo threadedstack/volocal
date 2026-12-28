@@ -236,7 +236,7 @@ extension TimelineStore {
             }
         } catch {
             detach()
-            try? removeRows(of: pack)
+            do { try removeRows(of: pack) } catch { logger.error("[knowledge] cleanup after a failed install of \(meta.id) failed: \(String(describing: error))") }
             throw error
         }
         detach()
@@ -398,14 +398,5 @@ extension TimelineStore {
         sqlite3_bind_int64(s, 1, n)
         guard sqlite3_step(s) == SQLITE_ROW, let title = text(s, 0), let body = text(s, 1) else { return nil }
         return (title, body)
-    }
-
-    /// Source link, licence and revision of an article (the credit the Settings screen shows).
-    func articleCredit(num: Int64) throws -> (title: String, url: String, license: String, revision: Int64)? {
-        let s = try statement("SELECT title, url, license, revision FROM articles WHERE num = ?")
-        defer { sqlite3_reset(s) }
-        sqlite3_bind_int64(s, 1, num)
-        guard sqlite3_step(s) == SQLITE_ROW else { return nil }
-        return (text(s, 0) ?? "", text(s, 1) ?? "", text(s, 2) ?? "", sqlite3_column_int64(s, 3))
     }
 }

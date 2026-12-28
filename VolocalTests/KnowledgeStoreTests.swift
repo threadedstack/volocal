@@ -195,9 +195,6 @@ final class KnowledgeStoreTests: XCTestCase {
         let passage = try await k.passage(7)
         XCTAssertEqual(passage?.title, "Printing press")
         XCTAssertTrue(passage?.text.hasPrefix("Johannes Gutenberg") == true)
-        let credit = try await k.articleCredit(num: 3)
-        XCTAssertEqual(credit?.license, "CC BY-SA 4.0")
-        XCTAssertEqual(credit?.revision, 1000)
     }
 
     func testProgressReachesOne() async throws {
@@ -316,15 +313,29 @@ final class KnowledgeStoreTests: XCTestCase {
 
     func testCancelledInstallLeavesNothing() async throws {
         let k = try await openKnowledge()
-        let file = try packFile("science", KnowledgeTestPack.science)
-        let task = Task { try await k.installPack(file: file) }
-        task.cancel()
-        do { _ = try await task.value } catch {}
+        // 12,000 passages: three batches, so a cancellation after the first is seen before the install ends.
+        let big = (0..<300).map { a in
+            KnowledgeTestPack.Article(title: "Article \(a)", passages: (0..<40).map { p in "Article \(a) passage \(p) is a long enough passage of text to be stored as one passage of the pack." })
+        }
+        let file = try packFile("big", big)
+        let box = TaskBox()
+        let task = Task { try await k.installPack(file: file, progress: { _ in box.cancel() }) }
+        box.task = task
+        do {
+            _ = try await task.value
+            XCTFail("the install finished although it was cancelled")
+        } catch is CancellationError {}
         let packs = try await k.installedPacks()
+        XCTAssertTrue(packs.isEmpty)
         let rows = await k.count("search") + k.count("vectors") + k.count("articles")
-        // Either it finished before the cancellation was seen, or nothing is left.
-        XCTAssertTrue(packs.isEmpty ? rows == 0 : packs.allSatisfy(\.isReady))
+        XCTAssertEqual(rows, 0)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path), "the pack file stays when the install did not finish")
     }
+}
+
+final class TaskBox: @unchecked Sendable {
+    var task: Task<InstalledKnowledgePack, Error>?
+    func cancel() { task?.cancel() }
 }
 
 final class KnowledgeProgress: @unchecked Sendable {
