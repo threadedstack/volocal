@@ -216,7 +216,7 @@ def embed_texts(model, texts, chunk=128):
             p = pathlib.Path(d) / "in.txt"
             p.write_text(SEP.join(part))
             r = subprocess.run(["llama-embedding", "-m", str(model), "--pooling", "cls", "--embd-normalize", "2",
-                                "--embd-output-format", "array", "--embd-separator", SEP, "-f", str(p), "-ngl", "0",
+                                "--embd-output-format", "array", "--embd-separator", SEP, "-f", str(p), "-ngl", "0", "-dev", "none",
                                 "-c", "512", "-b", "4096", "-ub", "512"], capture_output=True, text=True, cwd=d)
         if r.returncode != 0 or "[[" not in r.stdout:
             raise RuntimeError("llama-embedding failed: " + r.stderr[-500:])
