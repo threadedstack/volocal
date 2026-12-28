@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 91225175.113166004,
-  "id" : "c17984220733010",
-  "launch" : "20261227-184016-75af",
+  "endMs" : 127635765.122583,
+  "id" : "c17984584834226",
+  "launch" : "20261228-044718-8ac2",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -118,8 +118,8 @@
         "zzz" : 0
       },
       "drift" : {
-        "x" : 0.032586429268121719,
-        "y" : -0.025869907811284065
+        "x" : -0.035566654056310654,
+        "y" : -0.027508053928613663
       },
       "extras" : {
         "angerMark" : 0,
@@ -199,8 +199,8 @@
         "eyeH" : 1.7250000238418579,
         "eyeSpacing" : 1,
         "eyeW" : 1.434999942779541,
-        "gazeX" : 0.10625296831130981,
-        "gazeY" : -0.0045209825038909912,
+        "gazeX" : 0.09646955132484436,
+        "gazeY" : 0.062078196555376053,
         "glow" : 1.5,
         "hearts" : 0,
         "lidTilt" : 0,
@@ -211,7 +211,7 @@
         "pupil" : 1.6000000238418579,
         "question" : 0,
         "sparkles" : 1,
-        "squash" : 0.0062266197055578232,
+        "squash" : 0.0039839348755776882,
         "sweat" : 0,
         "tears" : 0,
         "tintB" : 1,
@@ -227,10 +227,10 @@
 
       ],
       "saccade" : {
-        "x" : 0.073666542768478394,
-        "y" : 0.021348925307393074
+        "x" : 0.13203620910644531,
+        "y" : 0.089586250483989716
       },
-      "secondsToSleep" : 83.873129963874817,
+      "secondsToSleep" : 90.764928698539734,
       "settleMs" : 160,
       "sleepAfter" : 120,
       "target" : {
@@ -298,7 +298,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 2,
+        "launches" : 1,
         "pending" : {
 
         },
@@ -335,7 +335,7 @@
     },
     "launch" : {
       "config" : "Debug",
-      "id" : "20261227-184016-75af",
+      "id" : "20261228-044718-8ac2",
       "inflight" : [
         "state"
       ],
@@ -343,8 +343,8 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261227-184016-75af.log",
-        "linesWritten" : 116,
+        "file" : "20261228-044718-8ac2.log",
+        "linesWritten" : 115,
         "pending" : 0
       },
       "offline" : false,
@@ -355,8 +355,8 @@
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 54.782583013176918,
-        "monoMs" : 91225174.829958007,
+        "mainTickAgeMs" : 6.5953750014305115,
+        "monoMs" : 127635764.83087499,
         "queued" : [
 
         ],
@@ -469,12 +469,12 @@
       "tokensPerSecond" : 0
     },
     "localModels" : {
-      "freeBytes" : 76461379584,
+      "freeBytes" : 63929278464,
       "importing" : false,
       "models" : [
 
       ],
-      "partialBytes" : 315621376,
+      "partialBytes" : 356253696,
       "totalBytes" : 0
     },
     "memory" : {
@@ -492,7 +492,7 @@
       },
       "coreMLFirst" : false,
       "entitled" : true,
-      "footprintMB" : 34.899999999999999,
+      "footprintMB" : 30.600000000000001,
       "llmCheckpointMB" : 0,
       "llmModelSizeMB" : 0,
       "noLLMCeilingMB" : 0,
@@ -502,9 +502,9 @@
       "components" : {
 
       },
-      "cpuPercent" : 21.799999999999997,
+      "cpuPercent" : 21.900000000000002,
       "gpuMemoryMB" : 0,
-      "memoryMB" : 34.767982482910156,
+      "memoryMB" : 30.596061706542969,
       "thermal" : "Nominal"
     },
     "model" : {
@@ -526,7 +526,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 2,
+        "launches" : 1,
         "pending" : {
 
         },
@@ -545,16 +545,16 @@
         {
           "attempts" : 1,
           "avgMBps" : 0,
-          "bytes" : 1155725806,
+          "bytes" : 1197747776,
           "cpuPercent" : 0,
           "elapsedMs" : 0,
-          "etaSeconds" : 6.1709033187349984,
+          "etaSeconds" : 2.6917649119821663,
           "file" : "volocal-v3-Q4_K_S.gguf",
           "id" : "threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf",
-          "progress" : 0.92731888541843133,
+          "progress" : 0.96103602332534999,
           "repo" : "threadedstack\/volocal",
-          "resumedFromBytes" : 315621376,
-          "speedMBps" : 13.999052081892408,
+          "resumedFromBytes" : 356253696,
+          "speedMBps" : 17.204891568111364,
           "state" : "downloading",
           "total" : 1246308928
         }
@@ -909,7 +909,7 @@
       "suppressedCount" : 0
     },
     "ui" : {
-      "backgroundCount" : 1,
+      "backgroundCount" : 0,
       "brain" : {
         "activeModel" : "volocal-v3-Q4_K_S.gguf",
         "autoCompact" : true,
@@ -919,22 +919,22 @@
           {
             "attempts" : 1,
             "avgMBps" : 0,
-            "bytes" : 1155725806,
+            "bytes" : 1197747776,
             "cpuPercent" : 0,
             "elapsedMs" : 0,
-            "etaSeconds" : 6.1709033187349984,
+            "etaSeconds" : 2.6917649119821663,
             "file" : "volocal-v3-Q4_K_S.gguf",
             "id" : "threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf",
-            "progress" : 0.92731888541843133,
+            "progress" : 0.96103602332534999,
             "repo" : "threadedstack\/volocal",
-            "resumedFromBytes" : 315621376,
-            "speedMBps" : 13.999052081892408,
+            "resumedFromBytes" : 356253696,
+            "speedMBps" : 17.204891568111364,
             "state" : "downloading",
             "total" : 1246308928
           }
         ],
         "fit" : {
-          "headroomMB" : 2460.3000000000002,
+          "headroomMB" : 2461.0999999999999,
           "needMB" : 1311.0999999999999,
           "verdict" : "fits"
         },
@@ -982,9 +982,9 @@
           "typicalP" : 1
         },
         "storage" : {
-          "free" : 76461379584,
+          "free" : 63929278464,
           "models" : 0,
-          "partial" : 315621376
+          "partial" : 356253696
         },
         "template" : "auto",
         "templateID" : "qwen3",
@@ -998,7 +998,7 @@
         35.200000000000017,
         404.79999999999995
       ],
-      "foregroundCount" : 1,
+      "foregroundCount" : 0,
       "idleTimerDisabled" : true,
       "metricsVisible" : true,
       "orientation" : "portrait",
@@ -1036,13 +1036,13 @@
       ],
       "transcriptVisible" : true
     },
-    "uptime" : 56.230262041091919,
+    "uptime" : 45.156291007995605,
     "vision" : {
       "droppedByWarning" : false,
       "encoderBufferBytesConstant" : 16777216,
-      "footprintMB" : 34.899999999999999,
+      "footprintMB" : 30.800000000000001,
       "loaded" : false,
-      "marker" : "<__media_c71cfe8c94b12e1b__>",
+      "marker" : "<__media_36ee101d5400455c__>",
       "nCtx" : 0,
       "path" : null,
       "pendingImages" : 0
@@ -1062,5 +1062,5 @@
       "speed" : 1
     }
   },
-  "startMs" : 91225169.787625
+  "startMs" : 127635759.121291
 }

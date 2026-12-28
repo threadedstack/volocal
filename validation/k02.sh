@@ -45,9 +45,9 @@ ask() {
 }
 ask octopus "How many hearts does an octopus have?" "three hearts"
 ask tortoise "How long do tortoises live?" "150 years"
-ask bees "How do honey bees tell each other where food is?" "waggle dance"
-ask eiffel "How tall is the Eiffel Tower?" "330 metres"
-ask everest "How high is Mount Everest?" "8,848"
+ask panda "What do giant pandas eat?" "25 bamboo species"
+ask panama "When was the Panama Canal opened?" "opened the canal in 1914"
+ask machu "When was Machu Picchu built?" "15th-century Inca citadel"
 ask bread "How do I bake sourdough bread at home?" ""
 ask mongolia "What is the capital of Mongolia?" ""
 ask transistor "How does a transistor work?" ""
@@ -55,12 +55,12 @@ ask transistor "How does a transistor work?" ""
 # One pack removed: the other still answers, the removed one no longer does.
 c 04-remove-a knowledge_remove '{"id":"knowledge-fixture"}'
 ck 04-remove-a "[p['id'] for p in r['packs']]==['knowledge-fixture-b']" "the animals pack is removed"
-ask eiffel-after "How tall is the Eiffel Tower?" "330 metres"
+ask panama-after "When was the Panama Canal opened?" "opened the canal in 1914"
 ask octopus-after "How many hearts does an octopus have?" ""
 c 05-remove-b knowledge_remove '{"id":"knowledge-fixture-b"}'
 c 05-packs knowledge_packs '{}'
 ck 05-packs "r['packs']==[] and r['passages']==0 and r['vectors']==0 and r['articles']==0 and r['freeBytes']==0" "nothing is left after both are removed"
-c 06-none knowledge_run '{"query":"How tall is the Eiffel Tower?"}' 60
+c 06-none knowledge_run '{"query":"When was the Panama Canal opened?"}' 60
 ck 06-none "r['kind']=='error'" "with no pack installed the answer is the error line"
 
 [ "$fail" = 0 ] && echo "K02 PASS" || { echo "K02 FAIL"; exit 1; }

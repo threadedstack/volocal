@@ -1,4 +1,4 @@
-3ab0c4b59d58ce85e24d785e6daf247067784ed6ea52fdb4e96dbbaaa08e4036
+1b2c99450d36e23513ce83d876288fe3d83acd34cf64cfe8a679f868071a7435
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -50,7 +50,7 @@ e6e5f54b5025988a  Volocal/Memory/MemoryEmbedder.swift :: EmbedderError.stopped#0
 fa0d0b2e64cb1989  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.batch#0
 625dd9274180a9cd  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.context#0
 b025e8099a1a61f4  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.dims#0
-9168c14e34d7d49b  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embed#0
+a718a3aa3d292d20  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embed#0
 422f088abaf95dfd  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embedMsTotal#0
 e815876636f9a497  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embedQuery#0
 0c96098fb0ddcc8c  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embedRequestedQuery#0
@@ -135,11 +135,11 @@ fa1e777dfe924268  Volocal/Memory/TimelineSearch.swift :: TimelineStore.EntryRef.
 a8e26fc468caf896  Volocal/Memory/TimelineSearch.swift :: TimelineStore.neighbour#0
 dc8488412810393c  Volocal/Memory/TimelineSearch.swift :: TimelineStore.rangeFilter#0
 a5ab06813a208633  Volocal/Memory/TimelineSearch.swift :: TimelineStore.termRows#0
-e07167fa96ebbdf7  Volocal/Memory/TimelineSearch.swift :: TimelineStore.textCandidates#0
+4af184db2060f12d  Volocal/Memory/TimelineSearch.swift :: TimelineStore.textCandidates#0
 320878a379204de5  Volocal/Memory/TimelineSearch.swift :: TimelineStore.turn#0
-93dcbab61064f5d9  Volocal/Memory/TimelineSearch.swift :: TimelineStore.turnFilter#0
+5bcdfd95aed669f4  Volocal/Memory/TimelineSearch.swift :: TimelineStore.turnFilter#0
 4c330c554411e702  Volocal/Memory/TimelineSearch.swift :: TimelineStore.vector#0
-20c853095973092b  Volocal/Memory/TimelineSearch.swift :: TimelineStore.vectorCandidates#0
+abb474acc1494cc3  Volocal/Memory/TimelineSearch.swift :: TimelineStore.vectorCandidates#0
 b512d78f6e4f03c1  Volocal/Memory/TimelineSearch.swift :: TimelineStore[hdr]#0
 b512d78f6e4f03c1  Volocal/Memory/TimelineSearch.swift :: TimelineStore[hdr]#1
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
@@ -149,11 +149,14 @@ c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruc
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
+8065176c2b791bd6  VolocalTests/Resources/knowledge-fixture-b.vkp :: <file>
+e2573b56346d54ab  VolocalTests/Resources/knowledge-fixture.vkp :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
 3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
+9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
 4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>

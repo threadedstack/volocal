@@ -1,4 +1,4 @@
-53111c3a4a55d6728376fe3a9720bca357162df15f09823d343233896c1246a1
+8523b63c2896c731b7d0884e74d391943efcbca34723b8d8425345f79cf73322
 v2
 cf9e5b5c17a72cad  Volocal/Debug/GGUFFixtures.swift :: <rest>
 0e444fe7433ecd34  Volocal/Debug/GGUFFixtures.swift :: GGUFBuilder.Tensor.dims#0
@@ -38,6 +38,34 @@ c72bf400f313973d  Volocal/Debug/OfflineGuard.swift :: OfflineGuard.record#0
 fb36ce26a45136bb  Volocal/Debug/OfflineGuard.swift :: OfflineGuard.reset#0
 78e91d0ea8b886c4  Volocal/Debug/OfflineGuard.swift :: OfflineGuard.shared#0
 29dcc6fc2b1682a3  Volocal/Debug/OfflineGuard.swift :: OfflineGuard[hdr]#0
+55aac2c2aa641984  Volocal/Knowledge/KnowledgeSearch.swift :: <rest>
+133f01d51e7a6c47  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeCalibration.Model.name#0
+1f40871e145fa1e9  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeCalibration.Model.version#0
+9d99ae1cfd46bcfd  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeCalibration.Model[hdr]#0
+89b316748b7c0031  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeCalibration.cut#0
+554cd53b529fc838  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeCalibration.model#0
+dbf42b82780d4bb5  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeCalibration.packFormat#0
+353a0a75ee5552fd  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeCalibration[hdr]#0
+31b1f82f66e347ab  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeHit.cosine#0
+815ed3a939c513e9  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeHit.passage#0
+e29dae25f09be5eb  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeHit.text#0
+78b31d30a51c6f68  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeHit.title#0
+02c71f9f790b912c  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeHit[hdr]#0
+74545c668abbe3e5  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeLive.store#0
+e6445455cd60f4f5  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeLive[hdr]#0
+4b65de7dfc1e751a  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeLive[hdr]#1
+57b8aa157fcb6ed9  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeRow.cosine#0
+815ed3a939c513e9  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeRow.passage#0
+da50c52cded7822f  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeRow.score#0
+985fa08f93b918e4  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeRow.textRank#0
+6fdc6eae0e9cf947  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeRow.vectorRank#0
+def6ca8e3532a9bf  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeRow[hdr]#0
+70a0ef41deee3969  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.cut#0
+8a6f1681bd7acf88  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.embedder#0
+5c055f048acd456a  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.store#0
+a0d6bae6f3145071  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearchError.description#0
+ce6a3263667eaf8e  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearchError[hdr]#0
+09c90b4bf66e37dc  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch[hdr]#0
 eff5ebf84f551b71  Volocal/LLM/ContextProbe.swift :: <rest>
 b6c00d1ea2a82e68  Volocal/LLM/ContextProbe.swift :: BuildMechanism.label#0
 87f56bd6af3eae4c  Volocal/LLM/ContextProbe.swift :: BuildMechanism[hdr]#0

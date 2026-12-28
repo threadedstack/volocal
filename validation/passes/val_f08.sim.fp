@@ -1,4 +1,4 @@
-ef66e7006febdf4b99657d769101fd7a053461a39a70ba03e483cd6e44a0afdd
+f69fbe8dfffbc33db6fa72f8eb6e371cbc119ae87e277e685ffd4e182eaa9f8b
 v2
 6e6828d696424e58  Volocal/App/ColumnGrid.swift :: <rest>
 ff83153f966b4cde  Volocal/App/ColumnGrid.swift :: ColumnGrid.cellWidth#0
@@ -96,10 +96,10 @@ bc188c26e4499dd0  Volocal/App/NetworkGate.swift :: NetworkGate.lock#0
 1fd9a4286efb5c43  Volocal/App/NetworkGate.swift :: NetworkGate.shared#0
 2b37bd7db011ef7c  Volocal/App/NetworkGate.swift :: NetworkGate.start#0
 77d400a49218ceb2  Volocal/App/NetworkGate.swift :: NetworkGate.state#0
-ac0f640a21aa276e  Volocal/App/NetworkGate.swift :: NetworkGateError.errorDescription#0
+042650163411ac6f  Volocal/App/NetworkGate.swift :: NetworkGateError.errorDescription#0
 dadcd2a0c9679e1f  Volocal/App/NetworkGate.swift :: NetworkGateError[hdr]#0
 b38aae56e62c7258  Volocal/App/NetworkGate.swift :: NetworkGate[hdr]#0
-bea0bc9ffdb95e82  Volocal/App/NetworkGate.swift :: NetworkKind[hdr]#0
+7e2f73a1d1547c36  Volocal/App/NetworkGate.swift :: NetworkKind[hdr]#0
 5a3856c9add60647  Volocal/App/NetworkGate.swift :: NetworkPathState[hdr]#0
 39b29ec7c80edf7c  Volocal/App/NetworkGate.swift :: logger#0
 542d7f09e6a120d5  Volocal/App/OrientationController.swift :: <rest>
