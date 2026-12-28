@@ -18,14 +18,11 @@ struct CatalogPack: Decodable, Equatable, Sendable, Identifiable {
     let dataDate: String
     let url: URL
 
-    /// No pack is anywhere near this size: a larger figure in the catalog is a damaged or hostile entry.
-    static let maxBytes: Int64 = 64 << 30
-
     /// The fields are what a download can safely be built from: a plain file name, a hex checksum, an https address, sizes above zero.
     var isWellFormed: Bool {
         ModelFileStore.validPackFile(id + ".vkp") && !title.isEmpty && articles > 0 && downloadBytes > 0 && installedBytes > 0
             && sha256.count == 64 && sha256.unicodeScalars.allSatisfy { ("0"..."9").contains($0) || ("a"..."f").contains($0) || ("A"..."F").contains($0) }
-            && downloadBytes <= Self.maxBytes && installedBytes <= Self.maxBytes && url.scheme == "https" && url.host != nil
+            && url.scheme == "https" && url.host != nil
     }
 
     /// Why the app cannot use this pack (nil = it can): the four values must be the app's own search model's (section 4).

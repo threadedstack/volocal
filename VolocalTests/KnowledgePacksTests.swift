@@ -339,4 +339,14 @@ final class KnowledgePacksTests: XCTestCase {
         // Cancelled before it ended, or finished first: either way no half-installed rows are left.
         for p in await (try? r.store.installedPacks()) ?? [] { XCTAssertTrue(p.isReady) }
     }
+
+    func testAHugeCatalogSizeIsRefusedForSpaceNotATrap() async throws {
+        let r = try await rig(catalog: nil)
+        let spec = DownloadSpec(repo: "knowledge", file: "huge.vkp", size: Int64.max, sha256: String(repeating: "a", count: 64),
+                                url: URL(string: "https://github.com/threadedstack/volocal-knowledge/releases/download/packs-v1/huge.vkp")!, kind: .pack, installBytes: Int64.max)
+        XCTAssertEqual(ModelDownloader.preflightNeed(size: Int64.max, have: 0, installBytes: Int64.max), Int64.max)
+        r.downloader.enqueue(spec)
+        let it = await r.downloader.wait(id: spec.id)
+        guard case .failed(.diskFull) = it?.state else { return XCTFail("state \(String(describing: it?.state))") }
+    }
 }

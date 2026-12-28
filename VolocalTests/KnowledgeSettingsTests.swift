@@ -118,21 +118,13 @@ final class KnowledgeSettingsTests: XCTestCase {
         let settings = SettingsStore(fileURL: FileManager.default.temporaryDirectory.appendingPathComponent("ui-offer-\(UUID().uuidString).json"),
                                      keychain: Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)"))
         XCTAssertEqual(settings.knowledgeOffer, .notShown)
-        try await host(KnowledgeOfferRow(settings: settings, packs: packs, freshInstall: true)) {
+        try await host(KnowledgeOfferRow(settings: settings, packs: packs)) {
             XCTAssertEqual(settings.knowledgeOffer, .on, "showing the screen starts the switch on")
             XCTAssertNotNil(UIActionRegistry.shared.entries["onboarding.knowledge"])
             try UIActionRegistry.shared.perform(id: "onboarding.knowledge")
             XCTAssertEqual(settings.knowledgeOffer, .off)
             try UIActionRegistry.shared.perform(id: "onboarding.knowledge")
             XCTAssertEqual(settings.knowledgeOffer, .on)
-        }
-    }
-
-    func testAnAppThatAlreadyHadItsModelsIsNotOfferedGeneralByTheScreen() async throws {
-        let settings = SettingsStore(fileURL: FileManager.default.temporaryDirectory.appendingPathComponent("ui-offer-\(UUID().uuidString).json"),
-                                     keychain: Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)"))
-        try await host(KnowledgeOfferRow(settings: settings, packs: seededPacks(), freshInstall: false)) {
-            XCTAssertEqual(settings.knowledgeOffer, .notShown)
         }
     }
 }

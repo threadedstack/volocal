@@ -331,7 +331,7 @@ final class ModelDownloader: ObservableObject {
             guard let cur = item(id), !cur.state.isTerminal else { return }
             update(id) { $0.state = .preflight; $0.attempts += 1 }
             let have = store.size(of: part)
-            let need = Int64(Double(max(0, spec.size - have)) * 1.1) + 200 * 1_048_576 + (spec.installBytes ?? 0)
+            let need = Self.preflightNeed(size: spec.size, have: have, installBytes: spec.installBytes ?? 0)
             let free = freeForPreflight()
             let skip = item(id)?.skipPreflight ?? false
             if free < need && !skip {
@@ -453,6 +453,13 @@ final class ModelDownloader: ObservableObject {
             finish(id, .done)
             return
         }
+    }
+
+    /// The space a download needs: what is left to fetch plus a tenth, 200 MB, and (a pack) its install copy. A figure too large for an Int64 (a damaged
+    /// or hostile catalog entry) saturates, so the free-space check refuses it instead of the arithmetic trapping.
+    nonisolated static func preflightNeed(size: Int64, have: Int64, installBytes: Int64) -> Int64 {
+        let d = max(0, Double(size) - Double(have)) * 1.1 + 200 * 1_048_576 + Double(max(0, installBytes))
+        return d >= 9.0e18 ? Int64.max : Int64(d)
     }
 
     /// The first bytes of a SQLite file: what a pack file starts with, in place of a model's `GGUF`.

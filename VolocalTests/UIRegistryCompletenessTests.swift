@@ -160,6 +160,7 @@ final class UIRegistryCompletenessTests: XCTestCase {
                 (["Volocal/Settings/PersonaEditorView.swift"], editBuiltIn),
                 (["Volocal/Settings/PersonaEditorView.swift"], editUser),
                 (["Volocal/Models/OnboardingView.swift"], cards),
+                (["Volocal/Models/OnboardingView.swift"], AnyView(KnowledgeOfferRow(settings: knowledgeSettings, packs: knowledgePacks))),
                 (["Volocal/App/ModelLoadingView.swift"], loading),
                 (["Volocal/App/FaceHomeView.swift", "Volocal/App/DrawerOverlay.swift"], face)]
     }
