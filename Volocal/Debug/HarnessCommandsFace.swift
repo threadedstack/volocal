@@ -87,6 +87,12 @@ enum HarnessCommandsFace {
         // `face_state`: the same dump as a command (mood, phase, target/layeredTarget/current/output params, levels, reactions).
         h.register("face_state") { _ in faceDump() }
 
+        // `face_pause{on}`: stops (true) or restarts (false) the face's frame schedule. Measurement switch for GPU contention, not a setting.
+        h.register("face_pause") { args in
+            FaceDebugPause.shared.paused = (args["on"] as? Bool) ?? true
+            return ["paused": FaceDebugPause.shared.paused]
+        }
+
         // `set_phase{phase,hold}`: shows the phase for `hold` seconds (default 5), then the face follows the pipeline again.
         h.register("set_phase") { args in
             guard let word = args["phase"] as? String, let p = PipelinePhase(word: word) else {
@@ -297,7 +303,7 @@ enum HarnessCommandsFace {
         // `fps{seconds,withLLM}`: render rate of the Canvas closure (invocations, not display-link ticks), frame-time
         // p95, dropped %, heap allocations per frame inside the closure against an empty-Canvas baseline, heap growth.
         // withLLM injects a ~600-token user turn at t0 and reports the prefill (t0 -> first reply token) and decode
-        // (first token -> end of window) windows separately.
+        // (first token -> end of the turn) windows separately; `seconds` is the window of the runs without the model.
         h.register("fps") { args in
             guard !FaceHomeState.shared.drawerVisible else { throw HarnessError("fps needs the drawer closed") }
             let seconds = min(max((args["seconds"] as? Double) ?? 10, 2), 60)
@@ -326,13 +332,19 @@ enum HarnessCommandsFace {
             let rss0 = SystemMetrics.appMemoryMB()
             let t0 = CACurrentMediaTime()
             var firstToken: Double?
+            let turns0 = pipeline.debugTurnsBegun
             if withLLM {
                 let sentence = "The harbour master walked along the quay at dawn, counting the fishing boats as they slipped out past the lighthouse into the grey water, while gulls wheeled overhead and the tide pulled at the mooring ropes. "
                 pipeline.debugInjectUtterance("Here is a long passage. " + String(repeating: sentence, count: 16) + " Now tell me in a few sentences what the harbour master was doing.")
             }
-            while CACurrentMediaTime() - t0 < seconds {
+            // With the model the window is the turn itself, not a time: prefill runs until the first reply token, decode from there until
+            // the turn has ended (the pipeline is back to listening/idle after a turn begun since the inject).
+            while withLLM || CACurrentMediaTime() - t0 < seconds {
                 try await Task.sleep(for: .milliseconds(40))
-                if withLLM, firstToken == nil, !pipeline.currentResponse.isEmpty { firstToken = CACurrentMediaTime() }
+                if withLLM {
+                    if firstToken == nil, !pipeline.currentResponse.isEmpty { firstToken = CACurrentMediaTime() }
+                    if pipeline.debugTurnsBegun > turns0, pipeline.state == .listening || pipeline.state == .idle { break }
+                }
             }
             let t1 = CACurrentMediaTime()
             let ts = stats.timestamps()

@@ -9,12 +9,18 @@ struct RobotFaceView: View {
     @State private var scratch = FaceScratch()
     @Environment(\.scenePhase) private var scenePhase
 
+    #if DEBUG
+    private static var debugPaused: Bool { FaceDebugPause.shared.paused }
+    #else
+    private static var debugPaused: Bool { false }
+    #endif
+
     private static let refreshSlack: TimeInterval = 0.004
 
     var body: some View {
         // A display refresh can arrive a hair earlier than the nominal period; with the interval set to exactly one
         // period that refresh is skipped and the frame lasts two. The slack keeps every refresh of the target rate.
-        TimelineView(.animation(minimumInterval: 1.0 / 60 - Self.refreshSlack, paused: scenePhase != .active)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 60 - Self.refreshSlack, paused: scenePhase != .active || Self.debugPaused)) { timeline in
             Canvas(opaque: true, rendersAsynchronously: false) { ctx, size in
                 #if DEBUG
                 FaceFrameStats.shared.begin()
@@ -30,6 +36,16 @@ struct RobotFaceView: View {
         .accessibilityIdentifier("face.canvas")
     }
 }
+
+#if DEBUG
+import Observation
+
+/// Harness-only: stops the face's `TimelineView` schedule (no frames at all), for GPU-contention measurements.
+@MainActor @Observable final class FaceDebugPause {
+    static let shared = FaceDebugPause()
+    var paused = false
+}
+#endif
 
 #if DEBUG
 import Darwin

@@ -1,0 +1,487 @@
+789806834.0 20261228-123124-d3e5 INFO [net] [net] path=satisfied interface=Wi-Fi expensive=false
+789806834.4 20261228-123124-d3e5 INFO [settings] [settings] loaded v=4 migratedFrom=none path=settings.json apiKeySet=false
+789806884.7 20261228-123124-d3e5 INFO [prompt] [prompt] composed persona=Default chars=803
+789806912.8 20261228-123124-d3e5 INFO [ui] [ui] scene inactive
+789806913.2 20261228-123124-d3e5 INFO [tts] [tts] become_active
+789806932.2 20261228-123124-d3e5 INFO [persona] [persona] loaded count=1 active=Default
+789806932.8 20261228-123124-d3e5 INFO [rules] [rules] loaded count=0
+789806933.5 20261228-123124-d3e5 INFO [harness] [harness] started launch=20261228-123124-d3e5 root=/var/mobile/Containers/Data/Application/35F459B8-24B2-40CD-841B-ACADC7DF6466/Documents/harness
+789806936.1 20261228-123124-d3e5 INFO [sentinel] [sentinel] clean launch=2014
+789807840.4 20261228-123124-d3e5 INFO [model] [model] fit id=volocal-v3-Q4_K_S.gguf n_ctx=36864 chosen=36864 auto=36864 trained=262144 need_mb=1740.1 vision=false others_mb=11.7 ceiling_mb=4096.0 src=anchored fit=fits
+789807840.5 20261228-123124-d3e5 INFO [model] [model] boot file=volocal-v3-Q4_K_S.gguf persisted=volocal-v3-Q4_K_S.gguf trusted=true badMarked=- notice=-
+789807845.7 20261228-123124-d3e5 INFO [settings] [settings] applied model=volocal-v3-Q4_K_S.gguf ctx=true sampling=false voice=alba
+789807847.1 20261228-123124-d3e5 INFO [prompt] [prompt] composed persona=Default chars=803
+789807847.2 20261228-123124-d3e5 INFO [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.7 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
+789807847.3 20261228-123124-d3e5 INFO [persona] [persona] applied name=Default tokens=73 truncated=false overrides=false model=none
+789807863.6 20261228-123124-d3e5 INFO [camera] [camera] start position=front mode=onRequest foreground=true permission=authorized
+789807869.3 20261228-123124-d3e5 INFO [timeline] [timeline] open version=1 sqlite=3.54.0 turns=0
+789807872.2 20261228-123124-d3e5 INFO [harness] [harness] cmd id=c17984862842118 cmd=wait_ready t=789807872.2
+789807872.4 20261228-123124-d3e5 INFO [stt] [stt] eou debounce=300ms
+789807881.9 20261228-123124-d3e5 INFO [ui] [ui] scene active backgroundCount=130 foregroundCount=127
+789807883.4 20261228-123124-d3e5 INFO [tts] [tts] become_active
+789807883.5 20261228-123124-d3e5 INFO [timeline] [timeline] open version=2 sqlite=3.54.0 turns=955
+789807953.1 20261228-123124-d3e5 INFO [timeline] [timeline] restored messages=956 rows=955 tokens=36864
+789808056.7 20261228-123124-d3e5 WARN [llama] [llama] load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+789808077.3 20261228-123124-d3e5 INFO [mem] [mem] component=embedder delta_mb=19.7 footprint_mb=78.4
+789808077.4 20261228-123124-d3e5 INFO [embed] [embed] loaded dims=384 n_ctx=512 threads=2 load_ms=119 resident_mb=19.7
+789808083.3 20261228-123124-d3e5 INFO [audio] [audio] mic permission=granted
+789808094.6 20261228-123124-d3e5 INFO [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+789808144.5 20261228-123124-d3e5 INFO [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+789808144.9 20261228-123124-d3e5 INFO [audio] [audio.out] tap installed rate=44100 hint=1470
+789808228.1 20261228-123124-d3e5 INFO [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
+789808228.2 20261228-123124-d3e5 INFO [audio] [audio] SharedAudioEngine started (TTS ready)
+789808228.4 20261228-123124-d3e5 INFO [metrics] [STT (Parakeet EOU)] loading... snapshot: 82.7 MB
+789808235.6 20261228-123124-d3e5 INFO [audio] [audio] route notification reason=3 (no recovery needed)
+789808264.7 20261228-123124-d3e5 INFO [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/35F459B8-24B2-40CD-841B-ACADC7DF6466/Documents/models/parakeet-eou-streaming/320ms...
+789813511.9 20261228-123124-d3e5 INFO [face] [face] blink dt=5.7s
+789835213.4 20261228-123124-d3e5 INFO [face] [face] blink dt=21.7s
+789849697.7 20261228-123124-d3e5 INFO [face] [face] blink dt=14.5s
+789874149.3 20261228-123124-d3e5 INFO [face] [face] blink dt=24.5s
+789885970.4 20261228-123124-d3e5 INFO [stt] [stt] eou debounce=300ms
+789885970.4 20261228-123124-d3e5 INFO [stt] Parakeet EOU ready
+789885970.5 20261228-123124-d3e5 INFO [mem] [mem] component=stt delta_mb=106.8 footprint_mb=189.5
+789885970.6 20261228-123124-d3e5 INFO [metrics] [STT (Parakeet EOU)] loaded. delta: 106.8 MB, total app: 189.5 MB
+789887930.6 20261228-123124-d3e5 INFO [tts] TTS warmup: running dummy generation...
+789888534.8 20261228-123124-d3e5 INFO [tts] [tts] voice=alba loaded ms=603 cu=cpu model=stateful
+789888535.0 20261228-123124-d3e5 INFO [tts] TTS warmup done
+789888535.1 20261228-123124-d3e5 INFO [mem] [mem] component=tts delta_mb=64.7 footprint_mb=254.2
+789888535.4 20261228-123124-d3e5 INFO [metrics] [LLM (llama.cpp)] loading... snapshot: 254.2 MB
+789888538.2 20261228-123124-d3e5 INFO [settings] [settings] sentinel begin model=volocal-v3-Q4_K_S.gguf staleLaunches=0
+789888959.0 20261228-123124-d3e5 INFO [llm] [llm.local] old context freed before the new one is created footprint_mb=253.4 live_contexts=0
+789888974.0 20261228-123124-d3e5 INFO [sentinel] [sentinel] begin op=loading path=volocal-v3-Q4_K_S.gguf
+789889269.1 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.attn_norm.weight (size = 8192 bytes) -- ignoring
+789889269.2 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.post_attention_norm.weight (size = 8192 bytes) -- ignoring
+789889269.3 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.attn_q.weight (size = 4718592 bytes) -- ignoring
+789889269.3 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.attn_k.weight (size = 589824 bytes) -- ignoring
+789889269.3 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.attn_v.weight (size = 589824 bytes) -- ignoring
+789889269.3 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.attn_output.weight (size = 2359296 bytes) -- ignoring
+789889269.3 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+789889269.4 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+789889269.4 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.ffn_gate.weight (size = 7077888 bytes) -- ignoring
+789889269.4 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.ffn_down.weight (size = 7077888 bytes) -- ignoring
+789889269.4 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.ffn_up.weight (size = 7077888 bytes) -- ignoring
+789889269.4 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.nextn.eh_proj.weight (size = 4718592 bytes) -- ignoring
+789889269.5 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+789889269.5 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.nextn.hnorm.weight (size = 8192 bytes) -- ignoring
+789889269.5 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.nextn.shared_head_norm.weight (size = 8192 bytes) -- ignoring
+789890937.4 20261228-123124-d3e5 INFO [llm] [llm.local] n_ctx=36864 automatic=0 trained=262144 reserve_mb=653.3
+789891049.0 20261228-123124-d3e5 INFO [llm] [llm.local] ctx n_ctx=36864 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=472.9
+789891096.9 20261228-123124-d3e5 INFO [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
+789891097.0 20261228-123124-d3e5 INFO [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
+789891100.2 20261228-123124-d3e5 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+789891183.8 20261228-123124-d3e5 INFO [face] [face] blink dt=17.0s
+789891406.1 20261228-123124-d3e5 INFO [llm] [mem] est=551.6 actual=545.0 err=1.2% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=472.9 weights_mb=1178.1
+789891407.0 20261228-123124-d3e5 INFO [llm] [llm.local] load ms=2559 footprint=798 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
+789891408.7 20261228-123124-d3e5 INFO [llm] [model] load id=volocal-v3-Q4_K_S.gguf ms=2870 via=load size_mb=1178.1
+789891417.4 20261228-123124-d3e5 INFO [settings] [settings] sentinel cleared
+789891417.6 20261228-123124-d3e5 INFO [mem] [mem] component=llm delta_mb=544.2 footprint_mb=798.4
+789891437.7 20261228-123124-d3e5 INFO [tool] [tool] format=qwen35 source=template arch=qwen35
+789892366.4 20261228-123124-d3e5 INFO [vision] [vision] load ms=943 footprint_delta_mb=711.0 gpu=true mrope=true path=mmproj-Qwen_Qwen3.5-2B-f16.gguf
+789892369.8 20261228-123124-d3e5 INFO [vision] [vision] coordinator loaded projector=mmproj-Qwen_Qwen3.5-2B-f16.gguf llm_mode=localOnly camera=onRequest
+789892374.6 20261228-123124-d3e5 INFO [llm] [prompt] tokens=192 instr_tokens=146
+789892376.0 20261228-123124-d3e5 INFO [metrics] [LLM (llama.cpp)] loaded. delta: 1259.0 MB, total app: 1513.2 MB
+789892376.1 20261228-123124-d3e5 INFO [pipeline] [mem] boot_order=stt,tts,llm coreml_first=true
+789892376.4 20261228-123124-d3e5 INFO [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1178.1
+789892377.3 20261228-123124-d3e5 INFO [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=1513.2 footprint_mb=1513.2 available_mb=2582.8
+789892378.5 20261228-123124-d3e5 INFO [boot] [boot] online ready_ms=85561
+789892381.2 20261228-123124-d3e5 INFO [idle] [idle] stop job=- reason=configuration
+789892427.2 20261228-123124-d3e5 INFO [ui] [ui] keepAwake=on
+789892441.2 20261228-123124-d3e5 INFO [prompt] [prompt] composed persona=Default chars=803
+789892441.8 20261228-123124-d3e5 INFO [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.7 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
+789892441.8 20261228-123124-d3e5 INFO [persona] [persona] applied name=Default tokens=45 truncated=false overrides=false model=none
+789892453.3 20261228-123124-d3e5 INFO [harness] [harness] done id=c17984862842118 cmd=wait_ready ok=true ms=84581.2
+789893138.9 20261228-123124-d3e5 INFO [harness] [harness] cmd id=c179848637024524 cmd=mic_isolate t=789893138.6
+789893139.3 20261228-123124-d3e5 INFO [harness] [harness] done id=c179848637024524 cmd=mic_isolate ok=true ms=0.6
+789893380.7 20261228-123124-d3e5 INFO [idle] [idle] run job=prewarm
+789893868.5 20261228-123124-d3e5 INFO [idle] [idle] run job=notes
+789894064.0 20261228-123124-d3e5 INFO [harness] [harness] cmd id=c179848637024718 cmd=set_llm_mode t=789894064.0
+789894066.4 20261228-123124-d3e5 INFO [settings] [settings] set key=llm.mode saves=4
+789894066.5 20261228-123124-d3e5 INFO [harness] [harness] done id=c179848637024718 cmd=set_llm_mode ok=true ms=2.5
+789895014.1 20261228-123124-d3e5 INFO [harness] [harness] cmd id=c179848637110799 cmd=llm_config t=789895014.0
+789895014.3 20261228-123124-d3e5 INFO [llm] [sampler] set penalties,top_k,top_p,min_p,temp,greedy temp=0.0 topK=1 topP=0.95 minP=0.05 seed=1 maxTokens=48 thinkBudget=512
+789895014.4 20261228-123124-d3e5 INFO [harness] [harness] done id=c179848637110799 cmd=llm_config ok=true ms=0.4
+789895951.6 20261228-123124-d3e5 INFO [harness] [harness] cmd id=c179848637211901 cmd=set_setting t=789895951.6
+789895953.0 20261228-123124-d3e5 INFO [settings] [settings] set key=memory.autoRecall saves=5
+789895954.3 20261228-123124-d3e5 INFO [harness] [harness] done id=c179848637211901 cmd=set_setting ok=true ms=2.8
+789896880.3 20261228-123124-d3e5 INFO [harness] [harness] cmd id=c179848637312095 cmd=open_settings t=789896880.2
+789896914.5 20261228-123124-d3e5 INFO [ui] [ui] settings open tab=brain
+789897724.0 20261228-123124-d3e5 INFO [harness] [harness] done id=c179848637312095 cmd=open_settings ok=true ms=843.7
+789898674.3 20261228-123124-d3e5 INFO [harness] [harness] cmd id=c179848637531195 cmd=ui_action t=789898674.2
+789898674.7 20261228-123124-d3e5 INFO [harness] [harness] done id=c179848637531195 cmd=ui_action ok=true ms=0.4
+789899636.9 20261228-123124-d3e5 INFO [harness] [harness] cmd id=c179848637619093 cmd=state t=789899636.8
+789905974.0 20261228-123124-d3e5 INFO [harness] [harness] done id=c179848637619093 cmd=state ok=true ms=6337.2
+789907019.2 20261228-123124-d3e5 INFO [harness] [harness] cmd id=c179848638320390 cmd=reset_chat t=789907019.1
+789907021.3 20261228-123124-d3e5 INFO [idle] [idle] stop job=notes reason=reset
+789907021.4 20261228-123124-d3e5 INFO [harness] [harness] done id=c179848638320390 cmd=reset_chat ok=true ms=2.2
+789907054.0 20261228-123124-d3e5 INFO [idle] [idle] run job=notes
+789907959.8 20261228-123124-d3e5 INFO [harness] [harness] cmd id=c17984863848098 cmd=window_fill t=789907959.8
+789909493.4 20261228-123124-d3e5 INFO [tool] [tool] format=qwen35 source=template arch=qwen35
+789909843.3 20261228-123124-d3e5 INFO [face] [face] blink dt=18.7s
+789915561.0 20261228-123124-d3e5 INFO [face] [face] blink dt=5.7s
+789920761.2 20261228-123124-d3e5 INFO [face] [face] blink dt=5.2s
+789924728.0 20261228-123124-d3e5 INFO [face] [face] blink dt=4.0s
+789930528.5 20261228-123124-d3e5 INFO [face] [face] blink dt=5.8s
+789934728.3 20261228-123124-d3e5 INFO [face] [face] blink dt=4.2s
+789938911.9 20261228-123124-d3e5 INFO [face] [face] blink dt=4.2s
+789943028.8 20261228-123124-d3e5 INFO [face] [face] blink dt=4.1s
+789946596.4 20261228-123124-d3e5 INFO [face] [face] blink dt=3.6s
+789951579.9 20261228-123124-d3e5 INFO [face] [face] blink dt=5.0s
+789955313.0 20261228-123124-d3e5 INFO [face] [face] blink dt=3.7s
+789960947.3 20261228-123124-d3e5 INFO [face] [face] blink dt=5.6s
+789965580.3 20261228-123124-d3e5 INFO [face] [face] blink dt=4.6s
+789969331.1 20261228-123124-d3e5 INFO [face] [face] blink dt=3.7s
+789973831.2 20261228-123124-d3e5 INFO [face] [face] blink dt=4.5s
+789979565.0 20261228-123124-d3e5 INFO [face] [face] blink dt=5.7s
+789985902.5 20261228-123124-d3e5 INFO [face] [face] blink dt=6.3s
+789992132.6 20261228-123124-d3e5 INFO [face] [face] blink dt=6.2s
+789994770.2 20261228-123124-d3e5 INFO [idle] [idle] stop job=notes reason=reset
+789994908.2 20261228-123124-d3e5 INFO [harness] [harness] done id=c17984863848098 cmd=window_fill ok=true ms=86948.4
+789994912.6 20261228-123124-d3e5 INFO [tool] [tool] format=qwen35 source=template arch=qwen35
+789995443.9 20261228-123124-d3e5 INFO [idle] [idle] run job=prewarm
+789996337.0 20261228-123124-d3e5 INFO [harness] [harness] cmd id=c179848647318732 cmd=state t=789996337.0
+789996436.9 20261228-123124-d3e5 INFO [harness] [harness] done id=c179848647318732 cmd=state ok=true ms=100.0
+789996515.7 20261228-123124-d3e5 INFO [face] [face] blink dt=4.4s
+789996769.0 20261228-123124-d3e5 INFO [idle] [idle] run job=notes
+789997274.1 20261228-123124-d3e5 INFO [harness] [harness] cmd id=c179848647424377 cmd=timeline_turn t=789997273.9
+789997278.1 20261228-123124-d3e5 INFO [face] [face] phase=idle->listening
+789997278.5 20261228-123124-d3e5 INFO [idle] [idle] stop job=notes reason=turn
+789997285.0 20261228-123124-d3e5 INFO [face] [face] reaction=nod
+789997285.2 20261228-123124-d3e5 INFO [face] [face] phase=listening->thinking
+789997286.1 20261228-123124-d3e5 INFO [pipeline] [turn] begin rev=1
+789997302.3 20261228-123124-d3e5 INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+789998033.3 20261228-123124-d3e5 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,greedy temp=0.0 seed=1 mirostat=0
+790001216.6 20261228-123124-d3e5 INFO [face] [face] blink dt=4.7s
+790004816.6 20261228-123124-d3e5 INFO [face] [face] blink dt=3.6s
+790010952.2 20261228-123124-d3e5 INFO [face] [face] blink dt=6.1s
+790016339.9 20261228-123124-d3e5 INFO [llm] [llm.prefix] snapshot kind=system tokens=2210 mb=45.2 ms=484.7
+790017300.8 20261228-123124-d3e5 INFO [face] [face] blink dt=6.3s
+790022912.7 20261228-123124-d3e5 INFO [face] [face] blink dt=5.6s
+790029251.6 20261228-123124-d3e5 INFO [face] [face] blink dt=6.3s
+790034156.5 20261228-123124-d3e5 INFO [face] [face] blink dt=4.9s
+790039927.6 20261228-123124-d3e5 INFO [face] [face] blink dt=5.8s
+790044569.2 20261228-123124-d3e5 INFO [face] [face] blink dt=4.6s
+790048573.9 20261228-123124-d3e5 INFO [face] [face] blink dt=4.0s
+790053053.3 20261228-123124-d3e5 INFO [face] [face] blink dt=4.5s
+790057686.8 20261228-123124-d3e5 INFO [face] [face] blink dt=4.6s
+790062320.6 20261228-123124-d3e5 INFO [face] [face] blink dt=4.6s
+790068304.2 20261228-123124-d3e5 INFO [face] [face] blink dt=6.0s
+790072704.5 20261228-123124-d3e5 INFO [face] [face] blink dt=4.4s
+790078355.0 20261228-123124-d3e5 INFO [face] [face] blink dt=5.6s
+790084305.3 20261228-123124-d3e5 INFO [face] [face] blink dt=6.0s
+790088338.8 20261228-123124-d3e5 INFO [face] [face] blink dt=4.0s
+790093892.8 20261228-123124-d3e5 INFO [face] [face] blink dt=5.6s
+790098575.3 20261228-123124-d3e5 INFO [face] [face] blink dt=4.7s
+790104023.1 20261228-123124-d3e5 INFO [face] [face] blink dt=5.4s
+790109090.3 20261228-123124-d3e5 INFO [face] [face] blink dt=5.1s
+790114740.7 20261228-123124-d3e5 INFO [face] [face] blink dt=5.6s
+790119257.6 20261228-123124-d3e5 INFO [face] [face] blink dt=4.5s
+790124858.0 20261228-123124-d3e5 INFO [face] [face] blink dt=5.6s
+790131191.6 20261228-123124-d3e5 INFO [face] [face] blink dt=6.3s
+790137525.4 20261228-123124-d3e5 INFO [face] [face] blink dt=6.3s
+790142092.4 20261228-123124-d3e5 INFO [face] [face] blink dt=4.6s
+790147842.8 20261228-123124-d3e5 INFO [face] [face] blink dt=5.8s
+790151796.6 20261228-123124-d3e5 INFO [face] [face] blink dt=4.0s
+790156462.5 20261228-123124-d3e5 INFO [face] [face] blink dt=4.7s
+790162794.0 20261228-123124-d3e5 INFO [face] [face] blink dt=6.3s
+790167647.4 20261228-123124-d3e5 INFO [face] [face] blink dt=4.9s
+790172144.3 20261228-123124-d3e5 INFO [face] [face] blink dt=4.5s
+790177665.2 20261228-123124-d3e5 INFO [face] [face] blink dt=5.5s
+790184095.2 20261228-123124-d3e5 INFO [face] [face] blink dt=6.4s
+790189062.2 20261228-123124-d3e5 INFO [face] [face] blink dt=5.0s
+790194462.6 20261228-123124-d3e5 INFO [face] [face] blink dt=5.4s
+790198496.1 20261228-123124-d3e5 INFO [face] [face] blink dt=4.0s
+790203513.1 20261228-123124-d3e5 INFO [face] [face] blink dt=5.0s
+790209746.8 20261228-123124-d3e5 INFO [face] [face] blink dt=6.2s
+790214234.4 20261228-123124-d3e5 INFO [face] [face] blink dt=4.5s
+790219380.8 20261228-123124-d3e5 INFO [face] [face] blink dt=5.1s
+790223481.1 20261228-123124-d3e5 INFO [face] [face] blink dt=4.1s
+790229582.9 20261228-123124-d3e5 INFO [face] [face] blink dt=6.1s
+790234286.1 20261228-123124-d3e5 INFO [face] [face] blink dt=4.7s
+790239318.2 20261228-123124-d3e5 INFO [face] [face] blink dt=5.0s
+790244220.3 20261228-123124-d3e5 INFO [face] [face] blink dt=4.9s
+790247969.5 20261228-123124-d3e5 INFO [face] [face] blink dt=3.7s
+790253120.0 20261228-123124-d3e5 INFO [face] [face] blink dt=5.2s
+790256766.6 20261228-123124-d3e5 INFO [face] [face] blink dt=3.6s
+790260700.2 20261228-123124-d3e5 INFO [face] [face] blink dt=3.9s
+790267050.5 20261228-123124-d3e5 INFO [face] [face] blink dt=6.3s
+790273384.6 20261228-123124-d3e5 INFO [face] [face] blink dt=6.3s
+790278834.7 20261228-123124-d3e5 INFO [face] [face] blink dt=5.5s
+790284121.7 20261228-123124-d3e5 INFO [face] [face] blink dt=5.3s
+790288905.6 20261228-123124-d3e5 INFO [face] [face] blink dt=4.8s
+790294338.1 20261228-123124-d3e5 INFO [face] [face] blink dt=5.4s
+790299469.5 20261228-123124-d3e5 INFO [face] [face] blink dt=5.1s
+790303389.6 20261228-123124-d3e5 INFO [face] [face] blink dt=3.9s
+790309056.7 20261228-123124-d3e5 INFO [face] [face] blink dt=5.7s
+790315007.9 20261228-123124-d3e5 INFO [face] [face] blink dt=6.0s
+790319720.7 20261228-123124-d3e5 INFO [face] [face] blink dt=4.7s
+790324737.7 20261228-123124-d3e5 INFO [face] [face] blink dt=5.0s
+790329088.0 20261228-123124-d3e5 INFO [face] [face] blink dt=4.3s
+790334504.8 20261228-123124-d3e5 INFO [face] [face] blink dt=5.4s
+790340305.5 20261228-123124-d3e5 INFO [face] [face] blink dt=5.8s
+790346072.5 20261228-123124-d3e5 INFO [face] [face] blink dt=5.8s
+790350126.5 20261228-123124-d3e5 INFO [llm] [llm.prefix] snapshot kind=rolling tokens=36454 mb=447.2 ms=1190.4
+790350595.2 20261228-123124-d3e5 INFO [llm] [llm.prefill] chunks=287 tokens=36475 ms=352303 min_chunk_ms=3.1 median_chunk_ms=1236.3 max_chunk_ms=2376.0 chunk_size=128 n_ubatch=128 mode=full reused=0
+790350597.2 20261228-123124-d3e5 INFO [llm] [tool] first position top="<tool_call>" p_opener=0.8161 call=true
+790350597.3 20261228-123124-d3e5 INFO [llm] [tool] first position decided ms=0
+790350597.8 20261228-123124-d3e5 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,greedy temp=0.0 seed=1 mirostat=0
+790350888.9 20261228-123124-d3e5 INFO [llm] [llm.prefill] chunks=1 tokens=36472 ms=6 min_chunk_ms=3.6 median_chunk_ms=3.6 max_chunk_ms=3.6 chunk_size=128 n_ubatch=128 mode=checkpoint reused=36454
+790351399.9 20261228-123124-d3e5 INFO [llm] [tool] grammar armed ms=2.2
+790352539.4 20261228-123124-d3e5 INFO [face] [face] blink dt=6.5s
+790354650.0 20261228-123124-d3e5 INFO [llm] [tool] pass format=qwen35 first="<tool_call>" call=true grammar=triggered calls=1 dropped_after_call=0
+790354651.0 20261228-123124-d3e5 INFO [llm] [think] stripped chars=0 blocks=0
+790354651.6 20261228-123124-d3e5 INFO [pipeline] [tool] calls=search_memory
+790354652.2 20261228-123124-d3e5 INFO [llm] [llm.prefix] mode=checkpoint reused=36454/36472 ttft_ms=-1 prefill_ms=6 history=941
+790354652.8 20261228-123124-d3e5 INFO [llm] [llm.gen] done id=1 tokens=25 think_tokens=0 tps=0.07 reason=eog
+790354907.7 20261228-123124-d3e5 INFO [tool] [tool] search_memory hits=471 limit=none bound=344 from=false to=false chars=850
+790354909.9 20261228-123124-d3e5 INFO [tool] [tool] search_memory -> ok final=false chars=850 images=0
+790354914.3 20261228-123124-d3e5 INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+790355205.8 20261228-123124-d3e5 INFO [llm] [llm.history] window start=2 kept=941 of=943 room=31199
+790355693.7 20261228-123124-d3e5 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,greedy temp=0.0 seed=1 mirostat=0
+790355887.9 20261228-123124-d3e5 WARN [llm] [llm.prefix] checkpoint hash mismatch tokens=36454: skipped
+790356922.9 20261228-123124-d3e5 INFO [face] [face] blink dt=4.4s
+790362106.9 20261228-123124-d3e5 INFO [face] [face] blink dt=5.2s
+790368107.3 20261228-123124-d3e5 INFO [face] [face] blink dt=6.0s
+790371707.7 20261228-123124-d3e5 INFO [face] [face] blink dt=3.6s
+790376307.8 20261228-123124-d3e5 INFO [face] [face] blink dt=4.6s
+790381758.1 20261228-123124-d3e5 INFO [face] [face] blink dt=5.4s
+790385975.0 20261228-123124-d3e5 INFO [face] [face] blink dt=4.2s
+790391309.0 20261228-123124-d3e5 INFO [face] [face] blink dt=5.3s
+790397009.1 20261228-123124-d3e5 INFO [face] [face] blink dt=5.7s
+790401826.1 20261228-123124-d3e5 INFO [face] [face] blink dt=4.8s
+790407610.0 20261228-123124-d3e5 INFO [face] [face] blink dt=5.8s
+790411976.6 20261228-123124-d3e5 INFO [face] [face] blink dt=4.4s
+790416543.9 20261228-123124-d3e5 INFO [face] [face] blink dt=4.6s
+790421627.6 20261228-123124-d3e5 INFO [face] [face] blink dt=5.1s
+790426561.1 20261228-123124-d3e5 INFO [face] [face] blink dt=4.9s
+790431594.8 20261228-123124-d3e5 INFO [face] [face] blink dt=5.0s
+790436145.2 20261228-123124-d3e5 INFO [face] [face] blink dt=4.5s
+790440445.4 20261228-123124-d3e5 INFO [face] [face] blink dt=4.3s
+790444645.7 20261228-123124-d3e5 INFO [face] [face] blink dt=4.2s
+790450379.3 20261228-123124-d3e5 INFO [face] [face] blink dt=5.7s
+790456646.8 20261228-123124-d3e5 INFO [face] [face] blink dt=6.3s
+790460846.7 20261228-123124-d3e5 INFO [face] [face] blink dt=4.2s
+790467213.8 20261228-123124-d3e5 INFO [face] [face] blink dt=6.4s
+790471197.5 20261228-123124-d3e5 INFO [face] [face] blink dt=4.0s
+790476866.9 20261228-123124-d3e5 INFO [face] [face] blink dt=5.7s
+790482681.4 20261228-123124-d3e5 INFO [face] [face] blink dt=5.8s
+790489152.1 20261228-123124-d3e5 INFO [face] [face] blink dt=6.5s
+790492923.2 20261228-123124-d3e5 INFO [face] [face] blink dt=3.8s
+790498702.9 20261228-123124-d3e5 INFO [face] [face] blink dt=5.8s
+790504650.5 20261228-123124-d3e5 INFO [face] [face] blink dt=5.9s
+790504907.4 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790504907.6 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790504907.8 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790504907.8 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790504908.4 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790504908.5 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790504908.5 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790504908.5 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790504908.6 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790504908.6 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790504908.7 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790504908.7 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790504908.7 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790504908.8 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790504909.3 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790504909.4 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790504909.4 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790504909.4 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790504909.5 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790504909.9 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790504911.1 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790504911.6 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790504911.7 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_graph_compute: backend is in error state from a previous command buffer failure - recreate the backend to recover
+790504912.1 20261228-123124-d3e5 ERROR [llama] [llama] graph_compute: ggml_backend_sched_graph_compute_async failed with error -1
+790504912.2 20261228-123124-d3e5 ERROR [llama] [llama] process_ubatch: failed to compute graph, compute status: -1
+790504912.2 20261228-123124-d3e5 WARN [llama] [llama] decode: removing memory module entries for seq_id = 0, pos = [20002, +inf)
+790504912.3 20261228-123124-d3e5 ERROR [llama] [llama] llama_decode: failed to decode, ret = -3
+790504912.3 20261228-123124-d3e5 ERROR [llm] [llm.prefill] decode_failed rc=-3 chunk=140 tokens=36774 footprint_mb=2000.1 available_mb=2095.9
+790504923.0 20261228-123124-d3e5 WARN [llm] [llm.local] rebuild after decode failure path=volocal-v3-Q4_K_S.gguf
+790504928.5 20261228-123124-d3e5 INFO [vision] [vision] freed
+790504929.2 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790504929.3 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790504929.9 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790504929.9 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790506123.7 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.attn_norm.weight (size = 8192 bytes) -- ignoring
+790506123.9 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.post_attention_norm.weight (size = 8192 bytes) -- ignoring
+790506124.0 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.attn_q.weight (size = 4718592 bytes) -- ignoring
+790506124.4 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.attn_k.weight (size = 589824 bytes) -- ignoring
+790506124.4 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.attn_v.weight (size = 589824 bytes) -- ignoring
+790506124.5 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.attn_output.weight (size = 2359296 bytes) -- ignoring
+790506124.5 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+790506124.6 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+790506124.9 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.ffn_gate.weight (size = 7077888 bytes) -- ignoring
+790506125.2 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.ffn_down.weight (size = 7077888 bytes) -- ignoring
+790506125.3 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.ffn_up.weight (size = 7077888 bytes) -- ignoring
+790506125.3 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.nextn.eh_proj.weight (size = 4718592 bytes) -- ignoring
+790506125.4 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+790506125.6 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.nextn.hnorm.weight (size = 8192 bytes) -- ignoring
+790506125.7 20261228-123124-d3e5 WARN [llama] [llama] model has unused tensor blk.24.nextn.shared_head_norm.weight (size = 8192 bytes) -- ignoring
+790506376.2 20261228-123124-d3e5 INFO [llm] [llm.local] n_ctx=36864 automatic=0 trained=262144 reserve_mb=653.3
+790506609.4 20261228-123124-d3e5 INFO [llm] [llm.local] ctx n_ctx=36864 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=0.4
+790508106.2 20261228-123124-d3e5 INFO [vision] [vision] load ms=1495 footprint_delta_mb=67.4 gpu=true mrope=true path=mmproj-Qwen_Qwen3.5-2B-f16.gguf
+790508122.1 20261228-123124-d3e5 INFO [llm] [llm.local] rebuild ok ms=3199 count=1
+790508138.2 20261228-123124-d3e5 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,greedy temp=0.0 seed=1 mirostat=0
+790508454.2 20261228-123124-d3e5 WARN [llm] [llm.prefix] checkpoint hash mismatch tokens=36454: skipped
+790509150.0 20261228-123124-d3e5 INFO [face] [face] blink dt=4.5s
+790513700.3 20261228-123124-d3e5 INFO [face] [face] blink dt=4.5s
+790520117.3 20261228-123124-d3e5 INFO [face] [face] blink dt=6.4s
+790524638.0 20261228-123124-d3e5 INFO [face] [face] blink dt=4.5s
+790528137.5 20261228-123124-d3e5 INFO [face] [face] blink dt=3.5s
+790534487.9 20261228-123124-d3e5 INFO [face] [face] blink dt=6.3s
+790539651.9 20261228-123124-d3e5 INFO [face] [face] blink dt=5.2s
+790544073.0 20261228-123124-d3e5 INFO [face] [face] blink dt=4.4s
+790548219.3 20261228-123124-d3e5 INFO [face] [face] blink dt=4.1s
+790553224.4 20261228-123124-d3e5 INFO [face] [face] blink dt=5.0s
+790557890.2 20261228-123124-d3e5 INFO [face] [face] blink dt=4.7s
+790563522.8 20261228-123124-d3e5 INFO [face] [face] blink dt=5.6s
+790569928.5 20261228-123124-d3e5 INFO [face] [face] blink dt=6.4s
+790575721.1 20261228-123124-d3e5 INFO [face] [face] blink dt=5.8s
+790580454.7 20261228-123124-d3e5 INFO [face] [face] blink dt=4.7s
+790585405.0 20261228-123124-d3e5 INFO [face] [face] blink dt=5.0s
+790589438.6 20261228-123124-d3e5 INFO [face] [face] blink dt=4.0s
+790593372.1 20261228-123124-d3e5 INFO [face] [face] blink dt=3.9s
+790599776.4 20261228-123124-d3e5 INFO [face] [face] blink dt=6.4s
+790604160.9 20261228-123124-d3e5 INFO [face] [face] blink dt=4.4s
+790609193.0 20261228-123124-d3e5 INFO [face] [face] blink dt=5.0s
+790615006.7 20261228-123124-d3e5 INFO [face] [face] blink dt=5.8s
+790620723.9 20261228-123124-d3e5 INFO [face] [face] blink dt=5.7s
+790627027.6 20261228-123124-d3e5 INFO [face] [face] blink dt=6.3s
+790632291.4 20261228-123124-d3e5 INFO [face] [face] blink dt=5.3s
+790637008.2 20261228-123124-d3e5 INFO [face] [face] blink dt=4.7s
+790641010.2 20261228-123124-d3e5 INFO [face] [face] blink dt=4.0s
+790644896.2 20261228-123124-d3e5 INFO [face] [face] blink dt=3.9s
+790648913.3 20261228-123124-d3e5 INFO [face] [face] blink dt=4.0s
+790653042.8 20261228-123124-d3e5 INFO [face] [face] blink dt=4.1s
+790659059.7 20261228-123124-d3e5 INFO [face] [face] blink dt=6.0s
+790665296.5 20261228-123124-d3e5 INFO [face] [face] blink dt=6.2s
+790670580.0 20261228-123124-d3e5 INFO [face] [face] blink dt=5.3s
+790675946.0 20261228-123124-d3e5 INFO [face] [face] blink dt=5.4s
+790681344.6 20261228-123124-d3e5 INFO [face] [face] blink dt=5.4s
+790685631.8 20261228-123124-d3e5 INFO [face] [face] blink dt=4.3s
+790691245.2 20261228-123124-d3e5 INFO [face] [face] blink dt=5.6s
+790695716.5 20261228-123124-d3e5 INFO [face] [face] blink dt=4.5s
+790699884.3 20261228-123124-d3e5 INFO [face] [face] blink dt=4.2s
+790705512.9 20261228-123124-d3e5 INFO [face] [face] blink dt=5.6s
+790710962.8 20261228-123124-d3e5 INFO [face] [face] blink dt=5.4s
+790716463.6 20261228-123124-d3e5 INFO [face] [face] blink dt=5.5s
+790721214.0 20261228-123124-d3e5 INFO [face] [face] blink dt=4.8s
+790725847.6 20261228-123124-d3e5 INFO [face] [face] blink dt=4.6s
+790731581.3 20261228-123124-d3e5 INFO [face] [face] blink dt=5.7s
+790736814.9 20261228-123124-d3e5 INFO [face] [face] blink dt=5.2s
+790742903.0 20261228-123124-d3e5 INFO [face] [face] blink dt=6.1s
+790748365.7 20261228-123124-d3e5 INFO [face] [face] blink dt=5.5s
+790752032.4 20261228-123124-d3e5 INFO [face] [face] blink dt=3.7s
+790757888.3 20261228-123124-d3e5 INFO [face] [face] blink dt=5.9s
+790763050.1 20261228-123124-d3e5 INFO [face] [face] blink dt=5.2s
+790769217.1 20261228-123124-d3e5 INFO [face] [face] blink dt=6.2s
+790773303.9 20261228-123124-d3e5 INFO [face] [face] blink dt=4.1s
+790777084.2 20261228-123124-d3e5 INFO [face] [face] blink dt=3.8s
+790781955.1 20261228-123124-d3e5 INFO [face] [face] blink dt=4.9s
+790786368.2 20261228-123124-d3e5 INFO [face] [face] blink dt=4.4s
+790791335.1 20261228-123124-d3e5 INFO [face] [face] blink dt=5.0s
+790795535.4 20261228-123124-d3e5 INFO [face] [face] blink dt=4.2s
+790799519.0 20261228-123124-d3e5 INFO [face] [face] blink dt=4.0s
+790805869.5 20261228-123124-d3e5 INFO [face] [face] blink dt=6.3s
+790810453.2 20261228-123124-d3e5 INFO [face] [face] blink dt=4.6s
+790815036.5 20261228-123124-d3e5 INFO [face] [face] blink dt=4.6s
+790820916.1 20261228-123124-d3e5 INFO [face] [face] blink dt=5.9s
+790825405.6 20261228-123124-d3e5 INFO [face] [face] blink dt=4.5s
+790830437.8 20261228-123124-d3e5 INFO [face] [face] blink dt=5.0s
+790834688.2 20261228-123124-d3e5 INFO [face] [face] blink dt=4.2s
+790840071.7 20261228-123124-d3e5 INFO [face] [face] blink dt=5.4s
+790843705.3 20261228-123124-d3e5 INFO [face] [face] blink dt=3.6s
+790848222.3 20261228-123124-d3e5 INFO [face] [face] blink dt=4.5s
+790848966.1 20261228-123124-d3e5 WARN [llm] [mem] warning footprint_mb=2503.2 available_mb=1592.8 n_ctx=36864
+790849076.6 20261228-123124-d3e5 INFO [llm] [llm.prefix] snapshot kind=rolling tokens=36390 mb=446.4 ms=835.5
+790851805.8 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790851806.7 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790851807.4 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790851807.8 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790851808.6 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790851808.8 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790851808.8 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790851808.9 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790851809.0 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790851809.1 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790851809.5 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790851809.6 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790851809.7 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790851809.8 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790851809.8 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790851809.9 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790851809.9 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790851809.9 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790851810.0 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790851810.0 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790851814.9 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_synchronize: error: command buffer 0 failed with status 5
+790851815.1 20261228-123124-d3e5 ERROR [llama] [llama] error: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+790851815.2 20261228-123124-d3e5 ERROR [llama] [llama] ggml_metal_graph_compute: backend is in error state from a previous command buffer failure - recreate the backend to recover
+790851815.2 20261228-123124-d3e5 ERROR [llama] [llama] graph_compute: ggml_backend_sched_graph_compute_async failed with error -1
+790851815.4 20261228-123124-d3e5 ERROR [llama] [llama] process_ubatch: failed to compute graph, compute status: -1
+790851815.5 20261228-123124-d3e5 WARN [llama] [llama] decode: removing memory module entries for seq_id = 0, pos = [36646, +inf)
+790851815.8 20261228-123124-d3e5 ERROR [llama] [llama] llama_decode: failed to decode, ret = -3
+790851816.1 20261228-123124-d3e5 ERROR [llm] [llm.prefill] decode_failed rc=-3 chunk=271 tokens=36774 footprint_mb=2496.8 available_mb=1599.2
+790851842.6 20261228-123124-d3e5 ERROR [llm] [llm.gen] failed id=2 error=Token decode failed
+790851843.4 20261228-123124-d3e5 INFO [llm] [llm.gen] done id=2 tokens=0 think_tokens=0 tps=0.00 reason=error
+790852046.6 20261228-123124-d3e5 WARN [llm] [vision] memory warning: projector freed after the turn
+790852047.1 20261228-123124-d3e5 WARN [llm] [mem] warning shed excess_mb=457.9 planned_available_mb=2057.0 available_mb=1599.2 checkpoint_mb=491.6 extra_recorded=true shed=projector,rolling rebuild_s=34180000000001.5
+790852047.5 20261228-123124-d3e5 ERROR [pipeline] [llm.gen] stream failed: Token decode failed
+790852049.4 20261228-123124-d3e5 INFO [pipeline] [mood] event=neutral@2 seg=0
+790852050.0 20261228-123124-d3e5 INFO [face] [face] phase=thinking->speaking
+790852052.3 20261228-123124-d3e5 INFO [pipeline] [tts] skip seg=0 reason=no-speakable-text
+790852053.4 20261228-123124-d3e5 INFO [pipeline] [mood] fire seg=0 mood=neutral@2 at_ms=790852053 reason=silent
+790852053.7 20261228-123124-d3e5 INFO [vision] [vision] freed
+790852053.5 20261228-123124-d3e5 INFO [face] [face] phase=speaking->listening
+790852054.0 20261228-123124-d3e5 INFO [pipeline] [turn] end reason=complete rev=1
+790852125.8 20261228-123124-d3e5 INFO [idle] [idle] run job=notes
+790852151.3 20261228-123124-d3e5 INFO [idle] [idle] run job=embedding
+790853914.1 20261228-123124-d3e5 INFO [face] [face] blink dt=5.7s
+790858039.2 20261228-123124-d3e5 INFO [face] [face] blink dt=4.1s
+790861890.7 20261228-123124-d3e5 INFO [face] [face] blink dt=3.9s
+790866906.4 20261228-123124-d3e5 INFO [face] [face] blink dt=5.0s
+790872340.1 20261228-123124-d3e5 INFO [face] [face] blink dt=5.4s
+790876357.3 20261228-123124-d3e5 INFO [face] [face] blink dt=4.0s
+790879974.0 20261228-123124-d3e5 INFO [face] [face] blink dt=3.6s
+790886191.1 20261228-123124-d3e5 INFO [face] [face] blink dt=6.2s
+790890658.0 20261228-123124-d3e5 INFO [face] [face] blink dt=4.5s
+790894508.2 20261228-123124-d3e5 INFO [face] [face] blink dt=3.9s
+790900775.4 20261228-123124-d3e5 INFO [face] [face] blink dt=6.3s
+790904725.7 20261228-123124-d3e5 INFO [face] [face] blink dt=3.9s
+790910959.5 20261228-123124-d3e5 INFO [face] [face] blink dt=6.2s
+790915776.3 20261228-123124-d3e5 INFO [face] [face] blink dt=4.8s
+790919360.0 20261228-123124-d3e5 INFO [face] [face] blink dt=3.6s
+790923776.9 20261228-123124-d3e5 INFO [face] [face] blink dt=4.4s
+790927610.7 20261228-123124-d3e5 INFO [face] [face] blink dt=3.8s
+790932744.6 20261228-123124-d3e5 INFO [face] [face] blink dt=5.1s
+790938344.9 20261228-123124-d3e5 INFO [face] [face] blink dt=5.6s
+790942561.7 20261228-123124-d3e5 INFO [face] [face] blink dt=4.2s
+790946678.9 20261228-123124-d3e5 INFO [face] [face] blink dt=4.1s
+790951925.2 20261228-123124-d3e5 INFO [face] [face] blink dt=5.2s
+790956329.5 20261228-123124-d3e5 INFO [face] [face] blink dt=4.4s
+790962096.5 20261228-123124-d3e5 INFO [face] [face] blink dt=5.8s
+790968347.0 20261228-123124-d3e5 INFO [face] [face] blink dt=6.2s
+790972063.7 20261228-123124-d3e5 INFO [face] [face] phase=listening->sleepy
+790974314.0 20261228-123124-d3e5 INFO [face] [face] blink dt=6.0s
+790985314.7 20261228-123124-d3e5 INFO [face] [face] blink dt=11.0s
+790995648.7 20261228-123124-d3e5 INFO [face] [face] blink dt=10.3s
+791004882.8 20261228-123124-d3e5 INFO [face] [face] blink dt=9.2s
+791014066.8 20261228-123124-d3e5 INFO [face] [face] blink dt=9.2s
+791025734.0 20261228-123124-d3e5 INFO [face] [face] blink dt=11.7s
+791034684.8 20261228-123124-d3e5 INFO [face] [face] blink dt=8.9s
+791046668.8 20261228-123124-d3e5 INFO [face] [face] blink dt=12.0s
+791057786.2 20261228-123124-d3e5 INFO [face] [face] blink dt=11.1s
+791065441.0 20261228-123124-d3e5 INFO [face] [face] blink dt=7.7s
+791076420.8 20261228-123124-d3e5 INFO [face] [face] blink dt=11.0s
+791087488.1 20261228-123124-d3e5 INFO [face] [face] blink dt=11.1s
+791099355.6 20261228-123124-d3e5 INFO [face] [face] blink dt=11.9s
+791106918.6 20261228-123124-d3e5 INFO [face] [face] blink dt=7.6s
+791115106.6 20261228-123124-d3e5 INFO [face] [face] blink dt=8.2s
+791127040.7 20261228-123124-d3e5 INFO [face] [face] blink dt=11.9s
+791136708.0 20261228-123124-d3e5 INFO [face] [face] blink dt=9.7s
+791149475.6 20261228-123124-d3e5 INFO [face] [face] blink dt=12.8s
+791151830.5 20261228-123124-d3e5 INFO [harness] [harness] done id=c179848647424377 cmd=timeline_turn ok=false ms=1154556.4
+791153507.2 20261228-123124-d3e5 INFO [harness] [harness] cmd id=c17984876305958 cmd=state t=791153507.1
+791153622.1 20261228-123124-d3e5 INFO [harness] [harness] done id=c17984876305958 cmd=state ok=true ms=115.0
+791154567.4 20261228-123124-d3e5 INFO [harness] [harness] cmd id=c179848763130259 cmd=face_pause t=791154567.3
+791154567.8 20261228-123124-d3e5 INFO [harness] [harness] done id=c179848763130259 cmd=face_pause ok=true ms=0.5

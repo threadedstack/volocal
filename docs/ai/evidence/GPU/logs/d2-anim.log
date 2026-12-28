@@ -1,0 +1,271 @@
+792310316.5 20261228-131307-e4d3 INFO [net] [net] path=satisfied interface=Wi-Fi expensive=false
+792310326.2 20261228-131307-e4d3 INFO [settings] [settings] loaded v=4 migratedFrom=none path=settings.json apiKeySet=false
+792310444.1 20261228-131307-e4d3 INFO [prompt] [prompt] composed persona=Default chars=803
+792310531.3 20261228-131307-e4d3 INFO [ui] [ui] scene inactive
+792310534.2 20261228-131307-e4d3 INFO [tts] [tts] become_active
+792310605.5 20261228-131307-e4d3 INFO [persona] [persona] loaded count=1 active=Default
+792310607.6 20261228-131307-e4d3 INFO [rules] [rules] loaded count=0
+792310610.3 20261228-131307-e4d3 INFO [harness] [harness] started launch=20261228-131307-e4d3 root=/var/mobile/Containers/Data/Application/35F459B8-24B2-40CD-841B-ACADC7DF6466/Documents/harness
+792310644.1 20261228-131307-e4d3 INFO [sentinel] [sentinel] clean launch=2017
+792312063.1 20261228-131307-e4d3 INFO [model] [model] fit id=volocal-v3-Q4_K_S.gguf n_ctx=36864 chosen=36864 auto=36864 trained=262144 need_mb=1740.1 vision=false others_mb=11.5 ceiling_mb=4096.0 src=anchored fit=fits
+792312063.3 20261228-131307-e4d3 INFO [model] [model] boot file=volocal-v3-Q4_K_S.gguf persisted=volocal-v3-Q4_K_S.gguf trusted=true badMarked=- notice=-
+792312069.5 20261228-131307-e4d3 INFO [settings] [settings] applied model=volocal-v3-Q4_K_S.gguf ctx=true sampling=false voice=alba
+792312071.4 20261228-131307-e4d3 INFO [prompt] [prompt] composed persona=Default chars=803
+792312071.6 20261228-131307-e4d3 INFO [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.7 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
+792312071.7 20261228-131307-e4d3 INFO [persona] [persona] applied name=Default tokens=73 truncated=false overrides=false model=none
+792312109.2 20261228-131307-e4d3 INFO [camera] [camera] start position=front mode=onRequest foreground=true permission=authorized
+792312118.0 20261228-131307-e4d3 INFO [timeline] [timeline] open version=1 sqlite=3.54.0 turns=0
+792312120.9 20261228-131307-e4d3 INFO [harness] [harness] cmd id=c179848878719925 cmd=wait_ready t=792312120.9
+792312121.5 20261228-131307-e4d3 INFO [stt] [stt] eou debounce=300ms
+792312125.8 20261228-131307-e4d3 INFO [ui] [ui] scene active backgroundCount=130 foregroundCount=127
+792312127.5 20261228-131307-e4d3 INFO [tts] [tts] become_active
+792312143.9 20261228-131307-e4d3 INFO [timeline] [timeline] open version=2 sqlite=3.54.0 turns=3786
+792312213.3 20261228-131307-e4d3 INFO [timeline] [timeline] restored messages=944 rows=943 tokens=36864
+792312340.7 20261228-131307-e4d3 WARN [llama] [llama] load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+792312386.1 20261228-131307-e4d3 INFO [mem] [mem] component=embedder delta_mb=19.9 footprint_mb=77.8
+792312386.2 20261228-131307-e4d3 INFO [embed] [embed] loaded dims=384 n_ctx=512 threads=2 load_ms=166 resident_mb=19.9
+792312392.4 20261228-131307-e4d3 INFO [audio] [audio] mic permission=granted
+792312402.1 20261228-131307-e4d3 INFO [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+792312472.7 20261228-131307-e4d3 INFO [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+792312472.9 20261228-131307-e4d3 INFO [audio] [audio.out] tap installed rate=44100 hint=1470
+792312550.6 20261228-131307-e4d3 INFO [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
+792312550.7 20261228-131307-e4d3 INFO [audio] [audio] SharedAudioEngine started (TTS ready)
+792312551.2 20261228-131307-e4d3 INFO [metrics] [STT (Parakeet EOU)] loading... snapshot: 82.0 MB
+792312560.1 20261228-131307-e4d3 INFO [audio] [audio] route notification reason=3 (no recovery needed)
+792312589.4 20261228-131307-e4d3 INFO [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/35F459B8-24B2-40CD-841B-ACADC7DF6466/Documents/models/parakeet-eou-streaming/320ms...
+792317760.4 20261228-131307-e4d3 INFO [face] [face] blink dt=5.7s
+792328324.1 20261228-131307-e4d3 INFO [stt] [stt] eou debounce=300ms
+792328324.2 20261228-131307-e4d3 INFO [stt] Parakeet EOU ready
+792328324.3 20261228-131307-e4d3 INFO [mem] [mem] component=stt delta_mb=100.3 footprint_mb=182.2
+792328324.4 20261228-131307-e4d3 INFO [metrics] [STT (Parakeet EOU)] loaded. delta: 100.3 MB, total app: 182.2 MB
+792329391.9 20261228-131307-e4d3 INFO [tts] TTS warmup: running dummy generation...
+792329588.8 20261228-131307-e4d3 INFO [tts] [tts] voice=alba loaded ms=196 cu=cpu model=stateful
+792329588.9 20261228-131307-e4d3 INFO [tts] TTS warmup done
+792329589.0 20261228-131307-e4d3 INFO [mem] [mem] component=tts delta_mb=56.0 footprint_mb=238.2
+792329589.4 20261228-131307-e4d3 INFO [metrics] [LLM (llama.cpp)] loading... snapshot: 238.2 MB
+792329591.9 20261228-131307-e4d3 INFO [settings] [settings] sentinel begin model=volocal-v3-Q4_K_S.gguf staleLaunches=0
+792330007.3 20261228-131307-e4d3 INFO [llm] [llm.local] old context freed before the new one is created footprint_mb=237.4 live_contexts=0
+792330027.2 20261228-131307-e4d3 INFO [sentinel] [sentinel] begin op=loading path=volocal-v3-Q4_K_S.gguf
+792330330.2 20261228-131307-e4d3 WARN [llama] [llama] model has unused tensor blk.24.attn_norm.weight (size = 8192 bytes) -- ignoring
+792330330.3 20261228-131307-e4d3 WARN [llama] [llama] model has unused tensor blk.24.post_attention_norm.weight (size = 8192 bytes) -- ignoring
+792330330.3 20261228-131307-e4d3 WARN [llama] [llama] model has unused tensor blk.24.attn_q.weight (size = 4718592 bytes) -- ignoring
+792330330.4 20261228-131307-e4d3 WARN [llama] [llama] model has unused tensor blk.24.attn_k.weight (size = 589824 bytes) -- ignoring
+792330330.5 20261228-131307-e4d3 WARN [llama] [llama] model has unused tensor blk.24.attn_v.weight (size = 589824 bytes) -- ignoring
+792330330.5 20261228-131307-e4d3 WARN [llama] [llama] model has unused tensor blk.24.attn_output.weight (size = 2359296 bytes) -- ignoring
+792330330.5 20261228-131307-e4d3 WARN [llama] [llama] model has unused tensor blk.24.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+792330330.5 20261228-131307-e4d3 WARN [llama] [llama] model has unused tensor blk.24.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+792330330.5 20261228-131307-e4d3 WARN [llama] [llama] model has unused tensor blk.24.ffn_gate.weight (size = 7077888 bytes) -- ignoring
+792330330.6 20261228-131307-e4d3 WARN [llama] [llama] model has unused tensor blk.24.ffn_down.weight (size = 7077888 bytes) -- ignoring
+792330330.6 20261228-131307-e4d3 WARN [llama] [llama] model has unused tensor blk.24.ffn_up.weight (size = 7077888 bytes) -- ignoring
+792330330.6 20261228-131307-e4d3 WARN [llama] [llama] model has unused tensor blk.24.nextn.eh_proj.weight (size = 4718592 bytes) -- ignoring
+792330330.6 20261228-131307-e4d3 WARN [llama] [llama] model has unused tensor blk.24.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+792330330.6 20261228-131307-e4d3 WARN [llama] [llama] model has unused tensor blk.24.nextn.hnorm.weight (size = 8192 bytes) -- ignoring
+792330330.7 20261228-131307-e4d3 WARN [llama] [llama] model has unused tensor blk.24.nextn.shared_head_norm.weight (size = 8192 bytes) -- ignoring
+792331909.0 20261228-131307-e4d3 INFO [llm] [llm.local] n_ctx=36864 automatic=0 trained=262144 reserve_mb=653.3
+792332026.3 20261228-131307-e4d3 INFO [llm] [llm.local] ctx n_ctx=36864 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=474.0
+792332044.4 20261228-131307-e4d3 INFO [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
+792332044.4 20261228-131307-e4d3 INFO [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
+792332048.3 20261228-131307-e4d3 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+792332368.9 20261228-131307-e4d3 INFO [llm] [mem] est=551.6 actual=566.0 err=-2.5% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=474.0 weights_mb=1178.1
+792332369.2 20261228-131307-e4d3 INFO [llm] [llm.local] load ms=2455 footprint=803 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
+792332382.4 20261228-131307-e4d3 INFO [llm] [model] load id=volocal-v3-Q4_K_S.gguf ms=2785 via=load size_mb=1178.1
+792332403.1 20261228-131307-e4d3 INFO [settings] [settings] sentinel cleared
+792332403.2 20261228-131307-e4d3 INFO [mem] [mem] component=llm delta_mb=565.2 footprint_mb=803.4
+792332425.3 20261228-131307-e4d3 INFO [tool] [tool] format=qwen35 source=template arch=qwen35
+792334734.4 20261228-131307-e4d3 INFO [vision] [vision] load ms=2324 footprint_delta_mb=708.7 gpu=true mrope=true path=mmproj-Qwen_Qwen3.5-2B-f16.gguf
+792334739.0 20261228-131307-e4d3 INFO [vision] [vision] coordinator loaded projector=mmproj-Qwen_Qwen3.5-2B-f16.gguf llm_mode=localOnly camera=onRequest
+792334744.2 20261228-131307-e4d3 INFO [llm] [prompt] tokens=192 instr_tokens=146
+792334744.8 20261228-131307-e4d3 INFO [metrics] [LLM (llama.cpp)] loaded. delta: 1278.4 MB, total app: 1516.6 MB
+792334745.2 20261228-131307-e4d3 INFO [pipeline] [mem] boot_order=stt,tts,llm coreml_first=true
+792334745.7 20261228-131307-e4d3 INFO [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1178.1
+792334747.9 20261228-131307-e4d3 INFO [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=1516.6 footprint_mb=1516.6 available_mb=2579.4
+792334748.8 20261228-131307-e4d3 INFO [boot] [boot] online ready_ms=24454
+792335388.5 20261228-131307-e4d3 INFO [idle] [idle] stop job=- reason=configuration
+792335389.1 20261228-131307-e4d3 INFO [prompt] [prompt] composed persona=Default chars=803
+792335406.0 20261228-131307-e4d3 INFO [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.7 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
+792335406.1 20261228-131307-e4d3 INFO [persona] [persona] applied name=Default tokens=45 truncated=false overrides=false model=none
+792335762.7 20261228-131307-e4d3 INFO [ui] [ui] keepAwake=on
+792335849.5 20261228-131307-e4d3 INFO [harness] [harness] done id=c179848878719925 cmd=wait_ready ok=true ms=23728.5
+792336694.3 20261228-131307-e4d3 INFO [harness] [harness] cmd id=c179848881323004 cmd=mic_isolate t=792336694.3
+792336698.2 20261228-131307-e4d3 INFO [harness] [harness] done id=c179848881323004 cmd=mic_isolate ok=true ms=3.8
+792337413.5 20261228-131307-e4d3 INFO [idle] [idle] run job=prewarm
+792337617.9 20261228-131307-e4d3 INFO [harness] [harness] cmd id=c1798488814425 cmd=set_llm_mode t=792337617.9
+792337619.3 20261228-131307-e4d3 INFO [settings] [settings] set key=llm.mode saves=4
+792337619.4 20261228-131307-e4d3 INFO [harness] [harness] done id=c1798488814425 cmd=set_llm_mode ok=true ms=1.4
+792337802.7 20261228-131307-e4d3 INFO [idle] [idle] run job=notes
+792338550.2 20261228-131307-e4d3 INFO [harness] [harness] cmd id=c17984888151527 cmd=llm_config t=792338550.1
+792338551.0 20261228-131307-e4d3 INFO [llm] [sampler] set penalties,top_k,top_p,min_p,temp,greedy temp=0.0 topK=1 topP=0.95 minP=0.05 seed=1 maxTokens=48 thinkBudget=512
+792338551.3 20261228-131307-e4d3 INFO [harness] [harness] done id=c17984888151527 cmd=llm_config ok=true ms=1.1
+792339462.0 20261228-131307-e4d3 INFO [face] [face] blink dt=21.7s
+792339585.6 20261228-131307-e4d3 INFO [harness] [harness] cmd id=c179848881612624 cmd=set_setting t=792339585.6
+792339587.1 20261228-131307-e4d3 INFO [settings] [settings] set key=memory.autoRecall saves=5
+792339587.9 20261228-131307-e4d3 INFO [harness] [harness] done id=c179848881612624 cmd=set_setting ok=true ms=2.2
+792340506.5 20261228-131307-e4d3 INFO [harness] [harness] cmd id=c179848881713726 cmd=open_settings t=792340506.5
+792340535.3 20261228-131307-e4d3 INFO [ui] [ui] settings open tab=brain
+792341375.9 20261228-131307-e4d3 INFO [harness] [harness] done id=c179848881713726 cmd=open_settings ok=true ms=869.3
+792342295.0 20261228-131307-e4d3 INFO [harness] [harness] cmd id=c17984888191876 cmd=ui_action t=792342294.9
+792342295.1 20261228-131307-e4d3 INFO [harness] [harness] done id=c17984888191876 cmd=ui_action ok=true ms=0.2
+792343078.8 20261228-131307-e4d3 INFO [face] [face] blink dt=3.6s
+792343146.2 20261228-131307-e4d3 INFO [harness] [harness] cmd id=c179848882018908 cmd=state t=792343146.1
+792349600.3 20261228-131307-e4d3 INFO [harness] [harness] done id=c179848882018908 cmd=state ok=true ms=6454.1
+792349611.7 20261228-131307-e4d3 INFO [face] [face] blink dt=6.5s
+792350608.9 20261228-131307-e4d3 INFO [harness] [harness] cmd id=c179848882731591 cmd=reset_chat t=792350608.8
+792350615.2 20261228-131307-e4d3 INFO [idle] [idle] stop job=notes reason=reset
+792350615.3 20261228-131307-e4d3 INFO [harness] [harness] done id=c179848882731591 cmd=reset_chat ok=true ms=6.5
+792350992.5 20261228-131307-e4d3 INFO [idle] [idle] run job=notes
+792351675.8 20261228-131307-e4d3 INFO [harness] [harness] cmd id=c179848882821307 cmd=window_fill t=792351675.7
+792353396.1 20261228-131307-e4d3 INFO [face] [face] blink dt=3.8s
+792353583.5 20261228-131307-e4d3 INFO [tool] [tool] format=qwen35 source=template arch=qwen35
+792358329.8 20261228-131307-e4d3 INFO [face] [face] blink dt=4.9s
+792363980.1 20261228-131307-e4d3 INFO [face] [face] blink dt=5.6s
+792369397.1 20261228-131307-e4d3 INFO [face] [face] blink dt=5.4s
+792373197.6 20261228-131307-e4d3 INFO [face] [face] blink dt=3.8s
+792375690.8 20261228-131307-e4d3 INFO [idle] [idle] stop job=notes reason=reset
+792375831.2 20261228-131307-e4d3 INFO [harness] [harness] done id=c179848882821307 cmd=window_fill ok=true ms=24155.5
+792375835.0 20261228-131307-e4d3 INFO [tool] [tool] format=qwen35 source=template arch=qwen35
+792376682.6 20261228-131307-e4d3 INFO [idle] [idle] run job=prewarm
+792376768.6 20261228-131307-e4d3 INFO [harness] [harness] cmd id=c179848885324561 cmd=state t=792376768.6
+792376858.6 20261228-131307-e4d3 INFO [harness] [harness] done id=c179848885324561 cmd=state ok=true ms=90.0
+792377047.6 20261228-131307-e4d3 INFO [face] [face] blink dt=3.9s
+792377226.5 20261228-131307-e4d3 INFO [idle] [idle] run job=notes
+792377705.2 20261228-131307-e4d3 INFO [harness] [harness] cmd id=c179848885425663 cmd=timeline_turn t=792377705.1
+792377706.1 20261228-131307-e4d3 INFO [face] [face] phase=idle->listening
+792377706.3 20261228-131307-e4d3 INFO [idle] [idle] stop job=notes reason=turn
+792377709.9 20261228-131307-e4d3 INFO [face] [face] reaction=nod
+792377710.0 20261228-131307-e4d3 INFO [face] [face] phase=listening->thinking
+792377710.7 20261228-131307-e4d3 INFO [pipeline] [turn] begin rev=1
+792377734.1 20261228-131307-e4d3 INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+792378407.6 20261228-131307-e4d3 INFO [llm] [llm.history] window start=14 kept=927 of=941 room=31312
+792378899.2 20261228-131307-e4d3 WARN [llm] [llm.prefill] truncated dropped_turns=2 persona_truncated=false newest_truncated=false suffix_truncated=false tokens=36118 n_ctx=36864
+792378900.5 20261228-131307-e4d3 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,greedy temp=0.0 seed=1 mirostat=0
+792381331.7 20261228-131307-e4d3 INFO [face] [face] blink dt=4.3s
+792386482.1 20261228-131307-e4d3 INFO [face] [face] blink dt=5.1s
+792392949.2 20261228-131307-e4d3 INFO [face] [face] blink dt=6.5s
+792397916.1 20261228-131307-e4d3 INFO [face] [face] blink dt=5.0s
+792402182.8 20261228-131307-e4d3 INFO [face] [face] blink dt=4.3s
+792402890.3 20261228-131307-e4d3 INFO [llm] [llm.prefix] snapshot kind=system tokens=3021 mb=54.7 ms=713.8
+792407533.4 20261228-131307-e4d3 INFO [face] [face] blink dt=5.3s
+792413983.9 20261228-131307-e4d3 INFO [face] [face] blink dt=6.5s
+792418567.5 20261228-131307-e4d3 INFO [face] [face] blink dt=4.6s
+792423317.8 20261228-131307-e4d3 INFO [face] [face] blink dt=4.8s
+792429718.0 20261228-131307-e4d3 INFO [face] [face] blink dt=6.4s
+792435935.3 20261228-131307-e4d3 INFO [face] [face] blink dt=6.2s
+792442035.7 20261228-131307-e4d3 INFO [face] [face] blink dt=6.1s
+792445619.4 20261228-131307-e4d3 INFO [face] [face] blink dt=3.6s
+792450119.7 20261228-131307-e4d3 INFO [face] [face] blink dt=4.5s
+792455386.6 20261228-131307-e4d3 INFO [face] [face] blink dt=5.3s
+792461103.8 20261228-131307-e4d3 INFO [face] [face] blink dt=5.7s
+792467142.0 20261228-131307-e4d3 INFO [face] [face] blink dt=6.0s
+792472871.1 20261228-131307-e4d3 INFO [face] [face] blink dt=5.7s
+792479204.7 20261228-131307-e4d3 INFO [face] [face] blink dt=6.3s
+792485438.6 20261228-131307-e4d3 INFO [face] [face] blink dt=6.2s
+792489822.2 20261228-131307-e4d3 INFO [face] [face] blink dt=4.4s
+792494522.5 20261228-131307-e4d3 INFO [face] [face] blink dt=4.7s
+792499973.0 20261228-131307-e4d3 INFO [face] [face] blink dt=5.4s
+792506423.3 20261228-131307-e4d3 INFO [face] [face] blink dt=6.5s
+792511710.6 20261228-131307-e4d3 INFO [face] [face] blink dt=5.3s
+792515907.3 20261228-131307-e4d3 INFO [face] [face] blink dt=4.2s
+792522245.1 20261228-131307-e4d3 INFO [face] [face] blink dt=6.3s
+792527145.2 20261228-131307-e4d3 INFO [face] [face] blink dt=4.9s
+792532924.9 20261228-131307-e4d3 INFO [face] [face] blink dt=5.8s
+792537558.7 20261228-131307-e4d3 INFO [face] [face] blink dt=4.6s
+792541809.0 20261228-131307-e4d3 INFO [face] [face] blink dt=4.2s
+792546292.6 20261228-131307-e4d3 INFO [face] [face] blink dt=4.5s
+792550909.6 20261228-131307-e4d3 INFO [face] [face] blink dt=4.6s
+792555392.8 20261228-131307-e4d3 INFO [face] [face] blink dt=4.5s
+792561397.0 20261228-131307-e4d3 INFO [face] [face] blink dt=6.0s
+792565793.9 20261228-131307-e4d3 INFO [face] [face] blink dt=4.4s
+792571477.5 20261228-131307-e4d3 INFO [face] [face] blink dt=5.7s
+792577427.9 20261228-131307-e4d3 INFO [face] [face] blink dt=6.0s
+792581449.6 20261228-131307-e4d3 INFO [face] [face] blink dt=4.0s
+792586997.8 20261228-131307-e4d3 INFO [face] [face] blink dt=5.5s
+792591695.3 20261228-131307-e4d3 INFO [face] [face] blink dt=4.7s
+792597133.1 20261228-131307-e4d3 INFO [face] [face] blink dt=5.4s
+792602210.3 20261228-131307-e4d3 INFO [face] [face] blink dt=5.1s
+792607863.4 20261228-131307-e4d3 INFO [face] [face] blink dt=5.6s
+792612380.3 20261228-131307-e4d3 INFO [face] [face] blink dt=4.5s
+792617997.5 20261228-131307-e4d3 INFO [face] [face] blink dt=5.6s
+792624347.8 20261228-131307-e4d3 INFO [face] [face] blink dt=6.3s
+792630667.6 20261228-131307-e4d3 INFO [face] [face] blink dt=6.3s
+792635231.6 20261228-131307-e4d3 INFO [face] [face] blink dt=4.6s
+792640987.1 20261228-131307-e4d3 INFO [face] [face] blink dt=5.8s
+792644949.1 20261228-131307-e4d3 INFO [face] [face] blink dt=4.0s
+792649616.1 20261228-131307-e4d3 INFO [face] [face] blink dt=4.7s
+792654686.7 20261228-131307-e4d3 INFO [face] [face] blink dt=5.1s
+792659183.1 20261228-131307-e4d3 INFO [face] [face] blink dt=4.5s
+792663450.3 20261228-131307-e4d3 INFO [face] [face] blink dt=4.3s
+792668950.7 20261228-131307-e4d3 INFO [face] [face] blink dt=5.5s
+792675334.6 20261228-131307-e4d3 INFO [face] [face] blink dt=6.4s
+792680304.1 20261228-131307-e4d3 INFO [face] [face] blink dt=5.0s
+792685289.4 20261228-131307-e4d3 INFO [face] [face] blink dt=5.0s
+792689788.8 20261228-131307-e4d3 INFO [face] [face] blink dt=4.5s
+792694969.0 20261228-131307-e4d3 INFO [face] [face] blink dt=5.2s
+792701209.4 20261228-131307-e4d3 INFO [face] [face] blink dt=6.2s
+792705703.0 20261228-131307-e4d3 INFO [face] [face] blink dt=4.5s
+792711420.2 20261228-131307-e4d3 INFO [face] [face] blink dt=5.7s
+792715520.5 20261228-131307-e4d3 INFO [face] [face] blink dt=4.1s
+792721570.9 20261228-131307-e4d3 INFO [face] [face] blink dt=6.1s
+792726287.8 20261228-131307-e4d3 INFO [face] [face] blink dt=4.7s
+792731309.2 20261228-131307-e4d3 INFO [face] [face] blink dt=5.0s
+792732231.5 20261228-131307-e4d3 INFO [llm] [llm.prefix] snapshot kind=rolling tokens=36739 mb=450.5 ms=904.9
+792732706.7 20261228-131307-e4d3 INFO [llm] [llm.prefill] chunks=289 tokens=36760 ms=353544 min_chunk_ms=3.6 median_chunk_ms=1237.5 max_chunk_ms=1827.2 chunk_size=128 n_ubatch=128 mode=full reused=0
+792732708.1 20261228-131307-e4d3 INFO [llm] [tool] first position top="<tool_call>" p_opener=0.9130 call=true
+792732708.1 20261228-131307-e4d3 INFO [llm] [tool] first position decided ms=0
+792732708.7 20261228-131307-e4d3 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,greedy temp=0.0 seed=1 mirostat=0
+792732960.7 20261228-131307-e4d3 INFO [llm] [llm.prefill] chunks=1 tokens=36757 ms=6 min_chunk_ms=3.6 median_chunk_ms=3.6 max_chunk_ms=3.6 chunk_size=128 n_ubatch=128 mode=checkpoint reused=36739
+792733503.5 20261228-131307-e4d3 INFO [llm] [tool] grammar armed ms=2.3
+792736221.4 20261228-131307-e4d3 INFO [face] [face] blink dt=4.9s
+792736960.9 20261228-131307-e4d3 INFO [llm] [tool] pass format=qwen35 first="<tool_call>" call=true grammar=triggered calls=1 dropped_after_call=0
+792736961.2 20261228-131307-e4d3 INFO [llm] [think] stripped chars=0 blocks=0
+792736961.8 20261228-131307-e4d3 INFO [pipeline] [tool] calls=search_memory
+792736962.4 20261228-131307-e4d3 INFO [llm] [llm.prefix] mode=checkpoint reused=36739/36757 ttft_ms=-1 prefill_ms=6 history=927
+792736962.5 20261228-131307-e4d3 INFO [llm] [llm.gen] done id=1 tokens=25 think_tokens=0 tps=0.07 reason=eog
+792737492.0 20261228-131307-e4d3 INFO [tool] [tool] search_memory hits=1884 limit=none bound=3 from=false to=false chars=0
+792737493.9 20261228-131307-e4d3 INFO [tool] [tool] search_memory -> ok final=false chars=13 images=0
+792737499.1 20261228-131307-e4d3 INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+792737563.8 20261228-131307-e4d3 INFO [llm] [llm.history] window start=16 kept=927 of=943 room=31312
+792738089.5 20261228-131307-e4d3 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,greedy temp=0.0 seed=1 mirostat=0
+792739570.7 20261228-131307-e4d3 INFO [llm] [llm.prefill] chunks=1 tokens=36805 ms=1080 min_chunk_ms=1062.4 median_chunk_ms=1062.4 max_chunk_ms=1062.4 chunk_size=128 n_ubatch=128 mode=checkpoint reused=36739
+792739571.5 20261228-131307-e4d3 INFO [llm] [tool] first position top="[m" p_opener=0.0062 call=false
+792739571.6 20261228-131307-e4d3 INFO [llm] [tool] first position decided ms=0
+792739573.1 20261228-131307-e4d3 INFO [llm] [tool] grammar armed ms=0.0
+792739689.5 20261228-131307-e4d3 INFO [pipeline] [mood] event=neutral@2 seg=0
+792739971.8 20261228-131307-e4d3 INFO [face] [face] blink dt=3.7s
+792741194.3 20261228-131307-e4d3 INFO [llm] [tool] pass format=qwen35 first="[m" call=false grammar=armed calls=0 dropped_after_call=0
+792741194.5 20261228-131307-e4d3 INFO [llm] [think] stripped chars=0 blocks=0
+792741194.7 20261228-131307-e4d3 INFO [llm] [llm.prefix] mode=checkpoint reused=36739/36805 ttft_ms=2084 prefill_ms=1080 history=927
+792741194.9 20261228-131307-e4d3 INFO [llm] [llm.gen] done id=2 tokens=13 think_tokens=0 tps=4.19 reason=eog
+792741197.0 20261228-131307-e4d3 INFO [face] [face] phase=thinking->speaking
+792741199.1 20261228-131307-e4d3 INFO [tts] [tts.in] raw="I don't know, I searched and found nothing." normalized="I don't know, I searched and found nothing."
+792741202.9 20261228-131307-e4d3 INFO [tts] speak start: "I don't know, I searched and found nothing."
+792741206.3 20261228-131307-e4d3 INFO [metrics] [TTS (PocketTTS)] loading... snapshot: 2010.5 MB
+792741231.2 20261228-131307-e4d3 INFO [tts] [tts.stage] setup_ms=25
+792741923.6 20261228-131307-e4d3 INFO [llm] [mem] settled extra_mb=34.369300842285156 observed_mb=34.369300842285156 key=volocal-v3-Q4_K_S.gguf#1246308928|36864|proj
+792742345.3 20261228-131307-e4d3 INFO [metrics] [TTS (PocketTTS)] loaded. delta: 9.5 MB, total app: 2020.1 MB
+792742347.4 20261228-131307-e4d3 INFO [pipeline] [tts] start seg=0 begun=1
+792742947.9 20261228-131307-e4d3 INFO [pipeline] [mood] fire seg=0 mood=neutral@2 at_ms=792742947 reason=playback
+792744124.8 20261228-131307-e4d3 INFO [tts] [tts.stage] chars=43 frames=35 prefill_ms=849 flowlm_ms=1358 flowdec_ms=599 mimi_ms=826 wall_ms=2909 llmBusy=false
+792744125.1 20261228-131307-e4d3 INFO [tts] [tts.rt] audioS=2.80 rate=0.96 llmBusy=false
+792744125.2 20261228-131307-e4d3 INFO [tts] speak generation done: 35 chunks
+792744125.6 20261228-131307-e4d3 INFO [tts] speak end
+792744471.4 20261228-131307-e4d3 INFO [idle] [idle] run job=notes
+792744509.1 20261228-131307-e4d3 INFO [idle] [notes] local unavailable: no cells for the note job
+792744587.3 20261228-131307-e4d3 INFO [idle] [idle] run job=embedding
+792745122.3 20261228-131307-e4d3 INFO [face] [face] blink dt=5.1s
+792745447.3 20261228-131307-e4d3 INFO [face] [face] phase=speaking->listening
+792745448.1 20261228-131307-e4d3 INFO [pipeline] [turn] end reason=complete rev=1
+792745517.9 20261228-131307-e4d3 INFO [harness] [harness] done id=c179848885425663 cmd=timeline_turn ok=true ms=367812.7
+792748705.5 20261228-131307-e4d3 INFO [face] [face] blink dt=3.6s
+792752639.2 20261228-131307-e4d3 INFO [face] [face] blink dt=3.9s
+792758989.6 20261228-131307-e4d3 INFO [face] [face] blink dt=6.3s
+792765323.3 20261228-131307-e4d3 INFO [face] [face] blink dt=6.3s
+792770773.7 20261228-131307-e4d3 INFO [face] [face] blink dt=5.4s
+792776057.3 20261228-131307-e4d3 INFO [face] [face] blink dt=5.3s
+792780857.7 20261228-131307-e4d3 INFO [face] [face] blink dt=4.8s
+792786191.3 20261228-131307-e4d3 INFO [face] [face] blink dt=5.3s
+792791325.0 20261228-131307-e4d3 INFO [face] [face] blink dt=5.1s
+792795241.9 20261228-131307-e4d3 INFO [face] [face] blink dt=3.9s
+792798135.7 20261228-131307-e4d3 INFO [harness] [harness] cmd id=c179848927526129 cmd=state t=792798135.7
+792798289.8 20261228-131307-e4d3 INFO [harness] [harness] done id=c179848927526129 cmd=state ok=true ms=154.1
+792799083.1 20261228-131307-e4d3 INFO [harness] [harness] cmd id=c179848927613119 cmd=face_pause t=792799083.1
+792799083.2 20261228-131307-e4d3 INFO [harness] [harness] done id=c179848927613119 cmd=face_pause ok=true ms=0.1

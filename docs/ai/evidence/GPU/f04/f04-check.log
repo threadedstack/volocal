@@ -1,0 +1,9 @@
+PASS face on screen: corner pixels #000000, eye luminance>0.05
+PASS set_mood happy renders
+PASS angry face: red tint reached, drawer closed, face is the screen
+PASS fps idle: >=55 Hz, p95<=20 ms, allocs<=baseline+50, no heap growth
+PASS fps while speaking: >=55 Hz, p95<=20 ms, allocs<=baseline+50, no heap growth
+FAIL fps during LLM prefill and decode: >=55 Hz, p95<=20 ms, allocs<=baseline+50
+prefill {'droppedPct': 1.386481802426343, 'frames': 578, 'maxFrameMs': 81.19287504814565, 'p95FrameMs': 18.81425001192838, 'renderHz': 57.71234240647628, 'seconds': 10.015188708319329}
+decode {'droppedPct': 0, 'frames': 0, 'maxFrameMs': 0, 'p95FrameMs': 0, 'renderHz': 0, 'seconds': 0}
+cpu 23.600000000000005 heapGrowthKB 95709 config Perf
