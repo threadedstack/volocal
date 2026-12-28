@@ -200,3 +200,55 @@ final class KnowledgeSearchTests: XCTestCase {
         XCTAssertFalse(none.contains { $0.title == "Tortoise" })
     }
 }
+
+/// The committed pack cut (`docs/ai/evidence/K02/calibration.json`, bundled under K02/): the cut is what the rule gives on the committed rows.
+final class KnowledgeCalibrationTests: XCTestCase {
+    private struct Row: Decodable { let p: Int64; let c: Double; let s: Int; let a: Int }
+    private struct Question: Decodable { let id: String; let group: String; let highestSized: Double?; let rows: [Row] }
+    private struct File: Decodable { let cut: Double; let questions: [Question]; let counts: [String: Counts] }
+    private struct Counts: Decodable { let questions: Int; let kept: Int; let rejected: Int }
+
+    private func load() throws -> (file: File, data: Data) {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "calibration", withExtension: "json", subdirectory: "K02"), "K02/calibration.json is a bundle resource")
+        let data = try Data(contentsOf: url)
+        return (try JSONDecoder().decode(File.self, from: data), data)
+    }
+
+    /// One above the highest closeness among the sized rows of every uncovered question, rounded up to 4 decimals.
+    private func rule(_ qs: [Question]) -> Double {
+        let highest = qs.filter { $0.group == "uncovered" }.compactMap(\.highestSized).max() ?? 0
+        var cut = (highest * 10_000).rounded(.up) / 10_000
+        if cut <= highest { cut += 0.0001 }
+        return (cut * 10_000).rounded() / 10_000
+    }
+
+    func testTheCutIsWhatTheRuleGivesOnTheCommittedRows() throws {
+        let (file, _) = try load()
+        XCTAssertEqual(file.cut, rule(file.questions), accuracy: 1e-9)
+        // The stored highest closeness is the highest sized row of the question's list.
+        for q in file.questions where q.group == "uncovered" {
+            XCTAssertEqual(q.highestSized, q.rows.filter { $0.s == 1 }.map(\.c).max(), "\(q.id)")
+        }
+    }
+
+    func testNoUncoveredQuestionGetsAResultAtTheCutAndTheCountsMatchTheRows() throws {
+        let (file, _) = try load()
+        func results(_ q: Question) -> [Row] { Array(q.rows.filter { $0.s == 1 && $0.c >= file.cut }.prefix(3)) }
+        for q in file.questions where q.group == "uncovered" { XCTAssertTrue(results(q).isEmpty, q.id) }
+        for (group, counts) in file.counts {
+            let qs = file.questions.filter { $0.group == group }
+            let kept = qs.filter { group == "answerable" ? results($0).contains { $0.a == 1 } : !results($0).isEmpty }.count
+            XCTAssertEqual(counts.questions, qs.count, group)
+            XCTAssertEqual(counts.kept, kept, group)
+            XCTAssertEqual(counts.rejected, qs.count - kept, group)
+        }
+    }
+
+    func testTheAppReadsTheCutFromTheBundleAndItNamesTheAppsSearchModel() throws {
+        let (file, data) = try load()
+        let cal = try XCTUnwrap(KnowledgeCalibration.load(from: data))
+        XCTAssertEqual(cal.cut, file.cut)
+        XCTAssertTrue(cal.isForThisApp, "the calibration names the app's search model, its version and the pack format")
+        XCTAssertEqual(KnowledgeCalibration.shipped, cal)
+    }
+}

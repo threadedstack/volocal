@@ -47,6 +47,11 @@ targets:
           copyFiles:
             destination: resources
             subpath: K01
+      - path: docs/ai/evidence/K02/calibration.json   # the committed pack cut of knowledge_search (plan section 6), bundled under K02/ beside the recall file
+        buildPhase:
+          copyFiles:
+            destination: resources
+            subpath: K02
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.threadedstack.volocal
