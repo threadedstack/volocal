@@ -1,4 +1,4 @@
-2572985b54bdb3d0b3607ee00fdf2409e70cfbb3a51a484cebca3949e92ec979
+b9ddae451fdcd8e334055bf5da025087fdc0fad9d44e6f0a107946a5d39cb572
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -169,7 +169,7 @@ bba45793c1484793  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.key
 7db9398e0c63091b  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.maxResults#0
 1cfe44227181934f  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.rank#0
 b80612fc0bf71238  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.resultPassage#0
-5c854f9f2f60041f  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.search#0
+b3859dd6be2a6054  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.search#0
 5c055f048acd456a  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.store#0
 82f270bd01e912a1  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.wordBounds#0
 a0d6bae6f3145071  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearchError.description#0
@@ -405,5 +405,5 @@ bd9801047fc16b0d  Volocal/Memory/TimelineStore.swift :: TimelineStoreOptions.exc
 7212ac1e98e143f7  Volocal/Memory/TimelineStore.swift :: logger#0
 8065176c2b791bd6  VolocalTests/Resources/knowledge-fixture-b.vkp :: <file>
 e2573b56346d54ab  VolocalTests/Resources/knowledge-fixture.vkp :: <file>
-7491f67f4c8b507a  docs/ai/evidence/K02/calibration.json :: <file>
+9615657911f0e059  docs/ai/evidence/K02/calibration.json :: <file>
 da161afd218e3408  validation/k02.sh :: <file>
