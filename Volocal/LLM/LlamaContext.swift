@@ -266,6 +266,25 @@ struct LlamaLoadOptions: Sendable {
 
 // MARK: - LlamaContext Actor
 
+/// Work the model has done, as a counter: one tick per prefill chunk, per generated token and per background step. A wait that must tell a
+/// long read from a stall (the harness's `timeline_turn` and `bg_wait`) compares it between looks.
+enum WorkProgress {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var ticks: UInt64 = 0
+    static func tick() { lock.lock(); ticks &+= 1; lock.unlock() }
+    static var value: UInt64 { lock.lock(); defer { lock.unlock() }; return ticks }
+}
+
+/// A read that failed on a backend in error state is recovered and goes again once; any other failure, or a second one, is thrown.
+enum RecoveredRead {
+    static func run<T>(read: () async throws -> T, failedBackend: () -> Bool, recover: () async -> Bool) async throws -> T {
+        do { return try await read() } catch LlamaContextError.decodeFailed where failedBackend() {
+            guard await recover() else { throw LlamaContextError.decodeFailed }
+            return try await read()
+        }
+    }
+}
+
 /// Thread-safe actor wrapping the llama.cpp C API for on-device LLM inference.
 /// Based on the official llama.cpp SwiftUI example (LibLlama.swift).
 actor LlamaContext {
@@ -852,11 +871,13 @@ actor LlamaContext {
 
         let started = DispatchTime.now().uptimeNanoseconds
         var maxChunkMs = 0.0
+        var chunkMs: [Double] = []
+        chunkMs.reserveCapacity(total / max(1, chunkSize) + 8)
         var chunks = 0
         var e = reusedEntries
         var nPast = startPos[e]
         func stats(cancelled: Bool) -> PrefillStats {
-            var st = finishPrefill(id: id, total: total, chunks: chunks, started: started, maxChunkMs: maxChunkMs, cancelled: cancelled, mode: mode, reused: reused)
+            var st = finishPrefill(id: id, total: total, chunks: chunks, started: started, maxChunkMs: maxChunkMs, chunkMs: chunkMs, cancelled: cancelled, mode: mode, reused: reused)
             st.reused = reused
             st.imageTokens = imageCells
             lastPrefix = st
@@ -905,12 +926,15 @@ actor LlamaContext {
                 }
                 e = end
             }
-            maxChunkMs = max(maxChunkMs, Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6)
+            let thisChunkMs = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6
+            maxChunkMs = max(maxChunkMs, thisChunkMs)
+            chunkMs.append(thisChunkMs)
+            WorkProgress.tick()
             chunks += 1
             if rc == 2 || (rc != 0 && cancelState.isAborted) {
                 return stats(cancelled: true)
             }
-            if rc == 1, hasSideSequence {   // no slot even with the build gone: the prompt does not fit the shared buffer
+            if rc == 1 {   // no slot even with the build gone (or none beside nothing: the window is full): the prompt does not fit the shared buffer
                 prefixValid = false
                 throw LlamaContextError.promptTooLong
             }
@@ -1054,6 +1078,28 @@ actor LlamaContext {
         return (held, read > 0 && ms > 0 ? Double(read) / (ms / 1000) : 0)
     }
 
+    /// Frees the llama context (KV and compute buffers) of a context whose backend failed, so a rebuild does not hold two of them at once. The
+    /// weights are freed with the object.
+    func releaseDeadContext() {
+        discardJobs()
+        guard let context else { return }
+        llama_set_abort_callback(context, nil, nil)
+        llama_free(context)
+        self.context = nil
+        Self.liveLock.withLock { Self.liveCount -= 1 }
+    }
+
+    /// Takes the turn snapshots of `old` (the context this one replaces after a failed decode): the same weights and options, so a snapshot
+    /// restores here, and a re-read starts from the last good one instead of from nothing. Each is still checked against the prompt's hash.
+    func adoptCheckpoints(from old: LlamaContext) async {
+        let held = await old.turnCheckpoints
+        systemCheckpoint = held.system; rollingCheckpoint = held.rolling; turnCheckpoint = held.turn
+        beforeLastFrameCheckpoint = held.beforeLastFrame; userEndCheckpoint = held.userEnd
+    }
+    private var turnCheckpoints: (system: StateCheckpoint?, rolling: StateCheckpoint?, turn: StateCheckpoint?, beforeLastFrame: StateCheckpoint?, userEnd: StateCheckpoint?) {
+        (systemCheckpoint, rollingCheckpoint, turnCheckpoint, beforeLastFrameCheckpoint, userEndCheckpoint)
+    }
+
     /// Drops only these snapshots.
     func discardCheckpoints(_ kinds: Set<CheckpointKind>) {
         if kinds.contains(.system) { systemCheckpoint = nil }
@@ -1079,16 +1125,18 @@ actor LlamaContext {
         kvEntries = []; kvExtraCells = 0
     }
 
-    private func finishPrefill(id: UInt64, total: Int, chunks: Int, started: UInt64, maxChunkMs: Double, cancelled: Bool, mode: PrefixMode, reused: Int) -> PrefillStats {
+    private func finishPrefill(id: UInt64, total: Int, chunks: Int, started: UInt64, maxChunkMs: Double, chunkMs: [Double], cancelled: Bool, mode: PrefixMode, reused: Int) -> PrefillStats {
         let ms = Double(DispatchTime.now().uptimeNanoseconds - started) / 1e6
+        let sorted = chunkMs.sorted()
+        let spread = sorted.isEmpty ? "min_chunk_ms=0 median_chunk_ms=0" : "min_chunk_ms=\(String(format: "%.1f", sorted[0])) median_chunk_ms=\(String(format: "%.1f", sorted[sorted.count / 2]))"
         if cancelled {
             isDone = true
             prefixValid = false
             kvEntries = []; kvExtraCells = 0
             lastReason = .cancel
-            logger.info("[llm.prefill] cancelled chunks=\(chunks) tokens=\(total) cancel_to_return_ms=\(String(format: "%.1f", cancelState.msSinceAbort)) max_chunk_ms=\(String(format: "%.1f", maxChunkMs))")
+            logger.info("[llm.prefill] cancelled chunks=\(chunks) tokens=\(total) cancel_to_return_ms=\(String(format: "%.1f", cancelState.msSinceAbort)) \(spread) max_chunk_ms=\(String(format: "%.1f", maxChunkMs)) chunk_size=\(chunkSize)")
         } else {
-            logger.info("[llm.prefill] chunks=\(chunks) tokens=\(total) ms=\(String(format: "%.0f", ms)) max_chunk_ms=\(String(format: "%.1f", maxChunkMs)) n_ubatch=\(chunkSize) mode=\(mode.rawValue) reused=\(reused)")
+            logger.info("[llm.prefill] chunks=\(chunks) tokens=\(total) ms=\(String(format: "%.0f", ms)) \(spread) max_chunk_ms=\(String(format: "%.1f", maxChunkMs)) chunk_size=\(chunkSize) n_ubatch=\(chunkSize) mode=\(mode.rawValue) reused=\(reused)")
         }
         return PrefillStats(id: id, tokens: total, chunks: chunks, ms: ms, maxChunkMs: maxChunkMs, cancelled: cancelled, mode: mode, reused: reused)
     }
@@ -1210,6 +1258,7 @@ actor LlamaContext {
             return nil
         }
         kvEntries.append(.text(newTokenId))
+        WorkProgress.tick()
 
         return text
     }

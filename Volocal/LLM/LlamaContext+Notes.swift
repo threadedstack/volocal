@@ -115,6 +115,7 @@ extension LlamaContext {
     /// stopped. A finished or bounded job is cleared out of its cells before this returns it.
     func jobWriteStep(prompt: String, addSpecial: Bool, maxTokens: Int, sampling params: SamplingParams) throws -> NoteStep {
         var out = NoteStep()
+        if cancelState.hasFailed { out.stopped = true; out.stoppedBy = "backendFailed"; return out }   // the backend is in error state: nothing decodes until the context is rebuilt
         guard let (ctx, seq, cells, live) = notePlace(), context != nil else { throw JobError.noLane }
         var h = Hasher(); h.combine(prompt); h.combine(maxTokens); h.combine(addSpecial); h.combine(params.temperature); h.combine(params.seed)
         let key = h.finalize()
@@ -167,9 +168,11 @@ extension LlamaContext {
             if rc == 2 || (rc != 0 && cancelState.isAborted) { out.stopped = true; out.stoppedBy = "decodeAborted"; store(); dropNote(keepProgress: true); return out }
             guard rc == 0 else {
                 dropNote(keepProgress: false)
+                cancelState.markFailed()
                 logger.error("[job] note decode_failed rc=\(rc)")
                 throw LlamaContextError.decodeFailed
             }
+            WorkProgress.tick()
             out.prefillTokens = end - lane.done
             lane.done = end
             if end == lane.prompt.count { try keepLogits(ctx, in: &lane) }
@@ -206,9 +209,11 @@ extension LlamaContext {
         if rc == 2 || (rc != 0 && cancelState.isAborted) { out.stopped = true; out.stoppedBy = "decodeAborted"; store(); dropNote(keepProgress: true); return out }
         guard rc == 0 else {
             dropNote(keepProgress: false)
+            cancelState.markFailed()
             logger.error("[job] note decode_failed rc=\(rc)")
             throw LlamaContextError.decodeFailed
         }
+        WorkProgress.tick()
         lane.pending = nil
         try keepLogits(ctx, in: &lane)
         out.generatedTokens = lane.generated.count

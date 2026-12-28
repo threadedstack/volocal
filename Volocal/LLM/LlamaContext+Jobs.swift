@@ -324,6 +324,7 @@ extension LlamaContext {
     func jobAdvance(_ lane: JobLane, target: JobTarget, maxChunks: Int = 1) throws -> JobProgress {
         var p = JobProgress()
         guard let nCtx = context.map({ Int(llama_n_ctx($0)) }) else { throw LlamaContextError.contextCreationFailed }
+        guard !cancelState.hasFailed else { p.stopped = true; return p }   // the backend is in error state: nothing decodes until the context is rebuilt
         guard let rt = try resolve(target) else { throw JobError.noTarget }
         p.total = rt.entries.count
         guard let (ctx, seq) = place(lane) else { throw JobError.noLane }
@@ -400,6 +401,7 @@ extension LlamaContext {
             done += count
             store(done)
             p.tokensRead += count; p.cellsRead += cells; p.chunks += 1
+            WorkProgress.tick()
             p.maxChunkMs = max(p.maxChunkMs, Double(DispatchTime.now().uptimeNanoseconds - c0) / 1e6)
             // Models that cannot trim take the system and exchange-boundary checkpoints where the target has them.
             if !trimsInPlace, let m = rt.marks.first(where: { $0.entry == done }) {

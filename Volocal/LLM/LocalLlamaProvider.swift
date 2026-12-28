@@ -801,6 +801,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             let t0 = CFAbsoluteTimeGetCurrent()
             logger.warning("[llm.local] rebuild after decode failure path=\((path as NSString).lastPathComponent)")
             await self.dropVisionNow()
+            await old.releaseDeadContext()    // its KV and compute buffers go before the new context's exist
             self.llamaContext = nil           // frees the weights before the new context exists
             try? await Task.sleep(for: .milliseconds(150))
             do {
@@ -1376,16 +1377,30 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         var stoppedByStopWord = false
         var ttftMs: Double?
         var turnPrefix: PrefillStats?
+        var live = ctx   // the context that reads this turn: the rebuilt one after a failed read
         do {
             // The context clears the KV, seeds a fresh sampler and re-arms the abort flag for this turn.
             // The context cap covers the answer AND the reasoning allowance; `budget` enforces each part.
-            await ctx.setThreadOverride(speechYield != nil ? Self.speechThreadCap(for: ctx.loadReport) : nil)
+            await live.setThreadOverride(speechYield != nil ? Self.speechThreadCap(for: live.loadReport) : nil)
             // First position of a tool-enabled pass: the mood stub is prefilled in the same batch and the model's top choice is read at
             // the last prompt token, before it, so a turn that makes no call pays nothing extra (the compact format, whose call and
             // stub share a first character, decides in two steps instead).
             let mergedStub: String? = (firstPosition && format.map { NativeToolCalling.sharedHead($0.callOpener, Self.moodPrefillStub).isEmpty } == true) ? Self.moodPrefillStub : nil
             func prefill(_ stub: String?) async throws -> PrefillStats {
-                try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages, stub: stub, opener: mergedStub != nil ? format?.callOpener : nil,
+                // The backend is in error state (the OS killed a GPU command buffer): the context is rebuilt and the read goes again once,
+                // from the last good snapshot, instead of failing the turn.
+                try await RecoveredRead.run(read: { try await readPrompt(stub) }, failedBackend: { live.cancelState.hasFailed }, recover: {
+                    let dead = live
+                    await rebuildContextIfFailed()
+                    guard let fresh = llamaContext, fresh !== dead, !fresh.cancelState.hasFailed else { return false }
+                    await fresh.adoptCheckpoints(from: dead)
+                    live = fresh
+                    await live.setThreadOverride(speechYield != nil ? Self.speechThreadCap(for: live.loadReport) : nil)
+                    return true
+                })
+            }
+            func readPrompt(_ stub: String?) async throws -> PrefillStats {
+                try await live.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages, stub: stub, opener: mergedStub != nil ? format?.callOpener : nil,
                                           banOpener: (tools.isEmpty && !renderTools.isEmpty) ? format?.callOpener : nil)
             }
             var stats = try await prefill(mergedStub)
@@ -1394,7 +1409,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             if !prefillOnly { lastPrefix = stats }   // a pre-decode step is not the turn the harness reports on
             turnPrefix = stats
             if prefillOnly, !stats.cancelled {
-                await ctx.endGeneration(id: stats.id)
+                await live.endGeneration(id: stats.id)
                 warmCount += 1
                 logger.info("[llm.local] warm done prefill_ms=\(String(format: "%.0f", stats.ms)) tokens=\(stats.tokens) mode=\(stats.mode.rawValue)")
                 if seq == turnSeq { isGenerating = false }
@@ -1403,9 +1418,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             if decideOnly, !stats.cancelled {
                 // Harness (`tool_decide`): the first-position decision of this prompt and nothing else.
                 var report = ToolPassReport()
-                if let format, !tools.isEmpty { _ = await decideFirstPosition(ctx: ctx, id: stats.id, format: format, threshold: NativeToolCalling.threshold(for: tools), merged: mergedStub != nil, report: &report) }
+                if let format, !tools.isEmpty { _ = await decideFirstPosition(ctx: live, id: stats.id, format: format, threshold: NativeToolCalling.threshold(for: tools), merged: mergedStub != nil, report: &report) }
                 lastToolPass = report
-                await ctx.endGeneration(id: stats.id)
+                await live.endGeneration(id: stats.id)
                 if seq == turnSeq { isGenerating = false }
                 return
             }
@@ -1426,19 +1441,19 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 func armGrammar() async {
                     guard let format, !tools.isEmpty else { return }
                     let spec = await Task.detached { NativeToolCalling.grammarSpec(format: format, tools: tools) }.value
-                    if let spec { report.grammarArmed = await ctx.armToolGrammar(id: stats.id, spec) }
-                    await ctx.setSpecialRender(NativeToolCalling.specialTexts(format))   // the opener must reach the parser even when no grammar armed
+                    if let spec { report.grammarArmed = await live.armToolGrammar(id: stats.id, spec) }
+                    await live.setSpecialRender(NativeToolCalling.specialTexts(format))   // the opener must reach the parser even when no grammar armed
                 }
                 if mergedStub == nil { await armGrammar() }
                 if firstPosition, let format {
-                    let d = await decideFirstPosition(ctx: ctx, id: stats.id, format: format, threshold: NativeToolCalling.threshold(for: tools), merged: mergedStub != nil, report: &report)
+                    let d = await decideFirstPosition(ctx: live, id: stats.id, format: format, threshold: NativeToolCalling.threshold(for: tools), merged: mergedStub != nil, report: &report)
                     firstDecision = d
                     if d.reprefill {
                         // A call: the stub is not part of this reply. Restore the checkpoint before it (the same mechanism a turn uses for
                         // its prefix) and prefill the rest of the prompt; the opener is then the model's own top choice.
                         stats = try await prefill(nil)
                         turnPrefix = stats; lastPrefix = stats
-                        if stats.cancelled { abandoned = true } else { _ = await ctx.topChoice(id: stats.id, force: true) }
+                        if stats.cancelled { abandoned = true } else { _ = await live.topChoice(id: stats.id, force: true) }
                     }
                 }
                 if mergedStub != nil, !abandoned { await armGrammar() }
@@ -1467,7 +1482,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 while !Task.isCancelled, seq == turnSeq, !abandoned {
                     if let speechYield { yielded += await speechYield() }
                     guard !Task.isCancelled, seq == turnSeq else { break }
-                    guard let token = await ctx.completionLoop(id: stats.id) else { break }
+                    guard let token = await live.completionLoop(id: stats.id) else { break }
                     guard seq == turnSeq, !Task.isCancelled else { break }
 
                     tokenCount += 1
@@ -1481,20 +1496,20 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                     if !text.isEmpty, emit(text) {
                         stoppedByStopWord = true
                         lastStopMatched = pipe.matched
-                        await ctx.endGeneration(id: stats.id)
+                        await live.endGeneration(id: stats.id)
                         break
                     }
                     switch budget.record(insideThink: pipe.think.isInsideThink) {
                     case .none: break
                     case .stop:
-                        await ctx.endGeneration(id: stats.id, reason: .max)
+                        await live.endGeneration(id: stats.id, reason: .max)
                     case .forceClose:
                         // Unterminated think block over budget: close it in the model's own context so the
                         // answer follows, and in the filter so the reasoning stays hidden.
                         let tag = pipe.think.closeTag ?? "</think>"
-                        let injected = await ctx.injectText(id: stats.id, "\n" + tag + "\n\n")
+                        let injected = await live.injectText(id: stats.id, "\n" + tag + "\n\n")
                         logger.info("[think] budget exceeded think_tokens=\(budget.think) budget=\(params.thinkBudget) force_closed=\(injected > 0)")
-                        if injected > 0 { _ = emit("\n" + tag + "\n\n") } else { await ctx.endGeneration(id: stats.id, reason: .ctxFull) }
+                        if injected > 0 { _ = emit("\n" + tag + "\n\n") } else { await live.endGeneration(id: stats.id, reason: .ctxFull) }
                     }
                 }
                 // A trailing partial scalar (model stopped mid-sequence) becomes one U+FFFD, never silence.
@@ -1504,7 +1519,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 thinkTokensUsed = budget.think
                 if let toolPass, !Task.isCancelled, seq == turnSeq {
                     if stoppedByStopWord { _ = emit("", flush: true) }   // a stop string ended the pass: release what the parser holds
-                    let st = await ctx.toolGrammarState
+                    let st = await live.toolGrammarState
                     report.grammarTriggered = st.triggered
                     report.calls = toolPass.calls.count
                     lastToolPass = report
@@ -1520,7 +1535,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                     if let m = pipe.matched { logger.info("[tmpl] stop matched=\(m)") }
                 }
             }
-            reason = stoppedByStopWord ? .stop : (await ctx.lastReason ?? .cancel)
+            reason = stoppedByStopWord ? .stop : (await live.lastReason ?? .cancel)
             if Task.isCancelled || seq != turnSeq { reason = .cancel }
         } catch {
             reason = .error
@@ -1543,8 +1558,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
         let elapsed = CFAbsoluteTimeGetCurrent() - startTime
         let tps = elapsed > 0 ? Double(tokenCount) / elapsed : 0
-        let ckBytes = await ctx.checkpointBytes
-        if llamaContext === ctx { MemoryBudget.llmCheckpointBytes = UInt64(ckBytes) }
+        let ckBytes = await live.checkpointBytes
+        if llamaContext === live { MemoryBudget.llmCheckpointBytes = UInt64(ckBytes) }
         logger.info("[llm.gen] done id=\(seq) tokens=\(tokenCount) think_tokens=\(thinkTokensUsed) tps=\(String(format: "%.2f", tps)) reason=\(reason.rawValue)")
         if tokenCount > 0 { SettingsStore.shared.endOverrideLoad() }   // the model ran at its context size and answered
         if seq == turnSeq {
@@ -1552,7 +1567,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             lastReason = reason.rawValue
             lastTokenCount = tokenCount
             lastTurnID = seq
-            if reason != .cancel && reason != .error && llamaContext === ctx { recordSettledExtraAfterSettle(ctx, turn: seq) }
+            if reason != .cancel && reason != .error && llamaContext === live { recordSettledExtraAfterSettle(live, turn: seq) }
         }
     }
 

@@ -394,7 +394,8 @@ extension LocalLlamaProvider: BackgroundEngine {
     }
 
     func advance(_ lane: JobLane, _ target: JobTarget) async throws -> JobProgress {
-        guard let ctx = llamaContext, !isInactive else { throw JobError.noLane }
+        await rebuildContextIfFailed()   // a backend in error state is rebuilt before a job decodes on it
+        guard var ctx = llamaContext, !isInactive else { throw JobError.noLane }
         if lane == .build, background.mechanism == .secondContext {
             // Refused at the trigger, or no longer fitting: the build is read in the second sequence of the same context (shared cells).
             let want = background.secondCells
@@ -409,7 +410,15 @@ extension LocalLlamaProvider: BackgroundEngine {
         } else if lane == .build, !MemoryEstimator.fitsBuild(extraBytes: await buildCheckpointBytes(ctx), footprint: MemoryBudget.footprint()) {
             var p = JobProgress(); p.noRoom = true; return p   // the build's checkpoints do not fit beside what the app holds
         }
-        let p = try await ctx.jobAdvance(lane, target: target, maxChunks: 1)
+        // A step that failed on a backend in error state: the context is rebuilt and the step goes again once, on the new context.
+        let p = try await RecoveredRead.run(read: { try await ctx.jobAdvance(lane, target: target, maxChunks: 1) }, failedBackend: { ctx.cancelState.hasFailed }, recover: {
+            let dead = ctx
+            await rebuildContextIfFailed()
+            guard let fresh = llamaContext, fresh !== dead, !fresh.cancelState.hasFailed else { return false }
+            ctx = fresh
+            if lane == .build, background.mechanism == .secondContext, !background.secondRefused, background.secondCells > 0 { _ = try? await fresh.jobEnsureSecondContext(cells: background.secondCells) }
+            return true
+        })
         background.noteRead(cells: p.cellsRead, ms: p.ms)
         if lane == .build { background.noteProgress(p); background.noteBuildRead(cells: p.cellsRead, ms: p.ms, footprintMB: MemoryBudget.mb(MemoryBudget.footprint())) }
         if llamaContext === ctx { MemoryBudget.llmCheckpointBytes = UInt64(await ctx.checkpointBytes) }

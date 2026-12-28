@@ -104,6 +104,7 @@
 		2DFD7D38E9E280D1C0C0EB1A /* PersonaStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EBC566E368B025BCE48EB8B /* PersonaStore.swift */; };
 		2E4A0A8026DB16367672E71C /* HermesToolFormat.swift in CopyFiles */ = {isa = PBXBuildFile; fileRef = 9F9F207A7AC8B9C7FB5FBF9F /* HermesToolFormat.swift */; };
 		2EB905306FEACD0BABEAF786 /* HFSearchView.swift in CopyFiles */ = {isa = PBXBuildFile; fileRef = 50E2BF5E0D027ED6D2D4649E /* HFSearchView.swift */; };
+		2F3F15AFAF95380AC34E04B4 /* RecoveredReadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2615102672D03B799467C80B /* RecoveredReadTests.swift */; };
 		2FB3FDE4067F84CF623608CF /* LlamaContext.swift in CopyFiles */ = {isa = PBXBuildFile; fileRef = A24B70B1FC8CE2B5CA8BEAF0 /* LlamaContext.swift */; };
 		2FE27B0A2E80DE7DA5E1F761 /* MemoryCallThresholdTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A05A6BC96E0FEF9C7D9D60CC /* MemoryCallThresholdTests.swift */; };
 		3001A1EB1C6C7D1714EC9E26 /* CameraSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C9ED8F333785841BBFCB87A /* CameraSettingsTests.swift */; };
@@ -622,20 +623,20 @@
 		1AC32C4677AC7616C49E9C0E /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = K01;
+			dstPath = K02;
 			dstSubfolderSpec = 7;
 			files = (
-				44ACBA87509E7C8FEF9A0383 /* calibration.json in CopyFiles */,
+				6D6F2BCF61A99A8238D73FD5 /* calibration.json in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		467FE644B975779AA60F2652 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = K02;
+			dstPath = K01;
 			dstSubfolderSpec = 7;
 			files = (
-				6D6F2BCF61A99A8238D73FD5 /* calibration.json in CopyFiles */,
+				44ACBA87509E7C8FEF9A0383 /* calibration.json in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -930,6 +931,7 @@
 		242B2171A1236B62F7B9F3EC /* BargeGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BargeGate.swift; sourceTree = "<group>"; };
 		24C9B48034D2DEBB37A70D11 /* HarnessCommandsSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandsSearch.swift; sourceTree = "<group>"; };
 		260B3A11C0B7D8728F4ED1E9 /* recall-calibration-vectors.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "recall-calibration-vectors.json"; sourceTree = "<group>"; };
+		2615102672D03B799467C80B /* RecoveredReadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecoveredReadTests.swift; sourceTree = "<group>"; };
 		2643333CD72FCF3E6219B009 /* memory-tool-section.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "memory-tool-section.txt"; sourceTree = "<group>"; };
 		26E728A992AC73C2ED04C74B /* ggml-org_gemma-3-4b-it-GGUF.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "ggml-org_gemma-3-4b-it-GGUF.json"; sourceTree = "<group>"; };
 		27EC7EAF590E0DA2CF1AAC79 /* SmokeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmokeUITests.swift; sourceTree = "<group>"; };
@@ -1503,6 +1505,7 @@
 				32DD0905A3471083F61D7E88 /* PromptFitterTests.swift */,
 				E64FA10863E32381EEBB0EC4 /* PromptUnchangedTests.swift */,
 				0B029BFF4DFB3D0E4F6F0F98 /* RecallTests.swift */,
+				2615102672D03B799467C80B /* RecoveredReadTests.swift */,
 				1718C22D1E26BF2CFE22894F /* RemoteDiagnosticsTests.swift */,
 				54ADFA0DDEA0442CCC3D95B0 /* RemoteProviderTests.swift */,
 				96E92BB903F809A0738B5F85 /* RemoteSettingsTests.swift */,
@@ -2213,6 +2216,7 @@
 				744B342A58E16143F232F2BF /* PromptFitterTests.swift in Sources */,
 				88AF29E78052AF87B360F862 /* PromptUnchangedTests.swift in Sources */,
 				DFD7EBAFFA483543ABEF638E /* RecallTests.swift in Sources */,
+				2F3F15AFAF95380AC34E04B4 /* RecoveredReadTests.swift in Sources */,
 				621D4811BFB5B2A3D3498D3D /* RemoteDiagnosticsTests.swift in Sources */,
 				114B93093B47751F4D7DF613 /* RemoteProviderTests.swift in Sources */,
 				81966CDAC76CEACB0679DCD1 /* RemoteSettingsTests.swift in Sources */,

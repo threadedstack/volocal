@@ -148,7 +148,9 @@ enum HarnessCommandsTimeline {
             return ["messages": messages, "count": messages.count] as [String: Any]
         }
 
-        // timeline_turn {text, timeout?: 60, until?: "firstToken"}: one injected turn through the real LLM; returns the
+        // timeline_turn {text, timeout?: 60, until?: "firstToken"}: `timeout` is the stall allowance: the wait goes on while the turn advances
+        // (prefill chunks, generated tokens, the reply growing, the history changing) and fails only when nothing has
+        // moved for that long. One injected turn through the real LLM; returns the
         // reply, the time from the utterance to the first visible token, the route that answered, what recall did and
         // the phone model's last prompt reuse. until=firstToken returns as soon as the
         // reply has started (the barge-in step cuts it from there).
@@ -162,7 +164,11 @@ enum HarnessCommandsTimeline {
             let t0 = CACurrentMediaTime()
             pipeline.debugInjectUtterance(text)
             var first: Double?
-            while CACurrentMediaTime() - t0 < timeout {
+            var seen = (WorkProgress.value, 0, 0)
+            var lastMove = t0
+            while CACurrentMediaTime() - lastMove < timeout {
+                let now = (WorkProgress.value, pipeline.currentResponse.count, pipeline.conversationHistory.count)
+                if now != seen { seen = now; lastMove = CACurrentMediaTime() }
                 if first == nil, !pipeline.currentResponse.isEmpty {
                     first = CACurrentMediaTime()
                     if stopAtFirst { return ["firstTokenMs": (CACurrentMediaTime() - t0) * 1000, "partial": pipeline.currentResponse] as [String: Any] }
@@ -185,7 +191,7 @@ enum HarnessCommandsTimeline {
                 }
                 try await Task.sleep(for: .milliseconds(first == nil ? 4 : 100))
             }
-            throw HarnessError("timeout: history=\(pipeline.conversationHistory.count) state=\(pipeline.state)")
+            throw HarnessError("timeout: nothing advanced for \(Int(timeout)) s: history=\(pipeline.conversationHistory.count) state=\(pipeline.state)")
         }
 
         h.registerState("timeline") {

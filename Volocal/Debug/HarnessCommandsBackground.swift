@@ -123,8 +123,16 @@ enum HarnessCommandsBackground {
                 }
             }
             guard ["prewarm", "build", "swap", "step", "idle"].contains(what) else { throw HarnessError("for: prewarm | build | swap | step | idle") }
-            while Date().timeIntervalSince(t0) < timeout {
+            // `timeout` is the stall allowance: the wait goes on while the background work advances (chunks read, cells held, steps swapped).
+            @MainActor func signature() async -> [UInt64] {
+                [WorkProgress.value, UInt64(await local.context?.jobResident(.build) ?? 0), UInt64(local.background.swaps + local.background.inPlaceRewrites)]
+            }
+            var seen = await signature()
+            var lastMove = Date()
+            while Date().timeIntervalSince(lastMove) < timeout {
                 if await reached() { break }
+                let now = await signature()
+                if now != seen { seen = now; lastMove = Date() }
                 try await Task.sleep(for: .milliseconds(25))
             }
             let ok = await reached()
