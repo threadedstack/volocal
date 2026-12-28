@@ -33,12 +33,12 @@ Logs: `logs/`; per-run command outputs: `<run>-*.json`.
 Same turn (a 600-token user message, prompt 1658-1704 tokens with the 937-983-token system block, 128-token chunks, same launch),
 face animating vs `face_pause` (logs: `f04/f04-animating-and-paused.log`):
 
-| face | prefill | median chunk | first token after inject | decode |
+| face | prefill | median chunk | first token (log `ttft_ms`) | decode |
 |---|---|---|---|---|
-| animating | 10.3 s (1658 tokens) | 577 ms | 10.9 s | 2.65 tok/s |
-| paused | 6.7 s (1704 tokens) | 440 ms | 7.1 s | 4.25 tok/s |
+| animating | 10.3 s (1658 tokens) | 577 ms | 10.4 s (ttft_ms 10424) | 2.65 tok/s |
+| paused | 6.7 s (1704 tokens) | 440 ms | 6.7 s (ttft_ms 6712) | 4.25 tok/s |
 
-f04 on the clean phone without any face change: render rate during the prefill 57.7-58.7 Hz, p95 18.4-18.8 ms, max frame 81 ms.
-Its first-token time grew with the prompt (3.68 s at the 12-24 pass, about 10.9 s now), which ended the harness's old fixed 10 s
+f04 on the clean phone without any face change (`f04/f04-check.log`): render rate during the prefill 57.7 Hz, p95 18.8 ms, max frame 81 ms.
+Its first-token time grew with the prompt (3.68 s at the 12-24 pass, about 10.4 s now), which ended the harness's old fixed 10 s
 window before decode; `fps` with `withLLM` now measures prefill until the first token and decode until the turn ends.
-Context size 4096 instead of 36,864 (`f04/f04-nctx4096.log`, a 2596-token prompt): median chunk 476 ms, so the size is not the main factor.
+Context size 4096 (`f04/f04-nctx4096.log`, a different, 2596-token prompt): median chunk 476 ms against 577 ms at 36,864; not a like-for-like run.

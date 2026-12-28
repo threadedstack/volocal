@@ -338,12 +338,19 @@ enum HarnessCommandsFace {
                 pipeline.debugInjectUtterance("Here is a long passage. " + String(repeating: sentence, count: 16) + " Now tell me in a few sentences what the harbour master was doing.")
             }
             // With the model the window is the turn itself, not a time: prefill runs until the first reply token, decode from there until
-            // the turn has ended (the pipeline is back to listening/idle after a turn begun since the inject).
+            // the turn has ended (the pipeline is back to listening/idle after a turn begun since the inject). `timeout` (default 60 s) is a
+            // stall allowance, not a total: the wait fails only when no work advanced for that long (as `timeline_turn`).
+            let stall = (args["timeout"] as? Double) ?? 60
+            var seen = (WorkProgress.value, 0, 0, turns0)
+            var lastMove = t0
             while withLLM || CACurrentMediaTime() - t0 < seconds {
                 try await Task.sleep(for: .milliseconds(40))
                 if withLLM {
                     if firstToken == nil, !pipeline.currentResponse.isEmpty { firstToken = CACurrentMediaTime() }
                     if pipeline.debugTurnsBegun > turns0, pipeline.state == .listening || pipeline.state == .idle { break }
+                    let now = (WorkProgress.value, pipeline.currentResponse.count, pipeline.conversationHistory.count, pipeline.debugTurnsBegun)
+                    if now != seen { seen = now; lastMove = CACurrentMediaTime() }
+                    if CACurrentMediaTime() - lastMove > stall { throw HarnessError("fps: nothing advanced for \(Int(stall)) s: state=\(pipeline.state)") }
                 }
             }
             let t1 = CACurrentMediaTime()
