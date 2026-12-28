@@ -2942,6 +2942,57 @@
      "text": "What's your favourite colour?"
     }
    ]
+  },
+  "probes": {
+   "note": "tool_decide on the iPhone with volocal-v3 and the K05 build, `tool_debug look:true`: the two utterances of validation/a02b.sh's real-hardware barge-in step (the story ask and the barge-in 'Stop wait tell me about the moon', which the model answered with a `look` call in the K05 batch, docs/ai/evidence/A02b/log-macsay-failure.txt). Not part of the table above: not counted by KnowledgeCallThresholdTests.",
+   "sets": {
+    "three-tools": [
+     {
+      "expect": "none",
+      "p": 0.15103456377983093,
+      "call": false,
+      "top": "[m",
+      "text": "Tell me a story about a lighthouse keeper and a storm in exactly ten short sentences, each under 15 words, then stop."
+     },
+     {
+      "expect": "knowledge",
+      "p": 0.9911267161369324,
+      "call": true,
+      "top": "<tool_call>",
+      "text": "Stop wait tell me about the moon"
+     },
+     {
+      "expect": "knowledge",
+      "p": 0.9918891787528992,
+      "call": true,
+      "top": "<tool_call>",
+      "text": "stop wait tell me about the moon"
+     }
+    ],
+    "two-tools": [
+     {
+      "expect": "none",
+      "p": 0.15921880304813385,
+      "call": false,
+      "top": "[m",
+      "text": "Tell me a story about a lighthouse keeper and a storm in exactly ten short sentences, each under 15 words, then stop."
+     },
+     {
+      "expect": "knowledge",
+      "p": 0.9918884634971619,
+      "call": true,
+      "top": "<tool_call>",
+      "text": "Stop wait tell me about the moon"
+     },
+     {
+      "expect": "knowledge",
+      "p": 0.9928024411201477,
+      "call": true,
+      "top": "<tool_call>",
+      "text": "stop wait tell me about the moon"
+     }
+    ]
+   }
   }
  }
 }
