@@ -67,18 +67,20 @@ final class KnowledgeCallThresholdTests: XCTestCase {
 
     func testTheConstantIsTheValueTheRuleGivesOnTheCommittedTable() throws {
         let t = try load()
-        XCTAssertEqual(t.twoToolThreshold.value, NativeToolCalling.threshold(for: [memory, knowledge]))
         let rows = try XCTUnwrap(t.table["two-tools"])
+        XCTAssertEqual(NativeToolCalling.knowledgeOfferThreshold, fitted(rows), "the rule's value on core and calibration")
+        XCTAssertEqual(t.twoToolThreshold.value, NativeToolCalling.knowledgeOfferThreshold)
+        XCTAssertEqual(NativeToolCalling.threshold(for: [memory, knowledge]), NativeToolCalling.knowledgeOfferThreshold)
+        // 0.40 would not have been kept: it lets more unrelated phrases call on core and calibration.
         let fit = rows.filter { $0.group != "heldout" }
-        let atFitted = shares(fit, at: fitted(rows)), atConstant = shares(fit, at: t.twoToolThreshold.value)
-        if t.twoToolThreshold.value == NativeToolCalling.openerThreshold {
-            // The constant stays 0.40 when no phrase that calls at the fitted value is lost at 0.40 and no more `none` phrases call.
-            let lost = fit.filter { $0.expect != "none" && $0.p >= fitted(rows) && $0.p < t.twoToolThreshold.value }
-            XCTAssertTrue(lost.isEmpty, "phrases that call at the fitted value \(fitted(rows)) and not at \(t.twoToolThreshold.value): \(lost.map(\.text))")
-            XCTAssertLessThanOrEqual(atConstant.falseCalls, atFitted.falseCalls)
-        } else {
-            XCTAssertEqual(t.twoToolThreshold.value, fitted(rows), "a changed constant is the fitted value")
-        }
+        XCTAssertGreaterThan(shares(fit, at: 0.40).falseCalls, shares(fit, at: NativeToolCalling.knowledgeOfferThreshold).falseCalls)
+        // The counts written in the doc comment of the constant.
+        let s = shares(rows, at: NativeToolCalling.knowledgeOfferThreshold)
+        XCTAssertEqual(s.positives, 51); XCTAssertEqual(s.calls, 51); XCTAssertEqual(s.nones, 39); XCTAssertEqual(s.falseCalls, 3)
+        XCTAssertEqual(shares(rows, at: 0.40).falseCalls, 8)
+        XCTAssertEqual(shares(fit, at: NativeToolCalling.knowledgeOfferThreshold).falseCalls, 2); XCTAssertEqual(shares(fit, at: 0.40).falseCalls, 4)
+        XCTAssertEqual(fit.filter { $0.expect == "none" }.count, 23)
+        XCTAssertEqual(try XCTUnwrap(rows.filter { $0.expect != "none" }.map(\.p).min()), 0.9956, accuracy: 0.00005)
     }
 
     func testTheThreeToolOfferKeepsItsValueWhenItsShareOfCallsIsNotLower() throws {
@@ -94,6 +96,8 @@ final class KnowledgeCallThresholdTests: XCTestCase {
         XCTAssertEqual(NativeToolCalling.threshold(for: [look]), NativeToolCalling.openerThreshold)
         XCTAssertEqual(NativeToolCalling.threshold(for: [look, memory]), NativeToolCalling.openerThreshold)
         XCTAssertEqual(NativeToolCalling.threshold(for: [look, memory, knowledge]), NativeToolCalling.openerThreshold)
-        XCTAssertEqual(NativeToolCalling.threshold(for: [memory, knowledge]), 0.40)
+        XCTAssertEqual(NativeToolCalling.threshold(for: [memory, knowledge]), 0.99)
+        XCTAssertEqual(NativeToolCalling.threshold(for: [knowledge, memory]), NativeToolCalling.openerThreshold, "only the exact offer has the value")
+        XCTAssertEqual(NativeToolCalling.threshold(for: [knowledge]), NativeToolCalling.openerThreshold)
     }
 }

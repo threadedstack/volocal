@@ -976,7 +976,7 @@ final class VoicePipeline: ObservableObject {
     private(set) lazy var knowledgeTool = KnowledgeTool(sources: .init(
         webReady: KnowledgeTool.liveWebReady,
         web: KnowledgeTool.liveWeb(embedding: .live),
-        offline: { _ in nil /* K02: try await KnowledgeLive.offline($0) */ }))
+        offline: { try await KnowledgeLive.offline($0) }))
     private(set) lazy var toolLoop = ToolLoop(registry: toolRegistry)
     /// Wires the camera mode, the LLM mode and the projector (the vision gate, `look`'s `enabled`, the projector load).
     private(set) lazy var vision = VisionCoordinator(llm: llmManager)
