@@ -1,4 +1,4 @@
-45c11987fe6302f0bffc6b4c7cd57e89f599c09674830ebd8a6afcf19a482181
+a406b5ba0687c933a9744d5734ab619d6dcf0e8bb73fc6789df0443ab312cd0d
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -614,7 +614,10 @@ a707535c3a8cc085  Volocal/Face/MoodExpressions.swift :: MoodMeta[hdr]#0
 d89954d4b3113e66  Volocal/Face/PipelinePhase.swift :: PipelinePhase.init#1
 429b0cfa90902384  Volocal/Face/PipelinePhase.swift :: PipelinePhase.lane#0
 31bfdbfe6d01a10f  Volocal/Face/PipelinePhase.swift :: PipelinePhase[hdr]#0
-0785fb497315e521  Volocal/Face/RobotFaceView.swift :: <rest>
+90941915beddd872  Volocal/Face/RobotFaceView.swift :: <rest>
+4e8ab9606ea8ddc5  Volocal/Face/RobotFaceView.swift :: FaceDebugPause.paused#0
+1ad882cc7ec9f782  Volocal/Face/RobotFaceView.swift :: FaceDebugPause.shared#0
+f735cf3e020e7783  Volocal/Face/RobotFaceView.swift :: FaceDebugPause[hdr]#0
 4da6037f30686fc5  Volocal/Face/RobotFaceView.swift :: FaceFrameStats.Window.droppedPct#0
 5d31bf14900c2273  Volocal/Face/RobotFaceView.swift :: FaceFrameStats.Window.frames#0
 4c87406e902a5125  Volocal/Face/RobotFaceView.swift :: FaceFrameStats.Window.json#0
@@ -634,12 +637,14 @@ c7d3b76360b8c4ea  Volocal/Face/RobotFaceView.swift :: FaceFrameStats.reset#0
 adedc2290c62d0dd  Volocal/Face/RobotFaceView.swift :: FaceFrameStats.stamps#0
 0338639b47045a57  Volocal/Face/RobotFaceView.swift :: FaceFrameStats.window#0
 1075397dffbe907d  Volocal/Face/RobotFaceView.swift :: FaceFrameStats[hdr]#0
-c2913328a2c24033  Volocal/Face/RobotFaceView.swift :: RobotFaceView.body#0
+8a33f010da64451a  Volocal/Face/RobotFaceView.swift :: RobotFaceView.body#0
+f19ccd0982cce71c  Volocal/Face/RobotFaceView.swift :: RobotFaceView.debugPaused#0
+dc2f8820b9bff31b  Volocal/Face/RobotFaceView.swift :: RobotFaceView.debugPaused#1
 172fa2b69f03bf6f  Volocal/Face/RobotFaceView.swift :: RobotFaceView.holder#0
 8d956e2a1a9bdd17  Volocal/Face/RobotFaceView.swift :: RobotFaceView.refreshSlack#0
 702f129c5d3903be  Volocal/Face/RobotFaceView.swift :: RobotFaceView.scenePhase#0
 b107351ad7ba73be  Volocal/Face/RobotFaceView.swift :: RobotFaceView.scratch#0
-a469a2ed853fa12d  Volocal/Face/RobotFaceView.swift :: RobotFaceView[hdr]#0
+d4404036e87f033b  Volocal/Face/RobotFaceView.swift :: RobotFaceView[hdr]#0
 bc46dd04d40b8eda  Volocal/Settings/BrainSettingsModel.swift :: <rest>
 58357e45f1b34b8f  Volocal/Settings/BrainSettingsModel.swift :: BrainChange.name#0
 cf3d7044b38ae8a4  Volocal/Settings/BrainSettingsModel.swift :: BrainChange.post#0

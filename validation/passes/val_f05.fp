@@ -1,4 +1,4 @@
-8a49a6f18d26fda3fc569e55e3ca0b2c14752138acf725ae4edaca92525c0ebf
+d5f5a73049449940a54c141df5bff06ca2d1b717b0cd195cb9bedf4f75d10f19
 v2
 6e6828d696424e58  Volocal/App/FaceHomeView.swift :: <rest>
 0975495fb1e5357f  Volocal/App/FaceHomeView.swift :: FaceHomeState.drawerVisible#0
@@ -168,7 +168,7 @@ c23157c90d9e32bc  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore
 581d331d729b7041  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.Pixels.width#0
 910d8b833723110e  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.Pixels[hdr]#0
 e3af866a7718a3e5  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.cmd:extras_diff#0
-609091e85bb0e8ef  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.cmd:fps#0
+2241175950b45650  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.cmd:fps#0
 f0aa0b943e10a90d  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.cmd:set_mood#0
 97522028807a470e  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.heapInUse#0
 6bb6ced4bb91b426  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.install#0
@@ -447,7 +447,10 @@ a707535c3a8cc085  Volocal/Face/MoodExpressions.swift :: MoodMeta[hdr]#0
 d89954d4b3113e66  Volocal/Face/PipelinePhase.swift :: PipelinePhase.init#1
 429b0cfa90902384  Volocal/Face/PipelinePhase.swift :: PipelinePhase.lane#0
 31bfdbfe6d01a10f  Volocal/Face/PipelinePhase.swift :: PipelinePhase[hdr]#0
-0785fb497315e521  Volocal/Face/RobotFaceView.swift :: <rest>
+90941915beddd872  Volocal/Face/RobotFaceView.swift :: <rest>
+4e8ab9606ea8ddc5  Volocal/Face/RobotFaceView.swift :: FaceDebugPause.paused#0
+1ad882cc7ec9f782  Volocal/Face/RobotFaceView.swift :: FaceDebugPause.shared#0
+f735cf3e020e7783  Volocal/Face/RobotFaceView.swift :: FaceDebugPause[hdr]#0
 4da6037f30686fc5  Volocal/Face/RobotFaceView.swift :: FaceFrameStats.Window.droppedPct#0
 5d31bf14900c2273  Volocal/Face/RobotFaceView.swift :: FaceFrameStats.Window.frames#0
 4c87406e902a5125  Volocal/Face/RobotFaceView.swift :: FaceFrameStats.Window.json#0
@@ -468,10 +471,12 @@ adedc2290c62d0dd  Volocal/Face/RobotFaceView.swift :: FaceFrameStats.stamps#0
 c57388b4bfe31085  Volocal/Face/RobotFaceView.swift :: FaceFrameStats.timestamps#0
 0338639b47045a57  Volocal/Face/RobotFaceView.swift :: FaceFrameStats.window#0
 1075397dffbe907d  Volocal/Face/RobotFaceView.swift :: FaceFrameStats[hdr]#0
-c2913328a2c24033  Volocal/Face/RobotFaceView.swift :: RobotFaceView.body#0
+8a33f010da64451a  Volocal/Face/RobotFaceView.swift :: RobotFaceView.body#0
+f19ccd0982cce71c  Volocal/Face/RobotFaceView.swift :: RobotFaceView.debugPaused#0
+dc2f8820b9bff31b  Volocal/Face/RobotFaceView.swift :: RobotFaceView.debugPaused#1
 172fa2b69f03bf6f  Volocal/Face/RobotFaceView.swift :: RobotFaceView.holder#0
 8d956e2a1a9bdd17  Volocal/Face/RobotFaceView.swift :: RobotFaceView.refreshSlack#0
 702f129c5d3903be  Volocal/Face/RobotFaceView.swift :: RobotFaceView.scenePhase#0
 b107351ad7ba73be  Volocal/Face/RobotFaceView.swift :: RobotFaceView.scratch#0
-a469a2ed853fa12d  Volocal/Face/RobotFaceView.swift :: RobotFaceView[hdr]#0
+d4404036e87f033b  Volocal/Face/RobotFaceView.swift :: RobotFaceView[hdr]#0
 c9b7c0d7f07fbe21  validation/f05.sh :: <file>

@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 159589686.29879099,
-  "id" : "c179849043713600",
-  "launch" : "20261228-134036-44b9",
+  "endMs" : 167307673.729958,
+  "id" : "c179849815519926",
+  "launch" : "20261228-154914-bfdc",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -119,8 +119,8 @@
         "zzz" : 0
       },
       "drift" : {
-        "x" : 0.04984549805521965,
-        "y" : 0.039198011159896851
+        "x" : -0.0014777252217754722,
+        "y" : -0.036679334938526154
       },
       "extras" : {
         "angerMark" : 0,
@@ -200,8 +200,8 @@
         "eyeH" : 1,
         "eyeSpacing" : 1,
         "eyeW" : 1,
-        "gazeX" : 0.04984549805521965,
-        "gazeY" : 0.039198011159896851,
+        "gazeX" : -0.0014777252217754722,
+        "gazeY" : -0.036679334938526154,
         "glow" : 0.60000002384185791,
         "hearts" : 0,
         "lidTilt" : 0,
@@ -212,7 +212,7 @@
         "pupil" : 1,
         "question" : 0,
         "sparkles" : 0,
-        "squash" : -0.011640279553830624,
+        "squash" : 0.00073105969931930304,
         "sweat" : 0,
         "tears" : 0,
         "tintB" : 1,
@@ -231,7 +231,7 @@
         "x" : 0,
         "y" : 0
       },
-      "secondsToSleep" : 119.79983460903168,
+      "secondsToSleep" : 119.49275267124176,
       "settleMs" : 250,
       "sleepAfter" : 120,
       "target" : {
@@ -299,7 +299,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 2,
+        "launches" : 17,
         "pending" : {
 
         },
@@ -336,7 +336,7 @@
     },
     "launch" : {
       "config" : "Debug",
-      "id" : "20261228-134036-44b9",
+      "id" : "20261228-154914-bfdc",
       "inflight" : [
         "state"
       ],
@@ -344,8 +344,8 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261228-134036-44b9.log",
-        "linesWritten" : 23,
+        "file" : "20261228-154914-bfdc.log",
+        "linesWritten" : 18,
         "pending" : 0
       },
       "offline" : false,
@@ -356,8 +356,8 @@
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 561.52849999070168,
-        "monoMs" : 159589685.176458,
+        "mainTickAgeMs" : 595.79212498664856,
+        "monoMs" : 167307672.75125,
         "queued" : [
 
         ],
@@ -470,11 +470,11 @@
       "tokensPerSecond" : 0
     },
     "localModels" : {
-      "freeBytes" : 64754647040,
+      "freeBytes" : 57909161984,
       "importing" : false,
       "models" : [
         {
-          "addedAt" : 1798490418.824651,
+          "addedAt" : 1798490827.800374,
           "displayName" : "Volocal v3",
           "id" : "threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf",
           "mmprojRelativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
@@ -482,18 +482,14 @@
           "origin" : "preset",
           "params" : 1881825088,
           "paramsLabel" : "1.9B",
-          "projectorDownload" : {
-            "progress" : 0.36993677550981707,
-            "state" : "downloading"
-          },
-          "projectorStatus" : "downloading",
+          "projectorStatus" : "downloaded",
           "relativePath" : "hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf",
           "sizeBytes" : 1246308928,
           "uiID" : "threadedstack_volocal_volocal-v3-Q4_K_S.gguf",
           "visionCapable" : true
         }
       ],
-      "partialBytes" : 247201792,
+      "partialBytes" : 0,
       "totalBytes" : 1246308928
     },
     "memory" : {
@@ -511,7 +507,7 @@
       },
       "coreMLFirst" : false,
       "entitled" : true,
-      "footprintMB" : 18.899999999999999,
+      "footprintMB" : 17.899999999999999,
       "llmCheckpointMB" : 0,
       "llmModelSizeMB" : 0,
       "noLLMCeilingMB" : 0,
@@ -521,9 +517,9 @@
       "components" : {
 
       },
-      "cpuPercent" : 74.600000000000009,
+      "cpuPercent" : 82.900000000000006,
       "gpuMemoryMB" : 0,
-      "memoryMB" : 147.61170959472656,
+      "memoryMB" : 18.283424377441406,
       "thermal" : "Nominal"
     },
     "model" : {
@@ -545,7 +541,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 2,
+        "launches" : 17,
         "pending" : {
 
         },
@@ -561,21 +557,7 @@
     "models" : {
       "allReady" : false,
       "downloads" : [
-        {
-          "attempts" : 1,
-          "avgMBps" : 0,
-          "bytes" : 247201792,
-          "cpuPercent" : 0,
-          "elapsedMs" : 0,
-          "file" : "mmproj-Qwen_Qwen3.5-2B-f16.gguf",
-          "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
-          "progress" : 0.36993677550981707,
-          "repo" : "bartowski\/Qwen_Qwen3.5-2B-GGUF",
-          "resumedFromBytes" : 247201792,
-          "speedMBps" : 0,
-          "state" : "downloading",
-          "total" : 668227136
-        }
+
       ],
       "error" : "",
       "llm" : "downloaded",
@@ -620,7 +602,7 @@
 
       },
       "checks" : {
-        "download" : 1
+
       },
       "denied" : {
 
@@ -847,13 +829,13 @@
     },
     "timeline" : {
       "autoRecall" : true,
-      "nextSeq" : 4,
+      "nextSeq" : 16,
       "open" : true,
       "recall" : {
 
       },
       "saving" : true,
-      "turns" : 3,
+      "turns" : 12,
       "writeErrors" : 0
     },
     "tools" : {
@@ -906,31 +888,17 @@
       "suppressedCount" : 0
     },
     "ui" : {
-      "backgroundCount" : 1,
+      "backgroundCount" : 0,
       "brain" : {
         "activeModel" : "volocal-v3-Q4_K_S.gguf",
         "autoCompact" : true,
         "backend" : "local",
         "budgetLine" : "Budget: not measured yet",
         "downloads" : [
-          {
-            "attempts" : 1,
-            "avgMBps" : 0,
-            "bytes" : 247201792,
-            "cpuPercent" : 0,
-            "elapsedMs" : 0,
-            "file" : "mmproj-Qwen_Qwen3.5-2B-f16.gguf",
-            "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
-            "progress" : 0.36993677550981707,
-            "repo" : "bartowski\/Qwen_Qwen3.5-2B-GGUF",
-            "resumedFromBytes" : 247201792,
-            "speedMBps" : 0,
-            "state" : "downloading",
-            "total" : 668227136
-          }
+
         ],
         "fit" : {
-          "headroomMB" : 2460.8000000000002,
+          "headroomMB" : 2461.4000000000001,
           "needMB" : 1311.0999999999999,
           "verdict" : "fits"
         },
@@ -986,9 +954,9 @@
           "typicalP" : 1
         },
         "storage" : {
-          "free" : 64754651136,
+          "free" : 57909161984,
           "models" : 1246308928,
-          "partial" : 247201792
+          "partial" : 0
         },
         "template" : "auto",
         "templateID" : "qwen3",
@@ -1002,7 +970,7 @@
         324,
         632
       ],
-      "foregroundCount" : 1,
+      "foregroundCount" : 0,
       "idleTimerDisabled" : true,
       "metricsVisible" : false,
       "orientation" : "landscape",
@@ -1041,13 +1009,13 @@
       ],
       "transcriptVisible" : false
     },
-    "uptime" : 0.21633601188659668,
+    "uptime" : 0.52040195465087891,
     "vision" : {
       "droppedByWarning" : false,
       "encoderBufferBytesConstant" : 16777216,
-      "footprintMB" : 18.899999999999999,
+      "footprintMB" : 17.899999999999999,
       "loaded" : false,
-      "marker" : "<__media_d4265e567649824b__>",
+      "marker" : "<__media_d1c28b4145928bad__>",
       "nCtx" : 0,
       "path" : null,
       "pendingImages" : 0
@@ -1067,5 +1035,5 @@
       "speed" : 1
     }
   },
-  "startMs" : 159589142.64583299
+  "startMs" : 167307153.23783299
 }
