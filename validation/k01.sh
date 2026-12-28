@@ -26,9 +26,21 @@ PORT=8787; STUB_PID=""
 if [ "${VOLOCAL_TARGET:-device}" = "sim" ]; then HOST=127.0.0.1; else HOST=100.119.72.125; fi
 BASE="http://$HOST:$PORT/res/v1/llm/context"
 stubget() { curl -s --max-time 5 "http://127.0.0.1:$PORT$1"; }
+realkey() { python3 -I - <<'PY'
+import glob, json, os, re
+for f in sorted(glob.glob(os.path.expanduser("~/.config/tdsk/*.yaml"))):
+    m = re.search(r"^\s*(BRAVE[A-Z_]*)\s*:\s*['\"]?([^'\"\s#]+)", open(f).read(), re.M)
+    if m: print(json.dumps({"key": m.group(2)})); break
+PY
+}
+KEY0=""
+# The key the phone had before this run is put back: the real key when one was set, none when none was.
 restore() {
   c 99-net set_network '{"offline":false}'
-  c 99-key knowledge_run '{"key":"","web":""}'
+  if [ "$KEY0" = "True" ]; then
+    K=$(python3 -I -c 'import json,sys; d=json.loads(sys.argv[1]) if sys.argv[1] else {}; print(json.dumps({"key":d.get("key",""),"web":""}))' "$(realkey)")
+    c 99-key knowledge_run "$K"
+  else c 99-key knowledge_run '{"key":"","web":""}'; fi
   rm -f "$ROOT"/build/harness-tmp/*.json
   [ -n "$STUB_PID" ] && kill "$STUB_PID" 2>/dev/null
 }
@@ -44,6 +56,8 @@ c 00-net set_network '{"offline":false,"reset":true}'
 # Stand-in key and address; a run: the stub reports what it was sent.
 run() { local n="$1" mode="$2" q="${3:-How tall is Mount Everest?}"; stubget "/_mode/$mode" >/dev/null; stubget /_reset >/dev/null
   c "$n" knowledge_run "$(python3 -I -c 'import json,sys; print(json.dumps({"query":sys.argv[1]}))' "$q")" 60; stubget /_count > "$EV/$n-stub.json"; }
+c 00-key0 knowledge_run '{}'
+KEY0=$(python3 -I -c 'import json; d=json.load(open("'"$EV"'/00-key0.json")); print(d.get("result",d)["keySet"])')
 c 01-setup knowledge_run "{\"key\":\"stand-in-key\",\"web\":\"$BASE\"}"
 ck "$EV/01-setup.json" 'r["keySet"] and r["endpointOverridden"]' "the key is set and the web address points at the stand-in"
 
@@ -78,14 +92,7 @@ ck "$EV/07-nokey-run.json" 'not r["keySet"] and r["webAttempts"]==0 and r["kind"
 ck "$EV/07-nokey-run-stub.json" 'r["requests"]==0' "the stand-in saw no request without a key"
 
 # 7. The real Brave: the key is read here and sent to the phone; it is never printed.
-KEYJSON=$(python3 -I - <<'PY'
-import glob, json, os, re, sys
-for f in sorted(glob.glob(os.path.expanduser("~/.config/tdsk/*.yaml"))):
-    t = open(f).read()
-    m = re.search(r"^\s*(BRAVE[A-Z_]*)\s*:\s*['\"]?([^'\"\s#]+)", t, re.M)
-    if m: print(json.dumps({"key": m.group(2), "web": ""})); break
-PY
-)
+KEYJSON=$(python3 -I -c 'import json,sys; d=json.loads(sys.argv[1] or "{}"); print(json.dumps({"key":d["key"],"web":""}) if d.get("key") else "")' "$(realkey)")
 if [ -z "$KEYJSON" ]; then echo "FAIL no BRAVE key in ~/.config/tdsk"; fail=1; else
   c 08-live-key knowledge_run "$KEYJSON"; rm -f "$ROOT"/build/harness-tmp/*.json
   ck "$EV/08-live-key.json" 'r["keySet"] and not r["endpointOverridden"]' "the real key is set and the address is Brave's"

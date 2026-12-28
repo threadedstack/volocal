@@ -24,6 +24,9 @@ enum PassageSplitter {
     private static func isWS(_ c: Unicode.Scalar) -> Bool {
         c == "\t" || c == "\n" || c == "\r" || c == "\u{0B}" || c == "\u{0C}" || c.properties.generalCategory == .spaceSeparator
     }
+    private static func isStripSpace(_ c: Unicode.Scalar) -> Bool {
+        isWS(c) || (c.value >= 0x1C && c.value <= 0x1F) || c.value == 0x85 || c.value == 0x2028 || c.value == 0x2029
+    }
     private static func isAlnum(_ c: Unicode.Scalar) -> Bool {
         switch c.properties.generalCategory {
         case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
@@ -89,7 +92,8 @@ enum PassageSplitter {
         var out: [String] = []
         var line: [Unicode.Scalar] = []
         func end() {
-            if !line.isEmpty { for s in splitSentences(line) { let c = collapse(String(String.UnicodeScalarView(s))); if !c.isEmpty { out.append(c) } } }
+            // A line of nothing but white space (Python's `str.strip()`, which also counts \x1c-\x1f, \x85, U+2028 and U+2029) is dropped.
+            if !line.isEmpty && !line.allSatisfy(isStripSpace) { for s in splitSentences(line) { let c = collapse(String(String.UnicodeScalarView(s))); if !c.isEmpty { out.append(c) } } }
             line = []
         }
         for c in text.unicodeScalars { if c == "\n" || c == "\r" { end() } else { line.append(c) } }
@@ -108,7 +112,7 @@ enum PassageSplitter {
         }
         var cur: [String] = [], count = 0
         for s in sentences(text) {
-            let w = s.split(separator: " ", omittingEmptySubsequences: false).count
+            let w = wordCount(s)
             if !cur.isEmpty && count + w > maxWords { close(cur, count); cur = []; count = 0 }
             cur.append(s); count += w
             if count >= minWords { close(cur, count); cur = []; count = 0 }

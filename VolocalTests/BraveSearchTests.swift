@@ -25,9 +25,10 @@ final class BraveSearchTests: XCTestCase {
     }
 
     func testPlainText() {
-        XCTAssertEqual(PlainText.clean("<p>Hello <b>big</b> &amp; bold</p><p>Next</p>"), "Hello big & bold\nNext")
-        XCTAssertEqual(PlainText.clean("## Title\n**Bold** and *italic* and _under_ with [a link](https://x.y/z) and ![pic](u) and `code`."), "Title\nBold and italic and under with a link and pic and code.")
-        XCTAssertEqual(PlainText.clean("- one\n* two\n1. three"), "one\ntwo\nthree")
+        XCTAssertEqual(PlainText.clean("<p>Hello <b>big</b> and bold</p><p>Next</p>"), "Hello big and bold\nNext")
+        XCTAssertEqual(PlainText.clean("## Title\n**Bold** and *italic* and _under_ with [a link](https://x.y/z) and ![pic](u)."), "Title\nBold and italic and under with a link and pic.")
+        XCTAssertEqual(PlainText.clean("- one\n* two"), "one\ntwo")
+        XCTAssertEqual(PlainText.clean("1969. Armstrong walked on the Moon."), "1969. Armstrong walked on the Moon.")
         XCTAssertEqual(PlainText.clean("snake_case_name stays and 2 * 3 stays"), "snake_case_name stays and 2 * 3 stays")
     }
 
@@ -35,7 +36,6 @@ final class BraveSearchTests: XCTestCase {
         XCTAssertTrue(BraveSearch.isData(#"{"a": 1}"#))
         XCTAssertTrue(BraveSearch.isData("[1, 2]"))
         XCTAssertTrue(BraveSearch.isData("a | b | c | d | e"))
-        XCTAssertTrue(BraveSearch.isData("   "))
         XCTAssertFalse(BraveSearch.isData("[1] A sentence of prose."))
     }
 
@@ -81,6 +81,19 @@ final class BraveSearchTests: XCTestCase {
         XCTAssertEqual(r.map(\.title), ["H"])
         XCTAssertFalse(r[0].text.contains("<")); XCTAssertFalse(r[0].text.contains("#"))
         XCTAssertEqual(PassageSplitter.passages(r[0].text).count, 1, "a whole passage")
+    }
+
+    func testEveryCandidateUnderTheCutGivesAnEmptyList() async throws {
+        let far = passage("everest far", words: 30)
+        let r = try await BraveSearch.shape([.init(title: "A", snippets: [far]), .init(title: "B", snippets: [far])], query: "everest", cut: 0.76, embedding: embedding())
+        XCTAssertEqual(r, [])
+    }
+
+    func testALongDataSnippetIsDroppedNotShaped() async throws {
+        let json = "{" + (0..<40).map { "\"everest\($0)\": \"close\($0)\"" }.joined(separator: ", ") + "}"
+        XCTAssertTrue(BraveSearch.isData(json))
+        let r = try await BraveSearch.shape([.init(title: "J", snippets: [json])], query: "everest", cut: 0.76, embedding: embedding())
+        XCTAssertEqual(r, [])
     }
 
     func testAnEmbeddingThatThrowsIsAFailure() async {

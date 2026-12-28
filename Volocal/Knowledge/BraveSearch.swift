@@ -128,10 +128,9 @@ enum BraveSearch {
         var passage: @Sendable (String) async throws -> [Float]
     }
 
-    /// Whether a snippet is data, not prose: JSON or table data.
+    /// Whether a snippet is data, not prose: JSON, or table data (4 or more `|` or tabs: the rule of `docs/ai/evidence/K01/brave-compare/score.py`).
     static func isData(_ s: String) -> Bool {
         let t = s.trimmingCharacters(in: .whitespacesAndNewlines)
-        if t.isEmpty { return true }
         if t.hasPrefix("{") || t.hasPrefix("["), (try? JSONSerialization.jsonObject(with: Data(t.utf8))) != nil { return true }
         return t.filter({ $0 == "|" }).count >= 4 || t.filter({ $0 == "\t" }).count >= 4
     }
@@ -178,22 +177,18 @@ enum BraveSearch {
     }
 }
 
-/// Plain text out of a web snippet: HTML tags and markdown marks taken out, a link keeps its words and loses its address.
+/// Plain text out of a web snippet (plan section 3, step 1): HTML tags and markdown marks (headings, bold and italic marks, bullet marks)
+/// taken out; a link keeps its words and loses its address.
 enum PlainText {
     private static func rx(_ p: String, _ o: NSRegularExpression.Options = []) -> NSRegularExpression { try! NSRegularExpression(pattern: p, options: o) }
     private static let blockTag = rx("</?(?:br|p|div|li|ul|ol|tr|h[1-6]|blockquote|section|article)\\b[^>]*>", .caseInsensitive)
     private static let tag = rx("</?[A-Za-z][^>]*>|<!--.*?-->", [.dotMatchesLineSeparators])
-    private static let image = rx("!\\[([^\\]]*)\\]\\([^)]*\\)")
-    private static let link = rx("\\[([^\\]]*)\\]\\([^)]*\\)")
+    private static let link = rx("!?\\[([^\\]]*)\\]\\([^)]*\\)")
     private static let heading = rx("^[ \\t]*#{1,6}[ \\t]+", .anchorsMatchLines)
-    private static let listMark = rx("^[ \\t]*(?:[-*+•]|\\d+[.)])[ \\t]+", .anchorsMatchLines)
-    private static let quoteMark = rx("^[ \\t]*>[ \\t]?", .anchorsMatchLines)
+    private static let bullet = rx("^[ \\t]*[-*+\u{2022}][ \\t]+", .anchorsMatchLines)
     private static let bold = rx("(\\*\\*|__)(?=\\S)(.+?)(?<=\\S)\\1")
     private static let italicStar = rx("(?<![\\w*])\\*(?=\\S)([^*\\n]+?)(?<=\\S)\\*(?![\\w*])")
     private static let italicUnderscore = rx("(?<![\\w_])_(?=\\S)([^_\\n]+?)(?<=\\S)_(?![\\w_])")
-    private static let code = rx("`+([^`]*)`+")
-    private static let ruler = rx("^[ \\t]*(?:[-*_][ \\t]*){3,}$", .anchorsMatchLines)
-    private static let entities: [(String, String)] = [("&nbsp;", " "), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'"), ("&apos;", "'"), ("&amp;", "&")]
 
     private static func sub(_ r: NSRegularExpression, _ s: String, _ t: String) -> String {
         r.stringByReplacingMatches(in: s, range: NSRange(location: 0, length: (s as NSString).length), withTemplate: t)
@@ -203,17 +198,12 @@ enum PlainText {
         var s = raw
         s = sub(blockTag, s, "\n")
         s = sub(tag, s, "")
-        for (e, r) in entities { s = s.replacingOccurrences(of: e, with: r) }
-        s = sub(image, s, "$1")
         s = sub(link, s, "$1")
-        s = sub(ruler, s, "")
         s = sub(heading, s, "")
-        s = sub(quoteMark, s, "")
-        s = sub(listMark, s, "")
+        s = sub(bullet, s, "")
         s = sub(bold, s, "$2")
         s = sub(italicStar, s, "$1")
         s = sub(italicUnderscore, s, "$1")
-        s = sub(code, s, "$1")
         // One space between words, one line per paragraph.
         return s.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline)
             .map { $0.split(whereSeparator: { $0 == " " || $0 == "\t" }).joined(separator: " ") }
