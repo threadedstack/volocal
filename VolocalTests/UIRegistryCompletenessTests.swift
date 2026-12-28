@@ -70,14 +70,6 @@ final class UIRegistryCompletenessTests: XCTestCase {
         let keyedKeychain = Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)")
         try? BraveKey.set("ui-test-key", keychain: keyedKeychain)
         let knowledgeKeyed = AnyView(KnowledgeSettingsView(packs: knowledgePacks, keychain: keyedKeychain))
-        // Without a connection: the list is the installed packs and the screen offers to read the catalog again.
-        let offlinePacks = KnowledgePacks(store: TimelineStore.knowledge(url: knowledgeDir.appendingPathComponent("offline.sqlite")),
-                                          downloader: ModelDownloader(store: ModelFileStore(root: knowledgeDir), setIdleTimerDisabled: { _ in }, persistQueue: false),
-                                          settings: knowledgeSettings, fetch: { _ in throw URLError(.notConnectedToInternet) })
-        offlinePacks.seedForTests(catalog: [], installed: [InstalledKnowledgePack(id: "history", title: "History", articles: 10, passages: 80, downloadBytes: 1, installedBytes: 2,
-                                                                                  dataDate: "2026-12-27", state: "ready", passageBlock: 1...80, articleBlock: 1...10)],
-                                  state: .failed("offline"))
-        let knowledgeOffline = AnyView(KnowledgeSettingsView(packs: offlinePacks, keychain: Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)")))
         let onboarding = AnyView(OnboardingView(settings: knowledgeSettings, packs: knowledgePacks).environmentObject(models))
         // The retry control only exists for a failed model: render one card per model type in the error state.
         let cards = AnyView(VStack {
@@ -153,7 +145,6 @@ final class UIRegistryCompletenessTests: XCTestCase {
                 (["Volocal/Settings/MemorySettingsView.swift"], memoryConfirm),
                 (["Volocal/Settings/KnowledgeSettingsView.swift"], knowledgeTab),
                 (["Volocal/Settings/KnowledgeSettingsView.swift"], knowledgeKeyed),
-                (["Volocal/Settings/KnowledgeSettingsView.swift"], knowledgeOffline),
                 (["Volocal/Settings/RemoteSettingsView.swift"], remoteView),
                 (["Volocal/Settings/VoiceSettingsView.swift"], voiceOn),
                 (["Volocal/Settings/VoiceSettingsView.swift"], voiceOff),

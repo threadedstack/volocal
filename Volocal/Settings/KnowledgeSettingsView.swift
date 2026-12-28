@@ -6,7 +6,6 @@ enum KnowledgeCopy {
     static let packsFooter = "A pack is a set of Wikipedia articles kept on this iPhone, so Volocal can look things up with no connection. Downloading needs room for the file and for its copy while it is installed."
     static let licenceName = "CC BY-SA 4.0"
     static let licenceURL = URL(string: "https://creativecommons.org/licenses/by-sa/4.0/")!
-    static let repoURL = URL(string: "https://github.com/threadedstack/volocal-knowledge")!
     static let credit = "The text of the packs is from Wikipedia, the free encyclopedia, and is licensed under \(licenceName). It was changed: headings and reference sections were removed and the text was split into passages. The packs are shared under the same licence."
 
     static func articleCount(_ n: Int) -> String { "\(n) \(n == 1 ? "article" : "articles")" }
@@ -126,12 +125,8 @@ struct KnowledgeSettingsView: View {
         case .loading:
             HStack { ProgressView(); Text("Reading the list of packs").foregroundStyle(.secondary) }
         case .failed(let why):
-            VStack(alignment: .leading, spacing: 6) {
-                Text("The list of packs could not be read, so only the packs on this iPhone are shown. \(why)")
-                    .font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("knowledge.catalog.error")
-                Button("Try again") { Task { await packs.refreshCatalog() } }
-                    .harnessControl(id: "knowledge.catalog.retry") { Task { await packs.refreshCatalog() } }
-            }
+            Text("The list of packs could not be read, so only the packs on this iPhone are shown. \(why)")
+                .font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("knowledge.catalog.error")
         case .idle, .loaded:
             EmptyView()
         }
@@ -142,8 +137,6 @@ struct KnowledgeSettingsView: View {
             Text(KnowledgeCopy.credit).font(.footnote)
             Link(KnowledgeCopy.licenceName, destination: KnowledgeCopy.licenceURL)
                 .harnessControl(id: "knowledge.credits.licence") { UIApplication.shared.open(KnowledgeCopy.licenceURL) }
-            Link("Packs repository", destination: KnowledgeCopy.repoURL)
-                .harnessControl(id: "knowledge.credits.repo") { UIApplication.shared.open(KnowledgeCopy.repoURL) }
             if !packs.rows.isEmpty {
                 Text("Data from \(KnowledgeCopy.dataDates(packs.rows))").font(.footnote).foregroundStyle(.secondary)
                     .accessibilityIdentifier("knowledge.credits.dates")
