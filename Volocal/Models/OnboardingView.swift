@@ -15,6 +15,8 @@ struct OnboardingView: View {
     @ObservedObject private var settings: SettingsStore
     @ObservedObject private var packs: KnowledgePacks
     @State private var isDownloading = false
+    /// Decided once, when the screen first appears: no required model on the phone yet. It stays for the whole first launch, while models arrive.
+    @State private var offerGeneral: Bool?
 
     init(settings: SettingsStore = .shared, packs: KnowledgePacks = .shared) {
         self.settings = settings
@@ -40,6 +42,9 @@ struct OnboardingView: View {
                 }
             }
             .navigationTitle("")
+            .onAppear {
+                if offerGeneral == nil { offerGeneral = !ModelRegistry.ModelType.allCases.contains { modelManager.modelStates[$0]?.isReady == true } }
+            }
         }
     }
 
@@ -76,7 +81,7 @@ struct OnboardingView: View {
             .padding(.horizontal)
 
             // First launch only: an app that already had its models finds General in Settings.
-            if !ModelRegistry.ModelType.allCases.contains(where: { modelManager.modelStates[$0]?.isReady == true }) {
+            if offerGeneral == true {
                 KnowledgeOfferRow(settings: settings, packs: packs)
                     .padding(.horizontal)
             }

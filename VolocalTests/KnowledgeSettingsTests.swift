@@ -127,4 +127,32 @@ final class KnowledgeSettingsTests: XCTestCase {
             XCTAssertEqual(settings.knowledgeOffer, .on)
         }
     }
+
+    private func onboarding(ready: Bool) -> (UnifiedModelManager, SettingsStore, OnboardingView) {
+        let m = UnifiedModelManager()
+        for t in ModelRegistry.ModelType.allCases { m.modelStates[t] = ready ? .downloaded : .notDownloaded }
+        let settings = SettingsStore(fileURL: FileManager.default.temporaryDirectory.appendingPathComponent("ui-offer-\(UUID().uuidString).json"),
+                                     keychain: Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)"))
+        return (m, settings, OnboardingView(settings: settings, packs: seededPacks()))
+    }
+
+    func testTheOfferRowStaysForTheWholeFirstLaunchWhileModelsArrive() async throws {
+        let (m, settings, view) = onboarding(ready: false)
+        try await host(view.environmentObject(m)) {
+            XCTAssertNotNil(UIActionRegistry.shared.entries["onboarding.knowledge"])
+            XCTAssertEqual(settings.knowledgeOffer, .on)
+            m.modelStates[.llm] = .downloaded
+            try await Task.sleep(for: .milliseconds(400))
+            XCTAssertNotNil(UIActionRegistry.shared.entries["onboarding.knowledge"], "a model arriving does not take the switch away")
+        }
+    }
+
+    func testAnAppThatAlreadyHadItsModelsIsNotShownTheOfferRow() async throws {
+        let (m, settings, view) = onboarding(ready: true)
+        m.modelStates[.search] = .notDownloaded   // the search model became required: the screen shows for it
+        try await host(view.environmentObject(m)) {
+            XCTAssertNil(UIActionRegistry.shared.entries["onboarding.knowledge"])
+            XCTAssertEqual(settings.knowledgeOffer, .notShown)
+        }
+    }
 }
