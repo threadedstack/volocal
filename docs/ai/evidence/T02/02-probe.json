@@ -1,0 +1,107 @@
+{
+  "cmd" : "embed_probe",
+  "endMs" : 719467389.391958,
+  "id" : "c179841594415735",
+  "launch" : "20261227-165840-b1c5",
+  "ok" : true,
+  "result" : {
+    "backlog" : 0,
+    "ceilingMB" : 4096,
+    "cosines" : [
+      1.0000003576278687,
+      0.8300933837890625,
+      0.44562730193138123,
+      0.604530930519104,
+      0.47573965787887573,
+      0.51500600576400757
+    ],
+    "dims" : 384,
+    "embedder" : {
+      "dims" : 384,
+      "lastEmbedMs" : 5.807042121887207,
+      "loaded" : true,
+      "loadMs" : 31.499981880187988,
+      "maxTokens" : 512,
+      "meanEmbedMs" : 12.05819845199585,
+      "residentMB" : 3.3999999999999999,
+      "texts" : 6,
+      "threads" : 2
+    },
+    "footprintMB" : 1484.4000000000001,
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 0,
+      "breakSeconds" : null,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "embedder-load",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : null,
+      "maxConcurrent" : 1,
+      "paused" : false,
+      "pending" : false,
+      "running" : null,
+      "runs" : {
+        "embedder-load" : 1
+      },
+      "stops" : {
+
+      },
+      "stopStates" : {
+
+      }
+    },
+    "job" : {
+      "cursor" : 0,
+      "embedded" : 0,
+      "embeddedEntries" : 0,
+      "failed" : 0,
+      "stoppedMidText" : 0
+    },
+    "meanMs" : 12.087430572137237,
+    "model" : {
+      "downloadAttempts" : 1,
+      "file" : "bge-small-en-v1.5-q8_0.gguf",
+      "fitsNow" : true,
+      "freedByMemoryWarning" : false,
+      "lastRelease" : "",
+      "loaded" : true,
+      "measured" : true,
+      "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
+      "reserveMB" : 0,
+      "residentMB" : 3.3999999999999999,
+      "sizeBytes" : 36806944,
+      "state" : "ready"
+    },
+    "ms" : [
+      28.298458317294717,
+      11.782874935306609,
+      9.5338750397786498,
+      9.2948750825598836,
+      7.7910000691190362,
+      5.8234999887645245
+    ],
+    "norms" : [
+      1.0000001788139183,
+      0.99999994039535345,
+      1,
+      1.0000001192092824,
+      1.0000001192092824,
+      1.0000001788139183
+    ],
+    "playing" : false,
+    "power" : {
+      "forced" : null,
+      "lowPower" : false,
+      "system" : false
+    },
+    "vectors" : 0
+  },
+  "startMs" : 719467313.28041601
+}

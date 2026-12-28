@@ -1,0 +1,67 @@
+{
+  "cmd" : "memory_search",
+  "endMs" : 719700345.98408306,
+  "id" : "c179841617626819",
+  "launch" : "20261227-165840-b1c5",
+  "ok" : true,
+  "result" : {
+    "embedMs" : 34.305042,
+    "excluded" : [
+
+    ],
+    "fts" : "\"leave\" OR \"green\" OR \"umbrella\" OR \"yesterday\"*",
+    "hits" : [
+      {
+        "id" : "B229ED93-86D9-4552-9554-22C541AF6DCC",
+        "score" : 0.016393442622950821,
+        "seq" : 56434,
+        "speaker" : "user",
+        "text" : "Where did I leave my green umbrella yesterday?",
+        "textRank" : 1,
+        "ts" : 1798416176.2840719
+      },
+      {
+        "cosine" : 0.58519130945205688,
+        "id" : "51EF3B9E-CE44-4A0D-B10C-B38A2FE8D47B",
+        "neighbour" : {
+          "id" : "235CEB31-17F9-48DB-8137-0267CF9BDF4C",
+          "seq" : 3727,
+          "speaker" : "assistant",
+          "text" : "Entry 3705: we worried about a lost key and then the new job again.",
+          "ts" : 1798191881.043447
+        },
+        "score" : 0.016393442622950821,
+        "seq" : 3726,
+        "speaker" : "user",
+        "text" : "Entry 3704: we talked about a lost key and then a thunderstorm again.",
+        "ts" : 1798191821.043447,
+        "vectorRank" : 1
+      },
+      {
+        "cosine" : 0.58186113834381104,
+        "id" : "CA552075-159D-460B-89F9-D7863D69BC98",
+        "neighbour" : {
+          "id" : "4426A2DC-BF82-4FA2-ACEE-8D5BF557C86C",
+          "seq" : 4367,
+          "speaker" : "assistant",
+          "text" : "Entry 4345: we worried about a lost key and then the new job again.",
+          "ts" : 1798230281.043447
+        },
+        "score" : 0.016129032258064516,
+        "seq" : 4366,
+        "speaker" : "user",
+        "text" : "Entry 4344: we talked about a lost key and then a thunderstorm again.",
+        "ts" : 1798230221.043447,
+        "vectorRank" : 2
+      }
+    ],
+    "scanMs" : 123.085042,
+    "textCandidates" : 1,
+    "textMs" : 3.2336659999999999,
+    "totalMs" : 304.67199999839067,
+    "usedVectors" : true,
+    "vectorCandidates" : 56066,
+    "vectorsScanned" : 56066
+  },
+  "startMs" : 719700040.63600004
+}

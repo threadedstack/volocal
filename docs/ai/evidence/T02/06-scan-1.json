@@ -1,0 +1,75 @@
+{
+  "cmd" : "memory_search",
+  "endMs" : 719680361.57391596,
+  "id" : "c179841615712068",
+  "launch" : "20261227-165840-b1c5",
+  "ok" : true,
+  "result" : {
+    "embedMs" : 34.189166999999998,
+    "excluded" : [
+
+    ],
+    "fts" : "\"siblings\" OR \"relocated\" OR \"portugal\"*",
+    "hits" : [
+      {
+        "cosine" : 0.65754044055938721,
+        "id" : "3701EE12-DD1A-4539-8173-F37246B99C09",
+        "neighbour" : {
+          "id" : "1CDA4722-7F3F-49DE-B4A9-839C3280F91F",
+          "seq" : 4,
+          "speaker" : "assistant",
+          "text" : "That sounds like a big step for her.",
+          "ts" : 1794959955.027844
+        },
+        "score" : 0.016393442622950821,
+        "seq" : 3,
+        "speaker" : "user",
+        "text" : "My sister Maya moved to Lisbon last spring to open a bakery.",
+        "ts" : 1794959955.027709,
+        "vectorRank" : 1
+      },
+      {
+        "cosine" : 0.44975042343139648,
+        "id" : "158B2B09-2692-4D3D-AA56-9CB6297954CD",
+        "neighbour" : {
+          "id" : "5BF2A7A4-7B4C-45D6-924A-4DD76628CDB2",
+          "seq" : 3626,
+          "speaker" : "user",
+          "text" : "Entry 3604: we remembered the new job and then a lost key again.",
+          "ts" : 1798185821.043447
+        },
+        "score" : 0.016129032258064516,
+        "seq" : 3627,
+        "speaker" : "assistant",
+        "text" : "Entry 3605: we argued over the new job and then the neighbours again.",
+        "ts" : 1798185881.043447,
+        "vectorRank" : 2
+      },
+      {
+        "cosine" : 0.44005054235458374,
+        "id" : "BC7CD12A-853F-44B4-8F48-7CD42288A297",
+        "neighbour" : {
+          "id" : "A45B72CB-7B07-4AD0-8090-D19E82742194",
+          "seq" : 2252,
+          "speaker" : "user",
+          "text" : "Entry 2230: we forgot the neighbours and then a birthday cake again.",
+          "ts" : 1798103381.043447
+        },
+        "score" : 0.015873015873015872,
+        "seq" : 2253,
+        "speaker" : "assistant",
+        "text" : "Entry 2231: we looked forward to the neighbours and then the marathon again.",
+        "ts" : 1798103441.043447,
+        "vectorRank" : 3
+      }
+    ],
+    "scanMs" : 124.019125,
+    "textCandidates" : 0,
+    "textMs" : 1.3021670000000001,
+    "totalMs" : 303.89845836907625,
+    "usedVectors" : true,
+    "vectorCandidates" : 56024,
+    "vectorsScanned" : 56024
+  },
+  "startMs" : 719680055.97433305
+}
