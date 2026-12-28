@@ -1,8 +1,8 @@
 {
   "cmd" : "ctx_matrix",
-  "endMs" : 741590380.74804103,
-  "id" : "c179843798326928",
-  "launch" : "20261227-230509-8a76",
+  "endMs" : 766784815.41845798,
+  "id" : "c17984631612040",
+  "launch" : "20261228-060444-d66b",
   "ok" : true,
   "result" : {
     "mechanism" : {
@@ -43,22 +43,22 @@
       "nCtx" : 2048,
       "prewarm" : {
         "firstTokenWithoutPrewarmMs" : {
-          "max" : 672,
-          "mean" : 666.39999999999998,
-          "min" : 657.60000000000002,
+          "max" : 1124.5999999999999,
+          "mean" : 1070.9000000000001,
+          "min" : 1040.4000000000001,
           "n" : 3,
-          "p50" : 669.70000000000005,
-          "p95" : 672
+          "p50" : 1047.7,
+          "p95" : 1124.5999999999999
         },
         "firstTokenWithPrewarmMs" : {
-          "max" : 137.80000000000001,
-          "mean" : 136.5,
-          "min" : 135.5,
+          "max" : 214.90000000000001,
+          "mean" : 210.90000000000001,
+          "min" : 206.5,
           "n" : 3,
-          "p50" : 136,
-          "p95" : 137.80000000000001
+          "p50" : 211.30000000000001,
+          "p95" : 214.90000000000001
         },
-        "gainMs" : 533.60000000000002,
+        "gainMs" : 836.39999999999998,
         "newestExchangeTokens" : 166,
         "questionTokens" : 25,
         "sameFirstToken" : true
@@ -74,18 +74,18 @@
       "recurrent" : true,
       "secondContext" : {
         "commonTokens" : 24,
-        "createdMB" : 23.100000000000001,
-        "footprintAfterCreateMB" : 964,
-        "footprintGrowthMB" : 61.5,
+        "createdMB" : 23,
+        "footprintAfterCreateMB" : 976.60000000000002,
+        "footprintGrowthMB" : 57.799999999999997,
         "nCtx" : 1024,
-        "readMs" : 2833.5999999999999,
-        "readTokensPerSecond" : 279.5,
+        "readMs" : 4679.6000000000004,
+        "readTokensPerSecond" : 169.19999999999999,
         "replyIdentical" : true,
-        "stateGetMs" : 18.899999999999999,
+        "stateGetMs" : 20,
         "stateMB" : 28.600000000000001,
-        "stateSetMs" : 10.199999999999999,
-        "swapTotalMs" : 29.100000000000001,
-        "turnBlockMs" : 10.199999999999999
+        "stateSetMs" : 7.2999999999999998,
+        "swapTotalMs" : 27.300000000000001,
+        "turnBlockMs" : 7.2999999999999998
       },
       "segments" : {
         "covered" : 332,
@@ -99,41 +99,41 @@
         "sys" : 19
       },
       "sharedCells" : {
-        "buildMs" : 5072.8999999999996,
+        "buildMs" : 6515,
         "buildTokens" : 792,
-        "buildTokensPerSecond" : 156.09999999999999,
-        "checkpointGetMs" : 17.699999999999999,
+        "buildTokensPerSecond" : 121.59999999999999,
+        "checkpointGetMs" : 22,
         "checkpointMB" : 31.600000000000001,
-        "createdMB" : 44.799999999999997,
-        "firstTokenUnifiedMs" : 2.3999999999999999,
+        "createdMB" : 39.600000000000001,
+        "firstTokenUnifiedMs" : 2.7999999999999998,
         "mainPositionMax" : 1050,
         "nCtx" : 2048,
         "nSeqMax" : 2,
-        "replyTokensPerSecondSingle" : 17.699999999999999,
-        "replyTokensPerSecondUnified" : 14.699999999999999,
+        "replyTokensPerSecondSingle" : 17.399999999999999,
+        "replyTokensPerSecondUnified" : 12,
         "sidePositionMax" : 791,
         "swaFull" : false,
         "swaps" : [
           {
-            "getMs" : 22.800000000000001,
+            "getMs" : 15.1,
             "label" : "llama_state_seq_get_data \/ set_data",
-            "setMs" : 4,
+            "setMs" : 3.5,
             "stateMB" : 28.600000000000001,
-            "totalMs" : 26.800000000000001,
-            "turnBlockMs" : 26.800000000000001,
+            "totalMs" : 18.600000000000001,
+            "turnBlockMs" : 18.600000000000001,
             "verified" : true,
             "way" : 2
           },
           {
             "commonTokens" : 24,
             "label" : "llama_memory_seq_cp",
-            "totalMs" : 0.29999999999999999,
-            "turnBlockMs" : 0.29999999999999999,
+            "totalMs" : 0.20000000000000001,
+            "turnBlockMs" : 0.20000000000000001,
             "verified" : true,
             "way" : 1
           }
         ],
-        "turnMsWithJobResident" : 2005.8,
+        "turnMsWithJobResident" : 2032.0999999999999,
         "turnReuseKept" : true,
         "turnTokensRead" : 25,
         "unified" : true
@@ -141,14 +141,14 @@
       "single" : {
         "canShift" : false,
         "chunk" : 128,
-        "createdMB" : 43.600000000000001,
-        "firstTokenMs" : 3,
+        "createdMB" : 43.5,
+        "firstTokenMs" : 4.2000000000000002,
         "nCtx" : 2048,
-        "readMs" : 2380.3000000000002,
+        "readMs" : 2396.5,
         "readTokens" : 792,
-        "readTokensPerSecond" : 332.69999999999999,
+        "readTokensPerSecond" : 330.5,
         "referenceTokens" : 24,
-        "replyTokensPerSecond" : 17.699999999999999
+        "replyTokensPerSecond" : 17.399999999999999
       },
       "swaWindow" : 0,
       "systemTrim" : {
@@ -166,14 +166,14 @@
       },
       "vision" : {
         "image" : "512x512",
-        "imageCachedDecodeMs" : 1458.7,
-        "imageEncodeMs" : 1869.4000000000001,
-        "imageFirstDecodeMs" : 3328.0999999999999,
+        "imageCachedDecodeMs" : 1623.5999999999999,
+        "imageEncodeMs" : 2570.3000000000002,
+        "imageFirstDecodeMs" : 4193.8999999999996,
         "imageTokens" : 256,
-        "promptMs" : 9184.7999999999993,
-        "promptMsCached" : 6507.6999999999998,
-        "sideBuildMs" : 5741.6000000000004,
-        "sideImageDecodeMs" : 1272.8,
+        "promptMs" : 10450.1,
+        "promptMsCached" : 7365.6999999999998,
+        "sideBuildMs" : 7158.8000000000002,
+        "sideImageDecodeMs" : 1596.5,
         "status" : "measured",
         "swaps" : [
           {
@@ -184,7 +184,7 @@
           },
           {
             "stateMB" : 31.600000000000001,
-            "totalMs" : 23.699999999999999,
+            "totalMs" : 25.5,
             "verified" : true,
             "way" : 2
           }
@@ -195,5 +195,5 @@
       "weightsMB" : 1178.0999999999999
     }
   },
-  "startMs" : 741506485.13612497
+  "startMs" : 766684522.66566598
 }

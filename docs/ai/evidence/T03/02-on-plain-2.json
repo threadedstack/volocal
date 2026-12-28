@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 727360504.43725002,
-  "id" : "c179842383019273",
-  "launch" : "20261227-190739-2c06",
+  "endMs" : 773522494.63604105,
+  "id" : "c179846998721400",
+  "launch" : "20261228-075757-456b",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 332.96104171313345,
-    "history" : 10,
+    "firstTokenMs" : 4035.7694999547675,
+    "history" : 14,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 1091,
-      "total" : 1110
+      "reused" : 1277,
+      "total" : 1351
     },
     "recall" : {
       "block" : "",
@@ -20,7 +20,7 @@
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 0,
-      "gap" : 1.1006752674593585,
+      "gap" : 2.1834683006392437,
       "gapRows" : [
 
       ],
@@ -33,9 +33,9 @@
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 34.154708380810916,
-      "seq" : 105,
-      "spread" : 0.098951056158280176,
+      "searchMs" : 35.934333340264857,
+      "seq" : 106,
+      "spread" : 0.098917478349776766,
       "termRows" : [
 
       ],
@@ -46,17 +46,20 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 34.164166660048068,
+      "totalMs" : 35.941541660577059,
       "used" : 0
     },
-    "reply" : "That's 299,792,458 metres per second.",
+    "reply" : "I don't know that one, and I can't look it up right now. Want me to try again?",
     "toolCalls" : [
-
+      "knowledge_search"
     ],
     "toolResults" : [
-
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+      }
     ],
-    "totalMs" : 6826.4330417150632
+    "totalMs" : 12297.663833363913
   },
-  "startMs" : 727353677.50658298
+  "startMs" : 773510196.39512503
 }

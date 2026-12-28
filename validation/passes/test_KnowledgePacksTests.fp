@@ -1,4 +1,4 @@
-d5906da0d1bfdb0f90757a534a46518e7f9ed791d51726a5cc468c0acde99515
+81ee0b446653aa5206d43eb7b0e44e57d9e240c0f286e1f85e8a13ff44f6986f
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -387,7 +387,7 @@ b7c853c87804c869  Volocal/Knowledge/KnowledgeStore.swift :: TimelineStore.copyAr
 50d13acd06ef13d7  Volocal/Knowledge/KnowledgeStore.swift :: TimelineStore.putPackRow#0
 0fb1fbfa2196f396  Volocal/Knowledge/KnowledgeStore.swift :: TimelineStore.readyBlocks#0
 f2d691d9e404c600  Volocal/Knowledge/KnowledgeStore.swift :: TimelineStore.removePack#0
-d95f8d5f793a2f7c  Volocal/Knowledge/KnowledgeStore.swift :: TimelineStore.removeRows#0
+f9b7c5463495f3f0  Volocal/Knowledge/KnowledgeStore.swift :: TimelineStore.removeRows#0
 4ef9139a9c00752f  Volocal/Knowledge/KnowledgeStore.swift :: TimelineStore.scalarInt#0
 b512d78f6e4f03c1  Volocal/Knowledge/KnowledgeStore.swift :: TimelineStore[hdr]#0
 80925446c852e115  Volocal/Knowledge/KnowledgeStore.swift :: logger#0
@@ -976,6 +976,8 @@ cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 8065176c2b791bd6  VolocalTests/Resources/knowledge-fixture-b.vkp :: <file>
 e2573b56346d54ab  VolocalTests/Resources/knowledge-fixture.vkp :: <file>
+e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
+2646583a3c8704a1  VolocalTests/Resources/knowledge-tool-section.txt :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
 3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
@@ -994,4 +996,5 @@ aac78ff1dfa96685  VolocalTests/Resources/tool-phrases.json :: <file>
 ae287d09a8a66328  VolocalTests/Resources/vision/blue-square.png :: <file>
 3445ac41065fb5dc  VolocalTests/Resources/vision/red-circle.png :: <file>
 63335940356b934d  VolocalTests/Resources/vision/stop-text.png :: <file>
+1f285f40a3d258ba  VolocalTests/Resources/vision/tortoise.png :: <file>
 3d345ad326ef8ef8  VolocalTests/Resources/x05-templates.json :: <file>

@@ -1,17 +1,17 @@
 {
   "cmd" : "bg_state",
-  "endMs" : 743013045.07691598,
-  "id" : "c179843948914260",
-  "launch" : "20261227-230509-8a76",
+  "endMs" : 768066559.845083,
+  "id" : "c179846454331840",
+  "launch" : "20261228-060444-d66b",
   "ok" : true,
   "result" : {
     "build" : {
       "cellsRead" : 256,
-      "footprintMB" : 715.39999999999998,
-      "readMs" : 751.25570800000003
+      "footprintMB" : 717.60000000000002,
+      "readMs" : 757.70433400000002
     },
     "exchangesFinal" : false,
-    "footprintMB" : 725.10000000000002,
+    "footprintMB" : 726,
     "forced" : 1,
     "historyKept" : 5,
     "historyMessages" : 5,
@@ -20,7 +20,7 @@
       "blocker" : "generating",
       "break" : false,
       "breakSamples" : 3,
-      "breakSeconds" : 4.0571720833734917,
+      "breakSeconds" : 4.1202358750548838,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -35,44 +35,42 @@
       "pending" : true,
       "running" : null,
       "runs" : {
-        "build-read" : 12,
-        "prewarm" : 22,
-        "rollup" : 19
+        "build-read" : 9,
+        "prewarm" : 14
       },
       "stops" : {
         "configuration" : 8,
-        "input" : 1,
-        "reset" : 8,
-        "speech" : 10,
+        "reset" : 4,
+        "speech" : 4,
         "turn" : 1
       },
       "stopStates" : {
         "reset" : {
-          "job" : "rollup"
+          "job" : "build-read"
         },
         "speech" : {
-          "done" : 2305,
+          "done" : 256,
           "job" : "build-read",
-          "total" : 17531
+          "total" : 978
         },
         "turn" : {
           "done" : 128,
           "job" : "build-read",
-          "total" : 685
+          "total" : 800
         }
       }
     },
     "inPlaceRewrites" : 0,
     "jobs" : {
       "build-read" : {
-        "restarts" : 1,
-        "swaps" : 3,
-        "tokensRead" : 33183
+        "restarts" : 0,
+        "swaps" : 1,
+        "tokensRead" : 3191
       },
       "notes" : {
         "accepted" : 0,
         "c" : {
-          "volocal-v3-Q4_K_S.gguf" : 105
+          "volocal-v3-Q4_K_S.gguf" : 86
         },
         "exits" : {
 
@@ -92,61 +90,61 @@
         }
       },
       "prewarm" : {
-        "doneKey" : -5376859414318810317,
-        "reads" : 10,
-        "tokensRead" : 426
+        "doneKey" : 8764441105093044245,
+        "reads" : 4,
+        "tokensRead" : 161
       }
     },
     "lanes" : {
       "build" : 256,
       "buildCells" : 256,
-      "checkpointBytes" : 57364608,
+      "checkpointBytes" : 60084676,
       "contextCells" : 8192,
-      "live" : 779,
-      "liveCells" : 779,
+      "live" : 892,
+      "liveCells" : 892,
       "sideSequence" : true,
       "trimsInPlace" : false
     },
     "lastBuild" : {
-      "buildTokens" : 950,
-      "cellsRead" : 693,
-      "footprintMB" : 823.79999999999995,
+      "buildTokens" : 1048,
+      "cellsRead" : 799,
+      "footprintMB" : 829.5,
       "forced" : false,
-      "k" : 8,
-      "leaving" : 32,
-      "readMs" : 2825.4127069999995
+      "k" : 10,
+      "leaving" : 31,
+      "readMs" : 5477.7255829999995
     },
     "lastPrefix" : {
-      "maxChunkMs" : 123.998417,
+      "maxChunkMs" : 123.48699999999999,
       "mode" : "checkpoint",
-      "ms" : 124.011458,
-      "reused" : 737,
-      "total" : 764
+      "ms" : 123.505334,
+      "reused" : 850,
+      "total" : 877
     },
     "lastSwap" : {
-      "entries" : 693,
-      "ms" : 2.3696670000000002,
-      "positions" : 693,
+      "entries" : 799,
+      "ms" : 2.3374999999999999,
+      "positions" : 799,
       "way" : 1
     },
     "mechanism" : 2,
     "mechanismLabel" : "second sequence in shared cells",
-    "memoryWarnings" : 0,
+    "memoryWarnings" : 3,
     "model" : "volocal-v3-Q4_K_S.gguf",
     "nCtx" : 8192,
     "plan" : {
-      "build" : 736,
+      "build" : 849,
       "due" : false,
-      "k" : 2,
+      "k" : 1,
       "leaving" : 0,
       "path" : "sharedCells",
-      "threshold" : 888
+      "threshold" : 930
     },
-    "readCells" : 6390,
-    "readTokensPerSecond" : 205.02197834869946,
+    "readCells" : 6476,
+    "readTokensPerSecond" : 272.12539974493217,
     "stepInProgress" : true,
     "swaps" : 1,
     "swapWay" : 1
   },
-  "startMs" : 743013044.76374996
+  "startMs" : 768066559.32020795
 }

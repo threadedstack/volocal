@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_state",
-  "endMs" : 743140686.03683305,
-  "id" : "c179843961730528",
-  "launch" : "20261227-230509-8a76",
+  "endMs" : 768162756.75716603,
+  "id" : "c179846463926067",
+  "launch" : "20261228-060444-d66b",
   "ok" : true,
   "result" : {
     "build" : {
@@ -11,16 +11,16 @@
       "readMs" : 0
     },
     "exchangesFinal" : true,
-    "footprintMB" : 804.60000000000002,
+    "footprintMB" : 804.10000000000002,
     "forced" : null,
-    "historyKept" : 31,
-    "historyMessages" : 32,
+    "historyKept" : 29,
+    "historyMessages" : 30,
     "historyStart" : 0,
     "idle" : {
       "blocker" : null,
       "break" : true,
       "breakSamples" : 8,
-      "breakSeconds" : 8.1989081979263574,
+      "breakSeconds" : 7.0657474479230586,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -35,44 +35,42 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "build-read" : 18,
-        "prewarm" : 31,
-        "rollup" : 19
+        "build-read" : 15,
+        "prewarm" : 23
       },
       "stops" : {
         "configuration" : 8,
-        "input" : 1,
-        "reset" : 8,
-        "speech" : 11,
+        "reset" : 4,
+        "speech" : 5,
         "turn" : 1
       },
       "stopStates" : {
         "reset" : {
-          "job" : "rollup"
+          "job" : "build-read"
         },
         "speech" : {
-          "done" : 2177,
+          "done" : 2157,
           "job" : "build-read",
-          "total" : 3125
+          "total" : 3021
         },
         "turn" : {
           "done" : 128,
           "job" : "build-read",
-          "total" : 685
+          "total" : 800
         }
       }
     },
     "inPlaceRewrites" : 0,
     "jobs" : {
       "build-read" : {
-        "restarts" : 1,
-        "swaps" : 5,
-        "tokensRead" : 37616
+        "restarts" : 0,
+        "swaps" : 3,
+        "tokensRead" : 7486
       },
       "notes" : {
         "accepted" : 0,
         "c" : {
-          "volocal-v3-Q4_K_S.gguf" : 105
+          "volocal-v3-Q4_K_S.gguf" : 86
         },
         "exits" : {
 
@@ -92,55 +90,55 @@
         }
       },
       "prewarm" : {
-        "doneKey" : 8681537758226218977,
-        "reads" : 15,
-        "tokensRead" : 676
+        "doneKey" : -4287377498609824566,
+        "reads" : 9,
+        "tokensRead" : 387
       }
     },
     "lanes" : {
       "build" : 0,
       "buildCells" : 0,
-      "checkpointBytes" : 89291560,
+      "checkpointBytes" : 88737700,
       "contextCells" : 8192,
-      "live" : 3331,
-      "liveCells" : 3331,
+      "live" : 3178,
+      "liveCells" : 3178,
       "sideSequence" : true,
       "trimsInPlace" : false
     },
     "lastBuild" : {
-      "buildTokens" : 3058,
-      "cellsRead" : 3184,
-      "footprintMB" : 835.60000000000002,
+      "buildTokens" : 2962,
+      "cellsRead" : 3057,
+      "footprintMB" : 834.29999999999995,
       "forced" : false,
-      "k" : 4,
-      "leaving" : 5,
-      "readMs" : 15812.831125000001
+      "k" : 3,
+      "leaving" : 6,
+      "readMs" : 12565.656000000001
     },
     "lastPrefix" : {
-      "maxChunkMs" : 760.48520900000005,
+      "maxChunkMs" : 684.26324999999997,
       "mode" : "full",
-      "ms" : 14552.607959000001,
+      "ms" : 11812.403542,
       "reused" : 0,
-      "total" : 3307
+      "total" : 3161
     },
     "mechanism" : 2,
     "mechanismLabel" : "second sequence in shared cells",
-    "memoryWarnings" : 1,
+    "memoryWarnings" : 4,
     "model" : "volocal-v3-Q4_K_S.gguf",
     "nCtx" : 8192,
     "plan" : {
-      "build" : 3330,
+      "build" : 3177,
       "due" : false,
       "k" : 2,
       "leaving" : 0,
       "path" : "sharedCells",
-      "threshold" : 3968.5
+      "threshold" : 3790.5999999999999
     },
-    "readCells" : 3358,
-    "readTokensPerSecond" : 227.09599696632318,
+    "readCells" : 3205,
+    "readTokensPerSecond" : 266.27697544478536,
     "stepInProgress" : false,
     "swaps" : 0,
     "swapWay" : 1
   },
-  "startMs" : 743140684.78308296
+  "startMs" : 768162755.38745797
 }

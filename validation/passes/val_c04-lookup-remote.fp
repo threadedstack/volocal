@@ -1,4 +1,4 @@
-ef09ff2b40d4dd1d5894b33cd624883f1a1c17d692234f0f9c4101a66398d88b
+5bb7f46dbf32710fe4c23b1f0d551a1777e55a6843dec6b87c65542525726f83
 v2
 f3bdecaa1fcfb3d5  Volocal/Debug/HarnessCommands.swift :: <rest>
 663c519b5498b74a  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.cmd:get_settings#0
@@ -404,9 +404,9 @@ da50c52cded7822f  Volocal/Memory/TimelineSearch.swift :: MemoryHit.score#0
 2ec223ff4e26b334  Volocal/Memory/TimelineSearch.swift :: MemoryHit.turn#0
 6fdc6eae0e9cf947  Volocal/Memory/TimelineSearch.swift :: MemoryHit.vectorRank#0
 598eee8fc1fdc916  Volocal/Memory/TimelineSearch.swift :: MemoryHit[hdr]#0
-505d8829d23168f9  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding.embedQuery#0
+aa126d7d40d65078  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding.embedQuery#0
 ee54ead71f3967e4  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding.modelID#0
-d8eb0f68e13adf34  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding.wordPieces#0
+a05669de24f5ca89  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding.wordPieces#0
 98b520bc796c0026  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding[hdr]#0
 b636c39ee4f6835a  Volocal/Memory/TimelineSearch.swift :: SearchOutcome.embedMs#0
 dd76a9539e535c9e  Volocal/Memory/TimelineSearch.swift :: SearchOutcome.error#0
@@ -445,12 +445,12 @@ ec867b72867e4ef9  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.RecallOu
 c1ea7cfe825738ae  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.embedder#0
 dd3094069205eb33  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.fuse#0
 aa67c2fb9248d976  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.live#0
-711c210a6d953a4e  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.recall#0
-bf57a3696f2748fa  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.remember#0
+6286247b7fa78aac  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.recall#0
+bf98a6c55aa06ab7  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.remember#0
 a8e0f32d3e69192d  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.rrfK#0
 f6c17f8d98a42128  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.scansStarted#0
-c4117f0c090146c2  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.search#0
-c861bb8383449d3d  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.searchEntries#0
+adeba6702c74935e  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.search#0
+5862bfc8c88cb50c  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.searchEntries#0
 5c055f048acd456a  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.store#0
 a2cc22d43a354db0  Volocal/Memory/TimelineSearch.swift :: TimelineSearch[hdr]#0
 45195c7b5f3dfeea  Volocal/Memory/TimelineSearch.swift :: TimelineStore.Candidate.hub#0
@@ -470,11 +470,11 @@ a8e26fc468caf896  Volocal/Memory/TimelineSearch.swift :: TimelineStore.neighbour
 dc8488412810393c  Volocal/Memory/TimelineSearch.swift :: TimelineStore.rangeFilter#0
 aada6144aff4e83b  Volocal/Memory/TimelineSearch.swift :: TimelineStore.resolve#0
 a5ab06813a208633  Volocal/Memory/TimelineSearch.swift :: TimelineStore.termRows#0
-e07167fa96ebbdf7  Volocal/Memory/TimelineSearch.swift :: TimelineStore.textCandidates#0
+4af184db2060f12d  Volocal/Memory/TimelineSearch.swift :: TimelineStore.textCandidates#0
 320878a379204de5  Volocal/Memory/TimelineSearch.swift :: TimelineStore.turn#0
-93dcbab61064f5d9  Volocal/Memory/TimelineSearch.swift :: TimelineStore.turnFilter#0
+5bcdfd95aed669f4  Volocal/Memory/TimelineSearch.swift :: TimelineStore.turnFilter#0
 4c330c554411e702  Volocal/Memory/TimelineSearch.swift :: TimelineStore.vector#0
-20c853095973092b  Volocal/Memory/TimelineSearch.swift :: TimelineStore.vectorCandidates#0
+abb474acc1494cc3  Volocal/Memory/TimelineSearch.swift :: TimelineStore.vectorCandidates#0
 b512d78f6e4f03c1  Volocal/Memory/TimelineSearch.swift :: TimelineStore[hdr]#0
 b512d78f6e4f03c1  Volocal/Memory/TimelineSearch.swift :: TimelineStore[hdr]#1
 7212ac1e98e143f7  Volocal/Memory/TimelineSearch.swift :: logger#0
@@ -621,13 +621,14 @@ af9cc47ddb1950c2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleSe
 2e7a8915a52e10a4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.historyRevision#0
 713b4e941eb5a311  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idle#0
 930fd10a2ffbb4f5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
-4445a67c9472d167  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
+d1d7aee4ce7ba1ba  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
 dd5fd5f4229309bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interrupt#0
 fd65d3e00f44bfc6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interruptEvents#0
 e5d0516641c86a58  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isReady#0
 712e8f2c2667b4bd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isReasoning#0
 287512f6c1cdd275  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isRetryingLLM#0
 04bfc72d21aec940  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.keepCounts#0
+dcbf1042fe485c7c  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.knowledgeTool#0
 f9ff84eb0afa5c5b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastBargeLatencyMs#0
 53e64d4f77d70a80  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastGateInput#0
 c359e5d0604c28fd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastGateOutput#0

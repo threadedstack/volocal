@@ -1,4 +1,4 @@
-f68eac47a36686fa9579b45c16b469a6650c977c4f1d429523c11aa437a0e97a
+152fb08eae853445baa30ad345e839add58117e8e3843658fda80196c1950cab
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -44,6 +44,7 @@ f17fb68f4e85fa1c  Volocal/App/SettingsStore.swift :: KeyedDecodingContainer.leni
 cdb072e386f96979  Volocal/App/SettingsStore.swift :: KeyedDecodingContainer.lenientDict#0
 d1e47f2a7db67f12  Volocal/App/SettingsStore.swift :: KeyedDecodingContainer[hdr]#0
 d1e47f2a7db67f12  Volocal/App/SettingsStore.swift :: KeyedDecodingContainer[hdr]#1
+321703e51d6eba99  Volocal/App/SettingsStore.swift :: KnowledgeOffer[hdr]#0
 d9f594f267250091  Volocal/App/SettingsStore.swift :: LLMConfig.CodingKeys[hdr]#0
 03b89b2f9e0c7a5d  Volocal/App/SettingsStore.swift :: LLMConfig.init#0
 41a8a58528a54588  Volocal/App/SettingsStore.swift :: LLMConfig.init#1
@@ -87,7 +88,7 @@ e9f6e83d62376c6d  Volocal/App/SettingsStore.swift :: RemoteServerConfig.serverTy
 3332fd5f9f612f06  Volocal/App/SettingsStore.swift :: RemoteServerConfig.timeoutSeconds#0
 543c54115136217d  Volocal/App/SettingsStore.swift :: RemoteServerConfig[hdr]#0
 26350f54ba831544  Volocal/App/SettingsStore.swift :: RemoteServerType[hdr]#0
-75e5a1cf4474dcf9  Volocal/App/SettingsStore.swift :: SettingsDocument.CodingKeys[hdr]#0
+a9aa06c4c76dbf3f  Volocal/App/SettingsStore.swift :: SettingsDocument.CodingKeys[hdr]#0
 50bb97beb0ca1e62  Volocal/App/SettingsStore.swift :: SettingsDocument.activeModelID#0
 0cfd86e8323918ca  Volocal/App/SettingsStore.swift :: SettingsDocument.activePersonaID#0
 9e67a2f5713afa17  Volocal/App/SettingsStore.swift :: SettingsDocument.audio#0
@@ -99,7 +100,8 @@ ed220b614a10f115  Volocal/App/SettingsStore.swift :: SettingsDocument.ctxByModel
 f9e92e498b01e987  Volocal/App/SettingsStore.swift :: SettingsDocument.debug#0
 56aeb8ef5e9f4908  Volocal/App/SettingsStore.swift :: SettingsDocument.face#0
 03b89b2f9e0c7a5d  Volocal/App/SettingsStore.swift :: SettingsDocument.init#0
-32707c6a055218a6  Volocal/App/SettingsStore.swift :: SettingsDocument.init#1
+6476dc2e671e0b87  Volocal/App/SettingsStore.swift :: SettingsDocument.init#1
+7b8fddf9c9b87402  Volocal/App/SettingsStore.swift :: SettingsDocument.knowledgeOffer#0
 215eeead50433c90  Volocal/App/SettingsStore.swift :: SettingsDocument.lastGoodModelID#0
 99171ed420504b47  Volocal/App/SettingsStore.swift :: SettingsDocument.llm#0
 781fee105ec71e24  Volocal/App/SettingsStore.swift :: SettingsDocument.loadingModelSentinel#0
@@ -132,18 +134,19 @@ f55c8af14046d90c  Volocal/App/SettingsStore.swift :: SettingsStore.contextParams
 82ab5768a4fd0bf4  Volocal/App/SettingsStore.swift :: SettingsStore.ctxByModelID#0
 21ff32a83ae63a1a  Volocal/App/SettingsStore.swift :: SettingsStore.debug#0
 7afb6d4211c751a2  Volocal/App/SettingsStore.swift :: SettingsStore.defaultFileURL#0
-730cd551d6696f8d  Volocal/App/SettingsStore.swift :: SettingsStore.document#0
+86d918e0e73a578f  Volocal/App/SettingsStore.swift :: SettingsStore.document#0
 c8d7597bd84feb16  Volocal/App/SettingsStore.swift :: SettingsStore.eouObserver#0
 87392a9b211b4b8c  Volocal/App/SettingsStore.swift :: SettingsStore.face#0
 4d3137e7ab01f91b  Volocal/App/SettingsStore.swift :: SettingsStore.fileURL#0
 196c367a3606c494  Volocal/App/SettingsStore.swift :: SettingsStore.futureBackupDone#0
-d350c2e53244277f  Volocal/App/SettingsStore.swift :: SettingsStore.init#0
+72528b535c5238b7  Volocal/App/SettingsStore.swift :: SettingsStore.init#0
 e9791ef9c2f19ad0  Volocal/App/SettingsStore.swift :: SettingsStore.isValidHex#0
 eab74b1d6d15ab3f  Volocal/App/SettingsStore.swift :: SettingsStore.json#0
 2c1a40fc915018b2  Volocal/App/SettingsStore.swift :: SettingsStore.keychain#0
 d8d07d558005b035  Volocal/App/SettingsStore.swift :: SettingsStore.keychainCache#0
 bdaffdf638a96bbc  Volocal/App/SettingsStore.swift :: SettingsStore.keychainReadError#0
 25ca84966d5b176c  Volocal/App/SettingsStore.swift :: SettingsStore.keys#0
+cccdbc5a5d0efa17  Volocal/App/SettingsStore.swift :: SettingsStore.knowledgeOffer#0
 a040271efe135baa  Volocal/App/SettingsStore.swift :: SettingsStore.lastGoodModelID#0
 6c049a37165c8dfd  Volocal/App/SettingsStore.swift :: SettingsStore.lastSaveError#0
 11288a364110863c  Volocal/App/SettingsStore.swift :: SettingsStore.llm#0
@@ -595,6 +598,7 @@ ec867b72867e4ef9  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.RecallOu
 420fdd68ed21beea  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.RecallOutcome[hdr]#0
 c1ea7cfe825738ae  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.embedder#0
 dd3094069205eb33  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.fuse#0
+aa67c2fb9248d976  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.live#0
 6286247b7fa78aac  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.recall#0
 bf98a6c55aa06ab7  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.remember#0
 a8e0f32d3e69192d  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.rrfK#0
@@ -614,12 +618,12 @@ a8e26fc468caf896  Volocal/Memory/TimelineSearch.swift :: TimelineStore.neighbour
 dc8488412810393c  Volocal/Memory/TimelineSearch.swift :: TimelineStore.rangeFilter#0
 aada6144aff4e83b  Volocal/Memory/TimelineSearch.swift :: TimelineStore.resolve#0
 a5ab06813a208633  Volocal/Memory/TimelineSearch.swift :: TimelineStore.termRows#0
-e07167fa96ebbdf7  Volocal/Memory/TimelineSearch.swift :: TimelineStore.textCandidates#0
+4af184db2060f12d  Volocal/Memory/TimelineSearch.swift :: TimelineStore.textCandidates#0
 320878a379204de5  Volocal/Memory/TimelineSearch.swift :: TimelineStore.turn#0
-93dcbab61064f5d9  Volocal/Memory/TimelineSearch.swift :: TimelineStore.turnFilter#0
+5bcdfd95aed669f4  Volocal/Memory/TimelineSearch.swift :: TimelineStore.turnFilter#0
 4c330c554411e702  Volocal/Memory/TimelineSearch.swift :: TimelineStore.vector#0
 dab15d747fd47573  Volocal/Memory/TimelineSearch.swift :: TimelineStore.vectorBacklog#0
-20c853095973092b  Volocal/Memory/TimelineSearch.swift :: TimelineStore.vectorCandidates#0
+abb474acc1494cc3  Volocal/Memory/TimelineSearch.swift :: TimelineStore.vectorCandidates#0
 610217b3ec953964  Volocal/Memory/TimelineSearch.swift :: TimelineStore.vectorCount#0
 b512d78f6e4f03c1  Volocal/Memory/TimelineSearch.swift :: TimelineStore[hdr]#0
 b512d78f6e4f03c1  Volocal/Memory/TimelineSearch.swift :: TimelineStore[hdr]#1
@@ -714,13 +718,14 @@ af9cc47ddb1950c2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleSe
 2e7a8915a52e10a4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.historyRevision#0
 713b4e941eb5a311  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idle#0
 930fd10a2ffbb4f5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
-4445a67c9472d167  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
+d1d7aee4ce7ba1ba  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
 dd5fd5f4229309bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interrupt#0
 fd65d3e00f44bfc6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interruptEvents#0
 e5d0516641c86a58  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isReady#0
 712e8f2c2667b4bd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isReasoning#0
 287512f6c1cdd275  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isRetryingLLM#0
 04bfc72d21aec940  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.keepCounts#0
+dcbf1042fe485c7c  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.knowledgeTool#0
 f9ff84eb0afa5c5b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastBargeLatencyMs#0
 53e64d4f77d70a80  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastGateInput#0
 c359e5d0604c28fd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastGateOutput#0

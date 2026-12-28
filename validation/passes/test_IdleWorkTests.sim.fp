@@ -1,4 +1,4 @@
-5deb2af92aed034e02a1dd8dd91953dc946467a56817d481b0ca1d45eb995fa3
+fe9629b1f57906f9dc96e3cf9582276c5c1d4568e1e2fa7d73cc06c43c21cc0e
 v2
 55aac2c2aa641984  Volocal/App/PowerMonitor.swift :: <rest>
 cceafed114c67b54  Volocal/App/PowerMonitor.swift :: PowerMonitor.deinit#0
@@ -214,7 +214,7 @@ d62ffc47777b34f6  VolocalTests/IdleWorkTests.swift :: IdleWorkTests.testVoiceAct
 849e3c70266d9f58  VolocalTests/IdleWorkTests.swift :: IdleWorkTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

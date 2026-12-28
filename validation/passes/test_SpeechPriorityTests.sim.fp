@@ -1,4 +1,4 @@
-2a1df7f3a499f6329e4c1b00c91cb51f5e0ec5ed727a7440c4fd9d8ebf26b1dd
+4e31bfae0ebdbb8d887257bb4fbe7b69aaf40789bd59863619440239f8b8ad12
 v2
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsLLM.swift :: <rest>
 8a2695a2a85784b0  Volocal/Debug/HarnessCommandsLLM.swift :: HarnessCommandsLLM.conversation#0
@@ -258,7 +258,7 @@ d342a4e54996ced5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.writtenR
 c0765959b4ffd08f  Volocal/Pipeline/VoicePipeline.swift :: logger#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

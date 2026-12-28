@@ -1,4 +1,4 @@
-48e68879b2ac85de1f30e25a77913b9184239119b3281b4943065a2d5cb31da6
+4525b0972531d10c9b4b7bb86e07998b923fafe9f612f54478add4ea0c51c970
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/Face/Blend.swift :: <rest>
@@ -137,7 +137,7 @@ de25154c8566bff3  VolocalTests/MoodExpressionTests.swift :: MoodExpressionTests.
 3d5627d892a436db  VolocalTests/MoodExpressionTests.swift :: MoodExpressionTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

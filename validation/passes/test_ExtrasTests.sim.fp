@@ -1,4 +1,4 @@
-b58ffaab26174a3a18c096087ab23f0fd45181016e8ab0e697d67241a203eb9a
+122e9e5e34b56b4e89dc7c5000044ee38db5b8ae4b7a3fb25a903d0e0c29d926
 v2
 6f2b6420d82dd2b7  Volocal/Debug/HarnessCommandsFace.swift :: <rest>
 22491e71a1dd71ed  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.Pixels.data#0
@@ -195,7 +195,7 @@ b4da5ab757c6eba9  VolocalTests/ExtrasTests.swift :: ExtrasTests.testExtrasOffMea
 0132a79930463d2a  VolocalTests/ExtrasTests.swift :: ExtrasTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

@@ -1,14 +1,15 @@
 {
   "cmd" : "tool_state",
-  "endMs" : 758691548.15129101,
-  "id" : "c179845516815657",
-  "launch" : "20261228-035146-14b5",
+  "endMs" : 773797949.227916,
+  "id" : "c179847027432569",
+  "launch" : "20261228-080336-74f4",
   "ok" : true,
   "result" : {
     "blocker" : null,
     "calls" : 12,
     "enabled" : [
-      "search_memory"
+      "search_memory",
+      "knowledge_search"
     ],
     "format" : "qwen35",
     "history" : [
@@ -17,12 +18,12 @@
     "lastCallText" : null,
     "lastPass" : {
       "calls" : 0,
-      "firstTop" : "[m",
-      "firstWasCall" : false,
+      "firstTop" : null,
+      "firstWasCall" : null,
       "format" : "qwen35",
       "grammarArmed" : true,
       "grammarTriggered" : false,
-      "pOpener" : 0.0083846757188439369
+      "pOpener" : null
     },
     "lastSteps" : [
 
@@ -30,6 +31,7 @@
     "lookActive" : false,
     "registered" : [
       "search_memory",
+      "knowledge_search",
       "echo_args",
       "slow_echo",
       "par_a",
@@ -39,5 +41,5 @@
     "steps" : 12,
     "toolTurns" : 0
   },
-  "startMs" : 758691538.978333
+  "startMs" : 773797939.56158304
 }

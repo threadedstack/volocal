@@ -1,4 +1,4 @@
-c7337562ec6f3d49b35e7cc8ed9bfb5bfe58cfc558c00a60e448e89cf31860c2
+d5624536e50848aaa4ae6ec3c180790c360d65593bc0892be1896eab737d755e
 v2
 3af21863cee00159  Volocal/Debug/HarnessCommandsMemory.swift :: <rest>
 50cac79bd936e7a1  Volocal/Debug/HarnessCommandsMemory.swift :: HarnessCommandsMemory.local:h#0
@@ -214,7 +214,7 @@ e3106bedb673ef98  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTest
 f87cf6b26251a746  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

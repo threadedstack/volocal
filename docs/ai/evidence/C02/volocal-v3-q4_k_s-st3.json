@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_state",
-  "endMs" : 743009787.25300002,
-  "id" : "c17984394869079",
-  "launch" : "20261227-230509-8a76",
+  "endMs" : 768062898.43624997,
+  "id" : "c179846453923256",
+  "launch" : "20261228-060444-d66b",
   "ok" : true,
   "result" : {
     "build" : {
@@ -11,16 +11,16 @@
       "readMs" : 0
     },
     "exchangesFinal" : true,
-    "footprintMB" : 712.60000000000002,
+    "footprintMB" : 743.60000000000002,
     "forced" : null,
     "historyKept" : 3,
     "historyMessages" : 4,
-    "historyStart" : 64,
+    "historyStart" : 62,
     "idle" : {
       "blocker" : null,
       "break" : true,
       "breakSamples" : 2,
-      "breakSeconds" : 2.6303194999927655,
+      "breakSeconds" : 3.5354257917497307,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -35,38 +35,36 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "build-read" : 11,
-        "prewarm" : 22,
-        "rollup" : 19
+        "build-read" : 8,
+        "prewarm" : 14
       },
       "stops" : {
         "configuration" : 8,
-        "input" : 1,
-        "reset" : 8,
-        "speech" : 10
+        "reset" : 4,
+        "speech" : 4
       },
       "stopStates" : {
         "reset" : {
-          "job" : "rollup"
+          "job" : "build-read"
         },
         "speech" : {
-          "done" : 2305,
+          "done" : 256,
           "job" : "build-read",
-          "total" : 17531
+          "total" : 978
         }
       }
     },
     "inPlaceRewrites" : 0,
     "jobs" : {
       "build-read" : {
-        "restarts" : 1,
-        "swaps" : 3,
-        "tokensRead" : 32927
+        "restarts" : 0,
+        "swaps" : 1,
+        "tokensRead" : 2935
       },
       "notes" : {
         "accepted" : 0,
         "c" : {
-          "volocal-v3-Q4_K_S.gguf" : 105
+          "volocal-v3-Q4_K_S.gguf" : 86
         },
         "exits" : {
 
@@ -86,61 +84,61 @@
         }
       },
       "prewarm" : {
-        "doneKey" : -5376859414318810317,
-        "reads" : 10,
-        "tokensRead" : 426
+        "doneKey" : 8764441105093044245,
+        "reads" : 4,
+        "tokensRead" : 161
       }
     },
     "lanes" : {
       "build" : 0,
       "buildCells" : 0,
-      "checkpointBytes" : 57364608,
+      "checkpointBytes" : 60084676,
       "contextCells" : 8192,
-      "live" : 737,
-      "liveCells" : 737,
+      "live" : 850,
+      "liveCells" : 850,
       "sideSequence" : true,
       "trimsInPlace" : false
     },
     "lastBuild" : {
-      "buildTokens" : 950,
-      "cellsRead" : 693,
-      "footprintMB" : 823.79999999999995,
+      "buildTokens" : 1048,
+      "cellsRead" : 799,
+      "footprintMB" : 829.5,
       "forced" : false,
-      "k" : 8,
-      "leaving" : 32,
-      "readMs" : 2825.4127069999995
+      "k" : 10,
+      "leaving" : 31,
+      "readMs" : 5477.7255829999995
     },
     "lastPrefix" : {
-      "maxChunkMs" : 213.71633399999999,
+      "maxChunkMs" : 143.979333,
       "mode" : "checkpoint",
-      "ms" : 213.731416,
-      "reused" : 693,
-      "total" : 720
+      "ms" : 143.987166,
+      "reused" : 799,
+      "total" : 826
     },
     "lastSwap" : {
-      "entries" : 693,
-      "ms" : 2.3696670000000002,
-      "positions" : 693,
+      "entries" : 799,
+      "ms" : 2.3374999999999999,
+      "positions" : 799,
       "way" : 1
     },
     "mechanism" : 2,
     "mechanismLabel" : "second sequence in shared cells",
-    "memoryWarnings" : 0,
+    "memoryWarnings" : 3,
     "model" : "volocal-v3-Q4_K_S.gguf",
     "nCtx" : 8192,
     "plan" : {
-      "build" : 736,
+      "build" : 849,
       "due" : false,
-      "k" : 2,
+      "k" : 1,
       "leaving" : 0,
       "path" : "sharedCells",
-      "threshold" : 888
+      "threshold" : 930
     },
-    "readCells" : 6107,
-    "readTokensPerSecond" : 201.60356512271713,
+    "readCells" : 6193,
+    "readTokensPerSecond" : 270.240286466496,
     "stepInProgress" : false,
     "swaps" : 1,
     "swapWay" : 1
   },
-  "startMs" : 743009786.89291596
+  "startMs" : 768062897.149791
 }

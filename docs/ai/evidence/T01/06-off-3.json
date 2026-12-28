@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 751131446.58929098,
-  "id" : "c179844760613281",
-  "launch" : "20261228-014507-e76f",
+  "endMs" : 772755339.99616599,
+  "id" : "c179846921326811",
+  "launch" : "20261228-074442-71f9",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 457.4319584062323,
-    "history" : 2,
+    "firstTokenMs" : 11965.602374984883,
+    "history" : 4,
     "prefix" : {
-      "mode" : "checkpoint",
+      "mode" : "full",
       "recurrent" : true,
-      "reused" : 877,
-      "total" : 893
+      "reused" : 0,
+      "total" : 944
     },
     "recall" : {
       "block" : "",
@@ -20,7 +20,7 @@
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 0,
-      "gap" : 1.5490429754905306,
+      "gap" : 0.37756143883217119,
       "gapRows" : [
 
       ],
@@ -29,12 +29,12 @@
       "rows" : [
 
       ],
-      "rowsSearched" : 18,
+      "rowsSearched" : 11,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 32.009833259508014,
-      "spread" : 0.14763394954104983,
+      "searchMs" : 30.256749945692718,
+      "spread" : 0.16063905199212652,
       "termRows" : [
 
       ],
@@ -45,17 +45,20 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 32.013458316214383,
+      "totalMs" : 30.266166664659977,
       "used" : 0
     },
-    "reply" : "New York City.",
+    "reply" : "My connection dropped, so I couldn't find a city name. Say the name and I'll try again.",
     "toolCalls" : [
-
+      "knowledge_search"
     ],
     "toolResults" : [
-
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+      }
     ],
-    "totalMs" : 2103.0450833495706
+    "totalMs" : 19080.974166630767
   },
-  "startMs" : 751129343.149791
+  "startMs" : 772736258.560166
 }

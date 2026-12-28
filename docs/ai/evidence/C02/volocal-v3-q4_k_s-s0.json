@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_state",
-  "endMs" : 742956879.03404105,
-  "id" : "c179843943323045",
-  "launch" : "20261227-230509-8a76",
+  "endMs" : 768014906.63116598,
+  "id" : "c179846449122877",
+  "launch" : "20261228-060444-d66b",
   "ok" : true,
   "result" : {
     "build" : {
@@ -11,9 +11,9 @@
       "readMs" : 0
     },
     "exchangesFinal" : true,
-    "footprintMB" : 655.10000000000002,
+    "footprintMB" : 659.5,
     "forced" : null,
-    "historyKept" : 189,
+    "historyKept" : 167,
     "historyMessages" : 0,
     "historyStart" : 0,
     "idle" : {
@@ -35,38 +35,36 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "build-read" : 10,
-        "prewarm" : 18,
-        "rollup" : 19
+        "build-read" : 7,
+        "prewarm" : 10
       },
       "stops" : {
         "configuration" : 8,
-        "input" : 1,
-        "reset" : 8,
-        "speech" : 10
+        "reset" : 4,
+        "speech" : 4
       },
       "stopStates" : {
         "reset" : {
-          "job" : "rollup"
+          "job" : "build-read"
         },
         "speech" : {
-          "done" : 2305,
+          "done" : 256,
           "job" : "build-read",
-          "total" : 17531
+          "total" : 978
         }
       }
     },
     "inPlaceRewrites" : 0,
     "jobs" : {
       "build-read" : {
-        "restarts" : 1,
-        "swaps" : 2,
-        "tokensRead" : 32234
+        "restarts" : 0,
+        "swaps" : 0,
+        "tokensRead" : 2136
       },
       "notes" : {
         "accepted" : 0,
         "c" : {
-          "volocal-v3-Q4_K_S.gguf" : 105
+          "volocal-v3-Q4_K_S.gguf" : 86
         },
         "exits" : {
 
@@ -87,8 +85,8 @@
       },
       "prewarm" : {
         "doneKey" : null,
-        "reads" : 8,
-        "tokensRead" : 358
+        "reads" : 2,
+        "tokensRead" : 69
       }
     },
     "lanes" : {
@@ -101,25 +99,16 @@
       "sideSequence" : true,
       "trimsInPlace" : false
     },
-    "lastBuild" : {
-      "buildTokens" : 17538,
-      "cellsRead" : 17564,
-      "footprintMB" : 1522.8,
-      "forced" : false,
-      "k" : 4,
-      "leaving" : 1,
-      "readMs" : 96668.715161
-    },
     "lastPrefix" : {
-      "maxChunkMs" : 162.84158300000001,
+      "maxChunkMs" : 1103.1347499999999,
       "mode" : "checkpoint",
-      "ms" : 162.907083,
-      "reused" : 17564,
-      "total" : 17584
+      "ms" : 102222.588541,
+      "reused" : 818,
+      "total" : 16307
     },
     "mechanism" : 2,
     "mechanismLabel" : "second sequence in shared cells",
-    "memoryWarnings" : 0,
+    "memoryWarnings" : 3,
     "model" : "volocal-v3-Q4_K_S.gguf",
     "nCtx" : 8192,
     "readCells" : 0,
@@ -128,5 +117,5 @@
     "swaps" : 0,
     "swapWay" : 1
   },
-  "startMs" : 742956877.73304105
+  "startMs" : 768014903.44474995
 }

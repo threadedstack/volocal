@@ -1,4 +1,4 @@
-f4e680a2a381d05eb8452be404ec2643ae3b84a75c94fad0fa12231d5d78afb9
+ae455eb76e01410d642ee1ff1b3f69f5ccf2ce68d3d557b879be1ab4c25669ca
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -129,7 +129,7 @@ d0753af35a2a37d2  VolocalTests/HFClientTests.swift :: HFStubProtocol.startLoadin
 e54aeeac24cc1b13  VolocalTests/HFClientTests.swift :: HFStubProtocol[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

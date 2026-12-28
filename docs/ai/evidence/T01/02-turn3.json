@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 750990458.83933306,
-  "id" : "c17984474612272",
-  "launch" : "20261228-014350-a52c",
+  "endMs" : 772553714.38950002,
+  "id" : "c179846901828466",
+  "launch" : "20261228-074301-deac",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 576.42379170283675,
-    "history" : 6,
+    "firstTokenMs" : 4022.8048332501203,
+    "history" : 10,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 685,
-      "total" : 746
+      "reused" : 1021,
+      "total" : 1095
     },
     "recall" : {
       "block" : "",
@@ -32,8 +32,8 @@
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 34.192833350971341,
-      "seq" : 5,
+      "searchMs" : 15.560374944470823,
+      "seq" : 46,
       "spread" : 0,
       "termRows" : [
 
@@ -45,18 +45,21 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 34.195750020444393,
+      "totalMs" : 15.567374997772276,
       "undefined" : "fewer than two rows",
       "used" : 0
     },
-    "reply" : "The moon is so far away that its distance from Earth doesn't change at all.",
+    "reply" : "No connection again, and I don't know a moon fact. I could try a different search with those words, if you like.",
     "toolCalls" : [
-
+      "knowledge_search"
     ],
     "toolResults" : [
-
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+      }
     ],
-    "totalMs" : 6233.842791756615
+    "totalMs" : 11943.208833341487
   },
-  "startMs" : 750984224.53712499
+  "startMs" : 772541770.69908297
 }

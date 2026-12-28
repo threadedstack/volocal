@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 751160852.96091604,
-  "id" : "c179844763418587",
-  "launch" : "20261228-014507-e76f",
+  "endMs" : 772853899.05437505,
+  "id" : "c17984693132112",
+  "launch" : "20261228-074442-71f9",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 1159.4828749075532,
-    "history" : 2,
+    "firstTokenMs" : 11691.612083348446,
+    "history" : 4,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 877,
-      "total" : 893
+      "reused" : 922,
+      "total" : 991
     },
     "recall" : {
       "block" : "",
@@ -20,7 +20,7 @@
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 0,
-      "gap" : 1.1445690959559744,
+      "gap" : 1.4805558256825686,
       "gapRows" : [
 
       ],
@@ -29,13 +29,13 @@
       "rows" : [
 
       ],
-      "rowsSearched" : 20,
+      "rowsSearched" : 13,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 21.729791653342545,
-      "seq" : 33,
-      "spread" : 0.19187877954646065,
+      "searchMs" : 30.800083419308066,
+      "seq" : 77,
+      "spread" : 0.15564429000264834,
       "termRows" : [
 
       ],
@@ -46,17 +46,20 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 21.732125082053244,
+      "totalMs" : 30.809625051915646,
       "used" : 0
     },
-    "reply" : "Iron is one.",
+    "reply" : "I couldn't look that up, so I don't know. Want me to try it again with different words?",
     "toolCalls" : [
-
+      "knowledge_search"
     ],
     "toolResults" : [
-
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+      }
     ],
-    "totalMs" : 3024.4754999876022
+    "totalMs" : 17264.515375019982
   },
-  "startMs" : 751157828.13191605
+  "startMs" : 772836634.03766596
 }

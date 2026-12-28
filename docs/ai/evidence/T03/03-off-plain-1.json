@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 727406718.56287503,
-  "id" : "c17984238804466",
-  "launch" : "20261227-190739-2c06",
+  "endMs" : 773573844.78358305,
+  "id" : "c179847003811997",
+  "launch" : "20261228-075757-456b",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 1629.4860832858831,
-    "history" : 8,
+    "firstTokenMs" : 6811.7294582771137,
+    "history" : 10,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 815,
-      "total" : 1015
+      "reused" : 1105,
+      "total" : 1178
     },
     "recall" : {
       "block" : "",
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 117,
+      "seq" : 119,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "Canberra.",
+    "reply" : "I couldn't look that up, so I don't know. Want me to try again?",
     "toolCalls" : [
-
+      "knowledge_search"
     ],
     "toolResults" : [
-
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+      }
     ],
-    "totalMs" : 2971.6789999511093
+    "totalMs" : 12791.69870831538
   },
-  "startMs" : 727403746.46887505
+  "startMs" : 773561052.44895804
 }

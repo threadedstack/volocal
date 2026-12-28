@@ -1,4 +1,4 @@
-b0639b58236123c1a291ef54dde0494ceb087179e1bc910ac2a74596ac04adf4
+075f44bf30bbc294736633c6d683a352291b232d4faf0aa2657b45817df10889
 v2
 6798261f7ff1f877  Volocal/App/NetworkGate.swift :: <rest>
 e59dfc90c343edc4  Volocal/App/NetworkGate.swift :: NetworkGate._checks#0
@@ -147,8 +147,8 @@ c23157c90d9e32bc  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore
 2ee402def8bcfe69  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:voice#0
 84072e67ac216a29  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore[hdr]#0
 12f6d749d3a34ade  Volocal/Debug/HarnessCommandsCore.swift :: logger#0
-cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsKnowledge.swift :: <rest>
-d12ee0ae6da51a51  Volocal/Debug/HarnessCommandsKnowledge.swift :: HarnessCommandsKnowledge.cmd:knowledge_run#0
+74e72df7fc0a78c6  Volocal/Debug/HarnessCommandsKnowledge.swift :: <rest>
+d4ef6fbaa3d7bbd6  Volocal/Debug/HarnessCommandsKnowledge.swift :: HarnessCommandsKnowledge.cmd:knowledge_run#0
 209e629621c45ddd  Volocal/Debug/HarnessCommandsKnowledge.swift :: HarnessCommandsKnowledge.install#0
 50cac79bd936e7a1  Volocal/Debug/HarnessCommandsKnowledge.swift :: HarnessCommandsKnowledge.local:h#0
 14f2a8b075f0cb19  Volocal/Debug/HarnessCommandsKnowledge.swift :: HarnessCommandsKnowledge[hdr]#0

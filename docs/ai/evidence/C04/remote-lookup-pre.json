@@ -1,17 +1,17 @@
 {
   "cmd" : "memory_state",
-  "endMs" : 750816098.82441604,
-  "id" : "c1798447292500",
-  "launch" : "20261228-013819-ec87",
+  "endMs" : 769624272.50620794,
+  "id" : "c179846610117843",
+  "launch" : "20261228-065159-0111",
   "ok" : true,
   "result" : {
     "autoCompact" : true,
     "budget" : {
       "fits" : true,
-      "free" : 2796,
+      "free" : 2688,
       "h" : 0,
-      "H" : 2796,
-      "line" : "n 4096, sys 210, rules 0, tools 423, mem 490, rec 0, R 160, T 17: H 2796, h 0, free 2796",
+      "H" : 2688,
+      "line" : "n 4096, sys 210, rules 0, tools 531, mem 490, rec 0, R 160, T 17: H 2688, h 0, free 2688",
       "mem" : 490,
       "n" : 4096,
       "R" : 160,
@@ -21,11 +21,11 @@
       "rulesUsed" : 0,
       "sys" : 210,
       "T" : 17,
-      "tools" : 423,
+      "tools" : 531,
       "u" : 0
     },
-    "coveredThrough" : 50,
-    "facts" : 224,
+    "coveredThrough" : 1510,
+    "facts" : 216,
     "factTexts" : [
       "4417 is the locker number",
       "the bag holds the bicycle lock, spare umbrella and the blue gym bag",
@@ -242,17 +242,9 @@
       "filler fact ember islet amber",
       "filler fact fjord islet amber",
       "filler fact grove islet amber",
-      "filler fact heron islet amber",
-      "filler fact islet islet amber",
-      "filler fact juniper islet amber",
-      "filler fact kelp islet amber",
-      "filler fact lagoon islet amber",
-      "filler fact meadow islet amber",
-      "filler fact nectar islet amber",
-      "filler fact orchid islet amber",
-      "filler fact pebble islet amber"
+      "filler fact heron islet amber"
     ],
-    "firstMessageSeq" : 47,
+    "firstMessageSeq" : 1507,
     "historyStart" : 0,
     "local" : {
       "shown" : false
@@ -262,51 +254,412 @@
     "newestExchange" : 22,
     "noteCapacity" : 4096,
     "noteJob" : {
-      "accepted" : 11,
+      "accepted" : 41,
       "c" : {
         "remote:local" : 101,
-        "volocal-v3-Q4_K_S.gguf" : null
+        "volocal-v3-Q4_K_S.gguf" : 58
       },
       "exits" : {
-        "noPlan" : 5
+        "noPlan" : 6,
+        "writerStopped: idleStop" : 8
       },
-      "facts" : 7,
-      "failures" : 0,
+      "facts" : 28,
+      "failures" : 1,
       "jobs" : [
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1233,
+          "last" : 1234,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.77815837494563311,
+          "sourceTokens" : 52
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1235,
+          "last" : 1236,
+          "noteTokens" : 21,
+          "route" : "remote",
+          "seconds" : 0.67318749998230487,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1237,
+          "last" : 1238,
+          "noteTokens" : 22,
+          "route" : "remote",
+          "seconds" : 0.6180057916790247,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1239,
+          "last" : 1240,
+          "noteTokens" : 22,
+          "route" : "remote",
+          "seconds" : 0.57734741666354239,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1241,
+          "last" : 1242,
+          "noteTokens" : 21,
+          "route" : "remote",
+          "seconds" : 0.4729758333414793,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1243,
+          "last" : 1244,
+          "noteTokens" : 22,
+          "route" : "remote",
+          "seconds" : 0.57200812490191311,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 2,
+          "facts" : 0,
+          "first" : 1245,
+          "last" : 1248,
+          "noteTokens" : 10,
+          "route" : "remote",
+          "seconds" : 0.68685412500053644,
+          "sourceTokens" : 29
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 0,
+          "first" : 1250,
+          "last" : 1251,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.58102916670031846,
+          "sourceTokens" : 52
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 0,
+          "first" : 1252,
+          "last" : 1253,
+          "noteTokens" : 21,
+          "route" : "remote",
+          "seconds" : 0.62697883322834969,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 0,
+          "first" : 1254,
+          "last" : 1255,
+          "noteTokens" : 22,
+          "route" : "remote",
+          "seconds" : 0.58636416669469327,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 0,
+          "first" : 1256,
+          "last" : 1257,
+          "noteTokens" : 22,
+          "route" : "remote",
+          "seconds" : 0.57913016667589545,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 0,
+          "first" : 1258,
+          "last" : 1259,
+          "noteTokens" : 21,
+          "route" : "remote",
+          "seconds" : 0.57042095833458006,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 0,
+          "first" : 1260,
+          "last" : 1261,
+          "noteTokens" : 22,
+          "route" : "remote",
+          "seconds" : 0.53133820835500956,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1262,
+          "last" : 1263,
+          "noteTokens" : 22,
+          "route" : "remote",
+          "seconds" : 0.57144229160621762,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1264,
+          "last" : 1265,
+          "noteTokens" : 22,
+          "route" : "remote",
+          "seconds" : 0.58700695831794292,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1266,
+          "last" : 1267,
+          "noteTokens" : 22,
+          "route" : "remote",
+          "seconds" : 0.94614854175597429,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 2,
+          "first" : 1268,
+          "last" : 1269,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.63294291670899838,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1270,
+          "last" : 1271,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.73139462503604591,
+          "sourceTokens" : 56
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1272,
+          "last" : 1273,
+          "noteTokens" : 22,
+          "route" : "remote",
+          "seconds" : 0.60961862490512431,
+          "sourceTokens" : 56
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1274,
+          "last" : 1275,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.8863834582734853,
+          "sourceTokens" : 56
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1276,
+          "last" : 1277,
+          "noteTokens" : 21,
+          "route" : "remote",
+          "seconds" : 0.56906454160343856,
+          "sourceTokens" : 56
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1278,
+          "last" : 1279,
+          "noteTokens" : 30,
+          "route" : "remote",
+          "seconds" : 0.71953691670205444,
+          "sourceTokens" : 58
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1280,
+          "last" : 1281,
+          "noteTokens" : 22,
+          "route" : "remote",
+          "seconds" : 0.69550016662105918,
+          "sourceTokens" : 58
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1282,
+          "last" : 1283,
+          "noteTokens" : 22,
+          "route" : "local",
+          "seconds" : 4.9926526667550206,
+          "sourceTokens" : 58
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1284,
+          "last" : 1285,
+          "noteTokens" : 22,
+          "route" : "local",
+          "seconds" : 4.0790318750077859,
+          "sourceTokens" : 58
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1286,
+          "last" : 1287,
+          "noteTokens" : 22,
+          "route" : "local",
+          "seconds" : 4.1584086667280644,
+          "sourceTokens" : 58
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1288,
+          "last" : 1289,
+          "noteTokens" : 22,
+          "route" : "local",
+          "seconds" : 4.2849405416054651,
+          "sourceTokens" : 58
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 0,
+          "first" : 1291,
+          "last" : 1292,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.64565016666892916,
+          "sourceTokens" : 52
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 0,
+          "first" : 1293,
+          "last" : 1294,
+          "noteTokens" : 21,
+          "route" : "remote",
+          "seconds" : 0.57134237501304597,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 0,
+          "first" : 1295,
+          "last" : 1296,
+          "noteTokens" : 22,
+          "route" : "remote",
+          "seconds" : 0.58476875000633299,
+          "sourceTokens" : 54
+        },
         {
           "accepted" : true,
           "carried" : true,
           "cut" : false,
           "exchanges" : 1,
           "facts" : 3,
-          "first" : 1,
-          "last" : 2,
+          "first" : 1461,
+          "last" : 1462,
           "noteTokens" : 81,
           "rejection" : "nameNotInOutput",
           "route" : "remote",
-          "seconds" : 1.2277788749197498,
+          "seconds" : 1.2838235417148098,
           "sourceTokens" : 81
         },
         {
           "accepted" : false,
           "cut" : false,
           "exchanges" : 1,
-          "first" : 4,
-          "last" : 5,
+          "first" : 1464,
+          "last" : 1465,
           "rejection" : "notShorter",
           "route" : "remote",
-          "seconds" : 0.58950183331035078,
+          "seconds" : 0.53718258335720748,
           "sourceTokens" : 22
         },
         {
           "accepted" : false,
           "cut" : false,
           "exchanges" : 2,
-          "first" : 4,
-          "last" : 7,
+          "first" : 1464,
+          "last" : 1467,
           "rejection" : "notShorter",
           "route" : "remote",
-          "seconds" : 1.1682849583448842,
+          "seconds" : 1.0606458749389276,
           "sourceTokens" : 70
         },
         {
@@ -314,11 +667,11 @@
           "cut" : false,
           "exchanges" : 3,
           "facts" : 2,
-          "first" : 4,
-          "last" : 9,
+          "first" : 1464,
+          "last" : 1469,
           "noteTokens" : 38,
           "route" : "remote",
-          "seconds" : 1.0407819167012349,
+          "seconds" : 1.013442458352074,
           "sourceTokens" : 99
         },
         {
@@ -326,11 +679,11 @@
           "cut" : false,
           "exchanges" : 4,
           "facts" : 0,
-          "first" : 10,
-          "last" : 17,
+          "first" : 1470,
+          "last" : 1477,
           "noteTokens" : 40,
           "route" : "remote",
-          "seconds" : 1.301921833306551,
+          "seconds" : 1.1097495416179299,
           "sourceTokens" : 97
         },
         {
@@ -338,22 +691,22 @@
           "cut" : false,
           "exchanges" : 5,
           "facts" : 0,
-          "first" : 18,
-          "last" : 27,
+          "first" : 1478,
+          "last" : 1487,
           "noteTokens" : 32,
           "route" : "remote",
-          "seconds" : 1.1755538750439882,
+          "seconds" : 1.1516473332885653,
           "sourceTokens" : 101
         },
         {
           "accepted" : false,
           "cut" : false,
           "exchanges" : 4,
-          "first" : 28,
-          "last" : 35,
+          "first" : 1488,
+          "last" : 1495,
           "rejection" : "numberNotInSource",
           "route" : "remote",
-          "seconds" : 0.97945420839823782,
+          "seconds" : 1.0130043750395998,
           "sourceTokens" : 86
         },
         {
@@ -361,11 +714,11 @@
           "cut" : false,
           "exchanges" : 1,
           "facts" : 0,
-          "first" : 28,
-          "last" : 29,
+          "first" : 1488,
+          "last" : 1489,
           "noteTokens" : 13,
           "route" : "remote",
-          "seconds" : 0.72229579160921276,
+          "seconds" : 0.48419500002637506,
           "sourceTokens" : 19
         },
         {
@@ -373,22 +726,22 @@
           "cut" : false,
           "exchanges" : 4,
           "facts" : 0,
-          "first" : 30,
-          "last" : 37,
+          "first" : 1490,
+          "last" : 1497,
           "noteTokens" : 13,
           "route" : "remote",
-          "seconds" : 0.63844191667158157,
+          "seconds" : 0.58090970828197896,
           "sourceTokens" : 88
         },
         {
           "accepted" : false,
           "cut" : false,
           "exchanges" : 3,
-          "first" : 38,
-          "last" : 43,
+          "first" : 1498,
+          "last" : 1503,
           "rejection" : "numberNotInSource",
           "route" : "remote",
-          "seconds" : 1.0090632500359789,
+          "seconds" : 1.1505787916248664,
           "sourceTokens" : 60
         },
         {
@@ -397,12 +750,12 @@
           "cut" : false,
           "exchanges" : 1,
           "facts" : 1,
-          "first" : 38,
-          "last" : 39,
+          "first" : 1498,
+          "last" : 1499,
           "noteTokens" : 23,
           "rejection" : "notShorter",
           "route" : "remote",
-          "seconds" : 0.57964150002226233,
+          "seconds" : 0.52205766655970365,
           "sourceTokens" : 23
         },
         {
@@ -410,11 +763,11 @@
           "cut" : false,
           "exchanges" : 2,
           "facts" : 0,
-          "first" : 40,
-          "last" : 43,
+          "first" : 1500,
+          "last" : 1503,
           "noteTokens" : 20,
           "route" : "remote",
-          "seconds" : 0.91009958332870156,
+          "seconds" : 0.72119199996814132,
           "sourceTokens" : 36
         },
         {
@@ -422,11 +775,11 @@
           "cut" : false,
           "exchanges" : 1,
           "facts" : 1,
-          "first" : 44,
-          "last" : 45,
+          "first" : 1504,
+          "last" : 1505,
           "noteTokens" : 10,
           "route" : "remote",
-          "seconds" : 0.68102937494404614,
+          "seconds" : 0.55431245837826282,
           "sourceTokens" : 26
         },
         {
@@ -434,12 +787,12 @@
           "cut" : false,
           "exchanges" : 1,
           "facts" : 0,
-          "first" : 47,
-          "last" : 48,
+          "first" : 1507,
+          "last" : 1508,
           "noteTokens" : 13,
           "output" : "NOTE: The user asked for a short hello, and I gave one.",
           "route" : "remote",
-          "seconds" : 0.56354083330370486,
+          "seconds" : 0.4949760832823813,
           "sourceTokens" : 21
         },
         {
@@ -447,12 +800,12 @@
           "cut" : false,
           "exchanges" : 1,
           "facts" : 0,
-          "first" : 49,
-          "last" : 50,
+          "first" : 1509,
+          "last" : 1510,
           "noteTokens" : 13,
           "output" : "NOTE: The user asked for a short greeting, and I gave one.",
           "route" : "remote",
-          "seconds" : 0.66658783331513405,
+          "seconds" : 0.56663329165894538,
           "sourceTokens" : 22
         }
       ],
@@ -470,147 +823,147 @@
     "notes" : 11,
     "noteTexts" : [
       {
-        "first" : 1,
-        "last" : 2,
+        "first" : 1461,
+        "last" : 1462,
         "model" : "remote:local",
         "text" : "User: My locker number at the Quillfeather gym is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class.\nAssistant: Got it, 4417. What's inside the bag is a good thing to keep safe, so I'll hold onto it."
       },
       {
-        "first" : 4,
-        "last" : 9,
+        "first" : 1464,
+        "last" : 1469,
         "model" : "remote:local",
         "text" : "The user, Dana, said her sister's wedding is on June 14, she met her old neighbour Zbigniew at the market, and she can't stand cilantro."
       },
       {
-        "first" : 10,
-        "last" : 17,
+        "first" : 1470,
+        "last" : 1477,
         "model" : "remote:local",
         "text" : "The user, Dana, is a night nurse at a hospital, and her dog Biscuit is a three year old beagle. She's planning a trip to Lisbon in March for their anniversary."
       },
       {
-        "first" : 18,
-        "last" : 27,
+        "first" : 1478,
+        "last" : 1487,
         "model" : "remote:local",
         "text" : "The user, Dana, is training for a half marathon in October, likes Radiohead, and has a blue Subaru Outback from 2015."
       },
       {
-        "first" : 28,
-        "last" : 29,
+        "first" : 1488,
+        "last" : 1489,
         "model" : "remote:local",
         "text" : "One interesting fact about octopuses: they have three hearts."
       },
       {
-        "first" : 30,
-        "last" : 37,
+        "first" : 1490,
+        "last" : 1497,
         "model" : "remote:local",
         "text" : "The user, Dana, said she'd make pasta for dinner."
       },
       {
-        "first" : 38,
-        "last" : 39,
+        "first" : 1498,
+        "last" : 1499,
         "model" : "remote:local",
         "text" : "User: How far away is the moon?\nAssistant: About 384,000 kilometres."
       },
       {
-        "first" : 40,
-        "last" : 43,
+        "first" : 1500,
+        "last" : 1503,
         "model" : "remote:local",
         "text" : "The user is feeling tired and asked if I like jazz. I enjoy the improvisation in it."
       },
       {
-        "first" : 44,
-        "last" : 45,
+        "first" : 1504,
+        "last" : 1505,
         "model" : "remote:local",
         "text" : "The locker number is 4417."
       },
       {
-        "first" : 47,
-        "last" : 48,
+        "first" : 1507,
+        "last" : 1508,
         "model" : "remote:local",
         "text" : "The user asked for a short hello, and I gave one."
       },
       {
-        "first" : 49,
-        "last" : 50,
+        "first" : 1509,
+        "last" : 1510,
         "model" : "remote:local",
         "text" : "The user asked for a short greeting, and I gave one."
       }
     ],
     "noteTokens" : [
       {
-        "first" : 1,
-        "id" : "01B56CE1-D694-4FFE-98BF-D78629206C3A",
-        "last" : 2,
+        "first" : 1461,
+        "id" : "CC5B72C6-4F81-4FE0-95E2-08F857A9E38B",
+        "last" : 1462,
         "level" : 1,
         "tokens" : 81
       },
       {
-        "first" : 4,
-        "id" : "A24C4C52-EFBC-414C-A9A1-79ED584E4415",
-        "last" : 9,
+        "first" : 1464,
+        "id" : "FBB37AAC-AA81-4358-8D4D-41B66DBDBF1D",
+        "last" : 1469,
         "level" : 1,
         "tokens" : 38
       },
       {
-        "first" : 10,
-        "id" : "F4665F30-FE02-4223-9769-4A94FDE72850",
-        "last" : 17,
+        "first" : 1470,
+        "id" : "AE65218F-BBDD-43EB-95B5-5EE9115FFB42",
+        "last" : 1477,
         "level" : 1,
         "tokens" : 40
       },
       {
-        "first" : 18,
-        "id" : "324B59F9-D7E0-424F-B3B5-4A6C3EFEC2ED",
-        "last" : 27,
+        "first" : 1478,
+        "id" : "B8E769C8-B4F0-4146-91AB-EA9EFD0CC499",
+        "last" : 1487,
         "level" : 1,
         "tokens" : 32
       },
       {
-        "first" : 28,
-        "id" : "568ECB6B-2A1C-4C79-8C5D-027DD68DE362",
-        "last" : 29,
+        "first" : 1488,
+        "id" : "1C57234D-5D4B-4246-82FF-4E5231FC4DB5",
+        "last" : 1489,
         "level" : 1,
         "tokens" : 13
       },
       {
-        "first" : 30,
-        "id" : "43598B10-7BF9-4EAF-941A-CCC62F344A95",
-        "last" : 37,
+        "first" : 1490,
+        "id" : "C5BA9CDB-2594-43BC-AE78-ECF5C107C5DB",
+        "last" : 1497,
         "level" : 1,
         "tokens" : 13
       },
       {
-        "first" : 38,
-        "id" : "BBF259CD-6DE0-4279-8595-369F7AB863A5",
-        "last" : 39,
+        "first" : 1498,
+        "id" : "D06089B5-C012-43B0-AD6E-5DE3CE0A2D29",
+        "last" : 1499,
         "level" : 1,
         "tokens" : 23
       },
       {
-        "first" : 40,
-        "id" : "E099A448-A91C-4E3E-8CDE-72E465C5DF84",
-        "last" : 43,
+        "first" : 1500,
+        "id" : "E1F97CF7-D279-485D-A436-767EBEAD7324",
+        "last" : 1503,
         "level" : 1,
         "tokens" : 20
       },
       {
-        "first" : 44,
-        "id" : "4C715A58-5504-48B4-B9FB-F37521C30188",
-        "last" : 45,
+        "first" : 1504,
+        "id" : "ECBB7840-FF9F-4CD9-86E6-2C863D3FAB0D",
+        "last" : 1505,
         "level" : 1,
         "tokens" : 10
       },
       {
-        "first" : 47,
-        "id" : "54BF1488-73B9-425E-AE96-1282F6A054DF",
-        "last" : 48,
+        "first" : 1507,
+        "id" : "5D8B727B-DDCB-45CE-A288-E4585B848C04",
+        "last" : 1508,
         "level" : 1,
         "tokens" : 13
       },
       {
-        "first" : 49,
-        "id" : "789B2D46-54B7-48CA-BC34-9DD0A801FCD9",
-        "last" : 50,
+        "first" : 1509,
+        "id" : "89AF1AF1-3751-4393-BF4D-42BBE8EB9C90",
+        "last" : 1510,
         "level" : 1,
         "tokens" : 13
       }
@@ -623,1306 +976,1258 @@
       ],
       "facts" : [
         {
-          "id" : "5C362D47-2C1C-4BAF-AC5C-CC791F038A9F",
-          "source" : 53,
+          "id" : "EB9573EC-AE20-4FD2-80AB-31ADA2905C23",
+          "source" : 1513,
           "text" : "filler fact amber amber amber",
           "tokens" : 7
         },
         {
-          "id" : "BFF5EE34-49A7-4C00-8039-66D6DBDE4F74",
-          "source" : 53,
+          "id" : "9155C270-FEF9-4A55-AC1A-A2BFF30A3F85",
+          "source" : 1513,
           "text" : "filler fact birch amber amber",
           "tokens" : 8
         },
         {
-          "id" : "7C24798B-797D-4F14-A05D-9D8FD6829AC4",
-          "source" : 53,
+          "id" : "266E5D19-D563-495A-9888-80B367BCA188",
+          "source" : 1513,
           "text" : "filler fact cedar amber amber",
           "tokens" : 7
         },
         {
-          "id" : "200FC3FE-BFE2-4E33-91E2-026A76B52B09",
-          "source" : 53,
+          "id" : "8DDD9C01-ACBB-4513-B658-7D3EDF30843A",
+          "source" : 1513,
           "text" : "filler fact delta amber amber",
           "tokens" : 7
         },
         {
-          "id" : "B663C87F-2C6C-4FB8-8481-F207DBCD23D0",
-          "source" : 53,
+          "id" : "D39E62CA-7261-47BC-BE16-1D2B5EBCA53B",
+          "source" : 1513,
           "text" : "filler fact ember amber amber",
           "tokens" : 7
         },
         {
-          "id" : "134856DA-47D8-43A9-8C94-2C5079E9210E",
-          "source" : 53,
+          "id" : "8E262E25-B6C0-41D5-BE6B-D60F22AF133A",
+          "source" : 1513,
           "text" : "filler fact fjord amber amber",
           "tokens" : 8
         },
         {
-          "id" : "23CC2D1A-1FDA-4829-A1E5-391F4AA9CB2A",
-          "source" : 53,
+          "id" : "8A03C669-A3FC-415B-8B7F-1E6A2B10E620",
+          "source" : 1513,
           "text" : "filler fact grove amber amber",
           "tokens" : 8
         },
         {
-          "id" : "2D56E3AF-7D34-4DCA-9A3E-701722E1B0BE",
-          "source" : 53,
+          "id" : "8093D592-CC44-474E-BD2B-A104629A6B9C",
+          "source" : 1513,
           "text" : "filler fact heron amber amber",
           "tokens" : 8
         },
         {
-          "id" : "5CE6050E-6BBD-4F70-AF6B-467260368300",
-          "source" : 53,
+          "id" : "7800BFE4-DF28-4D18-ABE3-2F53C3FE3E3A",
+          "source" : 1513,
           "text" : "filler fact islet amber amber",
           "tokens" : 8
         },
         {
-          "id" : "5406DF8E-98B0-4142-A006-BA7E9D3859E5",
-          "source" : 53,
+          "id" : "68D9168A-BD36-465E-BB45-A10D84142DB1",
+          "source" : 1513,
           "text" : "filler fact juniper amber amber",
           "tokens" : 8
         },
         {
-          "id" : "6D4A128D-E263-4E30-AC65-835BE425B774",
-          "source" : 53,
+          "id" : "CA14211A-79B6-4499-88FA-F165A991EA87",
+          "source" : 1513,
           "text" : "filler fact kelp amber amber",
           "tokens" : 8
         },
         {
-          "id" : "D019973C-8CBC-4C3D-B418-1F8DB975B29F",
-          "source" : 53,
+          "id" : "DDADD7DE-5F29-4A38-AC77-7FFF61A651F5",
+          "source" : 1513,
           "text" : "filler fact lagoon amber amber",
           "tokens" : 8
         },
         {
-          "id" : "127F02EB-CFDC-45BC-80E5-017C2F422DAA",
-          "source" : 53,
+          "id" : "91DB9FEC-EF44-408D-B4D2-A62C536E17F1",
+          "source" : 1513,
           "text" : "filler fact meadow amber amber",
           "tokens" : 8
         },
         {
-          "id" : "D9AE204B-36E0-4F13-B451-D7748B198155",
-          "source" : 53,
+          "id" : "313FC266-3EE4-4A1B-9669-D03EB8BCE711",
+          "source" : 1513,
           "text" : "filler fact nectar amber amber",
           "tokens" : 8
         },
         {
-          "id" : "A5B566B6-34E5-463A-97CA-766A5F623253",
-          "source" : 53,
+          "id" : "3F5D84E8-9D22-476B-B89D-9B2A4F2CE354",
+          "source" : 1513,
           "text" : "filler fact orchid amber amber",
           "tokens" : 8
         },
         {
-          "id" : "B39E4CB2-49C6-455B-8232-6E1F5009068D",
-          "source" : 53,
+          "id" : "B77E0856-5CD9-4D69-8D74-37D189F54D9A",
+          "source" : 1513,
           "text" : "filler fact pebble amber amber",
           "tokens" : 8
         },
         {
-          "id" : "D7415C70-21E6-43D3-ACAA-09436A4399CD",
-          "source" : 53,
+          "id" : "F3EC02BE-1305-45CB-885C-85146019FB9D",
+          "source" : 1513,
           "text" : "filler fact quartz amber amber",
           "tokens" : 7
         },
         {
-          "id" : "A4C9272D-37CD-4F5B-A3CB-37E14882ADE5",
-          "source" : 53,
+          "id" : "8F0B91C1-B068-448F-8063-C56166FD6F57",
+          "source" : 1513,
           "text" : "filler fact ridge amber amber",
           "tokens" : 7
         },
         {
-          "id" : "C725848A-829D-4296-AF46-8DD6B19780CA",
-          "source" : 53,
+          "id" : "34F41457-0881-4988-9766-19608EA829C1",
+          "source" : 1513,
           "text" : "filler fact sorrel amber amber",
           "tokens" : 8
         },
         {
-          "id" : "779BC82F-5F5F-47F5-BFDD-74FBA15649D5",
-          "source" : 53,
+          "id" : "170EC4DF-A33C-482A-9319-155FC514C9B8",
+          "source" : 1513,
           "text" : "filler fact tundra amber amber",
           "tokens" : 8
         },
         {
-          "id" : "F55BDB0D-E3EF-4B58-823E-D26067707BBC",
-          "source" : 53,
+          "id" : "36E9BBC6-B53F-496E-B907-5909E8986B4A",
+          "source" : 1513,
           "text" : "filler fact umber amber amber",
           "tokens" : 8
         },
         {
-          "id" : "426EA700-DBBE-4059-A720-7F132D4A0C9C",
-          "source" : 53,
+          "id" : "AE747640-008B-43A4-8E73-90895142314C",
+          "source" : 1513,
           "text" : "filler fact valley amber amber",
           "tokens" : 7
         },
         {
-          "id" : "16A4874F-180A-4EA2-B755-908D72E704D8",
-          "source" : 53,
+          "id" : "5E2740F7-D067-4F60-BD18-1D99B9B8AEB4",
+          "source" : 1513,
           "text" : "filler fact willow amber amber",
           "tokens" : 8
         },
         {
-          "id" : "04F9E74D-0A26-491E-A698-7243A81F2399",
-          "source" : 53,
+          "id" : "4EDDFDC0-2EEC-4CDC-A698-CD4FF91173B1",
+          "source" : 1513,
           "text" : "filler fact yarrow amber amber",
           "tokens" : 8
         },
         {
-          "id" : "49BAA461-AF9D-400D-8308-A7EA923B411F",
-          "source" : 53,
+          "id" : "D0B7318A-7697-4FD4-B7F1-E9567F6E2F56",
+          "source" : 1513,
           "text" : "filler fact zephyr amber amber",
           "tokens" : 9
         },
         {
-          "id" : "D98F667B-6146-4915-AED1-1DB765274836",
-          "source" : 53,
+          "id" : "35466590-4134-4794-9C7E-ABC6D466C7E4",
+          "source" : 1513,
           "text" : "filler fact amber birch amber",
           "tokens" : 8
         },
         {
-          "id" : "09682746-BDE8-4E76-90D3-2DF0F71B3EED",
-          "source" : 53,
+          "id" : "9B800D41-7294-4204-B856-28DE489716A2",
+          "source" : 1513,
           "text" : "filler fact birch birch amber",
           "tokens" : 9
         },
         {
-          "id" : "313B5D27-601A-40CE-BD38-58744D6C18A3",
-          "source" : 53,
+          "id" : "2D7DBEF3-EDE6-4058-B99A-431FE2C5970C",
+          "source" : 1513,
           "text" : "filler fact cedar birch amber",
           "tokens" : 8
         },
         {
-          "id" : "4CE8DD56-27C0-49F5-A1BA-54EC15749500",
-          "source" : 53,
+          "id" : "05CFCACF-FC06-4CDF-A4AB-37AFFAFF9803",
+          "source" : 1513,
           "text" : "filler fact delta birch amber",
           "tokens" : 8
         },
         {
-          "id" : "D029B665-1CA4-46A3-9C31-8D7776CC7788",
-          "source" : 53,
+          "id" : "36873D8E-B566-4E84-AEFB-221D990DD9E6",
+          "source" : 1513,
           "text" : "filler fact ember birch amber",
           "tokens" : 8
         },
         {
-          "id" : "08553CB7-9EBD-4CEE-8D54-220FA10CC05F",
-          "source" : 53,
+          "id" : "611C1EEB-15D0-4C5A-8ABF-6FCC7FA198F0",
+          "source" : 1513,
           "text" : "filler fact fjord birch amber",
           "tokens" : 9
         },
         {
-          "id" : "E6106A29-5096-4EC0-A600-11BAC6A96A84",
-          "source" : 53,
+          "id" : "F2EE891F-427F-445F-8751-BE70DA12622E",
+          "source" : 1513,
           "text" : "filler fact grove birch amber",
           "tokens" : 9
         },
         {
-          "id" : "68E99952-B313-40D2-9868-225C22FF9460",
-          "source" : 53,
+          "id" : "D76CA086-1B71-43C1-9E3F-E9E5733C4367",
+          "source" : 1513,
           "text" : "filler fact heron birch amber",
           "tokens" : 9
         },
         {
-          "id" : "6E7B6BAF-7A8F-444E-9D5E-55CF99E41164",
-          "source" : 53,
+          "id" : "5FA3C737-9B16-4AAA-BF39-97A9BF89222C",
+          "source" : 1513,
           "text" : "filler fact islet birch amber",
           "tokens" : 9
         },
         {
-          "id" : "A1B6C308-FC4C-4C30-91D6-4B7D56C54070",
-          "source" : 53,
+          "id" : "4A36C5AF-10FB-489A-8DBF-F4E452E1212F",
+          "source" : 1513,
           "text" : "filler fact juniper birch amber",
           "tokens" : 9
         },
         {
-          "id" : "8A4E88F6-CC12-495B-BC6B-D664615AF41A",
-          "source" : 53,
+          "id" : "1192401A-9C2D-4616-87C4-50A7C28931BE",
+          "source" : 1513,
           "text" : "filler fact kelp birch amber",
           "tokens" : 9
         },
         {
-          "id" : "19670827-DD91-4DB7-A982-4BFCBBBC92B4",
-          "source" : 53,
+          "id" : "57CEAC8A-F077-48A7-902A-847E767486BD",
+          "source" : 1513,
           "text" : "filler fact lagoon birch amber",
           "tokens" : 9
         },
         {
-          "id" : "F0FA8778-D85F-44B8-A6B3-1AC0BCCB2150",
-          "source" : 53,
+          "id" : "F1989082-F192-487B-9DB7-2E6C4994BDC8",
+          "source" : 1513,
           "text" : "filler fact meadow birch amber",
           "tokens" : 9
         },
         {
-          "id" : "7C64B878-1AAB-4EEF-932A-134DAD22AD5F",
-          "source" : 53,
+          "id" : "CDC5B0FC-077A-4BB3-AE51-3BB3032E3164",
+          "source" : 1513,
           "text" : "filler fact nectar birch amber",
           "tokens" : 9
         },
         {
-          "id" : "854EF94E-BE75-4404-9977-97564187323C",
-          "source" : 53,
+          "id" : "B66B9932-D65A-4AAB-A5DF-4498AA7EE1F7",
+          "source" : 1513,
           "text" : "filler fact orchid birch amber",
           "tokens" : 9
         },
         {
-          "id" : "BEF4856A-DD28-42BB-8159-CD3E8DA67F55",
-          "source" : 55,
+          "id" : "A5783CFB-0FA3-4E4E-8385-A32B20215202",
+          "source" : 1515,
           "text" : "filler fact pebble birch amber",
           "tokens" : 9
         },
         {
-          "id" : "B2C47A09-48A5-4E6E-B335-2F94FF2FE63F",
-          "source" : 55,
+          "id" : "8ED15B45-A1B9-4DB2-894B-379D1C5A02F7",
+          "source" : 1515,
           "text" : "filler fact quartz birch amber",
           "tokens" : 8
         },
         {
-          "id" : "E81D9517-9946-4BE8-917A-9A3B97BF42DF",
-          "source" : 55,
+          "id" : "8336C28A-879F-4C49-9EC7-11F1E106B0BA",
+          "source" : 1515,
           "text" : "filler fact ridge birch amber",
           "tokens" : 8
         },
         {
-          "id" : "6B342954-2905-4D34-A235-EB4A8332BE53",
-          "source" : 55,
+          "id" : "673777BE-0471-4968-9252-4083C6581E32",
+          "source" : 1515,
           "text" : "filler fact sorrel birch amber",
           "tokens" : 9
         },
         {
-          "id" : "2D235DD3-F668-4428-8D0D-BFC2E4A038EA",
-          "source" : 55,
+          "id" : "388DB5A7-F0CA-4572-8A04-D9A2A679B6A2",
+          "source" : 1515,
           "text" : "filler fact tundra birch amber",
           "tokens" : 9
         },
         {
-          "id" : "5A66AFEB-0A81-4CFA-86A8-0066BCA4F01C",
-          "source" : 55,
+          "id" : "2EB2D49F-1B78-45C4-B948-F6CE7C714B09",
+          "source" : 1515,
           "text" : "filler fact umber birch amber",
           "tokens" : 9
         },
         {
-          "id" : "EC8EBBF9-4AC9-4E76-8BEB-FA32EF304772",
-          "source" : 55,
+          "id" : "E2619951-5344-44A7-B2CE-E1A92AA181E1",
+          "source" : 1515,
           "text" : "filler fact valley birch amber",
           "tokens" : 8
         },
         {
-          "id" : "39A2A658-6229-4573-A889-7F4CC849A2F7",
-          "source" : 55,
+          "id" : "E0109245-F360-41D6-8745-2E60EBB7CD0A",
+          "source" : 1515,
           "text" : "filler fact willow birch amber",
           "tokens" : 9
         },
         {
-          "id" : "4E226797-A363-4154-9A69-89ABDBC03C2E",
-          "source" : 57,
+          "id" : "44EC3888-721F-435E-9099-13CED4FDEB61",
+          "source" : 1517,
           "text" : "filler fact yarrow birch amber",
           "tokens" : 9
         },
         {
-          "id" : "899026AC-C0DE-4733-A552-CEA61E5909D0",
-          "source" : 57,
+          "id" : "B3E2D5BC-7D14-4DCA-AF31-24915F944F34",
+          "source" : 1517,
           "text" : "filler fact zephyr birch amber",
           "tokens" : 10
         },
         {
-          "id" : "8A738867-CB72-4143-AB78-73B9942262F5",
-          "source" : 57,
+          "id" : "1E99154C-9F29-4D4A-B19E-407B6915C1C7",
+          "source" : 1517,
           "text" : "filler fact amber cedar amber",
           "tokens" : 7
         },
         {
-          "id" : "7194A500-DFD8-4E41-A2D8-10FD2748B646",
-          "source" : 57,
+          "id" : "287075E7-5E3F-44CE-9397-6DEB8A16294F",
+          "source" : 1517,
           "text" : "filler fact birch cedar amber",
           "tokens" : 8
         },
         {
-          "id" : "FAB81B7F-B110-4382-82CB-DBB793B39178",
-          "source" : 57,
+          "id" : "81497EFD-EDFC-42F3-95BD-F07298AAFED4",
+          "source" : 1517,
           "text" : "filler fact cedar cedar amber",
           "tokens" : 7
         },
         {
-          "id" : "EBFDBC82-6C59-4A1B-A59F-286C76DA356B",
-          "source" : 57,
+          "id" : "D682361E-3E90-4E21-B442-3C66FE758F6D",
+          "source" : 1517,
           "text" : "filler fact delta cedar amber",
           "tokens" : 7
         },
         {
-          "id" : "FCCDDA53-5A3C-4216-A8AB-553E2F9E06DA",
-          "source" : 57,
+          "id" : "9720AB08-887B-4CBA-8682-0868C13E409D",
+          "source" : 1517,
           "text" : "filler fact ember cedar amber",
           "tokens" : 7
         },
         {
-          "id" : "17406C5A-4B7D-4F11-ACB1-A02656BBA377",
-          "source" : 57,
+          "id" : "3638CA76-6C4A-478D-A40A-9B93C0021D6B",
+          "source" : 1517,
           "text" : "filler fact fjord cedar amber",
           "tokens" : 8
         },
         {
-          "id" : "F5ECE621-4F14-4287-A04D-669F6589F791",
-          "source" : 59,
+          "id" : "1A7C4F63-724B-45D1-B2B7-D0B27AF3E2BF",
+          "source" : 1519,
           "text" : "filler fact grove cedar amber",
           "tokens" : 8
         },
         {
-          "id" : "4F5417A0-D8F9-4B13-BE8F-8FDB1B89B812",
-          "source" : 59,
+          "id" : "8A92D4D5-5AE6-466B-A688-0800993B4C96",
+          "source" : 1519,
           "text" : "filler fact heron cedar amber",
           "tokens" : 8
         },
         {
-          "id" : "D38CDD03-2E1B-452A-85C5-A6A89520F0CC",
-          "source" : 59,
+          "id" : "065E5009-C4AD-4BD3-8A70-628CFD8EFEDC",
+          "source" : 1519,
           "text" : "filler fact islet cedar amber",
           "tokens" : 8
         },
         {
-          "id" : "A5F64874-9E30-415C-A9DB-9FC698F76C70",
-          "source" : 59,
+          "id" : "6481EE05-AFDF-4EFA-9EB4-50F4BA033A92",
+          "source" : 1519,
           "text" : "filler fact juniper cedar amber",
           "tokens" : 8
         },
         {
-          "id" : "7F1FDFBB-2195-47A1-A1BE-93B868636EDF",
-          "source" : 59,
+          "id" : "8A6F6CD9-886B-40E1-A7BD-49F91F80176F",
+          "source" : 1519,
           "text" : "filler fact kelp cedar amber",
           "tokens" : 8
         },
         {
-          "id" : "04066643-AA73-4FF0-A2D3-98BFB8A0E894",
-          "source" : 59,
+          "id" : "1D5EA0DD-9F36-48D1-AA6F-0D2227A8F8C5",
+          "source" : 1519,
           "text" : "filler fact lagoon cedar amber",
           "tokens" : 8
         },
         {
-          "id" : "530ECE38-79EC-4C33-8057-2707BD5EFAAB",
-          "source" : 59,
+          "id" : "63F7E5FA-3C47-42AF-B030-70FD6E3FDEE5",
+          "source" : 1519,
           "text" : "filler fact meadow cedar amber",
           "tokens" : 8
         },
         {
-          "id" : "C5C8E8F2-3503-4237-8169-6FAD9D037CFB",
-          "source" : 59,
+          "id" : "7160305F-2390-4738-A67C-18050439760A",
+          "source" : 1519,
           "text" : "filler fact nectar cedar amber",
           "tokens" : 8
         },
         {
-          "id" : "F078099C-302B-4AEB-B7FA-665CCFB08B75",
-          "source" : 61,
+          "id" : "637C9CB2-9C77-4D56-A5FE-25A2B08613B6",
+          "source" : 1521,
           "text" : "filler fact orchid cedar amber",
           "tokens" : 8
         },
         {
-          "id" : "3157805C-452E-40EC-8237-0257A6A784C9",
-          "source" : 61,
+          "id" : "97360189-146E-4B68-B791-E5BC24E19FF2",
+          "source" : 1521,
           "text" : "filler fact pebble cedar amber",
           "tokens" : 8
         },
         {
-          "id" : "15B08585-A148-419A-9596-9C21AEBC8CF1",
-          "source" : 61,
+          "id" : "38D6213E-294E-4F77-AAA3-3D5A98F5B510",
+          "source" : 1521,
           "text" : "filler fact quartz cedar amber",
           "tokens" : 7
         },
         {
-          "id" : "B037631D-9C8B-4B65-8720-C991540B7C41",
-          "source" : 61,
+          "id" : "BDF410C3-2425-4A98-B5F7-C22BBD4AA610",
+          "source" : 1521,
           "text" : "filler fact ridge cedar amber",
           "tokens" : 7
         },
         {
-          "id" : "70EED901-27AC-44A8-A14C-7D898BEDF6E9",
-          "source" : 61,
+          "id" : "B243424E-7085-405E-8C7C-16B74748C997",
+          "source" : 1521,
           "text" : "filler fact sorrel cedar amber",
           "tokens" : 8
         },
         {
-          "id" : "215A7431-6356-4D95-AD83-32593FFFAD9B",
-          "source" : 61,
+          "id" : "BA5ADA14-C878-410B-871C-61CCD008597D",
+          "source" : 1521,
           "text" : "filler fact tundra cedar amber",
           "tokens" : 8
         },
         {
-          "id" : "3F92E76E-E404-4433-9861-2F85CE208483",
-          "source" : 61,
+          "id" : "F7C46F0B-51F6-4F3B-A756-5E93866DF42F",
+          "source" : 1521,
           "text" : "filler fact umber cedar amber",
           "tokens" : 8
         },
         {
-          "id" : "16D21768-4E75-4EDC-B2E7-580E7773826F",
-          "source" : 61,
+          "id" : "82A1F118-4AF8-4159-9672-3B12C1D11D9B",
+          "source" : 1521,
           "text" : "filler fact valley cedar amber",
           "tokens" : 7
         },
         {
-          "id" : "26D9B8F7-28D5-4DC7-8C02-427297521AFC",
-          "source" : 63,
+          "id" : "D72EA231-E298-4531-8676-4A8A4B3F6DD4",
+          "source" : 1523,
           "text" : "filler fact willow cedar amber",
           "tokens" : 8
         },
         {
-          "id" : "B7CDE5B3-352A-4527-8010-8889F9AF7D97",
-          "source" : 63,
+          "id" : "4C9FA8C6-5866-4584-991F-311FA80100E0",
+          "source" : 1523,
           "text" : "filler fact yarrow cedar amber",
           "tokens" : 8
         },
         {
-          "id" : "03CE8E3A-1F11-4321-BDA9-D91452934F22",
-          "source" : 63,
+          "id" : "8896E13E-475E-4088-9F5E-8F216FDC19AC",
+          "source" : 1523,
           "text" : "filler fact zephyr cedar amber",
           "tokens" : 9
         },
         {
-          "id" : "C665FDBE-DBEE-4C98-A7EC-E5DF9C125549",
-          "source" : 63,
+          "id" : "39FCED72-A371-4577-8994-2C2E4E55AB63",
+          "source" : 1523,
           "text" : "filler fact amber delta amber",
           "tokens" : 7
         },
         {
-          "id" : "3875108B-1888-4D5E-9D2C-365DEEABF1C3",
-          "source" : 63,
+          "id" : "A55D54C2-5242-4CBB-85CF-7D10529221D3",
+          "source" : 1523,
           "text" : "filler fact birch delta amber",
           "tokens" : 8
         },
         {
-          "id" : "7B5EEB5C-5E7B-43D7-A702-C7103108131D",
-          "source" : 63,
+          "id" : "409F2C79-BD11-49C3-BCF4-006C4BDE941B",
+          "source" : 1523,
           "text" : "filler fact cedar delta amber",
           "tokens" : 7
         },
         {
-          "id" : "3A016CE5-3551-45DA-930B-0CA20BD74D39",
-          "source" : 63,
+          "id" : "7BBACA6F-0EA3-4C11-BBC0-11DB7EC804E8",
+          "source" : 1523,
           "text" : "filler fact delta delta amber",
           "tokens" : 7
         },
         {
-          "id" : "DA969D3C-B3D6-4614-AFA9-90FE755A393E",
-          "source" : 63,
+          "id" : "4EBBC9D4-523E-4CAE-B1F1-7BA024E9A646",
+          "source" : 1523,
           "text" : "filler fact ember delta amber",
           "tokens" : 7
         },
         {
-          "id" : "44DC5C5D-BBB5-47DC-90D5-2D3B235663A7",
-          "source" : 65,
+          "id" : "F5398443-45E7-4C56-AA4B-6B7B2FB6659C",
+          "source" : 1525,
           "text" : "filler fact fjord delta amber",
           "tokens" : 8
         },
         {
-          "id" : "EEB64F9B-A838-4DD1-8B85-20815B902226",
-          "source" : 65,
+          "id" : "32260768-05B7-4EFD-B8F1-50F7C51F4A89",
+          "source" : 1525,
           "text" : "filler fact grove delta amber",
           "tokens" : 8
         },
         {
-          "id" : "F586DBB0-0C2E-4288-B56E-B489C04A77E9",
-          "source" : 65,
+          "id" : "9D073B4D-45BA-45E4-970E-A25185F99E35",
+          "source" : 1525,
           "text" : "filler fact heron delta amber",
           "tokens" : 8
         },
         {
-          "id" : "DD8AB839-1244-4547-B808-7384A6DA509F",
-          "source" : 65,
+          "id" : "37F576D2-81CC-4B12-B8AF-1EDD9209CAB0",
+          "source" : 1525,
           "text" : "filler fact islet delta amber",
           "tokens" : 8
         },
         {
-          "id" : "8230471B-22B5-4575-8D59-22D20A193317",
-          "source" : 65,
+          "id" : "67200368-B53C-4E91-B7FE-2B69A96D938F",
+          "source" : 1525,
           "text" : "filler fact juniper delta amber",
           "tokens" : 8
         },
         {
-          "id" : "E3EF3924-F4FC-4D35-BA7F-AF963FC767B1",
-          "source" : 65,
+          "id" : "61935318-B582-43AB-9889-24962B5E3010",
+          "source" : 1525,
           "text" : "filler fact kelp delta amber",
           "tokens" : 8
         },
         {
-          "id" : "B226A730-8FBE-48CF-AD86-159ED7935FD4",
-          "source" : 65,
+          "id" : "85604159-2DB1-4AE8-BC94-9B3E48D0A26D",
+          "source" : 1525,
           "text" : "filler fact lagoon delta amber",
           "tokens" : 8
         },
         {
-          "id" : "1788632F-5764-45C2-AED3-1276AB38562F",
-          "source" : 65,
+          "id" : "4ABCA0E6-3AE1-4897-AFB8-58B6A7939F72",
+          "source" : 1525,
           "text" : "filler fact meadow delta amber",
           "tokens" : 8
         },
         {
-          "id" : "44E979AD-5412-4C39-95C3-22E0A9DBC60E",
-          "source" : 67,
+          "id" : "6F343539-FD13-4455-A162-DF131590D48B",
+          "source" : 1527,
           "text" : "filler fact nectar delta amber",
           "tokens" : 8
         },
         {
-          "id" : "68152DAF-2064-476C-BC8D-8B1DCD780ACE",
-          "source" : 67,
+          "id" : "BB5A420D-8CA4-4094-A8DE-96F8F466996A",
+          "source" : 1527,
           "text" : "filler fact orchid delta amber",
           "tokens" : 8
         },
         {
-          "id" : "9CD68EED-F2AF-4B68-9D36-F8F378D75703",
-          "source" : 67,
+          "id" : "22AF6D95-F5AC-45F8-9C81-72A63FD61346",
+          "source" : 1527,
           "text" : "filler fact pebble delta amber",
           "tokens" : 8
         },
         {
-          "id" : "7E114998-D841-46BF-A5FC-7B578835CAEA",
-          "source" : 67,
+          "id" : "0566F7CD-5163-46A3-9761-31B0A023A920",
+          "source" : 1527,
           "text" : "filler fact quartz delta amber",
           "tokens" : 7
         },
         {
-          "id" : "24E8D836-DA88-4AD7-90D6-CC17F09E8D41",
-          "source" : 67,
+          "id" : "11BA6B63-34CC-4CB9-B24A-3F4A9940DEB3",
+          "source" : 1527,
           "text" : "filler fact ridge delta amber",
           "tokens" : 7
         },
         {
-          "id" : "1438E1C3-BCA5-4662-99B9-14C472D585B9",
-          "source" : 67,
+          "id" : "6E822AD3-0BCE-4C69-B198-50173B4A3B36",
+          "source" : 1527,
           "text" : "filler fact sorrel delta amber",
           "tokens" : 8
         },
         {
-          "id" : "48708072-0520-49CC-B989-9840EDB05AC1",
-          "source" : 67,
+          "id" : "199EC079-78EC-4BA8-8799-C1D4CAB5D785",
+          "source" : 1527,
           "text" : "filler fact tundra delta amber",
           "tokens" : 8
         },
         {
-          "id" : "D7F2E908-D018-4534-94B5-883F7D9517B1",
-          "source" : 67,
+          "id" : "ED7BA34E-DADE-4A16-9D1B-715594AA6383",
+          "source" : 1527,
           "text" : "filler fact umber delta amber",
           "tokens" : 8
         },
         {
-          "id" : "69AC4991-2D5F-46D0-9E56-D821627DCB06",
-          "source" : 69,
+          "id" : "4ED55514-6C57-4B8F-BA1C-0F9AF78B280D",
+          "source" : 1529,
           "text" : "filler fact valley delta amber",
           "tokens" : 7
         },
         {
-          "id" : "EDE94337-3AF4-41F8-9307-B6110C55EBE2",
-          "source" : 69,
+          "id" : "DD1A7BD9-78D0-41D1-9ED0-4CB98D79BB19",
+          "source" : 1529,
           "text" : "filler fact willow delta amber",
           "tokens" : 8
         },
         {
-          "id" : "C45339DB-D778-44A5-B8BF-61E8E750D20D",
-          "source" : 69,
+          "id" : "2ADF155D-4751-4E8B-A1EF-2C41DCFA4F1E",
+          "source" : 1529,
           "text" : "filler fact yarrow delta amber",
           "tokens" : 8
         },
         {
-          "id" : "B9C9CF80-E2F8-4ACC-B083-2AC9278315FB",
-          "source" : 69,
+          "id" : "E2FAB61D-C395-4C88-9A57-E43704C8C9EB",
+          "source" : 1529,
           "text" : "filler fact zephyr delta amber",
           "tokens" : 9
         },
         {
-          "id" : "28430F4A-9230-4EB2-86C3-504F2B40DE55",
-          "source" : 69,
+          "id" : "B4FD219D-EC02-4CF9-BAAF-3A10787123DB",
+          "source" : 1529,
           "text" : "filler fact amber ember amber",
           "tokens" : 7
         },
         {
-          "id" : "A6E72E45-B166-4865-84E5-0F7EBC74A51C",
-          "source" : 69,
+          "id" : "1A7CBDEF-6B38-449C-AFCD-86EEAE58F414",
+          "source" : 1529,
           "text" : "filler fact birch ember amber",
           "tokens" : 8
         },
         {
-          "id" : "27B53940-CB79-4255-BF65-72A0B36380B1",
-          "source" : 69,
+          "id" : "63041A0F-2AD9-45A2-A883-AAF9EC96FAC3",
+          "source" : 1529,
           "text" : "filler fact cedar ember amber",
           "tokens" : 7
         },
         {
-          "id" : "28AB8406-C8EA-4F84-8303-C69C5CAF56E0",
-          "source" : 69,
+          "id" : "FB142D1E-34BD-4FBD-B379-1F0A9C66E880",
+          "source" : 1529,
           "text" : "filler fact delta ember amber",
           "tokens" : 7
         },
         {
-          "id" : "386092BA-9EB7-4FF2-9D2D-3B88DCC9F9C3",
-          "source" : 71,
+          "id" : "DA30CAF0-B32C-4BE3-BC23-9566BDA33E02",
+          "source" : 1531,
           "text" : "filler fact ember ember amber",
           "tokens" : 7
         },
         {
-          "id" : "8A63E8AD-4FA8-4EC6-8B78-BC201887F5E3",
-          "source" : 71,
+          "id" : "F3A208EF-42E5-4E0F-99A7-35B30834EA93",
+          "source" : 1531,
           "text" : "filler fact fjord ember amber",
           "tokens" : 8
         },
         {
-          "id" : "542D9006-9A92-4466-A794-241887812934",
-          "source" : 71,
+          "id" : "B700939E-4DC6-47A4-B6E2-17C63BB3F75E",
+          "source" : 1531,
           "text" : "filler fact grove ember amber",
           "tokens" : 8
         },
         {
-          "id" : "D62B2CA7-4A3E-4E36-9424-75F3F432F3F8",
-          "source" : 71,
+          "id" : "6FE7F477-B322-4661-9CDA-7A2AE0A8013C",
+          "source" : 1531,
           "text" : "filler fact heron ember amber",
           "tokens" : 8
         },
         {
-          "id" : "8F2A3263-7E71-4104-BA53-7FF4CD5F5B4E",
-          "source" : 71,
+          "id" : "44B4B95B-FB11-409F-B6FF-7E8B8E5B5C7A",
+          "source" : 1531,
           "text" : "filler fact islet ember amber",
           "tokens" : 8
         },
         {
-          "id" : "28959ED7-B2CD-4446-B550-B8436432970E",
-          "source" : 71,
+          "id" : "72F47C96-E72F-4F12-972F-7FCF52884A89",
+          "source" : 1531,
           "text" : "filler fact juniper ember amber",
           "tokens" : 8
         },
         {
-          "id" : "B3D734C1-E439-4FAA-958B-F8B09889AA9A",
-          "source" : 71,
+          "id" : "362C5459-3CEB-4EE3-AB4E-E5ADF26F9BCA",
+          "source" : 1531,
           "text" : "filler fact kelp ember amber",
           "tokens" : 8
         },
         {
-          "id" : "6717BD60-6089-46D0-B46B-6D39DA3A8437",
-          "source" : 71,
+          "id" : "18919DC8-7F1F-488E-881D-34EED7664365",
+          "source" : 1531,
           "text" : "filler fact lagoon ember amber",
           "tokens" : 8
         },
         {
-          "id" : "DD5E0FDA-B9B7-42D0-8E84-4818B4981921",
-          "source" : 73,
+          "id" : "4ECFC41C-777A-47DE-994C-D28172EAC33C",
+          "source" : 1533,
           "text" : "filler fact meadow ember amber",
           "tokens" : 8
         },
         {
-          "id" : "2DD4C632-35E3-4BC6-979C-0B009A1AF85A",
-          "source" : 73,
+          "id" : "0B1DC32C-AFAB-4345-9FBD-CFC4CE6E96AD",
+          "source" : 1533,
           "text" : "filler fact nectar ember amber",
           "tokens" : 8
         },
         {
-          "id" : "895BDA62-E412-4B18-BDA7-FBC0B300868C",
-          "source" : 73,
+          "id" : "8E0172DF-9412-4AF6-AE03-1B1AA2AAF586",
+          "source" : 1533,
           "text" : "filler fact orchid ember amber",
           "tokens" : 8
         },
         {
-          "id" : "622E9606-9606-4411-BB56-07CB40B35E59",
-          "source" : 73,
+          "id" : "6DE882AF-7D9F-481D-87B0-A0A00F6BEB18",
+          "source" : 1533,
           "text" : "filler fact pebble ember amber",
           "tokens" : 8
         },
         {
-          "id" : "C21C08BF-F596-4A22-8A76-9E5961110FCF",
-          "source" : 73,
+          "id" : "988C723C-616B-40F3-B08F-B45E698930D1",
+          "source" : 1533,
           "text" : "filler fact quartz ember amber",
           "tokens" : 7
         },
         {
-          "id" : "D674C00C-2F5B-4100-8CFE-DA9AB5A9678E",
-          "source" : 73,
+          "id" : "437A8760-62FD-412B-9971-F3E9886C8081",
+          "source" : 1533,
           "text" : "filler fact ridge ember amber",
           "tokens" : 7
         },
         {
-          "id" : "A4CAD08C-3AF3-442B-9268-4287019BA98D",
-          "source" : 73,
+          "id" : "1E47E769-6174-41BA-ABAE-F2FF06FFAEBC",
+          "source" : 1533,
           "text" : "filler fact sorrel ember amber",
           "tokens" : 8
         },
         {
-          "id" : "BAC1F43D-6A0D-4AB8-9F8F-97939F221FD9",
-          "source" : 73,
+          "id" : "40AF545C-51C7-40CB-A3F4-AA60997AB47A",
+          "source" : 1533,
           "text" : "filler fact tundra ember amber",
           "tokens" : 8
         },
         {
-          "id" : "A7BF94F2-94E7-480E-80E9-8AF916D7F763",
-          "source" : 75,
+          "id" : "BB0523BA-6AD2-4A88-83B9-87C5E3BB87C2",
+          "source" : 1535,
           "text" : "filler fact umber ember amber",
           "tokens" : 8
         },
         {
-          "id" : "4BB691A5-6174-4318-A0F7-03A9E179B6F8",
-          "source" : 75,
+          "id" : "268E2D86-EE23-4BC1-AD55-A08E20858F12",
+          "source" : 1535,
           "text" : "filler fact valley ember amber",
           "tokens" : 7
         },
         {
-          "id" : "51D6FB45-E473-40DD-A07E-913B8A73156A",
-          "source" : 75,
+          "id" : "87888497-A16C-42A4-8F39-148194DD8303",
+          "source" : 1535,
           "text" : "filler fact willow ember amber",
           "tokens" : 8
         },
         {
-          "id" : "C8EB1253-5335-4500-982F-BF4A06ABFB1B",
-          "source" : 75,
+          "id" : "23B2522A-C2AF-4BCB-868A-3395E3FC8B6B",
+          "source" : 1535,
           "text" : "filler fact yarrow ember amber",
           "tokens" : 8
         },
         {
-          "id" : "D52F9600-96B3-4FE3-A277-A21764827954",
-          "source" : 75,
+          "id" : "89279571-C539-4FAE-B05B-57122934EF6B",
+          "source" : 1535,
           "text" : "filler fact zephyr ember amber",
           "tokens" : 9
         },
         {
-          "id" : "C6DBC1AC-F607-4544-A633-C4421478FB1D",
-          "source" : 75,
+          "id" : "13E77645-BEB6-4C5A-9623-9C6D327C05DE",
+          "source" : 1535,
           "text" : "filler fact amber fjord amber",
           "tokens" : 8
         },
         {
-          "id" : "2BDF1F45-5EEE-4462-9A87-3A94DD6E5873",
-          "source" : 75,
+          "id" : "66EA2CE7-4022-442A-9FD7-8A08759565B2",
+          "source" : 1535,
           "text" : "filler fact birch fjord amber",
           "tokens" : 9
         },
         {
-          "id" : "C81B9C6D-69CB-411C-BA8E-A7619D473626",
-          "source" : 75,
+          "id" : "E855CEF8-4ADA-4CE6-A3A8-3F4C2F3B99BF",
+          "source" : 1535,
           "text" : "filler fact cedar fjord amber",
           "tokens" : 8
         },
         {
-          "id" : "BC365834-F466-4562-A294-C8593D6097F1",
-          "source" : 77,
+          "id" : "CEB9BEED-FD18-430C-9BA5-CDC7A08AC12E",
+          "source" : 1537,
           "text" : "filler fact delta fjord amber",
           "tokens" : 8
         },
         {
-          "id" : "3F32FFBA-CB2F-4FCB-AA30-2CF28DE69501",
-          "source" : 77,
+          "id" : "2EF83B8B-95F7-41C7-9563-E23F8AD91C63",
+          "source" : 1537,
           "text" : "filler fact ember fjord amber",
           "tokens" : 8
         },
         {
-          "id" : "98A21E8A-87FE-47CE-BACD-6FE4CCE54DC5",
-          "source" : 77,
+          "id" : "C5B6633E-2749-46C1-9231-5E276130DA71",
+          "source" : 1537,
           "text" : "filler fact fjord fjord amber",
           "tokens" : 9
         },
         {
-          "id" : "C74D398A-2F44-45A7-8BFB-1CAAE4801C2E",
-          "source" : 77,
+          "id" : "2AA75F59-FEFB-4C86-B764-2C635B9D49B2",
+          "source" : 1537,
           "text" : "filler fact grove fjord amber",
           "tokens" : 9
         },
         {
-          "id" : "A4362C69-A0F9-48EB-B817-9C663CF44D31",
-          "source" : 77,
+          "id" : "1B8977D4-14B3-4EC9-A5AA-D189B8F6B5F2",
+          "source" : 1537,
           "text" : "filler fact heron fjord amber",
           "tokens" : 9
         },
         {
-          "id" : "04C1F229-A2F9-4CC6-A4E1-19EB3EA0CEF8",
-          "source" : 77,
+          "id" : "6EE96B98-B395-4799-AE92-0C6DFAB6D312",
+          "source" : 1537,
           "text" : "filler fact islet fjord amber",
           "tokens" : 9
         },
         {
-          "id" : "155E5695-D6C8-4447-913A-89E374DD0C68",
-          "source" : 77,
+          "id" : "0661F177-8C43-4585-AA4E-83D31807FE36",
+          "source" : 1537,
           "text" : "filler fact juniper fjord amber",
           "tokens" : 9
         },
         {
-          "id" : "4AA78641-2FBB-4B4C-AAB7-179BFA6F8285",
-          "source" : 77,
+          "id" : "2EE85B03-CD11-49C1-B952-31640D92EDE2",
+          "source" : 1537,
           "text" : "filler fact kelp fjord amber",
           "tokens" : 9
         },
         {
-          "id" : "2CCFCC44-D951-458A-822A-8811BC0CBB6C",
-          "source" : 79,
+          "id" : "FB325BF5-4107-444C-A550-2C466E8550B9",
+          "source" : 1539,
           "text" : "filler fact lagoon fjord amber",
           "tokens" : 9
         },
         {
-          "id" : "6D9498FE-D595-4342-BFD4-3BB9E702DFA8",
-          "source" : 79,
+          "id" : "5C488314-AC71-4C74-8FAC-1AE902D2BC45",
+          "source" : 1539,
           "text" : "filler fact meadow fjord amber",
           "tokens" : 9
         },
         {
-          "id" : "CA8AFB1E-393F-4A54-938E-3F23036C042B",
-          "source" : 79,
+          "id" : "41D35B8B-7BCA-47B4-A4F1-65EB44A9126A",
+          "source" : 1539,
           "text" : "filler fact nectar fjord amber",
           "tokens" : 9
         },
         {
-          "id" : "18538D58-7DDD-4ECA-ADF0-4FAB4B96A9F9",
-          "source" : 79,
+          "id" : "ECAEE8A3-0FFB-4BBD-8EF3-F79695337E3D",
+          "source" : 1539,
           "text" : "filler fact orchid fjord amber",
           "tokens" : 9
         },
         {
-          "id" : "DD739DDB-43B2-47EE-BBF5-8355F74977FA",
-          "source" : 79,
+          "id" : "49CBCC3A-8B8C-4092-A515-E23A0675BCFD",
+          "source" : 1539,
           "text" : "filler fact pebble fjord amber",
           "tokens" : 9
         },
         {
-          "id" : "FEFD6483-4EF1-4DAF-83BD-09FD104BC062",
-          "source" : 79,
+          "id" : "89F7DB0E-E8B4-4AD9-89E4-1E5AF84A2921",
+          "source" : 1539,
           "text" : "filler fact quartz fjord amber",
           "tokens" : 8
         },
         {
-          "id" : "07C3DE0E-F874-495F-84B1-AA3909411E67",
-          "source" : 79,
+          "id" : "6C9E2EB6-A032-4952-893D-86FA259834DA",
+          "source" : 1539,
           "text" : "filler fact ridge fjord amber",
           "tokens" : 8
         },
         {
-          "id" : "1FD5B2A8-4AAB-435C-B114-F1A6BE6D26E9",
-          "source" : 79,
+          "id" : "100D9CF6-A85E-4FE1-817A-9B7E3D91774B",
+          "source" : 1539,
           "text" : "filler fact sorrel fjord amber",
           "tokens" : 9
         },
         {
-          "id" : "15CC0FFF-B6E9-4A18-9E94-D6193ACA2F7A",
-          "source" : 81,
+          "id" : "A5A24386-B205-4511-A0A4-84D2551B4ECB",
+          "source" : 1541,
           "text" : "filler fact tundra fjord amber",
           "tokens" : 9
         },
         {
-          "id" : "93D53EE4-9AFA-4862-893C-5D795EC73A18",
-          "source" : 81,
+          "id" : "FA07DFDD-368E-4FD3-BDC5-F50121B1822B",
+          "source" : 1541,
           "text" : "filler fact umber fjord amber",
           "tokens" : 9
         },
         {
-          "id" : "2702F572-B112-4413-AED9-771FECFA70EC",
-          "source" : 81,
+          "id" : "F2BF6A23-9CB2-4946-B7BD-DB7E42863A10",
+          "source" : 1541,
           "text" : "filler fact valley fjord amber",
           "tokens" : 8
         },
         {
-          "id" : "B4EBE57F-D239-41C3-9951-80B6F40A16E4",
-          "source" : 81,
+          "id" : "74ED1C0F-4658-4B90-8CE6-6CEEBD92CF88",
+          "source" : 1541,
           "text" : "filler fact willow fjord amber",
           "tokens" : 9
         },
         {
-          "id" : "997F288D-E8AF-4A05-8E60-01A2D556AC6C",
-          "source" : 81,
+          "id" : "2EA914F9-6910-440B-BBAB-3A571C521E79",
+          "source" : 1541,
           "text" : "filler fact yarrow fjord amber",
           "tokens" : 9
         },
         {
-          "id" : "CBB40CE2-6909-4EEC-BEEE-A3618D11FBA2",
-          "source" : 81,
+          "id" : "9B73C992-DA2F-49E3-A94E-76DE25AEB288",
+          "source" : 1541,
           "text" : "filler fact zephyr fjord amber",
           "tokens" : 10
         },
         {
-          "id" : "E6E66EC2-4321-4A80-B304-AB1FD8D054DE",
-          "source" : 81,
+          "id" : "FBFE43E6-9FAD-4134-8BBC-7D30B7C12CEA",
+          "source" : 1541,
           "text" : "filler fact amber grove amber",
           "tokens" : 8
         },
         {
-          "id" : "B077A2DD-3949-4B74-A94F-A68F20CB03D6",
-          "source" : 81,
+          "id" : "C7BC54D3-83BD-47F8-8E30-4F980796C6E3",
+          "source" : 1541,
           "text" : "filler fact birch grove amber",
           "tokens" : 9
         },
         {
-          "id" : "A8987067-41F8-45CF-A306-E79BB8DCE31D",
-          "source" : 83,
+          "id" : "869AFFAA-E832-440F-B006-77AB8E816AE1",
+          "source" : 1543,
           "text" : "filler fact cedar grove amber",
           "tokens" : 8
         },
         {
-          "id" : "CC266C93-EEAF-4D25-B2FA-DEE19B971662",
-          "source" : 83,
+          "id" : "90337D7A-05F0-453A-B692-17D7DDA9386E",
+          "source" : 1543,
           "text" : "filler fact delta grove amber",
           "tokens" : 8
         },
         {
-          "id" : "2020DA89-BD1B-4360-A638-870A45B14D3A",
-          "source" : 83,
+          "id" : "DFD1101B-2DE4-4949-ACAA-68C98FE412F2",
+          "source" : 1543,
           "text" : "filler fact ember grove amber",
           "tokens" : 8
         },
         {
-          "id" : "CC0C3813-D221-4DE7-A556-32989A7EA2B5",
-          "source" : 83,
+          "id" : "E7FA940A-D53A-468D-A36C-CCC890259F68",
+          "source" : 1543,
           "text" : "filler fact fjord grove amber",
           "tokens" : 9
         },
         {
-          "id" : "F6544CA0-1636-412E-A39F-A0C87B227BF2",
-          "source" : 83,
+          "id" : "4BE0D81D-6106-4FA2-B7B9-651D16FC6553",
+          "source" : 1543,
           "text" : "filler fact grove grove amber",
           "tokens" : 9
         },
         {
-          "id" : "27742398-A4CD-4593-B812-E133FED40D8D",
-          "source" : 83,
+          "id" : "CF454E06-85A0-4E00-8D2E-1D901BFA38CF",
+          "source" : 1543,
           "text" : "filler fact heron grove amber",
           "tokens" : 9
         },
         {
-          "id" : "1FF64E63-6B9C-45B6-BD2F-ABE938CA6635",
-          "source" : 83,
+          "id" : "5DBDC454-4DD2-44AA-88F0-4FD9B8381719",
+          "source" : 1543,
           "text" : "filler fact islet grove amber",
           "tokens" : 9
         },
         {
-          "id" : "3C532314-9760-4A0F-9B59-657C81169781",
-          "source" : 83,
+          "id" : "1FB2A0B9-9D43-4F45-9F3E-AD5CE295B5A7",
+          "source" : 1543,
           "text" : "filler fact juniper grove amber",
           "tokens" : 9
         },
         {
-          "id" : "C2B0A53C-4615-4E7C-A7A6-8C6A18369F3B",
-          "source" : 85,
+          "id" : "2C93C020-FF44-4434-83A0-4BED1D56F5A1",
+          "source" : 1545,
           "text" : "filler fact kelp grove amber",
           "tokens" : 9
         },
         {
-          "id" : "FC2FA68C-BD16-4202-A42F-D26AE23E1647",
-          "source" : 85,
+          "id" : "E8B8188E-7CA0-493A-8498-82988582A675",
+          "source" : 1545,
           "text" : "filler fact lagoon grove amber",
           "tokens" : 9
         },
         {
-          "id" : "9DE48B94-59D8-4308-AE3D-CFB4EAF3DA92",
-          "source" : 85,
+          "id" : "40B91CF3-4B54-4B15-BD3E-0527CBB50AED",
+          "source" : 1545,
           "text" : "filler fact meadow grove amber",
           "tokens" : 9
         },
         {
-          "id" : "2BF72FAA-64A3-457E-8E72-E0A64ABF595F",
-          "source" : 85,
+          "id" : "69A0B348-0FD8-44D2-8DCE-B9CA24902D7A",
+          "source" : 1545,
           "text" : "filler fact nectar grove amber",
           "tokens" : 9
         },
         {
-          "id" : "9A676E49-68C5-4F77-8920-19E4E15662C0",
-          "source" : 85,
+          "id" : "334566A5-C01C-4576-A57C-A42CB05ACE55",
+          "source" : 1545,
           "text" : "filler fact orchid grove amber",
           "tokens" : 9
         },
         {
-          "id" : "DB8EF014-023C-4F50-A648-56C41BC3E4A2",
-          "source" : 85,
+          "id" : "CED0D379-D3BD-4845-8E3B-A404411CD325",
+          "source" : 1545,
           "text" : "filler fact pebble grove amber",
           "tokens" : 9
         },
         {
-          "id" : "F09CEF8B-A1D6-4954-AE85-3CE7CF54A7EC",
-          "source" : 85,
+          "id" : "CAECE2C0-420E-411D-8C3A-CCA587786AD6",
+          "source" : 1545,
           "text" : "filler fact quartz grove amber",
           "tokens" : 8
         },
         {
-          "id" : "961334BC-50C9-4561-ADAE-ED61E407F347",
-          "source" : 85,
+          "id" : "C1649082-18A9-4045-86A6-35B564C6231A",
+          "source" : 1545,
           "text" : "filler fact ridge grove amber",
           "tokens" : 8
         },
         {
-          "id" : "264D2522-13C0-441F-8D99-EC3C011D2877",
-          "source" : 87,
+          "id" : "8914BA86-AC41-46B1-880D-6CA620436308",
+          "source" : 1547,
           "text" : "filler fact sorrel grove amber",
           "tokens" : 9
         },
         {
-          "id" : "8CECC071-4F9B-4472-8880-29BF8A00D875",
-          "source" : 87,
+          "id" : "18024B0F-7B7A-4422-BD01-7BB71EC474F4",
+          "source" : 1547,
           "text" : "filler fact tundra grove amber",
           "tokens" : 9
         },
         {
-          "id" : "B44AB2DE-B042-45E1-92E5-A65F35C62971",
-          "source" : 87,
+          "id" : "CE8617BD-66F4-4608-9AD9-D6C3F18CC1C9",
+          "source" : 1547,
           "text" : "filler fact umber grove amber",
           "tokens" : 9
         },
         {
-          "id" : "54F36F0B-6AAC-4BBA-8631-B65B94B24E9C",
-          "source" : 87,
+          "id" : "0D24207C-4155-43F2-864D-21527E658E29",
+          "source" : 1547,
           "text" : "filler fact valley grove amber",
           "tokens" : 8
         },
         {
-          "id" : "0C5399DE-66D7-43F9-A8CC-0B6E758A2386",
-          "source" : 87,
+          "id" : "FF95A700-3C5F-4CD1-83D9-84FB50DF56E5",
+          "source" : 1547,
           "text" : "filler fact willow grove amber",
           "tokens" : 9
         },
         {
-          "id" : "B2DDC57A-C993-4632-9B62-B916E7BB1F4B",
-          "source" : 87,
+          "id" : "FC07B700-7C98-4F5D-8EBB-F78FDB0B9479",
+          "source" : 1547,
           "text" : "filler fact yarrow grove amber",
           "tokens" : 9
         },
         {
-          "id" : "6D7EDF3F-EA9D-4647-A978-AB0E3E0AD95C",
-          "source" : 87,
+          "id" : "8632C8A8-F6E6-4DF6-A806-35B5E301A37D",
+          "source" : 1547,
           "text" : "filler fact zephyr grove amber",
           "tokens" : 10
         },
         {
-          "id" : "726E4235-99FB-4678-A2AD-114EBB8E7825",
-          "source" : 87,
+          "id" : "6C831C5B-6300-4C65-AB1E-3E23721DD7AF",
+          "source" : 1547,
           "text" : "filler fact amber heron amber",
           "tokens" : 8
         },
         {
-          "id" : "BCD85AE6-A4E0-4DE6-BF9A-3ABE01E37CA5",
-          "source" : 89,
+          "id" : "60D3689E-47FD-4CB8-98DA-3A4136346FFC",
+          "source" : 1549,
           "text" : "filler fact birch heron amber",
           "tokens" : 9
         },
         {
-          "id" : "FE2DDC0A-6A04-4F30-8747-712DD8D910DA",
-          "source" : 89,
+          "id" : "369B1915-C257-4D98-BE54-CDEC1C097B06",
+          "source" : 1549,
           "text" : "filler fact cedar heron amber",
           "tokens" : 8
         },
         {
-          "id" : "852C9857-D1A2-4A0E-AA72-B8F6ABCEDDA4",
-          "source" : 89,
+          "id" : "1BC41B5D-070F-4132-8602-62EFB0DE8BC8",
+          "source" : 1549,
           "text" : "filler fact delta heron amber",
           "tokens" : 8
         },
         {
-          "id" : "A50FA16B-9C79-4A85-A87F-489F33444AD3",
-          "source" : 89,
+          "id" : "8C21CF20-C6C3-43F8-8432-F29082EFE5AE",
+          "source" : 1549,
           "text" : "filler fact ember heron amber",
           "tokens" : 8
         },
         {
-          "id" : "09D27F33-46E1-47AE-B526-8C46BB3739CF",
-          "source" : 89,
+          "id" : "D087DB4D-6E77-41C4-8F1D-F95FA09A8C22",
+          "source" : 1549,
           "text" : "filler fact fjord heron amber",
           "tokens" : 9
         },
         {
-          "id" : "251FAF35-D625-4E3C-93B9-2790DBC45324",
-          "source" : 89,
+          "id" : "87958031-3240-438E-8A03-58927B2103FD",
+          "source" : 1549,
           "text" : "filler fact grove heron amber",
           "tokens" : 9
         },
         {
-          "id" : "CA29ECB7-E992-43DB-9100-9594A920A1E6",
-          "source" : 89,
+          "id" : "E13BBFD6-2E05-445D-B9B0-D8040FE72627",
+          "source" : 1549,
           "text" : "filler fact heron heron amber",
           "tokens" : 9
         },
         {
-          "id" : "16C42B5B-2F05-4E62-9E00-3263A296A026",
-          "source" : 89,
+          "id" : "8DFC254B-062C-4825-A687-27B04306F5D5",
+          "source" : 1549,
           "text" : "filler fact islet heron amber",
           "tokens" : 9
         },
         {
-          "id" : "74B6613D-FB99-4615-A2BD-982C804E8146",
-          "source" : 91,
+          "id" : "1496BDC2-F461-4D85-9125-3D259F0F57E4",
+          "source" : 1551,
           "text" : "filler fact juniper heron amber",
           "tokens" : 9
         },
         {
-          "id" : "4276A833-3289-451D-9075-7379D56459D3",
-          "source" : 91,
+          "id" : "3FAB215A-5EE8-40D0-B092-2B74D9079FD8",
+          "source" : 1551,
           "text" : "filler fact kelp heron amber",
           "tokens" : 9
         },
         {
-          "id" : "18DC7C54-AFE2-467C-97CF-F66B5BF207D9",
-          "source" : 91,
+          "id" : "C3338AEC-0BCF-4892-BFBA-B2DE335D296F",
+          "source" : 1551,
           "text" : "filler fact lagoon heron amber",
           "tokens" : 9
         },
         {
-          "id" : "7747A7C5-6295-4E0B-AB94-174D1D42D78A",
-          "source" : 91,
+          "id" : "A1DC5500-BD37-459C-AC75-43588CDD9388",
+          "source" : 1551,
           "text" : "filler fact meadow heron amber",
           "tokens" : 9
         },
         {
-          "id" : "296BE058-29EA-4975-8450-3864AC905E26",
-          "source" : 91,
+          "id" : "1C75716A-D587-4DEE-B325-2E4E5C829566",
+          "source" : 1551,
           "text" : "filler fact nectar heron amber",
           "tokens" : 9
         },
         {
-          "id" : "E9FD7334-42C7-472F-877D-69C28F04E913",
-          "source" : 91,
+          "id" : "8F3D1C47-2463-4237-8DEE-226971C0011E",
+          "source" : 1551,
           "text" : "filler fact orchid heron amber",
           "tokens" : 9
         },
         {
-          "id" : "5A8D4C90-6F61-412B-9FD8-052715E633ED",
-          "source" : 91,
+          "id" : "B2811D35-A78A-4D33-9B08-122EF193D871",
+          "source" : 1551,
           "text" : "filler fact pebble heron amber",
           "tokens" : 9
         },
         {
-          "id" : "FEBD26D8-54C3-45E1-A329-8A6D1F9D4500",
-          "source" : 91,
+          "id" : "A91AAEE6-C68D-48CD-9010-FB146D880DC3",
+          "source" : 1551,
           "text" : "filler fact quartz heron amber",
           "tokens" : 8
         },
         {
-          "id" : "B108D155-FAD9-479C-9E95-4EFAE565F131",
-          "source" : 93,
+          "id" : "012AAC79-8272-4DE2-8695-98DBF923F80D",
+          "source" : 1553,
           "text" : "filler fact ridge heron amber",
           "tokens" : 8
         },
         {
-          "id" : "05FDC2B7-C789-42B7-93DF-A6C25F0E3774",
-          "source" : 93,
+          "id" : "4EF6D95A-1CCD-40C0-99C4-46A0A3036CB2",
+          "source" : 1553,
           "text" : "filler fact sorrel heron amber",
           "tokens" : 9
         },
         {
-          "id" : "0C900126-518E-4A9E-8BBA-8C4D89434C64",
-          "source" : 93,
+          "id" : "31A126EC-4740-4606-BC28-BADA485B116E",
+          "source" : 1553,
           "text" : "filler fact tundra heron amber",
           "tokens" : 9
         },
         {
-          "id" : "71C54BEC-C4FB-420A-976D-EA50E01D61D1",
-          "source" : 93,
+          "id" : "B92920C4-E3EB-465E-ABC6-5FA62AB37FA9",
+          "source" : 1553,
           "text" : "filler fact umber heron amber",
           "tokens" : 9
         },
         {
-          "id" : "C62B0B1E-6B6D-4C87-988B-FF5B96268B20",
-          "source" : 93,
+          "id" : "1BE311F5-85A1-4C51-8BF3-EF519A0EC6EA",
+          "source" : 1553,
           "text" : "filler fact valley heron amber",
           "tokens" : 8
         },
         {
-          "id" : "0E109C61-CAD5-4A6B-BEAF-1F104C227206",
-          "source" : 93,
+          "id" : "8F38FAE3-801C-49AF-A6D4-91EC9EEB6DA7",
+          "source" : 1553,
           "text" : "filler fact willow heron amber",
           "tokens" : 9
         },
         {
-          "id" : "5899F4DE-968D-43BD-81BC-0030C575DA62",
-          "source" : 93,
+          "id" : "CC69568B-F43E-4D1E-8C43-015BFA110EF2",
+          "source" : 1553,
           "text" : "filler fact yarrow heron amber",
           "tokens" : 9
         },
         {
-          "id" : "F8CDC2B9-9773-42DC-8405-2BF9C96A2AD8",
-          "source" : 93,
+          "id" : "5E88EAFA-1B46-4800-8BBC-22ED6737D10B",
+          "source" : 1553,
           "text" : "filler fact zephyr heron amber",
           "tokens" : 10
         },
         {
-          "id" : "7C67DE09-A7E4-4F02-9945-4822AA56BD11",
-          "source" : 95,
+          "id" : "8CB4456E-867F-405E-B4AD-CB2F44DB85E6",
+          "source" : 1555,
           "text" : "filler fact amber islet amber",
           "tokens" : 8
         },
         {
-          "id" : "A06086EA-CFF4-478E-A561-F95A69733825",
-          "source" : 95,
+          "id" : "018F8A7D-AEA4-4893-9B70-C83705A33242",
+          "source" : 1555,
           "text" : "filler fact birch islet amber",
           "tokens" : 9
         },
         {
-          "id" : "C34F5D4B-6384-4CF7-9F4F-4512A32CAF7E",
-          "source" : 95,
+          "id" : "4C07655A-2AED-428D-AA70-691F6D46B97C",
+          "source" : 1555,
           "text" : "filler fact cedar islet amber",
           "tokens" : 8
         },
         {
-          "id" : "167A2EE5-68EF-47A2-AC62-09A8EFCB0B22",
-          "source" : 95,
+          "id" : "33D1CB68-9480-4E1E-9126-55DF7A3EE45C",
+          "source" : 1555,
           "text" : "filler fact delta islet amber",
           "tokens" : 8
         },
         {
-          "id" : "B7AEEE07-E8B7-4F3B-969A-87D0113AF280",
-          "source" : 95,
+          "id" : "205C91AA-BF26-432F-8532-961C0CE52491",
+          "source" : 1555,
           "text" : "filler fact ember islet amber",
           "tokens" : 8
         },
         {
-          "id" : "21BCAA5F-6431-4299-8E2D-93706DBF4E14",
-          "source" : 95,
+          "id" : "3AA30ACE-D469-47E3-B476-1A1160D5CE12",
+          "source" : 1555,
           "text" : "filler fact fjord islet amber",
           "tokens" : 9
         },
         {
-          "id" : "866A47C0-9594-495C-8357-3AD8CF1DDD74",
-          "source" : 95,
+          "id" : "8F75FEE8-DFAE-4FCF-80A1-0C744C5CA014",
+          "source" : 1555,
           "text" : "filler fact grove islet amber",
           "tokens" : 9
         },
         {
-          "id" : "E1B1C7BB-4C6E-408A-83C2-21ED69F8AAC2",
-          "source" : 95,
+          "id" : "3FFF2B33-4A22-434A-89BC-4117856D92D0",
+          "source" : 1555,
           "text" : "filler fact heron islet amber",
-          "tokens" : 9
-        },
-        {
-          "id" : "3BA9C8BA-286F-408B-BF8B-5EE6DA92BFEF",
-          "source" : 97,
-          "text" : "filler fact islet islet amber",
-          "tokens" : 9
-        },
-        {
-          "id" : "41BE8CFF-0298-4F2A-A479-1D9857C0765A",
-          "source" : 97,
-          "text" : "filler fact juniper islet amber",
-          "tokens" : 9
-        },
-        {
-          "id" : "A3F08D95-59F9-440B-B856-FC81E5781156",
-          "source" : 97,
-          "text" : "filler fact kelp islet amber",
-          "tokens" : 9
-        },
-        {
-          "id" : "6422090C-1AC6-4CFA-89D9-85846B7E038E",
-          "source" : 97,
-          "text" : "filler fact lagoon islet amber",
-          "tokens" : 9
-        },
-        {
-          "id" : "0AA8E86C-256D-4F24-9CF3-F28755C8477E",
-          "source" : 97,
-          "text" : "filler fact meadow islet amber",
-          "tokens" : 9
-        },
-        {
-          "id" : "73CEBF6A-D039-4B6D-9A43-7D4C95646964",
-          "source" : 97,
-          "text" : "filler fact nectar islet amber",
-          "tokens" : 9
-        },
-        {
-          "id" : "FD294157-91A0-4908-8C58-6764093DC6CF",
-          "source" : 97,
-          "text" : "filler fact orchid islet amber",
-          "tokens" : 9
-        },
-        {
-          "id" : "2E374538-4696-4E25-994F-6C3390631447",
-          "source" : 97,
-          "text" : "filler fact pebble islet amber",
           "tokens" : 9
         }
       ],
-      "firstVerbatimSeq" : 47,
+      "firstVerbatimSeq" : 1507,
       "shown" : true,
-      "text" : "Known facts:\n- filler fact amber amber amber\n- filler fact birch amber amber\n- filler fact cedar amber amber\n- filler fact delta amber amber\n- filler fact ember amber amber\n- filler fact fjord amber amber\n- filler fact grove amber amber\n- filler fact heron amber amber\n- filler fact islet amber amber\n- filler fact juniper amber amber\n- filler fact kelp amber amber\n- filler fact lagoon amber amber\n- filler fact meadow amber amber\n- filler fact nectar amber amber\n- filler fact orchid amber amber\n- filler fact pebble amber amber\n- filler fact quartz amber amber\n- filler fact ridge amber amber\n- filler fact sorrel amber amber\n- filler fact tundra amber amber\n- filler fact umber amber amber\n- filler fact valley amber amber\n- filler fact willow amber amber\n- filler fact yarrow amber amber\n- filler fact zephyr amber amber\n- filler fact amber birch amber\n- filler fact birch birch amber\n- filler fact cedar birch amber\n- filler fact delta birch amber\n- filler fact ember birch amber\n- filler fact fjord birch amber\n- filler fact grove birch amber\n- filler fact heron birch amber\n- filler fact islet birch amber\n- filler fact juniper birch amber\n- filler fact kelp birch amber\n- filler fact lagoon birch amber\n- filler fact meadow birch amber\n- filler fact nectar birch amber\n- filler fact orchid birch amber\n- filler fact pebble birch amber\n- filler fact quartz birch amber\n- filler fact ridge birch amber\n- filler fact sorrel birch amber\n- filler fact tundra birch amber\n- filler fact umber birch amber\n- filler fact valley birch amber\n- filler fact willow birch amber\n- filler fact yarrow birch amber\n- filler fact zephyr birch amber\n- filler fact amber cedar amber\n- filler fact birch cedar amber\n- filler fact cedar cedar amber\n- filler fact delta cedar amber\n- filler fact ember cedar amber\n- filler fact fjord cedar amber\n- filler fact grove cedar amber\n- filler fact heron cedar amber\n- filler fact islet cedar amber\n- filler fact juniper cedar amber\n- filler fact kelp cedar amber\n- filler fact lagoon cedar amber\n- filler fact meadow cedar amber\n- filler fact nectar cedar amber\n- filler fact orchid cedar amber\n- filler fact pebble cedar amber\n- filler fact quartz cedar amber\n- filler fact ridge cedar amber\n- filler fact sorrel cedar amber\n- filler fact tundra cedar amber\n- filler fact umber cedar amber\n- filler fact valley cedar amber\n- filler fact willow cedar amber\n- filler fact yarrow cedar amber\n- filler fact zephyr cedar amber\n- filler fact amber delta amber\n- filler fact birch delta amber\n- filler fact cedar delta amber\n- filler fact delta delta amber\n- filler fact ember delta amber\n- filler fact fjord delta amber\n- filler fact grove delta amber\n- filler fact heron delta amber\n- filler fact islet delta amber\n- filler fact juniper delta amber\n- filler fact kelp delta amber\n- filler fact lagoon delta amber\n- filler fact meadow delta amber\n- filler fact nectar delta amber\n- filler fact orchid delta amber\n- filler fact pebble delta amber\n- filler fact quartz delta amber\n- filler fact ridge delta amber\n- filler fact sorrel delta amber\n- filler fact tundra delta amber\n- filler fact umber delta amber\n- filler fact valley delta amber\n- filler fact willow delta amber\n- filler fact yarrow delta amber\n- filler fact zephyr delta amber\n- filler fact amber ember amber\n- filler fact birch ember amber\n- filler fact cedar ember amber\n- filler fact delta ember amber\n- filler fact ember ember amber\n- filler fact fjord ember amber\n- filler fact grove ember amber\n- filler fact heron ember amber\n- filler fact islet ember amber\n- filler fact juniper ember amber\n- filler fact kelp ember amber\n- filler fact lagoon ember amber\n- filler fact meadow ember amber\n- filler fact nectar ember amber\n- filler fact orchid ember amber\n- filler fact pebble ember amber\n- filler fact quartz ember amber\n- filler fact ridge ember amber\n- filler fact sorrel ember amber\n- filler fact tundra ember amber\n- filler fact umber ember amber\n- filler fact valley ember amber\n- filler fact willow ember amber\n- filler fact yarrow ember amber\n- filler fact zephyr ember amber\n- filler fact amber fjord amber\n- filler fact birch fjord amber\n- filler fact cedar fjord amber\n- filler fact delta fjord amber\n- filler fact ember fjord amber\n- filler fact fjord fjord amber\n- filler fact grove fjord amber\n- filler fact heron fjord amber\n- filler fact islet fjord amber\n- filler fact juniper fjord amber\n- filler fact kelp fjord amber\n- filler fact lagoon fjord amber\n- filler fact meadow fjord amber\n- filler fact nectar fjord amber\n- filler fact orchid fjord amber\n- filler fact pebble fjord amber\n- filler fact quartz fjord amber\n- filler fact ridge fjord amber\n- filler fact sorrel fjord amber\n- filler fact tundra fjord amber\n- filler fact umber fjord amber\n- filler fact valley fjord amber\n- filler fact willow fjord amber\n- filler fact yarrow fjord amber\n- filler fact zephyr fjord amber\n- filler fact amber grove amber\n- filler fact birch grove amber\n- filler fact cedar grove amber\n- filler fact delta grove amber\n- filler fact ember grove amber\n- filler fact fjord grove amber\n- filler fact grove grove amber\n- filler fact heron grove amber\n- filler fact islet grove amber\n- filler fact juniper grove amber\n- filler fact kelp grove amber\n- filler fact lagoon grove amber\n- filler fact meadow grove amber\n- filler fact nectar grove amber\n- filler fact orchid grove amber\n- filler fact pebble grove amber\n- filler fact quartz grove amber\n- filler fact ridge grove amber\n- filler fact sorrel grove amber\n- filler fact tundra grove amber\n- filler fact umber grove amber\n- filler fact valley grove amber\n- filler fact willow grove amber\n- filler fact yarrow grove amber\n- filler fact zephyr grove amber\n- filler fact amber heron amber\n- filler fact birch heron amber\n- filler fact cedar heron amber\n- filler fact delta heron amber\n- filler fact ember heron amber\n- filler fact fjord heron amber\n- filler fact grove heron amber\n- filler fact heron heron amber\n- filler fact islet heron amber\n- filler fact juniper heron amber\n- filler fact kelp heron amber\n- filler fact lagoon heron amber\n- filler fact meadow heron amber\n- filler fact nectar heron amber\n- filler fact orchid heron amber\n- filler fact pebble heron amber\n- filler fact quartz heron amber\n- filler fact ridge heron amber\n- filler fact sorrel heron amber\n- filler fact tundra heron amber\n- filler fact umber heron amber\n- filler fact valley heron amber\n- filler fact willow heron amber\n- filler fact yarrow heron amber\n- filler fact zephyr heron amber\n- filler fact amber islet amber\n- filler fact birch islet amber\n- filler fact cedar islet amber\n- filler fact delta islet amber\n- filler fact ember islet amber\n- filler fact fjord islet amber\n- filler fact grove islet amber\n- filler fact heron islet amber\n- filler fact islet islet amber\n- filler fact juniper islet amber\n- filler fact kelp islet amber\n- filler fact lagoon islet amber\n- filler fact meadow islet amber\n- filler fact nectar islet amber\n- filler fact orchid islet amber\n- filler fact pebble islet amber",
-      "tokens" : 1796,
+      "text" : "Known facts:\n- filler fact amber amber amber\n- filler fact birch amber amber\n- filler fact cedar amber amber\n- filler fact delta amber amber\n- filler fact ember amber amber\n- filler fact fjord amber amber\n- filler fact grove amber amber\n- filler fact heron amber amber\n- filler fact islet amber amber\n- filler fact juniper amber amber\n- filler fact kelp amber amber\n- filler fact lagoon amber amber\n- filler fact meadow amber amber\n- filler fact nectar amber amber\n- filler fact orchid amber amber\n- filler fact pebble amber amber\n- filler fact quartz amber amber\n- filler fact ridge amber amber\n- filler fact sorrel amber amber\n- filler fact tundra amber amber\n- filler fact umber amber amber\n- filler fact valley amber amber\n- filler fact willow amber amber\n- filler fact yarrow amber amber\n- filler fact zephyr amber amber\n- filler fact amber birch amber\n- filler fact birch birch amber\n- filler fact cedar birch amber\n- filler fact delta birch amber\n- filler fact ember birch amber\n- filler fact fjord birch amber\n- filler fact grove birch amber\n- filler fact heron birch amber\n- filler fact islet birch amber\n- filler fact juniper birch amber\n- filler fact kelp birch amber\n- filler fact lagoon birch amber\n- filler fact meadow birch amber\n- filler fact nectar birch amber\n- filler fact orchid birch amber\n- filler fact pebble birch amber\n- filler fact quartz birch amber\n- filler fact ridge birch amber\n- filler fact sorrel birch amber\n- filler fact tundra birch amber\n- filler fact umber birch amber\n- filler fact valley birch amber\n- filler fact willow birch amber\n- filler fact yarrow birch amber\n- filler fact zephyr birch amber\n- filler fact amber cedar amber\n- filler fact birch cedar amber\n- filler fact cedar cedar amber\n- filler fact delta cedar amber\n- filler fact ember cedar amber\n- filler fact fjord cedar amber\n- filler fact grove cedar amber\n- filler fact heron cedar amber\n- filler fact islet cedar amber\n- filler fact juniper cedar amber\n- filler fact kelp cedar amber\n- filler fact lagoon cedar amber\n- filler fact meadow cedar amber\n- filler fact nectar cedar amber\n- filler fact orchid cedar amber\n- filler fact pebble cedar amber\n- filler fact quartz cedar amber\n- filler fact ridge cedar amber\n- filler fact sorrel cedar amber\n- filler fact tundra cedar amber\n- filler fact umber cedar amber\n- filler fact valley cedar amber\n- filler fact willow cedar amber\n- filler fact yarrow cedar amber\n- filler fact zephyr cedar amber\n- filler fact amber delta amber\n- filler fact birch delta amber\n- filler fact cedar delta amber\n- filler fact delta delta amber\n- filler fact ember delta amber\n- filler fact fjord delta amber\n- filler fact grove delta amber\n- filler fact heron delta amber\n- filler fact islet delta amber\n- filler fact juniper delta amber\n- filler fact kelp delta amber\n- filler fact lagoon delta amber\n- filler fact meadow delta amber\n- filler fact nectar delta amber\n- filler fact orchid delta amber\n- filler fact pebble delta amber\n- filler fact quartz delta amber\n- filler fact ridge delta amber\n- filler fact sorrel delta amber\n- filler fact tundra delta amber\n- filler fact umber delta amber\n- filler fact valley delta amber\n- filler fact willow delta amber\n- filler fact yarrow delta amber\n- filler fact zephyr delta amber\n- filler fact amber ember amber\n- filler fact birch ember amber\n- filler fact cedar ember amber\n- filler fact delta ember amber\n- filler fact ember ember amber\n- filler fact fjord ember amber\n- filler fact grove ember amber\n- filler fact heron ember amber\n- filler fact islet ember amber\n- filler fact juniper ember amber\n- filler fact kelp ember amber\n- filler fact lagoon ember amber\n- filler fact meadow ember amber\n- filler fact nectar ember amber\n- filler fact orchid ember amber\n- filler fact pebble ember amber\n- filler fact quartz ember amber\n- filler fact ridge ember amber\n- filler fact sorrel ember amber\n- filler fact tundra ember amber\n- filler fact umber ember amber\n- filler fact valley ember amber\n- filler fact willow ember amber\n- filler fact yarrow ember amber\n- filler fact zephyr ember amber\n- filler fact amber fjord amber\n- filler fact birch fjord amber\n- filler fact cedar fjord amber\n- filler fact delta fjord amber\n- filler fact ember fjord amber\n- filler fact fjord fjord amber\n- filler fact grove fjord amber\n- filler fact heron fjord amber\n- filler fact islet fjord amber\n- filler fact juniper fjord amber\n- filler fact kelp fjord amber\n- filler fact lagoon fjord amber\n- filler fact meadow fjord amber\n- filler fact nectar fjord amber\n- filler fact orchid fjord amber\n- filler fact pebble fjord amber\n- filler fact quartz fjord amber\n- filler fact ridge fjord amber\n- filler fact sorrel fjord amber\n- filler fact tundra fjord amber\n- filler fact umber fjord amber\n- filler fact valley fjord amber\n- filler fact willow fjord amber\n- filler fact yarrow fjord amber\n- filler fact zephyr fjord amber\n- filler fact amber grove amber\n- filler fact birch grove amber\n- filler fact cedar grove amber\n- filler fact delta grove amber\n- filler fact ember grove amber\n- filler fact fjord grove amber\n- filler fact grove grove amber\n- filler fact heron grove amber\n- filler fact islet grove amber\n- filler fact juniper grove amber\n- filler fact kelp grove amber\n- filler fact lagoon grove amber\n- filler fact meadow grove amber\n- filler fact nectar grove amber\n- filler fact orchid grove amber\n- filler fact pebble grove amber\n- filler fact quartz grove amber\n- filler fact ridge grove amber\n- filler fact sorrel grove amber\n- filler fact tundra grove amber\n- filler fact umber grove amber\n- filler fact valley grove amber\n- filler fact willow grove amber\n- filler fact yarrow grove amber\n- filler fact zephyr grove amber\n- filler fact amber heron amber\n- filler fact birch heron amber\n- filler fact cedar heron amber\n- filler fact delta heron amber\n- filler fact ember heron amber\n- filler fact fjord heron amber\n- filler fact grove heron amber\n- filler fact heron heron amber\n- filler fact islet heron amber\n- filler fact juniper heron amber\n- filler fact kelp heron amber\n- filler fact lagoon heron amber\n- filler fact meadow heron amber\n- filler fact nectar heron amber\n- filler fact orchid heron amber\n- filler fact pebble heron amber\n- filler fact quartz heron amber\n- filler fact ridge heron amber\n- filler fact sorrel heron amber\n- filler fact tundra heron amber\n- filler fact umber heron amber\n- filler fact valley heron amber\n- filler fact willow heron amber\n- filler fact yarrow heron amber\n- filler fact zephyr heron amber\n- filler fact amber islet amber\n- filler fact birch islet amber\n- filler fact cedar islet amber\n- filler fact delta islet amber\n- filler fact ember islet amber\n- filler fact fjord islet amber\n- filler fact grove islet amber\n- filler fact heron islet amber",
+      "tokens" : 1724,
       "windowStart" : 0
     },
     "remote" : {
@@ -1930,73 +2235,73 @@
       "cutFacts" : 0,
       "entries" : [
         {
-          "first" : 1,
-          "id" : "01B56CE1-D694-4FFE-98BF-D78629206C3A",
-          "last" : 2,
+          "first" : 1461,
+          "id" : "CC5B72C6-4F81-4FE0-95E2-08F857A9E38B",
+          "last" : 1462,
           "level" : 1,
           "text" : "User: My locker number at the Quillfeather gym is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class.\nAssistant: Got it, 4417. What's inside the bag is a good thing to keep safe, so I'll hold onto it.",
           "tokens" : 93
         },
         {
-          "first" : 4,
-          "id" : "A24C4C52-EFBC-414C-A9A1-79ED584E4415",
-          "last" : 9,
+          "first" : 1464,
+          "id" : "FBB37AAC-AA81-4358-8D4D-41B66DBDBF1D",
+          "last" : 1469,
           "level" : 1,
           "text" : "The user, Dana, said her sister's wedding is on June 14, she met her old neighbour Zbigniew at the market, and she can't stand cilantro.",
           "tokens" : 51
         },
         {
-          "first" : 10,
-          "id" : "F4665F30-FE02-4223-9769-4A94FDE72850",
-          "last" : 17,
+          "first" : 1470,
+          "id" : "AE65218F-BBDD-43EB-95B5-5EE9115FFB42",
+          "last" : 1477,
           "level" : 1,
           "text" : "The user, Dana, is a night nurse at a hospital, and her dog Biscuit is a three year old beagle. She's planning a trip to Lisbon in March for their anniversary.",
           "tokens" : 53
         },
         {
-          "first" : 18,
-          "id" : "324B59F9-D7E0-424F-B3B5-4A6C3EFEC2ED",
-          "last" : 27,
+          "first" : 1478,
+          "id" : "B8E769C8-B4F0-4146-91AB-EA9EFD0CC499",
+          "last" : 1487,
           "level" : 1,
           "text" : "The user, Dana, is training for a half marathon in October, likes Radiohead, and has a blue Subaru Outback from 2015.",
           "tokens" : 45
         },
         {
-          "first" : 28,
-          "id" : "568ECB6B-2A1C-4C79-8C5D-027DD68DE362",
-          "last" : 29,
+          "first" : 1488,
+          "id" : "1C57234D-5D4B-4246-82FF-4E5231FC4DB5",
+          "last" : 1489,
           "level" : 1,
           "text" : "One interesting fact about octopuses: they have three hearts.",
           "tokens" : 26
         },
         {
-          "first" : 30,
-          "id" : "43598B10-7BF9-4EAF-941A-CCC62F344A95",
-          "last" : 37,
+          "first" : 1490,
+          "id" : "C5BA9CDB-2594-43BC-AE78-ECF5C107C5DB",
+          "last" : 1497,
           "level" : 1,
           "text" : "The user, Dana, said she'd make pasta for dinner.",
           "tokens" : 26
         },
         {
-          "first" : 38,
-          "id" : "BBF259CD-6DE0-4279-8595-369F7AB863A5",
-          "last" : 39,
+          "first" : 1498,
+          "id" : "D06089B5-C012-43B0-AD6E-5DE3CE0A2D29",
+          "last" : 1499,
           "level" : 1,
           "text" : "User: How far away is the moon?\nAssistant: About 384,000 kilometres.",
           "tokens" : 35
         },
         {
-          "first" : 40,
-          "id" : "E099A448-A91C-4E3E-8CDE-72E465C5DF84",
-          "last" : 43,
+          "first" : 1500,
+          "id" : "E1F97CF7-D279-485D-A436-767EBEAD7324",
+          "last" : 1503,
           "level" : 1,
           "text" : "The user is feeling tired and asked if I like jazz. I enjoy the improvisation in it.",
           "tokens" : 33
         },
         {
-          "first" : 44,
-          "id" : "4C715A58-5504-48B4-B9FB-F37521C30188",
-          "last" : 45,
+          "first" : 1504,
+          "id" : "ECBB7840-FF9F-4CD9-86E6-2C863D3FAB0D",
+          "last" : 1505,
           "level" : 1,
           "text" : "The locker number is 4417.",
           "tokens" : 23
@@ -2004,55 +2309,55 @@
       ],
       "facts" : [
         {
-          "id" : "DBAD5375-7E99-43C0-9403-1057C96991C5",
-          "source" : 1,
+          "id" : "4766C5A1-5EEE-46FB-B82F-93B04CBF5296",
+          "source" : 1461,
           "text" : "4417 is the locker number",
           "tokens" : 11
         },
         {
-          "id" : "82399B46-ED28-4FCF-9096-A0B1550C8366",
-          "source" : 1,
+          "id" : "769CD2E4-E035-42E6-A09A-75227A85DA4A",
+          "source" : 1461,
           "text" : "the bag holds the bicycle lock, spare umbrella and the blue gym bag",
           "tokens" : 16
         },
         {
-          "id" : "AAE5915D-C75D-4252-8967-D4209D98B4C3",
-          "source" : 2,
+          "id" : "8177D2D3-D350-4403-9537-CEB08CBF7B44",
+          "source" : 1462,
           "text" : "I'll hold onto the bag",
           "tokens" : 8
         },
         {
-          "id" : "F7B5CAA6-6C29-4FBA-9184-194084E7B908",
-          "source" : 5,
+          "id" : "1EBE2F74-042C-43BF-B2D6-72AD512520C8",
+          "source" : 1465,
           "text" : "I'll remember the wedding date",
           "tokens" : 8
         },
         {
-          "id" : "D9512F45-DAEB-447A-BA2C-BA0F62ED6E50",
-          "source" : 6,
+          "id" : "4FB51C29-50AE-4A49-B86D-D7C25EDBCABA",
+          "source" : 1466,
           "text" : "555 0142 is the number Zbigniew gave Dana",
           "tokens" : 20
         },
         {
-          "id" : "42FACAAC-400C-4810-959D-1E1898F83585",
-          "source" : 38,
+          "id" : "0B3377B6-EEEC-4E86-8C24-7335E730CB80",
+          "source" : 1498,
           "text" : "384,000 kilometres is the distance to the moon",
           "tokens" : 17
         },
         {
-          "id" : "1E61874B-E6EB-4177-89D0-0AFA23403107",
-          "source" : 44,
+          "id" : "A972BB20-5134-4FEB-9B9E-17DC7EEEB7AF",
+          "source" : 1504,
           "text" : "4417 is the locker number at the Quillfeather gym",
           "tokens" : 18
         }
       ],
-      "firstVerbatimSeq" : 47,
+      "firstVerbatimSeq" : 1507,
       "shown" : true,
       "text" : "Earlier:\n[2026-12-28] User: My locker number at the Quillfeather gym is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class. Assistant: Got it, 4417. What's inside the bag is a good thing to keep safe, so I'll hold onto it.\n[2026-12-28] The user, Dana, said her sister's wedding is on June 14, she met her old neighbour Zbigniew at the market, and she can't stand cilantro.\n[2026-12-28] The user, Dana, is a night nurse at a hospital, and her dog Biscuit is a three year old beagle. She's planning a trip to Lisbon in March for their anniversary.\n[2026-12-28] The user, Dana, is training for a half marathon in October, likes Radiohead, and has a blue Subaru Outback from 2015.\n[2026-12-28] One interesting fact about octopuses: they have three hearts.\n[2026-12-28] The user, Dana, said she'd make pasta for dinner.\n[2026-12-28] User: How far away is the moon? Assistant: About 384,000 kilometres.\n[2026-12-28] The user is feeling tired and asked if I like jazz. I enjoy the improvisation in it.\n[2026-12-28] The locker number is 4417.\n\nKnown facts:\n- 4417 is the locker number\n- the bag holds the bicycle lock, spare umbrella and the blue gym bag\n- I'll hold onto the bag\n- I'll remember the wedding date\n- 555 0142 is the number Zbigniew gave Dana\n- 384,000 kilometres is the distance to the moon\n- 4417 is the locker number at the Quillfeather gym",
       "tokens" : 490
     },
     "summaries" : 0,
-    "version" : 35
+    "version" : 65
   },
-  "startMs" : 750815968.32604098
+  "startMs" : 769624142.23150003
 }

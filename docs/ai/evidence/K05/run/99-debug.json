@@ -1,0 +1,136 @@
+{
+  "cmd" : "tool_debug",
+  "endMs" : 771099086.79654098,
+  "id" : "c179846757520465",
+  "launch" : "20261228-071711-eead",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 6,
+    "enabled" : [
+      "search_memory",
+      "knowledge_search",
+      "look"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "How long do these live?"
+      },
+      {
+        "calls" : [
+          "look"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "sALEUaSWzmI9cWEGgT014Qdc28X1TsaN",
+          "final" : false,
+          "images" : 1,
+          "kind" : "ok",
+          "name" : "look",
+          "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
+        },
+        "role" : "tool",
+        "text" : "look -> ok"
+      },
+      {
+        "calls" : [
+          "knowledge_search"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "RzPMpeEvhAIzWMrCSDx8fHizxUsSQtY0",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "knowledge_search",
+          "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"African Spurred Tortoise Lifespan & Life Cycle: Complete Guide\", \"text\": \"Skip to content November 20, 2025 Tortoiseturtle African Spurred Tortoise Lifespan & Life Cycle Complete Guide The African spurred tortoise, also known as the Sulcata tortoise (Centrochelys sulcata), is one of the most iconic and long-lived reptile species in the world.\"}]}"
+        },
+        "role" : "tool",
+        "text" : "knowledge_search query=African spurred tortoise lifespan -> ok: {\"source\": \"web\", \"results\": [{\"title\": \"African Spurred Tortoise Lifespan & Lif"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "That's an African spurred tortoise, and it's one of the most long-lived reptiles in the world!"
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "[m",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false,
+      "pOpener" : 0.0012601013295352459
+    },
+    "lastSteps" : [
+      {
+        "calls" : [
+          "look"
+        ],
+        "results" : [
+          {
+            "callID" : "sALEUaSWzmI9cWEGgT014Qdc28X1TsaN",
+            "final" : false,
+            "images" : 1,
+            "kind" : "ok",
+            "name" : "look",
+            "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
+          }
+        ]
+      },
+      {
+        "calls" : [
+          "knowledge_search"
+        ],
+        "results" : [
+          {
+            "callID" : "RzPMpeEvhAIzWMrCSDx8fHizxUsSQtY0",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "knowledge_search",
+            "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"African Spurred Tortoise Lifespan & Life Cycle: Complete Guide\", \"text\": \"Skip to content November 20, 2025 Tortoiseturtle African Spurred Tortoise Lifespan & Life Cycle Complete Guide The African spurred tortoise, also known as the Sulcata tortoise (Centrochelys sulcata), is one of the most iconic and long-lived reptile species in the world.\"}]}"
+          }
+        ]
+      }
+    ],
+    "lookActive" : true,
+    "registered" : [
+      "search_memory",
+      "knowledge_search",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 6,
+    "toolTurns" : 6
+  },
+  "startMs" : 771099074.29829097
+}

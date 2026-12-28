@@ -1,14 +1,15 @@
 {
   "cmd" : "tool_state",
-  "endMs" : 758738612.33645797,
-  "id" : "c179845521521951",
-  "launch" : "20261228-035304-3acb",
+  "endMs" : 773843731.91108298,
+  "id" : "c17984703205360",
+  "launch" : "20261228-080451-06b0",
   "ok" : true,
   "result" : {
     "blocker" : null,
     "calls" : 1,
     "enabled" : [
-      "search_memory"
+      "search_memory",
+      "knowledge_search"
     ],
     "format" : "qwen35",
     "history" : [
@@ -18,11 +19,11 @@
         ],
         "result" : null,
         "role" : "user",
-        "text" : "Count to ten."
+        "text" : "What's the square root of 144?"
       },
       {
         "calls" : [
-          "search_memory"
+          "knowledge_search"
         ],
         "result" : null,
         "role" : "assistant",
@@ -33,15 +34,15 @@
 
         ],
         "result" : {
-          "callID" : "call_0316584f",
+          "callID" : "call_e41cde23",
           "final" : false,
           "images" : 0,
-          "kind" : "ok",
-          "name" : "search_memory",
-          "text" : "nothing found"
+          "kind" : "error",
+          "name" : "knowledge_search",
+          "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
         },
         "role" : "tool",
-        "text" : "search_memory query=count to ten -> ok: nothing found"
+        "text" : "knowledge_search query=square root of 144 -> error: {\"error\": \"no connection, no offline knowledge installed\"}"
       },
       {
         "calls" : [
@@ -49,32 +50,32 @@
         ],
         "result" : null,
         "role" : "assistant",
-        "text" : "Nothing I saved comes back from that, so I'm just counting them out loud. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10."
+        "text" : "I couldn't look it up, so I don't know. I can try it again with different words if you like."
       }
     ],
     "lastCallText" : null,
     "lastPass" : {
       "calls" : 0,
-      "firstTop" : "[m",
-      "firstWasCall" : false,
+      "firstTop" : null,
+      "firstWasCall" : null,
       "format" : "qwen35",
       "grammarArmed" : true,
       "grammarTriggered" : false,
-      "pOpener" : 0.061380628496408463
+      "pOpener" : null
     },
     "lastSteps" : [
       {
         "calls" : [
-          "search_memory"
+          "knowledge_search"
         ],
         "results" : [
           {
-            "callID" : "call_0316584f",
+            "callID" : "call_e41cde23",
             "final" : false,
             "images" : 0,
-            "kind" : "ok",
-            "name" : "search_memory",
-            "text" : "nothing found"
+            "kind" : "error",
+            "name" : "knowledge_search",
+            "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
           }
         ]
       }
@@ -82,6 +83,7 @@
     "lookActive" : false,
     "registered" : [
       "search_memory",
+      "knowledge_search",
       "echo_args",
       "slow_echo",
       "par_a",
@@ -91,5 +93,5 @@
     "steps" : 1,
     "toolTurns" : 1
   },
-  "startMs" : 758738611.46216595
+  "startMs" : 773843730.78770804
 }

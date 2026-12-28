@@ -1,4 +1,4 @@
-3e0528da01abf426b7893f7d33147420b6e2d49bd9f891647dea8fd0c85166ed
+d64993e1a302f0096941092267436e1b29d7a3e0ec32bc4bc71a1be577a6f191
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 1e0df6f8986fc915  Volocal/Debug/VLog.swift :: <rest>
@@ -27,7 +27,7 @@ dccb093833f827e7  Volocal/Pipeline/SentenceBuffer.swift :: SentenceBuffer.splitF
 295d97b1b77a0ed6  VolocalTests/HarnessSmokeTests.swift :: HarnessSmokeTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

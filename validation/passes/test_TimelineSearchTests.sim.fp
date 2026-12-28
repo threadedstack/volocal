@@ -1,4 +1,4 @@
-f8b3f9390d9502e781bbe0be117834ac8beb59d079a04fdc62da3edb3f20cc6e
+6a975c138962f202b696e95b3ecfaa160e1fc6c11205070854f172d1eac3cc42
 v2
 cf9e5b5c17a72cad  Volocal/Debug/GGUFFixtures.swift :: <rest>
 0e444fe7433ecd34  Volocal/Debug/GGUFFixtures.swift :: GGUFBuilder.Tensor.dims#0
@@ -612,12 +612,15 @@ ebeada8e549ae3ce  Volocal/Models/ModelFileStore.swift :: ModelFileStore.Entry.re
 972c210e9d653b5b  Volocal/Models/ModelFileStore.swift :: ModelFileStore.Entry[hdr]#0
 ac59d52e66d67202  Volocal/Models/ModelFileStore.swift :: ModelFileStore.excludeFromBackup#0
 56a8fcdffaef5955  Volocal/Models/ModelFileStore.swift :: ModelFileStore.finalURL#0
+1fd42bfbdfbc2934  Volocal/Models/ModelFileStore.swift :: ModelFileStore.finalURL#1
 eab87de62bfbb188  Volocal/Models/ModelFileStore.swift :: ModelFileStore.freeForImportantUsage#0
 df6b3fe105c6cdea  Volocal/Models/ModelFileStore.swift :: ModelFileStore.init#0
 30bd6410561c4325  Volocal/Models/ModelFileStore.swift :: ModelFileStore.locate#0
 69e2b3ef28a99e3a  Volocal/Models/ModelFileStore.swift :: ModelFileStore.migrateLegacy#0
-014481ff6a514f87  Volocal/Models/ModelFileStore.swift :: ModelFileStore.prepareDirectory#0
+fff25a6546fc4dbb  Volocal/Models/ModelFileStore.swift :: ModelFileStore.packsDirectory#0
+177b1238ab70a4ad  Volocal/Models/ModelFileStore.swift :: ModelFileStore.prepareDirectory#0
 6279b8c1331ee5e9  Volocal/Models/ModelFileStore.swift :: ModelFileStore.relativePath#0
+698c1a70ad5fcb64  Volocal/Models/ModelFileStore.swift :: ModelFileStore.relativePath#1
 7c9fd5c567b0c0b0  Volocal/Models/ModelFileStore.swift :: ModelFileStore.root#0
 db946778affbd5d2  Volocal/Models/ModelFileStore.swift :: ModelFileStore.scan#0
 247caa3cc9d8382c  Volocal/Models/ModelFileStore.swift :: ModelFileStore.shared#0
@@ -648,21 +651,22 @@ cfaf92fb61d36a85  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ttsComplet
 8c233e78e1a916e7  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ttsRepoDirectory#0
 094565b5e6538420  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#0
 a916254124264b5d  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#1
-7d74c54890af5a95  Volocal/Models/UnifiedModelManager.swift :: <rest>
+fbf72079bca3e5a4  Volocal/Models/UnifiedModelManager.swift :: <rest>
 88fb5ead14e3dcdc  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.ModelState.isReady#0
 6a5b100aa31e5421  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.ModelState.progress#0
 f9c2f26bf979afc8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.ModelState[hdr]#0
 6001e737dcb658bb  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.allModelsReady#0
 3ced088e6e362b72  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.checkExistingModels#0
 81b9e9ef3811b0d4  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.error#0
-d4c485d5538b1f06  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.init#0
+781ead81e0d67e4c  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.init#0
 10f88264f82887d8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.llmModelPath#0
 774cbd412b1af09d  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.missingNotice#0
 6ed6255e0b9efce8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.modelStates#0
+42c34f5cf186e572  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.offerBag#0
 6d0f66ac110ac1d5  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

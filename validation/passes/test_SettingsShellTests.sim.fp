@@ -1,4 +1,4 @@
-8a0481f84fa78536d48c76af48352824050c7db7649897cebd2ee542c23084e3
+835be18b6612e321ca7b913f004fff2767470814dc45c28a0c81578a94578c0b
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -41,10 +41,10 @@ ebfeb8de460a086e  Volocal/Settings/SettingsTab.swift :: SettingsSheetState.close
 4c841dadb933b6b1  Volocal/Settings/SettingsTab.swift :: SettingsSheetState[hdr]#0
 f53728ec3a21f88e  Volocal/Settings/SettingsTab.swift :: SettingsTab.id#0
 89a785a46c509dc9  Volocal/Settings/SettingsTab.swift :: SettingsTab.init#0
-09a4d4a62903f175  Volocal/Settings/SettingsTab.swift :: SettingsTab[hdr]#0
+4c2460dcc650e6c2  Volocal/Settings/SettingsTab.swift :: SettingsTab[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
@@ -77,5 +77,5 @@ ae287d09a8a66328  VolocalTests/Resources/vision/blue-square.png :: <file>
 953ce50acf035895  VolocalTests/SettingsShellTests.swift :: SettingsShellTests.testClosingTheDrawerLeavesThePersonaEditor#0
 74395ac50396aee9  VolocalTests/SettingsShellTests.swift :: SettingsShellTests.testDrawerSettingsControlOpensTheShell#0
 f72c5843335f6c56  VolocalTests/SettingsShellTests.swift :: SettingsShellTests.testOpenSelectsTabAndCloseDismisses#0
-da67ffa44224ca40  VolocalTests/SettingsShellTests.swift :: SettingsShellTests.testTabsAreTheSettingsTabsInOrder#0
+257946236e8785fd  VolocalTests/SettingsShellTests.swift :: SettingsShellTests.testTabsAreTheSettingsTabsInOrder#0
 a67cb8f78ef54753  VolocalTests/SettingsShellTests.swift :: SettingsShellTests[hdr]#0

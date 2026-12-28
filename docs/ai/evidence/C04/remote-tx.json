@@ -1,19 +1,13 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 714768241.88983297,
-  "id" : "c179841124225666",
-  "launch" : "20261227-152914-cfab",
+  "endMs" : 769807699.03041601,
+  "id" : "c17984662782615",
+  "launch" : "20261228-065159-0111",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 299.5139166014269,
-    "history" : 8,
-    "prefix" : {
-      "mode" : "checkpoint",
-      "recurrent" : true,
-      "reused" : 1860,
-      "total" : 1880
-    },
+    "firstTokenMs" : 937.72225000429899,
+    "history" : 16,
     "recall" : {
       "block" : "",
       "ceiling" : 0,
@@ -33,7 +27,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 376,
+      "seq" : 1697,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,14 +43,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "I don't know what that one means either.",
+    "reply" : "I couldn't look it up, so I don't know. Say the number again and I'll try again.",
     "toolCalls" : [
-
+      "knowledge_search"
     ],
     "toolResults" : [
-
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+      }
     ],
-    "totalMs" : 2541.5766249643639
+    "totalMs" : 6370.0955415843055
   },
-  "startMs" : 714765699.89645803
+  "startMs" : 769801328.33941603
 }

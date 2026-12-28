@@ -1,4 +1,4 @@
-6bab8b37f8f02f932d576aff7c4f67422ac572c78ade1a4cf2dd5ee62e4ccb76
+e09c9ee5b4206b1a3ce4cf97ab0e978791ce88778e4f1e6c6b7d5a4effa5c0c2
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -595,6 +595,7 @@ ec867b72867e4ef9  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.RecallOu
 420fdd68ed21beea  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.RecallOutcome[hdr]#0
 c1ea7cfe825738ae  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.embedder#0
 dd3094069205eb33  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.fuse#0
+aa67c2fb9248d976  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.live#0
 6286247b7fa78aac  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.recall#0
 bf98a6c55aa06ab7  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.remember#0
 a8e0f32d3e69192d  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.rrfK#0
@@ -620,11 +621,11 @@ a8e26fc468caf896  Volocal/Memory/TimelineSearch.swift :: TimelineStore.neighbour
 dc8488412810393c  Volocal/Memory/TimelineSearch.swift :: TimelineStore.rangeFilter#0
 aada6144aff4e83b  Volocal/Memory/TimelineSearch.swift :: TimelineStore.resolve#0
 a5ab06813a208633  Volocal/Memory/TimelineSearch.swift :: TimelineStore.termRows#0
-e07167fa96ebbdf7  Volocal/Memory/TimelineSearch.swift :: TimelineStore.textCandidates#0
+4af184db2060f12d  Volocal/Memory/TimelineSearch.swift :: TimelineStore.textCandidates#0
 320878a379204de5  Volocal/Memory/TimelineSearch.swift :: TimelineStore.turn#0
-93dcbab61064f5d9  Volocal/Memory/TimelineSearch.swift :: TimelineStore.turnFilter#0
+5bcdfd95aed669f4  Volocal/Memory/TimelineSearch.swift :: TimelineStore.turnFilter#0
 4c330c554411e702  Volocal/Memory/TimelineSearch.swift :: TimelineStore.vector#0
-20c853095973092b  Volocal/Memory/TimelineSearch.swift :: TimelineStore.vectorCandidates#0
+abb474acc1494cc3  Volocal/Memory/TimelineSearch.swift :: TimelineStore.vectorCandidates#0
 b512d78f6e4f03c1  Volocal/Memory/TimelineSearch.swift :: TimelineStore[hdr]#0
 b512d78f6e4f03c1  Volocal/Memory/TimelineSearch.swift :: TimelineStore[hdr]#1
 7212ac1e98e143f7  Volocal/Memory/TimelineSearch.swift :: logger#0
@@ -634,7 +635,7 @@ a1632a54694021d5  Volocal/Memory/TimelineStore.swift :: SQLITE_TRANSIENT#0
 75bdcd27636d1af2  Volocal/Memory/TimelineStore.swift :: TimelineSchema.tables#0
 7e48a58ee435495a  Volocal/Memory/TimelineStore.swift :: TimelineSchema[hdr]#0
 8157f93c1c00335d  Volocal/Memory/TimelineStore.swift :: TimelineStore.append#0
-b3f0d6c76965b307  Volocal/Memory/TimelineStore.swift :: TimelineStore.applyFileAttributes#0
+4a05a9175aed0642  Volocal/Memory/TimelineStore.swift :: TimelineStore.applyFileAttributes#0
 250e23a89907f26c  Volocal/Memory/TimelineStore.swift :: TimelineStore.atomic#0
 84750f7a1a331973  Volocal/Memory/TimelineStore.swift :: TimelineStore.bind#0
 01b47fbb3aa15943  Volocal/Memory/TimelineStore.swift :: TimelineStore.checkpoint#0
@@ -648,7 +649,7 @@ d1dea5bf176de6ef  Volocal/Memory/TimelineStore.swift :: TimelineStore.defaultURL
 f5cbbc7c3921eda1  Volocal/Memory/TimelineStore.swift :: TimelineStore.hubCache#0
 4e5ff1f0a8b9b653  Volocal/Memory/TimelineStore.swift :: TimelineStore.hubChecked#0
 500eb9f986a2befb  Volocal/Memory/TimelineStore.swift :: TimelineStore.inTransaction#0
-834a272134dcef65  Volocal/Memory/TimelineStore.swift :: TimelineStore.init#0
+a1bd5ef39678d33d  Volocal/Memory/TimelineStore.swift :: TimelineStore.init#0
 2ae606e36cb0128b  Volocal/Memory/TimelineStore.swift :: TimelineStore.insert#0
 cb683c7d484e7f8c  Volocal/Memory/TimelineStore.swift :: TimelineStore.isOpen#0
 055ed67f92a327f1  Volocal/Memory/TimelineStore.swift :: TimelineStore.lastError#0
@@ -656,7 +657,8 @@ fc72f7ee48b16a34  Volocal/Memory/TimelineStore.swift :: TimelineStore.lastSeq#0
 81664a476f0f5ff1  Volocal/Memory/TimelineStore.swift :: TimelineStore.lastTurns#0
 44b6c8be7743a003  Volocal/Memory/TimelineStore.swift :: TimelineStore.migrate#0
 fe486672ffc9b45a  Volocal/Memory/TimelineStore.swift :: TimelineStore.migrations#0
-3244d4f0c4fd503f  Volocal/Memory/TimelineStore.swift :: TimelineStore.open#0
+398877a60c9a6f97  Volocal/Memory/TimelineStore.swift :: TimelineStore.open#0
+4ab4016279691741  Volocal/Memory/TimelineStore.swift :: TimelineStore.options#0
 18b1d4f8326da008  Volocal/Memory/TimelineStore.swift :: TimelineStore.putTurnVector#0
 c46276558be9bf03  Volocal/Memory/TimelineStore.swift :: TimelineStore.putVector#0
 c82dcf7cc4ca5288  Volocal/Memory/TimelineStore.swift :: TimelineStore.putVector#1
@@ -678,6 +680,9 @@ ee4b1c5a2c805fcf  Volocal/Memory/TimelineStore.swift :: TimelineStore.transactio
 9b56cb07078d736f  Volocal/Memory/TimelineStore.swift :: TimelineStore.turns#0
 feb567a0e6fe6338  Volocal/Memory/TimelineStore.swift :: TimelineStore.url#0
 9e7f396e71a47bc7  Volocal/Memory/TimelineStore.swift :: TimelineStore.userVersion#0
+bd9801047fc16b0d  Volocal/Memory/TimelineStore.swift :: TimelineStoreOptions.excludedFromBackup#0
+85d743f5eb92bbed  Volocal/Memory/TimelineStore.swift :: TimelineStoreOptions.incrementalVacuum#0
+05be230dc63ba88a  Volocal/Memory/TimelineStore.swift :: TimelineStoreOptions[hdr]#0
 3d1cccec65cad1a0  Volocal/Memory/TimelineStore.swift :: TimelineStore[hdr]#0
 7212ac1e98e143f7  Volocal/Memory/TimelineStore.swift :: logger#0
 98a9b966656d8384  Volocal/Memory/TimelineTopics.swift :: <rest>
@@ -841,13 +846,14 @@ af9cc47ddb1950c2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleSe
 2e7a8915a52e10a4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.historyRevision#0
 713b4e941eb5a311  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idle#0
 930fd10a2ffbb4f5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
-4445a67c9472d167  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
+d1d7aee4ce7ba1ba  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
 dd5fd5f4229309bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interrupt#0
 fd65d3e00f44bfc6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interruptEvents#0
 e5d0516641c86a58  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isReady#0
 712e8f2c2667b4bd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isReasoning#0
 287512f6c1cdd275  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isRetryingLLM#0
 04bfc72d21aec940  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.keepCounts#0
+dcbf1042fe485c7c  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.knowledgeTool#0
 f9ff84eb0afa5c5b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastBargeLatencyMs#0
 53e64d4f77d70a80  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastGateInput#0
 c359e5d0604c28fd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastGateOutput#0
@@ -1269,10 +1275,11 @@ d254896b490ca49f  Volocal/Tools/MemoryTool.swift :: MemoryToolText.searchFailed#
 d4e926bd1647e080  Volocal/Tools/MemoryTool.swift :: logger#0
 55aac2c2aa641984  Volocal/Tools/NativeToolCalling.swift :: <rest>
 644f2192b1185a75  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calibratedThreshold#0
+84f414c1e801e2d4  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.knowledgeOfferThreshold#0
 6b49c9977932b93b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.memoryOnlyThreshold#0
 22c048edcf1a5f4b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#0
 45330d764690db21  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#1
-5d19b4ac73e14e07  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.threshold#0
+473554e13f0ce1ec  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.threshold#0
 15de29f31f34df63  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling[hdr]#0
 b93adce452b57858  Volocal/Tools/NativeToolCalling.swift :: NativeToolPass.calls#0
 9417d26d44566ace  Volocal/Tools/NativeToolCalling.swift :: NativeToolPass.droppedAfterCall#0
@@ -1414,5 +1421,5 @@ f0d31d2200dbf90d  Volocal/Tools/ToolTypes.swift :: ToolSpec.localDescription#0
 7a0c7cea898d0f94  Volocal/Tools/ToolTypes.swift :: ToolValue[hdr]#0
 8de673a429dc835c  Volocal/Tools/ToolTypes.swift :: Tool[hdr]#0
 429b8fc10eb8abc5  Volocal/Tools/ToolTypes.swift :: Tool[hdr]#1
-ae836106083440a8  docs/ai/evidence/T04/call-calibration.json :: <file>
-795a85de60787cd2  validation/t04.sh :: <file>
+21c8f388ffe2b14f  docs/ai/evidence/T04/call-calibration.json :: <file>
+ed9f1e14076437e0  validation/t04.sh :: <file>

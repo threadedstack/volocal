@@ -1,0 +1,136 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 771078906.96404099,
+  "id" : "c17984675559866",
+  "launch" : "20261228-071711-eead",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 4,
+    "enabled" : [
+      "search_memory",
+      "knowledge_search",
+      "look"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "How long do these live?"
+      },
+      {
+        "calls" : [
+          "look"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_3f285020",
+          "final" : false,
+          "images" : 1,
+          "kind" : "ok",
+          "name" : "look",
+          "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
+        },
+        "role" : "tool",
+        "text" : "look -> ok"
+      },
+      {
+        "calls" : [
+          "knowledge_search"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_600f84f5",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "knowledge_search",
+          "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"How Long Do Galápagos Giant Tortoises Live? - Biology Insights\", \"text\": \"The average lifespan for a Galápagos giant tortoise in the wild is estimated to be over 100 years. In well-managed captive environments, where threats are minimized, this potential is exceeded.\"}, {\"title\": \"How Long Do Galapagos Tortoises Live? Lifespan & Records\", \"text\": \"Galapagos tortoises can live for more than a century. Lifespan in the wild, the oldest known tortoise, slow growth and the story of Lonesome George.\"}]}"
+        },
+        "role" : "tool",
+        "text" : "knowledge_search query=Galapagos tortoise lifespan -> ok: {\"source\": \"web\", \"results\": [{\"title\": \"How Long Do Galápagos Giant Tortoises L"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "That's a Galápagos giant tortoise, and it's estimated to live over 100 years in the wild. In well-managed captivity, it can exceed that."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "[m",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false,
+      "pOpener" : 0.0012601013295352459
+    },
+    "lastSteps" : [
+      {
+        "calls" : [
+          "look"
+        ],
+        "results" : [
+          {
+            "callID" : "call_3f285020",
+            "final" : false,
+            "images" : 1,
+            "kind" : "ok",
+            "name" : "look",
+            "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
+          }
+        ]
+      },
+      {
+        "calls" : [
+          "knowledge_search"
+        ],
+        "results" : [
+          {
+            "callID" : "call_600f84f5",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "knowledge_search",
+            "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"How Long Do Galápagos Giant Tortoises Live? - Biology Insights\", \"text\": \"The average lifespan for a Galápagos giant tortoise in the wild is estimated to be over 100 years. In well-managed captive environments, where threats are minimized, this potential is exceeded.\"}, {\"title\": \"How Long Do Galapagos Tortoises Live? Lifespan & Records\", \"text\": \"Galapagos tortoises can live for more than a century. Lifespan in the wild, the oldest known tortoise, slow growth and the story of Lonesome George.\"}]}"
+          }
+        ]
+      }
+    ],
+    "lookActive" : true,
+    "registered" : [
+      "search_memory",
+      "knowledge_search",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 4,
+    "toolTurns" : 4
+  },
+  "startMs" : 771078896.88587499
+}

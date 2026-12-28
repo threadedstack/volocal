@@ -1,0 +1,41 @@
+{
+  "cmd" : "timeline_rows",
+  "endMs" : 771021795.47670805,
+  "id" : "c17984674987282",
+  "launch" : "20261228-071711-eead",
+  "ok" : true,
+  "result" : {
+    "count" : 3,
+    "rows" : [
+      {
+        "id" : "4254EE30-63BD-4692-B7B3-C2FCFCF6AF71",
+        "role" : "user",
+        "seq" : 1719,
+        "text" : "How tall is Mount Everest?",
+        "ts" : 1798467479.471787
+      },
+      {
+        "id" : "92864AA7-BDE8-4337-BCA6-C7F84A4C14FB",
+        "role" : "tool",
+        "seq" : 1720,
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Mt Everest grows by nearly a metre to new height\", \"text\": \"Some geologists believe the 2015 earthquake may have changed Everest's height The world's highest mountain Mount Everest is 0.86m higher than had been previously officially calculated, Nepal and China have jointly announced.\"}, {\"title\": \"Mount Everest - Himalayas, Summit, Peak | Britannica\", \"text\": \"Mount Everest Mount Everest - Himalayas, Summit, Peak: Controversy over the exact elevation of the summit developed because of variations in snow level, gravity deviation, and light refraction.\"}]}",
+        "tool" : "knowledge_search",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798467484.8594079
+      },
+      {
+        "id" : "D7F0C593-1CE9-4A6E-8F7F-CA848E983B0B",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "amazed:2",
+        "raw" : "[mood:amazed] It's 0.86 metres higher than the previous official figure, and some geologists believe a recent earthquake may have changed it.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 1721,
+        "text" : "It's 0.86 metres higher than the previous official figure, and some geologists believe a recent earthquake may have changed it.",
+        "ts" : 1798467489.7860079
+      }
+    ]
+  },
+  "startMs" : 771021791.91404104
+}

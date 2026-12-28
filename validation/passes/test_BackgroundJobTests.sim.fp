@@ -1,4 +1,4 @@
-f260a0a1d8e47ce8c761fc324eba40b2fab8052af740f051f705f546b3e5fcbc
+63605830f5b8405af9eeebedea41be03504012e18ff3a4a6d7a8a8f058bcd48c
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -709,7 +709,7 @@ f7854dc8e86be773  VolocalTests/BackgroundJobTests.swift :: BackgroundJobTests.te
 542879e5a9886881  VolocalTests/BackgroundJobTests.swift :: BackgroundJobTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

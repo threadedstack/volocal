@@ -1,4 +1,4 @@
-9788e35b9268031910bb83965a1605e17519aec00d57bba40e0d197b98ca5918
+bffc2fb9e2fd780a8d3b5c466b6364b34e6c90449e0b75b42128a37ee529ce15
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -543,7 +543,7 @@ c20ce4150b2b6f77  VolocalTests/MemoryStoreTests.swift :: MemoryStoreTests.testWh
 06e5e0cb8627b457  VolocalTests/MemoryStoreTests.swift :: MemoryStoreTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

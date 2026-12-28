@@ -1,0 +1,103 @@
+{
+  "cmd" : "timeline_rows",
+  "endMs" : 771095042.63162506,
+  "id" : "c179846757111572",
+  "launch" : "20261228-071711-eead",
+  "ok" : true,
+  "result" : {
+    "count" : 10,
+    "rows" : [
+      {
+        "id" : "E7CA4B17-8295-48CD-948F-9D0349D3813F",
+        "role" : "reset",
+        "seq" : 1726,
+        "text" : "",
+        "ts" : 1798467526.9295568
+      },
+      {
+        "id" : "EF8AD26E-1C38-4C8E-B1FB-88EAFA9FEE4F",
+        "role" : "user",
+        "seq" : 1727,
+        "text" : "How long do these live?",
+        "ts" : 1798467527.9592929
+      },
+      {
+        "id" : "3496DF8E-E099-4E9D-8CC6-3E5C8A30E0D3",
+        "role" : "tool",
+        "seq" : 1728,
+        "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again.",
+        "tool" : "look",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798467534.636286
+      },
+      {
+        "id" : "79ECC00C-3F05-4FD9-9542-5521DD1E36AF",
+        "role" : "tool",
+        "seq" : 1729,
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"How Long Do Galápagos Giant Tortoises Live? - Biology Insights\", \"text\": \"The average lifespan for a Galápagos giant tortoise in the wild is estimated to be over 100 years. In well-managed captive environments, where threats are minimized, this potential is exceeded.\"}, {\"title\": \"How Long Do Galapagos Tortoises Live? Lifespan & Records\", \"text\": \"Galapagos tortoises can live for more than a century. Lifespan in the wild, the oldest known tortoise, slow growth and the story of Lonesome George.\"}]}",
+        "tool" : "knowledge_search",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798467542.3993611
+      },
+      {
+        "id" : "C4E100B5-CD52-43EB-A032-798D64F8D56F",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "amazed:2",
+        "raw" : "[mood:amazed] That's a Galápagos giant tortoise, and it's estimated to live over 100 years in the wild. In well-managed captivity, it can exceed that.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 1730,
+        "text" : "That's a Galápagos giant tortoise, and it's estimated to live over 100 years in the wild. In well-managed captivity, it can exceed that.",
+        "ts" : 1798467550.6731
+      },
+      {
+        "id" : "3263BF1D-D13B-4997-8E72-48F218E7E0E0",
+        "role" : "reset",
+        "seq" : 1731,
+        "text" : "",
+        "ts" : 1798467561.1557178
+      },
+      {
+        "id" : "2F3856CE-9F22-4CC2-88F0-580B004D371C",
+        "role" : "user",
+        "seq" : 1732,
+        "text" : "How long do these live?",
+        "ts" : 1798467562.107338
+      },
+      {
+        "id" : "79FEA96F-B2D9-4814-9D64-13732723B684",
+        "role" : "tool",
+        "seq" : 1733,
+        "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again.",
+        "tool" : "look",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798467562.629458
+      },
+      {
+        "id" : "FE79AE9F-22C6-4E0E-B550-B160416C095D",
+        "role" : "tool",
+        "seq" : 1734,
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"African Spurred Tortoise Lifespan & Life Cycle: Complete Guide\", \"text\": \"Skip to content November 20, 2025 Tortoiseturtle African Spurred Tortoise Lifespan & Life Cycle Complete Guide The African spurred tortoise, also known as the Sulcata tortoise (Centrochelys sulcata), is one of the most iconic and long-lived reptile species in the world.\"}]}",
+        "tool" : "knowledge_search",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798467564.636699
+      },
+      {
+        "id" : "991A411A-AB67-4443-9957-066946BDBA42",
+        "model" : "local",
+        "mood" : "excited:2",
+        "raw" : "[mood:excited] That's an African spurred tortoise, and it's one of the most long-lived reptiles in the world!",
+        "role" : "assistant",
+        "route" : "remote",
+        "seq" : 1735,
+        "text" : "That's an African spurred tortoise, and it's one of the most long-lived reptiles in the world!",
+        "ts" : 1798467565.261585
+      }
+    ]
+  },
+  "startMs" : 771095040.30566597
+}

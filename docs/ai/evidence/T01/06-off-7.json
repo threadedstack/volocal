@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 751186993.27179098,
-  "id" : "c17984476601522",
-  "launch" : "20261228-014507-e76f",
+  "endMs" : 772920524.248541,
+  "id" : "c179846937924921",
+  "launch" : "20261228-074442-71f9",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 627.97933327965438,
-    "history" : 2,
+    "firstTokenMs" : 11487.505916622467,
+    "history" : 4,
     "prefix" : {
-      "mode" : "checkpoint",
+      "mode" : "full",
       "recurrent" : true,
-      "reused" : 901,
-      "total" : 917
+      "reused" : 0,
+      "total" : 944
     },
     "recall" : {
       "block" : "",
@@ -20,7 +20,7 @@
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 0,
-      "gap" : 0.40202054933847503,
+      "gap" : 0.5597235699506985,
       "gapRows" : [
 
       ],
@@ -29,12 +29,12 @@
       "rows" : [
 
       ],
-      "rowsSearched" : 22,
+      "rowsSearched" : 15,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 33.444208325818181,
-      "spread" : 0.2122683451557161,
+      "searchMs" : 32.479291665367782,
+      "spread" : 0.18032016695612788,
       "termRows" : [
 
       ],
@@ -45,17 +45,20 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 33.446958404965699,
+      "totalMs" : 32.490166602656245,
       "used" : 0
     },
-    "reply" : "That's a fine one to ask.",
+    "reply" : "I couldn't reach the encyclopedia, so I don't know one. Want me to try again with different words?",
     "toolCalls" : [
-
+      "knowledge_search"
     ],
     "toolResults" : [
-
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+      }
     ],
-    "totalMs" : 3287.1351250214502
+    "totalMs" : 18235.572124947794
   },
-  "startMs" : 751183705.78883302
+  "startMs" : 772902288.31108296
 }

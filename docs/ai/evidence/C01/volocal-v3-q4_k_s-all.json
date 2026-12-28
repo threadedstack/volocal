@@ -37,22 +37,22 @@
   "nCtx": 2048,
   "prewarm": {
    "firstTokenWithoutPrewarmMs": {
-    "max": 672,
-    "mean": 666.4,
-    "min": 657.6,
+    "max": 1124.6,
+    "mean": 1070.9,
+    "min": 1040.4,
     "n": 3,
-    "p50": 669.7,
-    "p95": 672
+    "p50": 1047.7,
+    "p95": 1124.6
    },
    "firstTokenWithPrewarmMs": {
-    "max": 137.8,
-    "mean": 136.5,
-    "min": 135.5,
+    "max": 214.9,
+    "mean": 210.9,
+    "min": 206.5,
     "n": 3,
-    "p50": 136,
-    "p95": 137.8
+    "p50": 211.3,
+    "p95": 214.9
    },
-   "gainMs": 533.6,
+   "gainMs": 836.4,
    "newestExchangeTokens": 166,
    "questionTokens": 25,
    "sameFirstToken": true
@@ -68,18 +68,18 @@
   "recurrent": true,
   "secondContext": {
    "commonTokens": 24,
-   "createdMB": 23.1,
-   "footprintAfterCreateMB": 964,
-   "footprintGrowthMB": 61.5,
+   "createdMB": 23,
+   "footprintAfterCreateMB": 976.6,
+   "footprintGrowthMB": 57.8,
    "nCtx": 1024,
-   "readMs": 2833.6,
-   "readTokensPerSecond": 279.5,
+   "readMs": 4679.6,
+   "readTokensPerSecond": 169.2,
    "replyIdentical": true,
-   "stateGetMs": 18.9,
+   "stateGetMs": 20,
    "stateMB": 28.6,
-   "stateSetMs": 10.2,
-   "swapTotalMs": 29.1,
-   "turnBlockMs": 10.2
+   "stateSetMs": 7.3,
+   "swapTotalMs": 27.3,
+   "turnBlockMs": 7.3
   },
   "segments": {
    "covered": 332,
@@ -93,41 +93,41 @@
    "sys": 19
   },
   "sharedCells": {
-   "buildMs": 5072.9,
+   "buildMs": 6515,
    "buildTokens": 792,
-   "buildTokensPerSecond": 156.1,
-   "checkpointGetMs": 17.7,
+   "buildTokensPerSecond": 121.6,
+   "checkpointGetMs": 22,
    "checkpointMB": 31.6,
-   "createdMB": 44.8,
-   "firstTokenUnifiedMs": 2.4,
+   "createdMB": 39.6,
+   "firstTokenUnifiedMs": 2.8,
    "mainPositionMax": 1050,
    "nCtx": 2048,
    "nSeqMax": 2,
-   "replyTokensPerSecondSingle": 17.7,
-   "replyTokensPerSecondUnified": 14.7,
+   "replyTokensPerSecondSingle": 17.4,
+   "replyTokensPerSecondUnified": 12,
    "sidePositionMax": 791,
    "swaFull": false,
    "swaps": [
     {
-     "getMs": 22.8,
+     "getMs": 15.1,
      "label": "llama_state_seq_get_data / set_data",
-     "setMs": 4,
+     "setMs": 3.5,
      "stateMB": 28.6,
-     "totalMs": 26.8,
-     "turnBlockMs": 26.8,
+     "totalMs": 18.6,
+     "turnBlockMs": 18.6,
      "verified": true,
      "way": 2
     },
     {
      "commonTokens": 24,
      "label": "llama_memory_seq_cp",
-     "totalMs": 0.3,
-     "turnBlockMs": 0.3,
+     "totalMs": 0.2,
+     "turnBlockMs": 0.2,
      "verified": true,
      "way": 1
     }
    ],
-   "turnMsWithJobResident": 2005.8,
+   "turnMsWithJobResident": 2032.1,
    "turnReuseKept": true,
    "turnTokensRead": 25,
    "unified": true
@@ -135,14 +135,14 @@
   "single": {
    "canShift": false,
    "chunk": 128,
-   "createdMB": 43.6,
-   "firstTokenMs": 3,
+   "createdMB": 43.5,
+   "firstTokenMs": 4.2,
    "nCtx": 2048,
-   "readMs": 2380.3,
+   "readMs": 2396.5,
    "readTokens": 792,
-   "readTokensPerSecond": 332.7,
+   "readTokensPerSecond": 330.5,
    "referenceTokens": 24,
-   "replyTokensPerSecond": 17.7
+   "replyTokensPerSecond": 17.4
   },
   "swaWindow": 0,
   "systemTrim": {
@@ -160,14 +160,14 @@
   },
   "vision": {
    "image": "512x512",
-   "imageCachedDecodeMs": 1458.7,
-   "imageEncodeMs": 1869.4,
-   "imageFirstDecodeMs": 3328.1,
+   "imageCachedDecodeMs": 1623.6,
+   "imageEncodeMs": 2570.3,
+   "imageFirstDecodeMs": 4193.9,
    "imageTokens": 256,
-   "promptMs": 9184.8,
-   "promptMsCached": 6507.7,
-   "sideBuildMs": 5741.6,
-   "sideImageDecodeMs": 1272.8,
+   "promptMs": 10450.1,
+   "promptMsCached": 7365.7,
+   "sideBuildMs": 7158.8,
+   "sideImageDecodeMs": 1596.5,
    "status": "measured",
    "swaps": [
     {
@@ -178,7 +178,7 @@
     },
     {
      "stateMB": 31.6,
-     "totalMs": 23.7,
+     "totalMs": 25.5,
      "verified": true,
      "way": 2
     }

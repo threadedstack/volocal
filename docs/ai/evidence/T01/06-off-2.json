@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 751119233.93008304,
-  "id" : "c179844759315521",
-  "launch" : "20261228-014507-e76f",
+  "endMs" : 772713622.99520802,
+  "id" : "c17984691719673",
+  "launch" : "20261228-074442-71f9",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 725.69712495896965,
-    "history" : 2,
+    "firstTokenMs" : 10917.330666678026,
+    "history" : 4,
     "prefix" : {
-      "mode" : "checkpoint",
+      "mode" : "full",
       "recurrent" : true,
-      "reused" : 877,
-      "total" : 893
+      "reused" : 0,
+      "total" : 944
     },
     "recall" : {
       "block" : "",
@@ -20,7 +20,7 @@
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 0,
-      "gap" : 0.97747850105544665,
+      "gap" : 0.89176254921728593,
       "gapRows" : [
 
       ],
@@ -29,12 +29,12 @@
       "rows" : [
 
       ],
-      "rowsSearched" : 17,
+      "rowsSearched" : 10,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 30.552583397366107,
-      "spread" : 0.19484528368514037,
+      "searchMs" : 31.8638333119452,
+      "spread" : 0.19033346141944535,
       "termRows" : [
 
       ],
@@ -45,17 +45,20 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 30.555124976672232,
+      "totalMs" : 31.871624989435077,
       "used" : 0
     },
-    "reply" : "Orange!",
+    "reply" : "My lookup failed before it finished, so I don't know a fruit name. I can try again with different words if you like.",
     "toolCalls" : [
-
+      "knowledge_search"
     ],
     "toolResults" : [
-
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+      }
     ],
-    "totalMs" : 2275.3825832623988
+    "totalMs" : 18844.932208303362
   },
-  "startMs" : 751116958.05683303
+  "startMs" : 772694777.45291603
 }

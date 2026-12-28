@@ -1,4 +1,4 @@
-a529df3132e614caf724fed79f6cb002540173b50c808f60fa35c5ccf1a98dce
+df7a1739b38b4b77ae9307cf98dbcb3b3bc93587dbe92c140529c0c9c41b9589
 v2
 6798261f7ff1f877  Volocal/App/NetworkGate.swift :: <rest>
 e59dfc90c343edc4  Volocal/App/NetworkGate.swift :: NetworkGate._checks#0
@@ -70,7 +70,7 @@ f6a841162fe94603  VolocalTests/NetworkGateTests.swift :: NetworkGateTests.testMi
 b433dd39cc108ab7  VolocalTests/NetworkGateTests.swift :: NetworkGateTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

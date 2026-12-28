@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 750983315.88033295,
-  "id" : "c17984474542696",
-  "launch" : "20261228-014350-a52c",
+  "endMs" : 772540876.58433294,
+  "id" : "c179846900823495",
+  "launch" : "20261228-074301-deac",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 312.67804175149649,
-    "history" : 4,
+    "firstTokenMs" : 3243.839249946177,
+    "history" : 6,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 685,
-      "total" : 707
+      "reused" : 917,
+      "total" : 994
     },
     "recall" : {
       "block" : "",
@@ -32,8 +32,8 @@
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 34.104166668839753,
-      "seq" : 3,
+      "searchMs" : 23.707041633315384,
+      "seq" : 43,
       "spread" : 0,
       "termRows" : [
 
@@ -45,18 +45,21 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 34.106916631571949,
+      "totalMs" : 23.7122499383986,
       "undefined" : "fewer than two rows",
       "used" : 0
     },
-    "reply" : "Oatmeal is a classic, so soft and easy for a senior.",
+    "reply" : "The search got no connection, so I've got no answer for you. Want me to try again with different words?",
     "toolCalls" : [
-
+      "knowledge_search"
     ],
     "toolResults" : [
-
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+      }
     ],
-    "totalMs" : 5343.703499995172
+    "totalMs" : 9828.720249934122
   },
-  "startMs" : 750977971.76587498
+  "startMs" : 772531047.66250002
 }

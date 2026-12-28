@@ -1,0 +1,104 @@
+{
+  "cmd" : "timeline_rows",
+  "endMs" : 771079844.65870798,
+  "id" : "c179846755620055",
+  "launch" : "20261228-071711-eead",
+  "ok" : true,
+  "result" : {
+    "count" : 10,
+    "rows" : [
+      {
+        "id" : "D7F0C593-1CE9-4A6E-8F7F-CA848E983B0B",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "amazed:2",
+        "raw" : "[mood:amazed] It's 0.86 metres higher than the previous official figure, and some geologists believe a recent earthquake may have changed it.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 1721,
+        "text" : "It's 0.86 metres higher than the previous official figure, and some geologists believe a recent earthquake may have changed it.",
+        "ts" : 1798467489.7860079
+      },
+      {
+        "id" : "67039629-0F1F-4D94-8DD2-2278F37FA1BE",
+        "role" : "reset",
+        "seq" : 1722,
+        "text" : "",
+        "ts" : 1798467503.197634
+      },
+      {
+        "id" : "8398FF11-667B-4DF6-9AED-449468044CF3",
+        "role" : "user",
+        "seq" : 1723,
+        "text" : "How tall is Mount Everest?",
+        "ts" : 1798467504.141093
+      },
+      {
+        "id" : "982E1215-C229-4100-A647-16B42BD6E012",
+        "role" : "tool",
+        "seq" : 1724,
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Mt Everest grows by nearly a metre to new height\", \"text\": \"Some geologists believe the 2015 earthquake may have changed Everest's height The world's highest mountain Mount Everest is 0.86m higher than had been previously officially calculated, Nepal and China have jointly announced.\"}, {\"title\": \"Mount Everest - Himalayas, Summit, Peak | Britannica\", \"text\": \"Mount Everest Mount Everest - Himalayas, Summit, Peak: Controversy over the exact elevation of the summit developed because of variations in snow level, gravity deviation, and light refraction.\"}]}",
+        "tool" : "knowledge_search",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798467506.0538402
+      },
+      {
+        "id" : "E0E12716-EE5A-4480-A9C1-59629DB99391",
+        "model" : "local",
+        "mood" : "amazed:2",
+        "raw" : "[mood:amazed] It's 0.86 metres higher than the previous official figure, and some geologists believe a recent earthquake may have changed it.",
+        "role" : "assistant",
+        "route" : "remote",
+        "seq" : 1725,
+        "text" : "It's 0.86 metres higher than the previous official figure, and some geologists believe a recent earthquake may have changed it.",
+        "ts" : 1798467506.773833
+      },
+      {
+        "id" : "E7CA4B17-8295-48CD-948F-9D0349D3813F",
+        "role" : "reset",
+        "seq" : 1726,
+        "text" : "",
+        "ts" : 1798467526.9295568
+      },
+      {
+        "id" : "EF8AD26E-1C38-4C8E-B1FB-88EAFA9FEE4F",
+        "role" : "user",
+        "seq" : 1727,
+        "text" : "How long do these live?",
+        "ts" : 1798467527.9592929
+      },
+      {
+        "id" : "3496DF8E-E099-4E9D-8CC6-3E5C8A30E0D3",
+        "role" : "tool",
+        "seq" : 1728,
+        "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again.",
+        "tool" : "look",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798467534.636286
+      },
+      {
+        "id" : "79ECC00C-3F05-4FD9-9542-5521DD1E36AF",
+        "role" : "tool",
+        "seq" : 1729,
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"How Long Do Galápagos Giant Tortoises Live? - Biology Insights\", \"text\": \"The average lifespan for a Galápagos giant tortoise in the wild is estimated to be over 100 years. In well-managed captive environments, where threats are minimized, this potential is exceeded.\"}, {\"title\": \"How Long Do Galapagos Tortoises Live? Lifespan & Records\", \"text\": \"Galapagos tortoises can live for more than a century. Lifespan in the wild, the oldest known tortoise, slow growth and the story of Lonesome George.\"}]}",
+        "tool" : "knowledge_search",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798467542.3993611
+      },
+      {
+        "id" : "C4E100B5-CD52-43EB-A032-798D64F8D56F",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "amazed:2",
+        "raw" : "[mood:amazed] That's a Galápagos giant tortoise, and it's estimated to live over 100 years in the wild. In well-managed captivity, it can exceed that.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 1730,
+        "text" : "That's a Galápagos giant tortoise, and it's estimated to live over 100 years in the wild. In well-managed captivity, it can exceed that.",
+        "ts" : 1798467550.6731
+      }
+    ]
+  },
+  "startMs" : 771079841.64524996
+}

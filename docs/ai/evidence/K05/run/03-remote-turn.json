@@ -1,0 +1,70 @@
+{
+  "cmd" : "timeline_turn",
+  "endMs" : 771093272.63191605,
+  "id" : "c179846756122299",
+  "launch" : "20261228-071711-eead",
+  "ok" : true,
+  "result" : {
+    "backend" : "remote",
+    "firstTokenMs" : 2870.4918749863282,
+    "history" : 6,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 875,
+      "total" : 1338
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 0,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "How long do these live?",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 0,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 0,
+      "seq" : 1732,
+      "skipped" : "off",
+      "spread" : 0,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 0,
+      "used" : 0
+    },
+    "reply" : "That's an African spurred tortoise, and it's one of the most long-lived reptiles in the world!",
+    "toolCalls" : [
+      "look",
+      "knowledge_search"
+    ],
+    "toolResults" : [
+      {
+        "name" : "look",
+        "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
+      },
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"African Spurred Tortoise Lifespan & Life Cycle: Complete Guide\", \"text\": \"Skip to content November 20, 2025 Tortoiseturtle African Spurred Tortoise Lifespan & Life Cycle Complete Guide The African spurred tortoise, also known as the Sulcata tortoise (Centrochelys sulcata), is one of the most iconic and long-lived reptile species in the world.\"}]}"
+      }
+    ],
+    "totalMs" : 8442.2342083416879
+  },
+  "startMs" : 771084829.45308304
+}

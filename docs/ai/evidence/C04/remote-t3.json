@@ -1,19 +1,13 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 714787500.93799996,
-  "id" : "c179841125518165",
-  "launch" : "20261227-152914-cfab",
+  "endMs" : 769826240.77333295,
+  "id" : "c179846629627171",
+  "launch" : "20261228-065159-0111",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 907.89904166013002,
-    "history" : 4,
-    "prefix" : {
-      "mode" : "checkpoint",
-      "recurrent" : true,
-      "reused" : 1860,
-      "total" : 1880
-    },
+    "firstTokenMs" : 1337.6110416138545,
+    "history" : 8,
     "recall" : {
       "block" : "",
       "ceiling" : 0,
@@ -33,7 +27,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 378,
+      "seq" : 1700,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,14 +43,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "That one slips through my mind too, so I don't know it either. A teacher or a bank staff member could point you to it.",
+    "reply" : "I couldn't look it up, so I don't know. Say the number again and I'll try again.",
     "toolCalls" : [
-
+      "knowledge_search"
     ],
     "toolResults" : [
-
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+      }
     ],
-    "totalMs" : 8805.0643749302253
+    "totalMs" : 6285.6312083313242
   },
-  "startMs" : 714778695.48791599
+  "startMs" : 769819954.74112499
 }

@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 751125557.86045802,
-  "id" : "c179844759916431",
-  "launch" : "20261228-014507-e76f",
+  "endMs" : 772733348.06329095,
+  "id" : "c179846919323192",
+  "launch" : "20261228-074442-71f9",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 1068.1220416445285,
-    "history" : 2,
+    "firstTokenMs" : 11444.162250030786,
+    "history" : 4,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 877,
-      "total" : 893
+      "reused" : 922,
+      "total" : 991
     },
     "recall" : {
       "block" : "",
@@ -20,7 +20,7 @@
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 0,
-      "gap" : 0.97747850105544665,
+      "gap" : 0.89176254921728593,
       "gapRows" : [
 
       ],
@@ -29,13 +29,13 @@
       "rows" : [
 
       ],
-      "rowsSearched" : 17,
+      "rowsSearched" : 10,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 31.826583319343626,
-      "seq" : 24,
-      "spread" : 0.19484528368514037,
+      "searchMs" : 32.281166757456958,
+      "seq" : 66,
+      "spread" : 0.19033346141944535,
       "termRows" : [
 
       ],
@@ -46,17 +46,20 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 31.828625011257827,
+      "totalMs" : 32.290666713379323,
       "used" : 0
     },
-    "reply" : "Apple.",
+    "reply" : "I couldn't look that up, and I don't know. Try me on another word.",
     "toolCalls" : [
-
+      "knowledge_search"
     ],
     "toolResults" : [
-
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+      }
     ],
-    "totalMs" : 2307.2286249371246
+    "totalMs" : 16591.001666733064
   },
-  "startMs" : 751123250.12358296
+  "startMs" : 772716756.57308304
 }

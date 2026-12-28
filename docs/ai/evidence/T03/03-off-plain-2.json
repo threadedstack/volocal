@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 727429993.21308303,
-  "id" : "c179842389725190",
-  "launch" : "20261227-190739-2c06",
+  "endMs" : 773587773.35979104,
+  "id" : "c179847005610571",
+  "launch" : "20261228-075757-456b",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 1221.8667499255389,
-    "history" : 14,
+    "firstTokenMs" : 3364.4914166070521,
+    "history" : 16,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 1020,
-      "total" : 1210
+      "reused" : 1230,
+      "total" : 1303
     },
     "recall" : {
       "block" : "",
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 122,
+      "seq" : 124,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "That's 299,792,458 metres per second.",
+    "reply" : "I couldn't look that up, so I don't know. Want me to try again?",
     "toolCalls" : [
-
+      "knowledge_search"
     ],
     "toolResults" : [
-
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+      }
     ],
-    "totalMs" : 9171.9778749393299
+    "totalMs" : 8529.0739582851529
   },
-  "startMs" : 727420820.73549998
+  "startMs" : 773579243.708583
 }

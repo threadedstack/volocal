@@ -1,4 +1,4 @@
-6646c98ef0219cc4ab6005e47c37391be1c402b932bb541e33996f062cd71769
+65591d1762f3e5181f90df657e528e30223d37f39949ab604910ba51c271fdcf
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -54,6 +54,7 @@ f17fb68f4e85fa1c  Volocal/App/SettingsStore.swift :: KeyedDecodingContainer.leni
 cdb072e386f96979  Volocal/App/SettingsStore.swift :: KeyedDecodingContainer.lenientDict#0
 d1e47f2a7db67f12  Volocal/App/SettingsStore.swift :: KeyedDecodingContainer[hdr]#0
 d1e47f2a7db67f12  Volocal/App/SettingsStore.swift :: KeyedDecodingContainer[hdr]#1
+321703e51d6eba99  Volocal/App/SettingsStore.swift :: KnowledgeOffer[hdr]#0
 d9f594f267250091  Volocal/App/SettingsStore.swift :: LLMConfig.CodingKeys[hdr]#0
 03b89b2f9e0c7a5d  Volocal/App/SettingsStore.swift :: LLMConfig.init#0
 41a8a58528a54588  Volocal/App/SettingsStore.swift :: LLMConfig.init#1
@@ -97,7 +98,7 @@ e9f6e83d62376c6d  Volocal/App/SettingsStore.swift :: RemoteServerConfig.serverTy
 3332fd5f9f612f06  Volocal/App/SettingsStore.swift :: RemoteServerConfig.timeoutSeconds#0
 543c54115136217d  Volocal/App/SettingsStore.swift :: RemoteServerConfig[hdr]#0
 26350f54ba831544  Volocal/App/SettingsStore.swift :: RemoteServerType[hdr]#0
-75e5a1cf4474dcf9  Volocal/App/SettingsStore.swift :: SettingsDocument.CodingKeys[hdr]#0
+a9aa06c4c76dbf3f  Volocal/App/SettingsStore.swift :: SettingsDocument.CodingKeys[hdr]#0
 50bb97beb0ca1e62  Volocal/App/SettingsStore.swift :: SettingsDocument.activeModelID#0
 0cfd86e8323918ca  Volocal/App/SettingsStore.swift :: SettingsDocument.activePersonaID#0
 9e67a2f5713afa17  Volocal/App/SettingsStore.swift :: SettingsDocument.audio#0
@@ -109,7 +110,8 @@ ed220b614a10f115  Volocal/App/SettingsStore.swift :: SettingsDocument.ctxByModel
 f9e92e498b01e987  Volocal/App/SettingsStore.swift :: SettingsDocument.debug#0
 56aeb8ef5e9f4908  Volocal/App/SettingsStore.swift :: SettingsDocument.face#0
 03b89b2f9e0c7a5d  Volocal/App/SettingsStore.swift :: SettingsDocument.init#0
-32707c6a055218a6  Volocal/App/SettingsStore.swift :: SettingsDocument.init#1
+6476dc2e671e0b87  Volocal/App/SettingsStore.swift :: SettingsDocument.init#1
+7b8fddf9c9b87402  Volocal/App/SettingsStore.swift :: SettingsDocument.knowledgeOffer#0
 215eeead50433c90  Volocal/App/SettingsStore.swift :: SettingsDocument.lastGoodModelID#0
 99171ed420504b47  Volocal/App/SettingsStore.swift :: SettingsDocument.llm#0
 781fee105ec71e24  Volocal/App/SettingsStore.swift :: SettingsDocument.loadingModelSentinel#0
@@ -143,19 +145,20 @@ f55c8af14046d90c  Volocal/App/SettingsStore.swift :: SettingsStore.contextParams
 82ab5768a4fd0bf4  Volocal/App/SettingsStore.swift :: SettingsStore.ctxByModelID#0
 21ff32a83ae63a1a  Volocal/App/SettingsStore.swift :: SettingsStore.debug#0
 7afb6d4211c751a2  Volocal/App/SettingsStore.swift :: SettingsStore.defaultFileURL#0
-730cd551d6696f8d  Volocal/App/SettingsStore.swift :: SettingsStore.document#0
+86d918e0e73a578f  Volocal/App/SettingsStore.swift :: SettingsStore.document#0
 a08bad779ffa15a9  Volocal/App/SettingsStore.swift :: SettingsStore.endLoading#0
 6ee9c61038753816  Volocal/App/SettingsStore.swift :: SettingsStore.endOverrideLoad#0
 c8d7597bd84feb16  Volocal/App/SettingsStore.swift :: SettingsStore.eouObserver#0
 87392a9b211b4b8c  Volocal/App/SettingsStore.swift :: SettingsStore.face#0
 4d3137e7ab01f91b  Volocal/App/SettingsStore.swift :: SettingsStore.fileURL#0
 196c367a3606c494  Volocal/App/SettingsStore.swift :: SettingsStore.futureBackupDone#0
-d350c2e53244277f  Volocal/App/SettingsStore.swift :: SettingsStore.init#0
+72528b535c5238b7  Volocal/App/SettingsStore.swift :: SettingsStore.init#0
 e9791ef9c2f19ad0  Volocal/App/SettingsStore.swift :: SettingsStore.isValidHex#0
 eab74b1d6d15ab3f  Volocal/App/SettingsStore.swift :: SettingsStore.json#0
 2c1a40fc915018b2  Volocal/App/SettingsStore.swift :: SettingsStore.keychain#0
 d8d07d558005b035  Volocal/App/SettingsStore.swift :: SettingsStore.keychainCache#0
 bdaffdf638a96bbc  Volocal/App/SettingsStore.swift :: SettingsStore.keychainReadError#0
+cccdbc5a5d0efa17  Volocal/App/SettingsStore.swift :: SettingsStore.knowledgeOffer#0
 a040271efe135baa  Volocal/App/SettingsStore.swift :: SettingsStore.lastGoodModelID#0
 6c049a37165c8dfd  Volocal/App/SettingsStore.swift :: SettingsStore.lastSaveError#0
 11288a364110863c  Volocal/App/SettingsStore.swift :: SettingsStore.llm#0
@@ -399,6 +402,7 @@ ebeada8e549ae3ce  Volocal/Models/ModelFileStore.swift :: ModelFileStore.Entry.re
 eab87de62bfbb188  Volocal/Models/ModelFileStore.swift :: ModelFileStore.freeForImportantUsage#0
 df6b3fe105c6cdea  Volocal/Models/ModelFileStore.swift :: ModelFileStore.init#0
 6279b8c1331ee5e9  Volocal/Models/ModelFileStore.swift :: ModelFileStore.relativePath#0
+698c1a70ad5fcb64  Volocal/Models/ModelFileStore.swift :: ModelFileStore.relativePath#1
 7c9fd5c567b0c0b0  Volocal/Models/ModelFileStore.swift :: ModelFileStore.root#0
 db946778affbd5d2  Volocal/Models/ModelFileStore.swift :: ModelFileStore.scan#0
 247caa3cc9d8382c  Volocal/Models/ModelFileStore.swift :: ModelFileStore.shared#0
@@ -682,7 +686,7 @@ e4875c940dab2b13  VolocalTests/CameraSettingsTests.swift :: CameraSettingsTests.
 b729c8e66c43649e  VolocalTests/CameraSettingsTests.swift :: CameraSettingsTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

@@ -1,4 +1,4 @@
-a5811e05e12337161baa473eea992e4e5cad25096cf83ddf613210c1e1ac356b
+5c746d17f49c21a319eb5a89e9409c4113317d66b0b85be4d1ac40fd41ba066a
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -213,10 +213,13 @@ ebeada8e549ae3ce  Volocal/Models/ModelFileStore.swift :: ModelFileStore.Entry.re
 972c210e9d653b5b  Volocal/Models/ModelFileStore.swift :: ModelFileStore.Entry[hdr]#0
 ac59d52e66d67202  Volocal/Models/ModelFileStore.swift :: ModelFileStore.excludeFromBackup#0
 56a8fcdffaef5955  Volocal/Models/ModelFileStore.swift :: ModelFileStore.finalURL#0
+1fd42bfbdfbc2934  Volocal/Models/ModelFileStore.swift :: ModelFileStore.finalURL#1
 eab87de62bfbb188  Volocal/Models/ModelFileStore.swift :: ModelFileStore.freeForImportantUsage#0
 df6b3fe105c6cdea  Volocal/Models/ModelFileStore.swift :: ModelFileStore.init#0
 21d865682e7be126  Volocal/Models/ModelFileStore.swift :: ModelFileStore.partURL#0
+61c9df0629410aed  Volocal/Models/ModelFileStore.swift :: ModelFileStore.partURL#1
 6279b8c1331ee5e9  Volocal/Models/ModelFileStore.swift :: ModelFileStore.relativePath#0
+698c1a70ad5fcb64  Volocal/Models/ModelFileStore.swift :: ModelFileStore.relativePath#1
 7c9fd5c567b0c0b0  Volocal/Models/ModelFileStore.swift :: ModelFileStore.root#0
 db946778affbd5d2  Volocal/Models/ModelFileStore.swift :: ModelFileStore.scan#0
 247caa3cc9d8382c  Volocal/Models/ModelFileStore.swift :: ModelFileStore.shared#0

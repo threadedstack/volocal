@@ -1,4 +1,4 @@
-34e560be9688a267a7e119e810a385368165df3da7a1fffbfeba992a42ef818b
+b8f25f9182e8b0a7e451a63b169a2f59a5b39ae78a4aae51c25a5f3b15a049f8
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -133,9 +133,12 @@ dc5787e59cfd3505  Volocal/Models/ModelDownloader.swift :: DownloadItem.speedBps#
 b3692f3a4dc7e1ba  Volocal/Models/ModelDownloader.swift :: DownloadItem.state#0
 5cc0b35fcba6f1cc  Volocal/Models/ModelDownloader.swift :: DownloadItem.total#0
 42b4a767462851be  Volocal/Models/ModelDownloader.swift :: DownloadItem[hdr]#0
+923f8b700fc62fc3  Volocal/Models/ModelDownloader.swift :: DownloadKind[hdr]#0
 6a29c4fc73c50453  Volocal/Models/ModelDownloader.swift :: DownloadSpec.companions#0
 666763cca1eb5f22  Volocal/Models/ModelDownloader.swift :: DownloadSpec.file#0
 220b3513dbf2fe30  Volocal/Models/ModelDownloader.swift :: DownloadSpec.id#0
+a9c5690847afb6e1  Volocal/Models/ModelDownloader.swift :: DownloadSpec.installBytes#0
+db3495cc1c15e992  Volocal/Models/ModelDownloader.swift :: DownloadSpec.kind#0
 c11a69d235c8de6f  Volocal/Models/ModelDownloader.swift :: DownloadSpec.repo#0
 0b187f0159a8c83e  Volocal/Models/ModelDownloader.swift :: DownloadSpec.resolveURL#0
 d751eb2ef6b25995  Volocal/Models/ModelDownloader.swift :: DownloadSpec.sha256#0
@@ -185,7 +188,7 @@ a771a983c9484d65  VolocalTests/ModelCatalogTests.swift :: ModelCatalogTests.test
 992a70f0adcf9939  VolocalTests/ModelCatalogTests.swift :: ModelCatalogTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

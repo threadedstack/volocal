@@ -1,8 +1,8 @@
 {
   "cmd" : "set_setting",
-  "endMs" : 702233046.05220795,
-  "id" : "c179839870919569",
-  "launch" : "20261227-121047-ad3f",
+  "endMs" : 769468266.38454103,
+  "id" : "c17984659456042",
+  "launch" : "20261228-065159-0111",
   "ok" : true,
   "result" : {
     "activeModelID" : "volocal-v3-Q4_K_S.gguf",
@@ -23,8 +23,8 @@
 
     },
     "camera" : {
-      "intervalMs" : 1000,
-      "mode" : "off",
+      "intervalMs" : 500,
+      "mode" : "onRequest",
       "position" : "front"
     },
     "catalogRefresh" : false,
@@ -50,10 +50,21 @@
         "nGpuLayers" : 99,
         "nSeqMax" : 1,
         "useMmap" : true
+      },
+      "volocal-v3-Q4_K_S.gguf" : {
+        "cacheTypeK" : "f16",
+        "cacheTypeV" : "f16",
+        "flashAttn" : "auto",
+        "kvUnified" : false,
+        "nBatch" : 512,
+        "nCtx" : 0,
+        "nGpuLayers" : 99,
+        "nSeqMax" : 1,
+        "useMmap" : true
       }
     },
     "debug" : {
-      "moodPrefill" : false,
+      "moodPrefill" : true,
       "sleepScale" : 1
     },
     "face" : {
@@ -65,13 +76,14 @@
       "transcript" : false
     },
     "file" : "settings.json",
+    "knowledgeOffer" : "notShown",
     "lastGoodModelID" : "volocal-v3-Q4_K_S.gguf",
     "lastSaveError" : null,
     "llm" : {
       "localModelID" : "volocal-v3-Q4_K_S.gguf",
-      "mode" : "remoteOnly",
+      "mode" : "localOnly",
       "remote" : {
-        "baseURL" : "http:\/\/100.119.72.125:8081\/v1",
+        "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
         "contextWindow" : 0,
         "modelName" : "local",
         "serverType" : "llamaCpp",
@@ -103,7 +115,6 @@
     "loadingOverride" : null,
     "memory" : {
       "autoRecall" : false,
-      "longestWaitSeconds" : 60,
       "summariseEvery" : "2weeks"
     },
     "migratedFrom" : null,
@@ -123,5 +134,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 702233037.96158302
+  "startMs" : 769468260.81954098
 }

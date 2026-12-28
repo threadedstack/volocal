@@ -1,4 +1,4 @@
-1b69f1553bd168309a1b38ceb59a0ed946cafa8257755a035efc7c00089dabf4
+f336024a42aa10f84098c8180bd2c23b7608e028f994ce068e89f72476d07424
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/Vision/FrameWindow.swift :: <rest>
@@ -79,7 +79,7 @@ f1b3a09a6195b125  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.window
 2b43ce162ce18f39  VolocalTests/FrameWindowTests.swift :: FrameWindowTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ec93643fc23747ed  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

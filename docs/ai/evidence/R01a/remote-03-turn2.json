@@ -1,13 +1,13 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 746465505.51999998,
-  "id" : "c179844293615449",
-  "launch" : "20261228-002818-cedf",
+  "endMs" : 771796064.22375,
+  "id" : "c179846826526901",
+  "launch" : "20261228-073025-e4cf",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 341.51183324865997,
-    "history" : 4,
+    "firstTokenMs" : 827.9362500179559,
+    "history" : 6,
     "recall" : {
       "block" : "",
       "ceiling" : 0,
@@ -43,14 +43,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "How about Goldie or Barnaby? Keep it simple, so the fish can't ask you to spell it.",
+    "reply" : "The search fell through, so I don't know. Read me a different one and I'll take another go. KUMQUAT",
     "toolCalls" : [
-
+      "knowledge_search"
     ],
     "toolResults" : [
-
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+      }
     ],
-    "totalMs" : 6020.0826249783859
+    "totalMs" : 7716.159375035204
   },
-  "startMs" : 746459484.92916596
+  "startMs" : 771788347.45629096
 }
