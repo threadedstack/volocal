@@ -1,4 +1,4 @@
-c0a6a8db04048a54c83087c8e16b150ffee2194b2cc57bb1235eda89e12f5790
+189646aa0c50e1c6bf59cccd3d2b142f8f475893ced26781eca194a9527b1ee7
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -52,7 +52,7 @@ bba45793c1484793  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.key
 7db9398e0c63091b  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.maxResults#0
 1cfe44227181934f  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.rank#0
 b80612fc0bf71238  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.resultPassage#0
-5c854f9f2f60041f  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.search#0
+b3859dd6be2a6054  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.search#0
 5c055f048acd456a  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.store#0
 82f270bd01e912a1  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearch.wordBounds#0
 a0d6bae6f3145071  Volocal/Knowledge/KnowledgeSearch.swift :: KnowledgeSearchError.description#0
@@ -320,7 +320,7 @@ e3e5c35f7f3f343d  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeCalibratio
 618ac81b22dc7c53  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeCalibrationTests.Row[hdr]#0
 c3fe78c227ecff8d  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeCalibrationTests.load#0
 e5d26d0a1e4f2c9f  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeCalibrationTests.rule#0
-3c1cbc3bc074e226  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeCalibrationTests.testNoUncoveredQuestionGetsAResultAtTheCutAndTheCountsMatchTheRows#0
+682e2740c085a4bb  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeCalibrationTests.testNoUncoveredQuestionGetsAResultAtTheCutAndTheCountsMatchTheRows#0
 76527cd391f3ce1b  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeCalibrationTests.testTheAppReadsTheCutFromTheBundleAndItNamesTheAppsSearchModel#0
 f94e87bf699bce7e  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeCalibrationTests.testTheCutIsWhatTheRuleGivesOnTheCommittedRows#0
 8b025f5049b38d21  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeCalibrationTests[hdr]#0
@@ -347,6 +347,7 @@ fabbff134a7d739d  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeSearchTest
 d82eff6ecbee7882  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeSearchTests.testNothingBelowTheCutIsReturnedAndEachResultIsJudgedAlone#0
 800334145824fec5  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeSearchTests.testPassagesNotSizedForAResultAreNeverReturned#0
 1dd50ba33d2e69ab  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeSearchTests.testTheArticleOfTheAnswerIsFoundAndItsPassageIsFirst#0
+93bf0eabe314f70f  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeSearchTests.testTheClosestPassageAboveTheCutIsReturnedWhateverItsFusedPlace#0
 1622e6810fbda904  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeSearchTests.testTwoPacksGiveOneRankedListAndRemovingOneLeavesTheOther#0
 bb98820424528e93  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeSearchTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
