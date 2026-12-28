@@ -10,7 +10,6 @@ enum KnowledgePackError: Error, Equatable, CustomStringConvertible {
     case model(name: String, version: String)
     case vectorSize(Int)
     case corrupt(String)
-    case alreadyInstalled(String)
 
     var description: String {
         switch self {
@@ -19,7 +18,6 @@ enum KnowledgePackError: Error, Equatable, CustomStringConvertible {
         case .model(let n, let v): return "pack was made with another search model: \(n) \(v)"
         case .vectorSize(let n): return "pack vector size \(n) is not the app's (\(EmbedderModel.dims))"
         case .corrupt(let why): return "pack file is damaged: \(why)"
-        case .alreadyInstalled(let id): return "pack \(id) is already installed"
         }
     }
 }
@@ -185,7 +183,6 @@ extension TimelineStore {
     func installPack(file: URL, progress: (@Sendable (Double) -> Void)? = nil) throws -> InstalledKnowledgePack {
         let meta = try KnowledgePackMeta.read(file)
         try meta.validateForApp()
-        if try installedPacks().contains(where: { $0.id == meta.id }) { throw KnowledgePackError.alreadyInstalled(meta.id) }
         let fileBytes = ((try? FileManager.default.attributesOfItem(atPath: file.path)[.size]) as? NSNumber)?.int64Value ?? 0
         let sizeBefore = fileSize()
 

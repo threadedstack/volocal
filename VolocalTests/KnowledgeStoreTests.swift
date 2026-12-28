@@ -249,17 +249,6 @@ final class KnowledgeStoreTests: XCTestCase {
         XCTAssertEqual(rows, 0)
     }
 
-    func testSecondInstallOfTheSamePackIsRefused() async throws {
-        let k = try await openKnowledge()
-        _ = try await k.installPack(file: try packFile("science", KnowledgeTestPack.science))
-        do {
-            _ = try await k.installPack(file: try packFile("science", KnowledgeTestPack.science))
-            XCTFail("installed twice")
-        } catch let e as KnowledgePackError {
-            XCTAssertEqual(e, .alreadyInstalled("science"))
-        }
-    }
-
     func testRemoveTakesEveryRowAndTheFreedSpaceGoesBack() async throws {
         let k = try await openKnowledge()
         // A pack big enough that its rows fill pages: 300 articles of 10 passages.
