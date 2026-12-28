@@ -5,7 +5,7 @@ import Darwin
 
 private let logger = VLog.logger("dl")
 
-enum DownloadKind: String, Codable, Sendable { case model, pack }
+enum DownloadKind: String, Codable, Sendable { case pack }
 
 /// What to download. `sha256` is mandatory (HF tree LFS oid or the bundled catalog); `url` overrides the HF resolve URL (a catalog entry's own download URL, tests).
 struct DownloadSpec: Codable, Equatable, Sendable {

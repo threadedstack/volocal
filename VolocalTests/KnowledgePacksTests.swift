@@ -256,12 +256,17 @@ final class KnowledgePacksTests: XCTestCase {
         XCTAssertFalse(ModelFileStore.validPackFile(".vkp"))
         XCTAssertTrue(ModelFileStore.validPackFile("society-and-social-sciences.vkp"))
         try FileManager.default.createDirectory(at: r.files.packsDirectory, withIntermediateDirectories: true)
-        try bytes.write(to: r.files.packsDirectory.appendingPathComponent("science.vkp"))
+        try bytes.write(to: r.files.packsDirectory.appendingPathComponent("science.vkp.tmp"))
         XCTAssertTrue(r.files.scan().isEmpty, "a pack file is not a model file")
         let model = BrainSettingsModel(settings: r.settings, store: LocalModelStore(files: r.files, file: env.tempDir().appendingPathComponent("m.json"),
                                        readMeta: { _, _ in throw GGUFError.badMagic }, cachedMeta: { _ in nil }, forgetActive: { _ in }),
                                        downloader: r.downloader, llm: { nil })
         XCTAssertTrue(model.downloads.isEmpty)
+        r.downloader.enqueue(spec)
+        let finished = await r.downloader.wait(id: spec.id)
+        XCTAssertEqual(finished?.state, .done)
+        XCTAssertEqual(r.downloader.downloads.count, 1)
+        XCTAssertTrue(model.downloads.isEmpty, "a pack's download is not listed under Brain")
     }
 
     // MARK: First launch
@@ -305,5 +310,33 @@ final class KnowledgePacksTests: XCTestCase {
         r.packs.cancel("general")
         try await waitUntil("cancel") { r.settings.knowledgeOffer == .off }
         XCTAssertNil(r.packs.phases["general"])
+    }
+
+    func testAFileLeftForAnInstalledPackIsNotInstalledOverIt() async throws {
+        let r = try await rig(catalog: nil)
+        try await r.store.open()
+        try await r.store.installPack(file: try env.packFile("science", KnowledgeTestPack.science))
+        await r.packs.refreshInstalled()
+        let rowsBefore = await r.store.count("search")
+        let left = r.files.packsDirectory.appendingPathComponent("science.vkp")
+        try FileManager.default.createDirectory(at: r.files.packsDirectory, withIntermediateDirectories: true)
+        try FileManager.default.copyItem(at: try env.packFile("science", KnowledgeTestPack.science), to: left)
+        await r.packs.start()
+        try await waitUntil("file dropped") { !FileManager.default.fileExists(atPath: left.path) }
+        let rowsAfter = await r.store.count("search")
+        XCTAssertEqual(rowsAfter, rowsBefore)
+        XCTAssertEqual(r.packs.installed.count, 1)
+    }
+
+    func testCancellingAnInstallLeavesNothingAndDeletesTheFile() async throws {
+        let r = try await rig(catalog: nil)
+        let left = r.files.packsDirectory.appendingPathComponent("science.vkp")
+        try FileManager.default.createDirectory(at: r.files.packsDirectory, withIntermediateDirectories: true)
+        try FileManager.default.copyItem(at: try env.packFile("science", KnowledgeTestPack.science), to: left)
+        await r.packs.start()           // starts the install of the left file
+        r.packs.cancel("science")
+        try await waitUntil("settled") { r.packs.phases["science"] == nil && !FileManager.default.fileExists(atPath: left.path) }
+        // Cancelled before it ended, or finished first: either way no half-installed rows are left.
+        for p in await (try? r.store.installedPacks()) ?? [] { XCTAssertTrue(p.isReady) }
     }
 }

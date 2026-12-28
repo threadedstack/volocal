@@ -18,11 +18,14 @@ struct CatalogPack: Decodable, Equatable, Sendable, Identifiable {
     let dataDate: String
     let url: URL
 
+    /// No pack is anywhere near this size: a larger figure in the catalog is a damaged or hostile entry.
+    static let maxBytes: Int64 = 64 << 30
+
     /// The fields are what a download can safely be built from: a plain file name, a hex checksum, an https address, sizes above zero.
     var isWellFormed: Bool {
         ModelFileStore.validPackFile(id + ".vkp") && !title.isEmpty && articles > 0 && downloadBytes > 0 && installedBytes > 0
             && sha256.count == 64 && sha256.unicodeScalars.allSatisfy { ("0"..."9").contains($0) || ("a"..."f").contains($0) || ("A"..."F").contains($0) }
-            && url.scheme == "https" && url.host != nil
+            && downloadBytes <= Self.maxBytes && installedBytes <= Self.maxBytes && url.scheme == "https" && url.host != nil
     }
 
     /// Why the app cannot use this pack (nil = it can): the four values must be the app's own search model's (section 4).
@@ -301,7 +304,8 @@ final class KnowledgePacks: ObservableObject {
         let dir = downloader.store.packsDirectory
         for name in ((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []).sorted() where ModelFileStore.validPackFile(name) {
             let id = String(name.dropLast(4))
-            guard installTasks[id] == nil, !installed.contains(where: { $0.id == id }) else { continue }
+            guard installTasks[id] == nil else { continue }
+            if installed.contains(where: { $0.id == id }) { try? FileManager.default.removeItem(at: dir.appendingPathComponent(name)); continue }
             install(id, file: dir.appendingPathComponent(name))
         }
     }
@@ -313,6 +317,13 @@ final class KnowledgePacks: ObservableObject {
             defer { installTasks[id] = nil }
             do {
                 try await openStore()
+                // A pack that is already installed is never installed over itself (a kill after the install committed leaves its file behind).
+                await refreshInstalled()
+                if installed.contains(where: { $0.id == id }) {
+                    phases[id] = nil
+                    try? FileManager.default.removeItem(at: file)
+                    return
+                }
                 let pack = try await store.installPack(file: file) { [weak self] p in
                     Task { @MainActor in self?.setInstalling(id, p) }
                 }

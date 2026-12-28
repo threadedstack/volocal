@@ -75,7 +75,8 @@ struct OnboardingView: View {
             }
             .padding(.horizontal)
 
-            KnowledgeOfferRow(settings: settings, packs: packs)
+            KnowledgeOfferRow(settings: settings, packs: packs,
+                              freshInstall: !ModelRegistry.ModelType.allCases.contains { modelManager.modelStates[$0]?.isReady == true })
                 .padding(.horizontal)
 
             // Wi-Fi recommendation
@@ -146,11 +147,14 @@ struct OnboardingView: View {
 struct KnowledgeOfferRow: View {
     @ObservedObject var settings: SettingsStore
     @ObservedObject var packs: KnowledgePacks
+    /// No required model is on the phone yet: this is the first launch. An app that already had its models (and shows this screen for a model added
+    /// later) is not offered General here; it finds it in Settings.
+    var freshInstall = true
 
     private var general: CatalogPack? { packs.catalog.first { $0.id == KnowledgePacks.generalID } }
 
     private var isOn: Binding<Bool> {
-        Binding(get: { settings.knowledgeOffer != .off }, set: { settings.knowledgeOffer = $0 ? .on : .off })
+        Binding(get: { settings.knowledgeOffer == .on }, set: { settings.knowledgeOffer = $0 ? .on : .off })
     }
 
     var body: some View {
@@ -177,7 +181,7 @@ struct KnowledgeOfferRow: View {
         .padding()
         .background(Color(.systemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 12))
-        .onAppear { if settings.knowledgeOffer == .notShown { settings.knowledgeOffer = .on } }
+        .onAppear { if settings.knowledgeOffer == .notShown, freshInstall { settings.knowledgeOffer = .on } }
         .task { await packs.refreshCatalog() }
     }
 }
