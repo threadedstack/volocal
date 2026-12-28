@@ -32,6 +32,7 @@ API = "https://en.wikipedia.org/w/api.php"
 REPO = "threadedstack/volocal-knowledge"
 RELEASE_TAG = "packs-v1"
 MIN_WORDS, MAX_WORDS = 20, 55
+THREADS = 2   # threads of each llama-embedding process: three at once run faster with 2 each than with all cores each
 WORKERS = 3   # passage batches embedded at once while the next article is fetched
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -205,7 +206,7 @@ def _run_embedding(model, part):
         p.write_text(SEP.join(part))
         r = subprocess.run(["llama-embedding", "-m", str(model), "--pooling", "cls", "--embd-normalize", "2",
                             "--embd-output-format", "array", "--embd-separator", SEP, "-f", str(p), "-ngl", "0", "-dev", "none",
-                            "-c", "512", "-b", "16384", "-ub", "16384"], capture_output=True, text=True, cwd=d)
+                            "-t", str(THREADS), "-c", "512", "-b", "16384", "-ub", "16384"], capture_output=True, text=True, cwd=d)
     if r.returncode != 0 or "[[" not in r.stdout:
         return None
     vecs = json.loads(r.stdout[r.stdout.index("[["):])
