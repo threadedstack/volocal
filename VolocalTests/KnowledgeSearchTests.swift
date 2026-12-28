@@ -130,9 +130,7 @@ final class KnowledgeSearchTests: XCTestCase {
         do {
             _ = try await KnowledgeSearch(store: store, embedder: failing, cut: 0.3).search("Mars")
             XCTFail("answered without a vector")
-        } catch let e as KnowledgeSearchError {
-            XCTAssertEqual(e, .embedding)
-        }
+        } catch is FakeKnowledgeEmbedder.Failed {}
     }
 
     func testAPackBeingRemovedIsNotSearched() async throws {
@@ -148,8 +146,12 @@ final class KnowledgeSearchTests: XCTestCase {
     private struct PassageVectorEmbedder: QueryEmbedding {
         let modelID = EmbedderModel.modelID
         var vectors: [String: [Float]]
-        func embedQuery(_ text: String) async -> [Float]? { vectors[text] }
-        func wordPieces(_ words: [String]) async -> [Int]? { nil }
+        struct Missing: Error {}
+        func embedQuery(_ text: String) async throws -> [Float] {
+            guard let v = vectors[text] else { throw Missing() }
+            return v
+        }
+        func wordPieces(_ words: [String]) async -> [Int] { [] }
     }
 
     private func storedVector(pack: String, containing needle: String) throws -> [Float] {

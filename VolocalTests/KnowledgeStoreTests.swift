@@ -105,8 +105,12 @@ struct FakeKnowledgeEmbedder: QueryEmbedding {
         return v
     }
 
-    func embedQuery(_ text: String) async -> [Float]? { failing ? nil : Self.vector(text, dim: dim) }
-    func wordPieces(_ words: [String]) async -> [Int]? { nil }
+    struct Failed: Error {}
+    func embedQuery(_ text: String) async throws -> [Float] {
+        if failing { throw Failed() }
+        return Self.vector(text, dim: dim)
+    }
+    func wordPieces(_ words: [String]) async -> [Int] { [] }
 }
 
 /// Temporary directories and stores of one test.

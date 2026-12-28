@@ -5,13 +5,10 @@ private let logger = VLog.logger("knowledge")
 enum KnowledgeSearchError: Error, Equatable, CustomStringConvertible {
     /// No pack is installed and ready.
     case noPacks
-    /// The search model gave no vector for the query.
-    case embedding
 
     var description: String {
         switch self {
         case .noPacks: return "no knowledge pack is installed"
-        case .embedding: return "the query could not be embedded"
         }
     }
 }
@@ -99,7 +96,7 @@ struct KnowledgeSearch: Sendable {
         out.keywordRows = keyword.count
 
         // 2. Candidate articles: the order the keyword list meets them in, fused with the order of their own vectors' closeness.
-        guard let q = await embedder.embedQuery(query) else { throw KnowledgeSearchError.embedding }
+        let q = try await embedder.embedQuery(query)
         var keywordArticles: [TimelineStore.Candidate] = []
         var seen = Set<Int64>()
         for c in keyword {
