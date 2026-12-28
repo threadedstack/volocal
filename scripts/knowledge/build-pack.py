@@ -33,7 +33,6 @@ REPO = "threadedstack/volocal-knowledge"
 RELEASE_TAG = "packs-v1"
 MIN_WORDS, MAX_WORDS = 20, 55
 WORKERS = 3   # passage batches embedded at once while the next article is fetched
-EMBED_WORDS = 200   # llama-embedding refuses a text over the model's 512-token input; a longer text (only a sentence over 55 words) is embedded cut at this many words
 
 # --------------------------------------------------------------------------------------------------------------------
 # The splitter. The Swift copy (Volocal/Knowledge/PassageSplitter.swift) follows these rules exactly.
@@ -198,21 +197,37 @@ def fetch_article(title, cache):
 # --------------------------------------------------------------------------------------------------------------------
 SEP = "<#sep#>"
 
-def embed_texts(model, texts, chunk=128):
+def _run_embedding(model, part):
+    """The vectors of the texts, or None when llama-embedding refuses them (a text over the model's 512 tokens)."""
+    with tempfile.TemporaryDirectory() as d:
+        p = pathlib.Path(d) / "in.txt"
+        p.write_text(SEP.join(part))
+        r = subprocess.run(["llama-embedding", "-m", str(model), "--pooling", "cls", "--embd-normalize", "2",
+                            "--embd-output-format", "array", "--embd-separator", SEP, "-f", str(p), "-ngl", "0", "-dev", "none",
+                            "-c", "512", "-b", "16384", "-ub", "16384"], capture_output=True, text=True, cwd=d)
+    if r.returncode != 0 or "[[" not in r.stdout:
+        return None
+    vecs = json.loads(r.stdout[r.stdout.index("[["):])
+    if len(vecs) != len(part) or any(len(v) != VECTOR_SIZE for v in vecs):
+        raise RuntimeError(f"llama-embedding returned {len(vecs)} vectors for {len(part)} texts")
+    return vecs
+
+def embed_texts(model, texts, chunk=32):
+    """A text the model refuses is embedded cut to its first half of words, until it is accepted (the phone cuts at 512 tokens)."""
     out = []
     for i in range(0, len(texts), chunk):
-        part = [" ".join(t.split(" ")[:EMBED_WORDS]) for t in texts[i:i + chunk]]
-        with tempfile.TemporaryDirectory() as d:
-            p = pathlib.Path(d) / "in.txt"
-            p.write_text(SEP.join(part))
-            r = subprocess.run(["llama-embedding", "-m", str(model), "--pooling", "cls", "--embd-normalize", "2",
-                                "--embd-output-format", "array", "--embd-separator", SEP, "-f", str(p), "-ngl", "0", "-dev", "none",
-                                "-c", "512", "-b", "4096", "-ub", "512"], capture_output=True, text=True, cwd=d)
-        if r.returncode != 0 or "[[" not in r.stdout:
-            raise RuntimeError("llama-embedding failed: " + r.stderr[-500:])
-        vecs = json.loads(r.stdout[r.stdout.index("[["):])
-        if len(vecs) != len(part) or any(len(v) != VECTOR_SIZE for v in vecs):
-            raise RuntimeError(f"llama-embedding returned {len(vecs)} vectors for {len(part)} texts")
+        part = texts[i:i + chunk]
+        vecs = _run_embedding(model, part)
+        if vecs is None:
+            vecs = []
+            for t in part:
+                w = t.split(" ")
+                v = _run_embedding(model, [t])
+                while v is None:
+                    if len(w) < 2: raise RuntimeError("llama-embedding refuses a text of one word")
+                    w = w[:len(w) // 2]
+                    v = _run_embedding(model, [" ".join(w)])
+                vecs.append(v[0])
         out.extend(vecs)
     return out
 
