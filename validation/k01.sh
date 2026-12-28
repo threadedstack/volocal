@@ -37,7 +37,8 @@ KEY0=""
 # The key the phone had before this run is put back: the real key when one was set, none when none was.
 restore() {
   c 99-net set_network '{"offline":false}'
-  if [ "$KEY0" = "True" ]; then
+  if [ -z "$KEY0" ]; then :   # the key was never read (the run stopped before): it is left alone
+  elif [ "$KEY0" = "True" ]; then
     K=$(python3 -I -c 'import json,sys; d=json.loads(sys.argv[1]) if sys.argv[1] else {}; print(json.dumps({"key":d.get("key",""),"web":""}))' "$(realkey)")
     c 99-key knowledge_run "$K"
   else c 99-key knowledge_run '{"key":"","web":""}'; fi
