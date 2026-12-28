@@ -1,4 +1,4 @@
-90173f62b961c9e75e62c39ec282652f384f86c379473df87d4f6799a30d3115
+892a2398a48a5ddb516c08585d6371159dccaae4d8ecf92b43e4445b5a89b885
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -61,7 +61,7 @@ b7c853c87804c869  Volocal/Knowledge/KnowledgeStore.swift :: TimelineStore.copyAr
 8ea523d2ecd6c1cf  Volocal/Knowledge/KnowledgeStore.swift :: TimelineStore.pragmaInt#0
 50d13acd06ef13d7  Volocal/Knowledge/KnowledgeStore.swift :: TimelineStore.putPackRow#0
 f2d691d9e404c600  Volocal/Knowledge/KnowledgeStore.swift :: TimelineStore.removePack#0
-d95f8d5f793a2f7c  Volocal/Knowledge/KnowledgeStore.swift :: TimelineStore.removeRows#0
+f9b7c5463495f3f0  Volocal/Knowledge/KnowledgeStore.swift :: TimelineStore.removeRows#0
 4ef9139a9c00752f  Volocal/Knowledge/KnowledgeStore.swift :: TimelineStore.scalarInt#0
 b512d78f6e4f03c1  Volocal/Knowledge/KnowledgeStore.swift :: TimelineStore[hdr]#0
 80925446c852e115  Volocal/Knowledge/KnowledgeStore.swift :: logger#0
@@ -357,12 +357,15 @@ bcc770e6a47c1a0b  VolocalTests/KnowledgeStoreTests.swift :: FakeKnowledgeEmbedde
 bc188c26e4499dd0  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeProgress.lock#0
 f0d61e71afa34f8e  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeProgress.values#0
 fdb64f160a579414  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeProgress[hdr]#0
+69175c67a10b0c71  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.bytesOnDisk#0
 e56eff599ba8b718  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.columns#0
 6da2981b7e475bef  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.env#0
+8e120e8065956d64  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.installFixtures#0
 d886a0d4ad6c88d4  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.openKnowledge#0
 d33e279e60b61f46  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.packFile#0
 0ca7ce186fdf8f28  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.tearDown#0
 70cceab8ff8bdbef  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.tempDir#0
+cb9c3a3afd4f0200  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.testARemovedLargePackLeavesNoKeywordIndexBehind#0
 d0aaba6cea432e82  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.testCancelledInstallLeavesNothing#0
 59aa25dd0124ad37  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.testDamagedPackIsRefusedAndLeavesNothing#0
 435662f3707c5b0a  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.testFileIsLeftOutOfBackupAndCreatedWithIncrementalVacuum#0
@@ -371,6 +374,8 @@ a734fc005336740c  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.
 c5207b1cba15eff3  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.testPackOfAnotherModelFormatOrVectorSizeIsRefused#0
 ccb8ddd29f27199c  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.testProgressReachesOne#0
 97893bfd3e2c641a  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.testRemoveTakesEveryRowAndTheFreedSpaceGoesBack#0
+2d5987a58b0ec28a  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.testRemovingEveryPackGivesTheFileBackToItsEmptySize#0
+10a621b8485f3128  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.testRemovingOnePackGivesBackAboutItsInstalledBytes#0
 da6341fce0d950ff  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests.testSearchTablesHaveTheSameColumnsAsMemory#0
 c381de250445e2ec  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeStoreTests[hdr]#0
 350ca78bb0254cce  VolocalTests/KnowledgeStoreTests.swift :: KnowledgeTestEnv.cleanUp#0
