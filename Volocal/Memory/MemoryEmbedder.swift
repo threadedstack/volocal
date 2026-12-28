@@ -132,12 +132,25 @@ actor MemoryEmbedder: QueryEmbedding {
         return try await embedRequestedQuery(text)
     }
 
+    /// A passage counted by `queryRequested()`, as `embedRequestedQuery`: embedded as stored text, with a query's priority.
+    private func embedRequestedPassage(_ text: String) throws -> [Float] {
+        abort.queryArrived()
+        return try embed(text, query: false, priority: true)
+    }
+
+    /// The vector of `text` as stored text (no query prefix) that is never refused for idle work being stopped or a query waiting
+    /// (`embed(_:query:)` refuses a stored text then). A backlog text gives way to it, as to a query.
+    nonisolated func embedPassage(_ text: String) async throws -> [Float] {
+        abort.queryRequested()
+        return try await embedRequestedPassage(text)
+    }
+
     /// The L2-normalised vector of `text`. A query gets the model's search prefix; stored texts are embedded as they
     /// are. Text beyond the model's input size is cut. A stored text stops with `EmbedderError.stopped` when
     /// idle work was stopped or a query waits for the model.
-    func embed(_ text: String, query: Bool) throws -> [Float] {
+    func embed(_ text: String, query: Bool, priority: Bool = false) throws -> [Float] {
         guard let context, let vocab, let batch else { throw EmbedderError("the embedding model is not loaded") }
-        if !query, abort.stored { throw EmbedderError.stopped }
+        if !query, !priority, abort.stored { throw EmbedderError.stopped }
         let t0 = CFAbsoluteTimeGetCurrent()
         var tokens = Self.tokenize(vocab, query ? EmbedderModel.queryPrefix + text : text)
         guard !tokens.isEmpty else { throw EmbedderError("nothing to embed") }
@@ -153,7 +166,7 @@ actor MemoryEmbedder: QueryEmbedding {
         }
         var b = batch
         b.n_tokens = Int32(tokens.count)
-        abort.honoured = !query
+        abort.honoured = !query && !priority
         let rc: Int32
         if let memory = llama_get_memory(context) {
             llama_memory_clear(memory, true)
@@ -163,7 +176,7 @@ actor MemoryEmbedder: QueryEmbedding {
         }
         abort.honoured = false
         guard rc == 0 else {
-            if !query, abort.stored { throw EmbedderError.stopped }
+            if !query, !priority, abort.stored { throw EmbedderError.stopped }
             throw EmbedderError("embedding failed rc=\(rc)")
         }
         guard let out = llama_get_embeddings_seq(context, 0) else { throw EmbedderError("no embedding returned") }

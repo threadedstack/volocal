@@ -40,6 +40,7 @@ final class RecallTests: XCTestCase {
             guard !throwing else { throw Failed() }
             return vectors[text] ?? Self.far
         }
+        func embedPassage(_ text: String) async throws -> [Float] { try await embedQuery(text) }
         func wordPieces(_ words: [String]) async -> [Int] { words.map { pieces[$0] ?? 1 } }
         static var far: [Float] { var v = [Float](repeating: 0, count: 64); v[63] = 1; return v }
     }
@@ -182,6 +183,7 @@ final class RecallTests: XCTestCase {
             guard let v = fixture.queries.first(where: { $0.text == text })?.vector else { throw Failed() }
             return v
         }
+        func embedPassage(_ text: String) async throws -> [Float] { try await embedQuery(text) }
         func wordPieces(_ words: [String]) async -> [Int] {
             let known = Set(fixture.queries.flatMap(\.multiPieceTerms))
             return words.map { known.contains($0) ? 2 : 1 }

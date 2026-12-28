@@ -90,11 +90,8 @@ extension KnowledgeTool {
 }
 
 extension BraveSearch.Embedding {
-    /// The shared search model: the query as memory search embeds a query, a passage as stored text.
+    /// The shared search model: the query as memory search embeds a query, a passage as stored text with a query's priority.
     static let live = BraveSearch.Embedding(
-        query: { text in
-            guard let v = await MemoryEmbedder.shared.embedQuery(text) else { throw EmbedderError("the search model is not loaded") }
-            return v
-        },
-        passage: { text in try await MemoryEmbedder.shared.embed(text, query: false) })
+        query: { try await MemoryEmbedder.shared.embedQuery($0) },
+        passage: { try await MemoryEmbedder.shared.embedPassage($0) })
 }

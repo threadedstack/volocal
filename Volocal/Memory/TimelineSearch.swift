@@ -91,6 +91,8 @@ struct SearchOutcome: Sendable {
 protocol QueryEmbedding: Sendable {
     var modelID: String { get }
     func embedQuery(_ text: String) async throws -> [Float]
+    /// The vector of a passage as stored text (no query prefix), answered with a query's priority: idle work being stopped does not refuse it.
+    func embedPassage(_ text: String) async throws -> [Float]
     /// The number of word pieces the embedding model's own tokenizer splits each word into (no special tokens).
     func wordPieces(_ words: [String]) async -> [Int]
 }

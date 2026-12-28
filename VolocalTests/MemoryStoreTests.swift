@@ -27,6 +27,7 @@ final class MemoryStoreTests: XCTestCase {
             guard let v = vectors[text] else { throw Failed() }
             return v
         }
+        func embedPassage(_ text: String) async throws -> [Float] { try await embedQuery(text) }
         func wordPieces(_ words: [String]) async -> [Int] { [] }
     }
 
