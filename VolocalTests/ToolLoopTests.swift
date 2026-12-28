@@ -217,7 +217,7 @@ final class ToolLoopTests: XCTestCase {
 
     private func step(_ id: String, images: [VisionImage] = []) -> (calls: [ToolCall], results: [ToolResult]) {
         let c = ToolCall(id: id, name: "look")
-        return ([c], [ToolResult(callID: id, name: "look", kind: .ok, text: "ok", images: images, final: false)])
+        return ([c], [ToolResult(callID: id, name: "look", kind: .ok, text: "ok", images: images, final: true)])
     }
 
     func testToolStepsAreStoredAsEntriesAndRenderedBackNextTurn() {

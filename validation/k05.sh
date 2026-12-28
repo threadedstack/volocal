@@ -11,7 +11,9 @@
 #      spoken reply. Then the same turn with the remote model answering, with the same expectations.
 #   4. The checks of plan section 10 (c03-budget, t04, t04-remote, v04, v06) have `VoicePipeline.swift` and `LookTool.swift` in their closures, so
 #      `scripts/validate-changed.sh` runs them in the same batch as this script; this script does not run them a second time.
-# The key is never printed and never written into the repo. Everything the run changes on the phone is put back on exit.
+# The key is never printed and never written into the repo. On exit the run puts back the network, the note job, the camera mode, position and source, the
+# automatic recall setting, the LLM mode, the remote address and model name, the sampling settings, the persona, the Brave key, the packs it installed, and
+# erases the saved turns (as t04.sh does). The projector stays loaded and the selected model is the default, as v04.sh leaves them.
 # Evidence -> docs/ai/evidence/K05/run/ (each turn: the query, the result line, the reply and the position in the chat).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
@@ -39,15 +41,17 @@ PY
 val() { python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); r=d.get('result',d); print(json.dumps(eval(sys.argv[2])))" "$EV/$1.json" "$2" 2>/dev/null; }
 
 # What this script changes is read first and put back on exit.
-KEY0=""; MODE=""; CAMMODE=""; RECALL0=""; PERSONA0=""; LLM0=""; INSTALLED=""; CHANGED=0
+KEY0=""; MODE=""; CAMMODE=""; CAMPOS=""; REMOTE0=""; RECALL0=""; PERSONA0=""; LLM0=""; INSTALLED=""; CHANGED=0
 restore() {
   c 99-net set_network '{"offline":false}'
   c 99-hold idle_hold '{"jobs":[]}'
   c 99-debug tool_debug '{"look":false}'
+  c 99-source camera_source '{}'
+  [ -n "$CAMPOS" ] && c 99-campos set_setting "{\"key\":\"camera.position\",\"value\":\"$CAMPOS\"}"
   [ -n "$CAMMODE" ] && c 99-camera set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"
   [ -n "$RECALL0" ] && c 99-recall set_setting "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}"
   [ -n "$MODE" ] && c 99-mode set_llm_mode "{\"mode\":\"$MODE\"}"
-  c 99-remote set_remote "{\"baseURL\":\"$BASE\"}"
+  [ -n "$REMOTE0" ] && c 99-remote set_remote "$REMOTE0"
   [ -n "$LLM0" ] && c 99-llm llm_config "$LLM0"
   [ -n "$PERSONA0" ] && c 99-persona set_persona "{\"id\":\"$PERSONA0\"}"
   for id in $INSTALLED; do c "99-remove-$id" knowledge_remove "{\"id\":\"$id\"}"; done
@@ -75,13 +79,15 @@ c 00-llm0 llm_config '{}'
 c 00-settings0 get_settings '{}'
 MODE=$(val 00-settings0 "r['llm']['mode']" | tr -d '"')
 CAMMODE=$(val 00-state0 "r['settings']['camera']['mode']" | tr -d '"')
+CAMPOS=$(val 00-state0 "r['settings']['camera']['position']" | tr -d '"')
+REMOTE0=$(val 00-settings0 "{'baseURL':r['llm']['remote']['baseURL'],'modelName':r['llm']['remote']['modelName']}")
 RECALL0=$(val 00-state0 "r['settings']['memory']['autoRecall']")
 PERSONA0=$(val 00-state0 "r['persona']['activeID']" | tr -d '"')
 LLM0=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]; print(json.dumps({"maxTokens":r["maxTokens"],"greedy":False}))' "$EV/00-llm0.json" 2>/dev/null)
 c 00-key0 knowledge_run '{}'
 KEY0=$(val 00-key0 "r['keySet']")
-if [ -z "$MODE" ] || [ -z "$CAMMODE" ] || [ -z "$RECALL0" ] || [ -z "$PERSONA0" ] || [ -z "$LLM0" ] || [ -z "$KEY0" ]; then
-  echo "FAIL could not read the phone's settings before changing them"; KEY0=""; MODE=""; CAMMODE=""; RECALL0=""; PERSONA0=""; LLM0=""; exit 1
+if [ -z "$MODE" ] || [ -z "$CAMMODE" ] || [ -z "$CAMPOS" ] || [ -z "$REMOTE0" ] || [ -z "$RECALL0" ] || [ -z "$PERSONA0" ] || [ -z "$LLM0" ] || [ -z "$KEY0" ]; then
+  echo "FAIL could not read the phone's settings before changing them"; KEY0=""; MODE=""; CAMMODE=""; CAMPOS=""; REMOTE0=""; RECALL0=""; PERSONA0=""; LLM0=""; exit 1
 fi
 CHANGED=1
 
