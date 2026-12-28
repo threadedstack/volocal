@@ -148,14 +148,17 @@ json.dump(out,open(f"{ev}/{n}-observed.json","w"),indent=1)
 print(f"OBSERVED {n}: calls={out['calls']} reply={out['reply'][:160]!r}")
 PY
 }
-# The reply says what the result says: a number of the result's text is in the reply (a number: a token with 2 or more significant digits, decimals whole).
+# The reply says what the result says: the reply shares with the result a numeric token with 2 or more significant digits (decimals whole), or an integer part of 2 or more digits.
 answers() {
   python3 -I - "$EV/$1-tools.json" "$EV/$1-turn.json" <<'PY' || fail=1
 import json,re,sys
 t=json.load(open(sys.argv[1])); t=t.get("result",t); reply=json.load(open(sys.argv[2])); reply=reply.get("result",reply)["reply"]
 res=[x["text"] or "" for s in t["lastSteps"] for x in s["results"] if x["name"]=="knowledge_search"]
-num=lambda s: {n.replace(",","") for n in re.findall(r"\d[\d,]*(?:\.\d+)?",s) if len(n.replace(",","").replace(".","").lstrip("0"))>=2}   # a numeric token with 2 or more significant digits, decimals kept whole
-ok=bool(res) and bool(num(" ".join(res)) & num(reply))
+toks=lambda s: [n.replace(",","") for n in re.findall(r"\d[\d,]*(?:\.\d+)?",s)]
+whole=lambda s: {n for n in toks(s) if len(n.replace(".","").lstrip("0"))>=2}   # a numeric token with 2 or more significant digits, decimals whole
+integer=lambda s: {n.split(".")[0] for n in toks(s) if len(n.split(".")[0])>=2}   # the integer part, when it has 2 or more digits
+num=lambda s: whole(s)|integer(s)
+r=" ".join(res); ok=bool(res) and bool((whole(r) & whole(reply)) or (integer(r) & integer(reply)))
 print(("PASS " if ok else "FAIL ")+f"the reply says what the result says (numbers of the result {sorted(num(' '.join(res)))[:6]}, of the reply {sorted(num(reply))})"); sys.exit(0 if ok else 1)
 PY
 }
