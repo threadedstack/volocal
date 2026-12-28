@@ -37,7 +37,8 @@ WORKERS = 3   # passage batches embedded at once while the next article is fetch
 # --------------------------------------------------------------------------------------------------------------------
 # The splitter. The Swift copy (Volocal/Knowledge/PassageSplitter.swift) follows these rules exactly.
 #
-#  * Whitespace is a Unicode "Zs" character or one of \t \n \r \x0b \x0c. A word is a run of non-whitespace.
+#  * Whitespace is a Unicode "Zs", "Zl" or "Zp" character or one of \t \n \r \x0b \x0c U+0085. Characters are Unicode code points
+#    (a space followed by a combining mark is two characters). A word is a run of non-whitespace.
 #  * The text is cut into lines at \n and \r. A line break always ends a sentence. Empty lines are dropped.
 #  * A line is cut into sentences. A sentence ends at a run of ". ! ?", followed by any closing marks (" ' ” ’ ) ]), when
 #    whitespace follows and the next character starts a sentence: a letter of category Lu, an ASCII digit, or one of " “ ‘ ' ( [.
@@ -54,7 +55,7 @@ CLOSERS = "\"'”’)]"
 OPENERS = "\"“‘'(["
 
 def is_ws(c):
-    return c in "\t\n\r\x0b\x0c" or unicodedata.category(c) == "Zs"
+    return c in "\t\n\r\x0b\x0c\x85" or unicodedata.category(c) in ("Zs", "Zl", "Zp")
 
 def words(text):
     out, cur = [], []
@@ -106,7 +107,7 @@ def split_sentences(line):
 def sentences_of(text):
     out = []
     for line in re.split(r"[\n\r]", text):
-        if not line.strip(): continue
+        if not words(line): continue
         for s in split_sentences(line):
             s = collapse(s)
             if s: out.append(s)
