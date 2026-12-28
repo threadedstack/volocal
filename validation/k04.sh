@@ -39,12 +39,12 @@ for f in sorted(glob.glob(os.path.expanduser("~/.config/tdsk/*.yaml"))):
     if m: print(json.dumps({"key": m.group(2)})); break
 PY
 }
-KEY0=""; OFFER0=""
-# The phone is put back as it was: the Brave key, the first-launch offer, the tab closed.
+KEY0=""
+# The phone is put back as it was: the Brave key, the tab closed, and no pack installed (the check ends with none).
 restore() {
   c 99-filter ui_set_text '{"id":"knowledge.filter","text":""}'
   c 99-close close_settings '{}'
-  [ -n "$OFFER0" ] && c 99-offer set_setting "{\"key\":\"knowledge.offer\",\"value\":\"$OFFER0\"}"
+  c 99-rm-a knowledge_remove '{"id":"general"}'; c 99-rm-b knowledge_remove '{"id":"mathematics"}'
   if [ -z "$KEY0" ]; then :
   elif [ "$KEY0" = "True" ]; then
     K=$(python3 -I -c 'import json,sys; d=json.loads(sys.argv[1]) if sys.argv[1] else {}; print(json.dumps({"key":d.get("key","")}))' "$(realkey)")
@@ -58,9 +58,6 @@ $D deploy > "$EV/k04-deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 c 00-ready wait_ready '{"timeout":240}' 260
 c 00-key0 knowledge_run '{}'
 KEY0=$(python3 -I -c 'import json; d=json.load(open("'"$EV"'/k04-00-key0.json")); print(d.get("result",d)["keySet"])')
-c 00-settings get_settings '{}'
-OFFER0=$(python3 -I -c 'import json; d=json.load(open("'"$EV"'/k04-00-settings.json")); r=d.get("result",d); print(r.get("knowledgeOffer","notShown"))')
-c 00-offer set_setting '{"key":"knowledge.offer","value":"off"}'
 c 00-nokey knowledge_run '{"key":""}'
 c 00-clean-a knowledge_remove '{"id":"general"}'; c 00-clean-b knowledge_remove '{"id":"mathematics"}'
 c 00-packs knowledge_packs '{}'

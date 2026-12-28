@@ -711,7 +711,7 @@ final class SettingsStore: ObservableObject {
         "camera.mode", "camera.position", "camera.intervalMs",
         "audio.preferredIOBufferMs", "audio.bargeMinWords", "audio.bargeInputFloor", "audio.bargeMargin", "audio.bargeGraceMs", "audio.bargeNearEndMs", "audio.bargeDuckGain", "audio.bargeDuckHoldMs", "debug.moodPrefill", "debug.sleepScale",
         "memory.autoRecall", "memory.longestWaitSeconds", "memory.summariseEvery",
-        "activeModelID", "activePersonaID", "templateOverrideID", "catalogRefresh", "knowledge.offer",
+        "activeModelID", "activePersonaID", "templateOverrideID", "catalogRefresh",
         "samplingByModelID.<id>", "ctxByModelID.<id>", "autoCompactByModelID.<id>",
     ]
 
@@ -829,9 +829,6 @@ final class SettingsStore: ObservableObject {
         case "activePersonaID": activePersonaID = try str()
         case "templateOverrideID": activeTemplateOverride(try str())
         case "catalogRefresh": catalogRefresh = try bool()
-        case "knowledge.offer":
-            guard let o = KnowledgeOffer(rawValue: try str()) else { throw bad("notShown, on, off or finished") }
-            knowledgeOffer = o
         default:
             if key.hasPrefix("samplingByModelID.") {
                 let id = String(key.dropFirst("samplingByModelID.".count)); guard !id.isEmpty else { throw bad("model id") }
