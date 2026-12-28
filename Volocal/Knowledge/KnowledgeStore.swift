@@ -276,6 +276,9 @@ extension TimelineStore {
             bind(s, 1, pack.id)
             try step(s)
         }
+        // Deleting rows from the keyword index only marks them: its pages stay until the index is merged. Merging drops what was deleted, then the
+        // freed pages go back to the phone.
+        try run("INSERT INTO search(search) VALUES('optimize')")
         try run("PRAGMA incremental_vacuum")
         checkpoint()
         logger.info("[knowledge] removed \(pack.id)")

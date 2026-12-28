@@ -284,6 +284,63 @@ final class KnowledgeStoreTests: XCTestCase {
         XCTAssertEqual(left, 0)
     }
 
+    /// Bytes the store's files take on disk (database and write-ahead log).
+    private func bytesOnDisk(_ store: TimelineStore) async -> Int64 {
+        let path = await store.url.path
+        return [path, path + "-wal"].reduce(0) { $0 + (((try? FileManager.default.attributesOfItem(atPath: $1)[.size]) as? NSNumber)?.int64Value ?? 0) }
+    }
+
+    private func installFixtures(_ store: TimelineStore, _ names: [String]) async throws {
+        for n in names {
+            let src = try XCTUnwrap(Bundle(for: Self.self).url(forResource: n, withExtension: "vkp"))
+            let copy = tempDir().appendingPathComponent("\(n).vkp")
+            try FileManager.default.copyItem(at: src, to: copy)
+            _ = try await store.installPack(file: copy)
+        }
+    }
+
+    func testRemovingEveryPackGivesTheFileBackToItsEmptySize() async throws {
+        let k = try await openKnowledge()
+        let empty = await bytesOnDisk(k)
+        try await installFixtures(k, ["knowledge-fixture", "knowledge-fixture-b"])
+        let full = await bytesOnDisk(k)
+        XCTAssertGreaterThan(full, empty + 5_000_000)
+        try await k.removePack(id: "knowledge-fixture")
+        try await k.removePack(id: "knowledge-fixture-b")
+        let after = await bytesOnDisk(k)
+        XCTAssertLessThan(after, empty + 1_000_000, "empty \(empty), full \(full), after \(after)")
+    }
+
+    /// 15,000 passages of varied words: enough rows that the keyword index of a removed pack, left to itself, keeps megabytes of leftovers.
+    func testARemovedLargePackLeavesNoKeywordIndexBehind() async throws {
+        let k = try await openKnowledge()
+        let empty = await bytesOnDisk(k)
+        var seed: UInt64 = 42
+        func word() -> String { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return "w\(seed >> 40)" }
+        let big = (0..<300).map { a in
+            KnowledgeTestPack.Article(title: "Large \(a)", passages: (0..<50).map { _ in (0..<30).map { _ in word() }.joined(separator: " ") })
+        }
+        _ = try await k.installPack(file: try packFile("large", big))
+        let full = await bytesOnDisk(k)
+        XCTAssertGreaterThan(full, empty + 10_000_000)
+        try await k.removePack(id: "large")
+        let after = await bytesOnDisk(k)
+        XCTAssertLessThan(after, empty + 1_000_000, "empty \(empty), full \(full), after \(after)")
+    }
+
+    func testRemovingOnePackGivesBackAboutItsInstalledBytes() async throws {
+        let k = try await openKnowledge()
+        try await installFixtures(k, ["knowledge-fixture", "knowledge-fixture-b"])
+        let both = await bytesOnDisk(k)
+        let packs = try await k.installedPacks()
+        let b = try XCTUnwrap(packs.first { $0.id == "knowledge-fixture-b" })
+        try await k.removePack(id: "knowledge-fixture-b")
+        let after = await bytesOnDisk(k)
+        let freed = both - after
+        XCTAssertGreaterThan(Double(freed), Double(b.installedBytes) * 0.8, "freed \(freed) of \(b.installedBytes)")
+        XCTAssertLessThan(Double(freed), Double(b.installedBytes) * 1.2, "freed \(freed) of \(b.installedBytes)")
+    }
+
     func testInstallCutOffByAKillIsCleanedUpAtTheNextLaunch() async throws {
         let dir = tempDir()
         let url = dir.appendingPathComponent("knowledge.sqlite")
