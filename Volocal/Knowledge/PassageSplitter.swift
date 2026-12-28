@@ -2,7 +2,7 @@ import Foundation
 
 /// Cuts an article's text into passages (knowledge search plan, section 4, "Passages"). Whole sentences only. This is the Swift copy of
 /// `split_passages` in `scripts/knowledge/build-pack.py`; both are held to `VolocalTests/Resources/passage-fixture.json`. Its rules:
-///  * Whitespace is a Unicode "Zs" character or one of \t \n \r \x0b \x0c. A word is a run of non-whitespace.
+///  * Whitespace is a Unicode "Zs", "Zl" or "Zp" character or one of \t \n \r \x0b \x0c U+0085. Characters are Unicode code points. A word is a run of non-whitespace.
 ///  * The text is cut into lines at \n and \r. A line break always ends a sentence.
 ///  * A sentence ends at a run of `. ! ?`, followed by closing marks, when whitespace follows and the next character starts a sentence
 ///    (a letter of category Lu, an ASCII digit, or one of an opening mark). A single `.` does not end a sentence after an abbreviation.
@@ -14,25 +14,17 @@ enum PassageSplitter {
     static let minWords = 20
     static let maxWords = 55
 
-    private static let abbreviations: Set<String> = [
-        "mr", "mrs", "ms", "dr", "prof", "sr", "jr", "st", "mt", "vs", "fig", "approx", "inc", "ltd", "co", "corp",
-        "gen", "col", "lt", "capt", "sgt", "rev", "hon", "gov", "sen", "rep", "dept", "est", "ca", "cf", "al"]
+    private static let abbreviations: Set<String> = ["mr", "mrs", "ms", "dr", "prof", "sr", "jr", "st", "mt", "vs", "approx", "inc", "ltd", "co"]
     private static let terminators: Set<Unicode.Scalar> = [".", "!", "?"]
     private static let closers: Set<Unicode.Scalar> = ["\"", "'", "\u{201D}", "\u{2019}", ")", "]"]
     private static let openers: Set<Unicode.Scalar> = ["\"", "\u{201C}", "\u{2018}", "'", "(", "["]
 
     private static func isWS(_ c: Unicode.Scalar) -> Bool {
-        c == "\t" || c == "\n" || c == "\r" || c == "\u{0B}" || c == "\u{0C}" || c.properties.generalCategory == .spaceSeparator
+        c == "\t" || c == "\n" || c == "\r" || c == "\u{0B}" || c == "\u{0C}" || c == "\u{85}"
+            || c.properties.generalCategory == .spaceSeparator || c.properties.generalCategory == .lineSeparator || c.properties.generalCategory == .paragraphSeparator
     }
-    private static func isStripSpace(_ c: Unicode.Scalar) -> Bool {
-        isWS(c) || (c.value >= 0x1C && c.value <= 0x1F) || c.value == 0x85 || c.value == 0x2028 || c.value == 0x2029
-    }
-    private static func isAlnum(_ c: Unicode.Scalar) -> Bool {
-        switch c.properties.generalCategory {
-        case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
-             .decimalNumber, .letterNumber, .otherNumber: return true
-        default: return false
-        }
+    private static func isAsciiAlnum(_ c: Unicode.Scalar) -> Bool {
+        (c.value >= 48 && c.value <= 57) || (c.value >= 65 && c.value <= 90) || (c.value >= 97 && c.value <= 122)
     }
 
     /// The words of a text: runs of non-whitespace.
@@ -55,8 +47,8 @@ enum PassageSplitter {
         var a = i
         while a > 0 && !isWS(line[a - 1]) { a -= 1 }
         var k = a
-        while k < i && !isAlnum(line[k]) { k += 1 }
-        let tok = String(String.UnicodeScalarView(line[k..<i])).lowercased()
+        while k < i && !isAsciiAlnum(line[k]) { k += 1 }
+        let tok = String(String.UnicodeScalarView(line[k..<i].map { $0.value >= 65 && $0.value <= 90 ? Unicode.Scalar($0.value + 32)! : $0 }))   // ASCII lower case
         if tok.isEmpty { return false }
         if abbreviations.contains(tok) { return true }
         return tok.split(separator: ".", omittingEmptySubsequences: false).allSatisfy { p in
@@ -92,8 +84,8 @@ enum PassageSplitter {
         var out: [String] = []
         var line: [Unicode.Scalar] = []
         func end() {
-            // A line of nothing but white space (Python's `str.strip()`, which also counts \x1c-\x1f, \x85, U+2028 and U+2029) is dropped.
-            if !line.isEmpty && !line.allSatisfy(isStripSpace) { for s in splitSentences(line) { let c = collapse(String(String.UnicodeScalarView(s))); if !c.isEmpty { out.append(c) } } }
+            // A line of nothing but white space is dropped.
+            if !line.allSatisfy(isWS) { for s in splitSentences(line) { let c = collapse(String(String.UnicodeScalarView(s))); if !c.isEmpty { out.append(c) } } }
             line = []
         }
         for c in text.unicodeScalars { if c == "\n" || c == "\r" { end() } else { line.append(c) } }
