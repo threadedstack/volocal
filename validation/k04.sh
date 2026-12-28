@@ -46,14 +46,15 @@ restore() {
   c 99-filter ui_set_text '{"id":"knowledge.filter","text":""}'
   # Anything still downloading, checking or installing is stopped (a pack that finishes downloading starts its install, so the cancel is sent again), and
   # both packs are removed, until the screen shows no busy row and the store holds no pack.
-  local t0=$SECONDS ids
+  local t0=$SECONDS ids tree_bad
   while :; do
     c 99-tree ui_tree '{}'
-    ids=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print(" ".join(e["id"] for e in r if e["id"].startswith("knowledge.pack.cancel.")))' "$EV/k04-99-tree.json")
+    tree_bad=0
+    ids=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); assert isinstance(r,list); print(" ".join(e["id"] for e in r if e["id"].startswith("knowledge.pack.cancel.")))' "$EV/k04-99-tree.json" 2>/dev/null) || tree_bad=1
     for id in $ids; do c 99-cancel ui_action "{\"id\":\"$id\"}"; done
     c 99-rm-a knowledge_remove '{"id":"general"}'; c 99-rm-b knowledge_remove '{"id":"mathematics"}'
     c 99-packs knowledge_packs '{}'
-    [ -z "$ids" ] && python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); sys.exit(0 if r["packs"]==[] and r["passages"]==0 else 1)' "$EV/k04-99-packs.json" && break
+    [ "$tree_bad" = 0 ] && [ -z "$ids" ] && python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); sys.exit(0 if r["packs"]==[] and r["passages"]==0 else 1)' "$EV/k04-99-packs.json" && break
     [ $((SECONDS - t0)) -ge 60 ] && { echo "FAIL the phone still has a pack installed or busy at exit"; fail=1; break; }
   done
   c 99-close close_settings '{}'
