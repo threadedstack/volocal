@@ -135,9 +135,9 @@ def run(args):
 
 
 def kept(rows, cut, need_answer):
-    """The results at `cut`: the first three sized rows of the fused list that reach it. True when one holds the answer (or, for need_answer
-    False, when there is any result)."""
-    results = [r for r in rows if r["s"] and r["c"] >= cut][:3]
+    """The results at `cut`: the three sized rows of the list that reach it with the highest closeness (a tie keeps its place in the fused list).
+    True when one holds the answer (or, for need_answer False, when there is any result)."""
+    results = sorted((r for r in rows if r["s"] and r["c"] >= cut), key=lambda r: -r["c"])[:3]
     return any(r["a"] for r in results) if need_answer else bool(results)
 
 

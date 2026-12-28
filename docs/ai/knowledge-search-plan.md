@@ -241,7 +241,7 @@ The offline search embeds the query and goes on: the search model is always ther
 1. **Keyword list.** The shared keyword branch over all installed passages, best first, top 200.
 2. **Candidate articles.** Two orders of articles are merged with the shared rank fusion: the order in which articles first appear in the keyword list, and the order by closeness of the query vector to **one vector per article**. The top 10 articles go on. The article vector is the normalised average of the article's passage vectors, made by the pack builder and stored in the same `vectors` table (`kind = 'article'`). Finding the closest articles is the shared scan, over about 10,000 rows when every pack is installed.
 3. **Vector list.** The shared scan over the passages of those 10 articles only (about 2,000 to 5,000 rows).
-4. **One ranked list.** The shared `fuse(keyword list, vector list)`, both limited to those articles. The top 3 that pass the minimum score (section 6) and are not over 55 words are returned.
+4. **One ranked list, then the results.** The shared `fuse(keyword list, vector list)`, both limited to those articles, is the list of candidate passages. Of its rows, the 3 with the highest closeness to the query that are at or above the minimum score (section 6) and are 20 to 55 words are returned, closest first (a tie keeps its place in the fused list). The keyword branch decides which articles and passages are candidates; it does not decide which are returned.
 
 Steps 1 and 2 are how the best articles for a query are found; steps 3 and 4 find the passage inside them. The embedding search reaches every installed pack through the article vectors, and the keyword search through the one index.
 

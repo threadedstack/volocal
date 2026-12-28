@@ -22,7 +22,7 @@ struct KnowledgeHit: Equatable, Sendable {
     var cosine: Float
 }
 
-/// A row of the one ranked list (section 5, step 4): every passage of the candidate articles, best first, with what the cut looks at.
+/// A row of the one ranked list (section 5, step 4): every passage of the candidate articles, in fused order, with what the cut looks at.
 struct KnowledgeRow: Equatable, Sendable {
     var passage: Int64
     /// Fused score and the place in each branch.
@@ -135,12 +135,17 @@ struct KnowledgeSearch: Sendable {
         return nil
     }
 
-    /// The results: the first three rows of the ranked list that are sized for a result and whose closeness reaches the cut, each judged alone.
+    /// The results: of the rows of the ranked list, the three sized for a result whose closeness reaches the cut, the closest first (a row that
+    /// ties keeps its place in the ranked list). Each is judged alone: the keyword branch decides which articles and passages are candidates, not
+    /// which of them are returned.
     func search(_ query: String) async throws -> [KnowledgeHit] {
         let ranking = try await rank(query)
+        let byCloseness = ranking.rows.compactMap { row in row.cosine.map { (row, $0) } }
+            .filter { Double($0.1) >= cut }
+            .enumerated().sorted { $0.element.1 != $1.element.1 ? $0.element.1 > $1.element.1 : $0.offset < $1.offset }.map(\.element)
         var out: [KnowledgeHit] = []
-        for row in ranking.rows {
-            guard let c = row.cosine, Double(c) >= cut, let p = try await resultPassage(row.passage) else { continue }
+        for (row, c) in byCloseness {
+            guard let p = try await resultPassage(row.passage) else { continue }
             out.append(KnowledgeHit(passage: row.passage, title: p.title, text: p.text, cosine: c))
             if out.count == Self.maxResults { break }
         }
