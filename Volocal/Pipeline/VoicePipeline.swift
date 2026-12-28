@@ -154,6 +154,7 @@ final class VoicePipeline: ObservableObject {
         llmManager.local.onTokensCounted = { [weak self] fresh, tokenizer in self?.keepCounts(fresh, tokenizer: tokenizer) }
         toolRegistry.register(lookTool)
         toolRegistry.register(memoryTool)
+        toolRegistry.register(knowledgeTool)
         llmManager.local.toolSource = { [unowned self] in self.toolRegistry.enabledSpecs() }
         lookTool.enabledProvider = { [weak self] in self?.lookAvailable() ?? false }
         if !Harness.isTestHost {
@@ -971,6 +972,11 @@ final class VoicePipeline: ObservableObject {
     let lookTool = LookTool()
     /// `search_memory`: the saved conversation outside the live window (always offered; its sources are in `VoicePipeline+MemoryTool`).
     private(set) lazy var memoryTool = MemoryTool(sources: memoryToolSources())
+    /// `knowledge_search`: facts, from the web or the installed knowledge packs (always offered, registered after the memory tool).
+    private(set) lazy var knowledgeTool = KnowledgeTool(sources: .init(
+        webReady: KnowledgeTool.liveWebReady,
+        web: KnowledgeTool.liveWeb(embedding: .live),
+        offline: { _ in nil /* K02: try await KnowledgeLive.offline($0) */ }))
     private(set) lazy var toolLoop = ToolLoop(registry: toolRegistry)
     /// Wires the camera mode, the LLM mode and the projector (the vision gate, `look`'s `enabled`, the projector load).
     private(set) lazy var vision = VisionCoordinator(llm: llmManager)

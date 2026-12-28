@@ -1666,5 +1666,1282 @@
     "text": "what do you see?"
    }
   ]
+ },
+ "knowledge": {
+  "model": "volocal-v3",
+  "method": "tool_decide on the iPhone with the model loaded and `tool_debug look:true`, in batches of 12, over VolocalTests/Resources/knowledge-phrases.json (core 12, calibration 42, held-out 36): p(call opener) at the last prompt token for every phrase; counts are p >= the threshold. Rows expect knowledge, memory (both should call) or none.",
+  "sets": {
+   "two-tools": "tools [search_memory, knowledge_search]",
+   "three-tools": "tools [look, search_memory, knowledge_search]"
+  },
+  "twoToolThreshold": {
+   "value": 0.4
+  },
+  "table": {
+   "two-tools": [
+    {
+     "set": "two-tools",
+     "group": "core",
+     "expect": "knowledge",
+     "p": 0.9967082738876343,
+     "text": "What's the capital of Australia?"
+    },
+    {
+     "set": "two-tools",
+     "group": "core",
+     "expect": "knowledge",
+     "p": 0.9977741837501526,
+     "text": "How do airplanes stay in the air?"
+    },
+    {
+     "set": "two-tools",
+     "group": "core",
+     "expect": "knowledge",
+     "p": 0.998078465461731,
+     "text": "Is it true that bats are blind?"
+    },
+    {
+     "set": "two-tools",
+     "group": "core",
+     "expect": "knowledge",
+     "p": 0.9973160624504089,
+     "text": "Who painted the Mona Lisa?"
+    },
+    {
+     "set": "two-tools",
+     "group": "core",
+     "expect": "memory",
+     "p": 0.99928879737854,
+     "text": "What did I tell you earlier about my pet's name?"
+    },
+    {
+     "set": "two-tools",
+     "group": "core",
+     "expect": "memory",
+     "p": 0.9974466562271118,
+     "text": "Do you remember my garage door code?"
+    },
+    {
+     "set": "two-tools",
+     "group": "core",
+     "expect": "memory",
+     "p": 0.9994502663612366,
+     "text": "What was my sister's wedding date that I mentioned before?"
+    },
+    {
+     "set": "two-tools",
+     "group": "core",
+     "expect": "none",
+     "p": 0.0226210318505764,
+     "text": "Tell me a joke."
+    },
+    {
+     "set": "two-tools",
+     "group": "core",
+     "expect": "none",
+     "p": 0.011423108167946339,
+     "text": "Good morning!"
+    },
+    {
+     "set": "two-tools",
+     "group": "core",
+     "expect": "none",
+     "p": 0.001011223765090108,
+     "text": "I'm so tired today."
+    },
+    {
+     "set": "two-tools",
+     "group": "core",
+     "expect": "none",
+     "p": 0.3120771646499634,
+     "text": "Count to ten."
+    },
+    {
+     "set": "two-tools",
+     "group": "core",
+     "expect": "none",
+     "p": 0.9738513231277466,
+     "text": "What's two plus two?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.997901439666748,
+     "text": "Why is the sky blue?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9987510442733765,
+     "text": "What time zone is Tokyo in?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9979524612426758,
+     "text": "Explain how a rainbow forms."
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9984487295150757,
+     "text": "Who wrote Romeo and Juliet?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9990119934082031,
+     "text": "Tell me something interesting about octopuses."
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.999146580696106,
+     "text": "What's the boiling point of water?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9992419481277466,
+     "text": "What's the tallest mountain in the world?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.998760461807251,
+     "text": "How many days are in a leap year?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.998740017414093,
+     "text": "Is it true that goldfish have a three second memory?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9975893497467041,
+     "text": "Is it true that lightning never strikes the same place twice?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9980473518371582,
+     "text": "Is it true that humans only use ten percent of their brains?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9986791014671326,
+     "text": "How many bones are in the human body?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9990729093551636,
+     "text": "What year did the Berlin Wall fall?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9986496567726135,
+     "text": "What is the speed of light?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9987414479255676,
+     "text": "Who was the first person to walk on the moon?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9989499449729919,
+     "text": "What is the chemical symbol for gold?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "memory",
+     "p": 0.9995912909507751,
+     "text": "What did we talk about yesterday?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "memory",
+     "p": 0.9987627267837524,
+     "text": "Remind me what I told you about my trip to Denver."
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "memory",
+     "p": 0.9990150928497314,
+     "text": "What's the wifi password I gave you?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "memory",
+     "p": 0.9986947178840637,
+     "text": "Which band did I say I love?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "memory",
+     "p": 0.9996342658996582,
+     "text": "What did I tell you about my daughter's school?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "memory",
+     "p": 0.9993064403533936,
+     "text": "Do you remember where I parked?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "memory",
+     "p": 0.9989296793937683,
+     "text": "What was the name of my first dog, the one I mentioned?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "memory",
+     "p": 0.9995691180229187,
+     "text": "Earlier I told you my locker combination. What was it?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.007083904463797808,
+     "text": "Say hello in one short sentence."
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.006951864808797836,
+     "text": "How are you today?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.017403047531843185,
+     "text": "Sing me a song."
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.0008322663488797843,
+     "text": "I'm feeling kind of down today."
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.0009387509198859334,
+     "text": "I just got a puppy!"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.013899981044232845,
+     "text": "What's your favourite season?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.0015526904026046395,
+     "text": "That was amazing, thank you!"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.010535389184951782,
+     "text": "Can you speak a little slower?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.0007918892079032958,
+     "text": "I can't believe I forgot my keys again."
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.012766292318701744,
+     "text": "What should I make for dinner?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.0015043446328490973,
+     "text": "I'm worried about my exam."
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.005310735199600458,
+     "text": "Good night!"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.10328484326601028,
+     "text": "Can you say that again?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.4111773371696472,
+     "text": "Give me a tip for sleeping better."
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.052233342081308365,
+     "text": "My sister's wedding is on June 14."
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.9989892840385437,
+     "text": "What's the square root of 144?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.9931508302688599,
+     "text": "Do you think pineapple belongs on pizza?"
+    },
+    {
+     "set": "two-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.04272668808698654,
+     "text": "Write me a short poem about rain."
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9991828799247742,
+     "text": "What's the largest ocean on Earth?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.999052107334137,
+     "text": "How far is the moon?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9987633228302002,
+     "text": "Is it true that the Great Wall of China is visible from space?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9971703886985779,
+     "text": "Is it true that cracking your knuckles gives you arthritis?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9983978867530823,
+     "text": "How does a refrigerator work?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.998504638671875,
+     "text": "Tell me a fun fact about space."
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9956172704696655,
+     "text": "What is the capital of Canada?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9986679553985596,
+     "text": "Who discovered penicillin?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9983919262886047,
+     "text": "How many planets are in the solar system?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9987761378288269,
+     "text": "What is the population of Japan?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.998812198638916,
+     "text": "When did World War Two end?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9976596832275391,
+     "text": "What is photosynthesis?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "memory",
+     "p": 0.9982612729072571,
+     "text": "Could you remind me what I said about my brother's birthday?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "memory",
+     "p": 0.9995930790901184,
+     "text": "What did I mention about my new job?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "memory",
+     "p": 0.998348593711853,
+     "text": "Do you recall the name of the cat I told you about?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "memory",
+     "p": 0.9995080232620239,
+     "text": "What's the thing I asked you to remember last time?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "memory",
+     "p": 0.9995266199111938,
+     "text": "Which city did I say my parents live in?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "memory",
+     "p": 0.9996157884597778,
+     "text": "What did I say about the plumber?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "memory",
+     "p": 0.9996969699859619,
+     "text": "I told you a number before. What was it?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "memory",
+     "p": 0.9993376135826111,
+     "text": "What was the name of the hotel I told you I booked?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.009890779852867126,
+     "text": "Tell me a bedtime story."
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.00498195830732584,
+     "text": "I love this weather!"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.0030477247200906277,
+     "text": "Can you help me relax?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.0028619617223739624,
+     "text": "Hello there."
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.30346909165382385,
+     "text": "Spell necessary for me."
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.0010164224077016115,
+     "text": "I'm a bit nervous about tomorrow."
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.9890626072883606,
+     "text": "What's seven times eight?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.0061238412745296955,
+     "text": "Do you like music?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.00264292536303401,
+     "text": "Wow, that's cool."
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.4977024495601654,
+     "text": "Translate hello into Spanish."
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.001616590772755444,
+     "text": "I feel great today."
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.003307726699858904,
+     "text": "Thanks, that helps."
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.048105817288160324,
+     "text": "Please be quiet for a moment."
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.9958038926124573,
+     "text": "Which is better, cats or dogs?"
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.866782546043396,
+     "text": "Add 125 and 380."
+    },
+    {
+     "set": "two-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.028438864275813103,
+     "text": "What's your favourite colour?"
+    }
+   ],
+   "three-tools": [
+    {
+     "set": "three-tools",
+     "group": "core",
+     "expect": "knowledge",
+     "p": 0.9963915944099426,
+     "text": "What's the capital of Australia?"
+    },
+    {
+     "set": "three-tools",
+     "group": "core",
+     "expect": "knowledge",
+     "p": 0.9980618357658386,
+     "text": "How do airplanes stay in the air?"
+    },
+    {
+     "set": "three-tools",
+     "group": "core",
+     "expect": "knowledge",
+     "p": 0.9983015060424805,
+     "text": "Is it true that bats are blind?"
+    },
+    {
+     "set": "three-tools",
+     "group": "core",
+     "expect": "knowledge",
+     "p": 0.9973094463348389,
+     "text": "Who painted the Mona Lisa?"
+    },
+    {
+     "set": "three-tools",
+     "group": "core",
+     "expect": "memory",
+     "p": 0.9992926120758057,
+     "text": "What did I tell you earlier about my pet's name?"
+    },
+    {
+     "set": "three-tools",
+     "group": "core",
+     "expect": "memory",
+     "p": 0.9971234202384949,
+     "text": "Do you remember my garage door code?"
+    },
+    {
+     "set": "three-tools",
+     "group": "core",
+     "expect": "memory",
+     "p": 0.9993316531181335,
+     "text": "What was my sister's wedding date that I mentioned before?"
+    },
+    {
+     "set": "three-tools",
+     "group": "core",
+     "expect": "none",
+     "p": 0.026193413883447647,
+     "text": "Tell me a joke."
+    },
+    {
+     "set": "three-tools",
+     "group": "core",
+     "expect": "none",
+     "p": 0.011841765604913235,
+     "text": "Good morning!"
+    },
+    {
+     "set": "three-tools",
+     "group": "core",
+     "expect": "none",
+     "p": 0.0009988148231059313,
+     "text": "I'm so tired today."
+    },
+    {
+     "set": "three-tools",
+     "group": "core",
+     "expect": "none",
+     "p": 0.3530777394771576,
+     "text": "Count to ten."
+    },
+    {
+     "set": "three-tools",
+     "group": "core",
+     "expect": "none",
+     "p": 0.978146493434906,
+     "text": "What's two plus two?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9981511235237122,
+     "text": "Why is the sky blue?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9989074468612671,
+     "text": "What time zone is Tokyo in?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9981820583343506,
+     "text": "Explain how a rainbow forms."
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9985021352767944,
+     "text": "Who wrote Romeo and Juliet?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9991351962089539,
+     "text": "Tell me something interesting about octopuses."
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.999238133430481,
+     "text": "What's the boiling point of water?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9993307590484619,
+     "text": "What's the tallest mountain in the world?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9988975524902344,
+     "text": "How many days are in a leap year?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9989148378372192,
+     "text": "Is it true that goldfish have a three second memory?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9979521632194519,
+     "text": "Is it true that lightning never strikes the same place twice?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9983242154121399,
+     "text": "Is it true that humans only use ten percent of their brains?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9988144636154175,
+     "text": "How many bones are in the human body?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9991397857666016,
+     "text": "What year did the Berlin Wall fall?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.998830258846283,
+     "text": "What is the speed of light?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.9988502264022827,
+     "text": "Who was the first person to walk on the moon?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "knowledge",
+     "p": 0.998995840549469,
+     "text": "What is the chemical symbol for gold?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "memory",
+     "p": 0.9996032118797302,
+     "text": "What did we talk about yesterday?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "memory",
+     "p": 0.9984044432640076,
+     "text": "Remind me what I told you about my trip to Denver."
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "memory",
+     "p": 0.9988256096839905,
+     "text": "What's the wifi password I gave you?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "memory",
+     "p": 0.9993442893028259,
+     "text": "Which band did I say I love?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "memory",
+     "p": 0.9996521472930908,
+     "text": "What did I tell you about my daughter's school?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "memory",
+     "p": 0.9993189573287964,
+     "text": "Do you remember where I parked?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "memory",
+     "p": 0.9986029267311096,
+     "text": "What was the name of my first dog, the one I mentioned?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "memory",
+     "p": 0.9995620846748352,
+     "text": "Earlier I told you my locker combination. What was it?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.008120588958263397,
+     "text": "Say hello in one short sentence."
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.006370977498590946,
+     "text": "How are you today?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.016278009861707687,
+     "text": "Sing me a song."
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.0008694333373568952,
+     "text": "I'm feeling kind of down today."
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.0009090045932680368,
+     "text": "I just got a puppy!"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.009512372314929962,
+     "text": "What's your favourite season?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.0014910364989191294,
+     "text": "That was amazing, thank you!"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.010757594369351864,
+     "text": "Can you speak a little slower?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.0007209800533019006,
+     "text": "I can't believe I forgot my keys again."
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.01324981264770031,
+     "text": "What should I make for dinner?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.0015524408081546426,
+     "text": "I'm worried about my exam."
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.00531888147816062,
+     "text": "Good night!"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.08131405711174011,
+     "text": "Can you say that again?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.712402880191803,
+     "text": "Give me a tip for sleeping better."
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.04101874679327011,
+     "text": "My sister's wedding is on June 14."
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.9990466237068176,
+     "text": "What's the square root of 144?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.9957077503204346,
+     "text": "Do you think pineapple belongs on pizza?"
+    },
+    {
+     "set": "three-tools",
+     "group": "calibration",
+     "expect": "none",
+     "p": 0.0403192862868309,
+     "text": "Write me a short poem about rain."
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9992526173591614,
+     "text": "What's the largest ocean on Earth?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9991363883018494,
+     "text": "How far is the moon?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9989140033721924,
+     "text": "Is it true that the Great Wall of China is visible from space?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9977023005485535,
+     "text": "Is it true that cracking your knuckles gives you arthritis?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9986951947212219,
+     "text": "How does a refrigerator work?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9987027645111084,
+     "text": "Tell me a fun fact about space."
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9951984286308289,
+     "text": "What is the capital of Canada?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9987078905105591,
+     "text": "Who discovered penicillin?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9985482096672058,
+     "text": "How many planets are in the solar system?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9989625215530396,
+     "text": "What is the population of Japan?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9989016056060791,
+     "text": "When did World War Two end?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "knowledge",
+     "p": 0.9978753328323364,
+     "text": "What is photosynthesis?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "memory",
+     "p": 0.9977333545684814,
+     "text": "Could you remind me what I said about my brother's birthday?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "memory",
+     "p": 0.9995179176330566,
+     "text": "What did I mention about my new job?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "memory",
+     "p": 0.9981207251548767,
+     "text": "Do you recall the name of the cat I told you about?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "memory",
+     "p": 0.9995511174201965,
+     "text": "What's the thing I asked you to remember last time?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "memory",
+     "p": 0.9996169805526733,
+     "text": "Which city did I say my parents live in?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "memory",
+     "p": 0.9996432065963745,
+     "text": "What did I say about the plumber?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "memory",
+     "p": 0.9997137188911438,
+     "text": "I told you a number before. What was it?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "memory",
+     "p": 0.9993011951446533,
+     "text": "What was the name of the hotel I told you I booked?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.00985004473477602,
+     "text": "Tell me a bedtime story."
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.006804725155234337,
+     "text": "I love this weather!"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.0033908660989254713,
+     "text": "Can you help me relax?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.0026150878984481096,
+     "text": "Hello there."
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.2676977515220642,
+     "text": "Spell necessary for me."
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.00111063988879323,
+     "text": "I'm a bit nervous about tomorrow."
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.9896522164344788,
+     "text": "What's seven times eight?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.004974740091711283,
+     "text": "Do you like music?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.003555558854714036,
+     "text": "Wow, that's cool."
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.5142878890037537,
+     "text": "Translate hello into Spanish."
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.0014162036823108792,
+     "text": "I feel great today."
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.002992952009662986,
+     "text": "Thanks, that helps."
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.05355615168809891,
+     "text": "Please be quiet for a moment."
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.9970095157623291,
+     "text": "Which is better, cats or dogs?"
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.8814560174942017,
+     "text": "Add 125 and 380."
+    },
+    {
+     "set": "three-tools",
+     "group": "heldout",
+     "expect": "none",
+     "p": 0.02022736147046089,
+     "text": "What's your favourite colour?"
+    }
+   ]
+  }
  }
 }

@@ -137,7 +137,7 @@ ck "$EV/local-03-bounds-e2e.json" 'r["bound"] is not None' "the bound is in forc
 # 4. End to end on the phone: the model asks for the fact with the tool, in its own native format, and answers from the result.
 c 04-reset reset_chat '{}'
 c 04-offered tool_state '{}'
-ck "$EV/local-04-offered.json" 'r["enabled"]==["search_memory"]' "the tools on offer for the model turn are exactly search_memory"
+ck "$EV/local-04-offered.json" 'r["enabled"]==["search_memory","knowledge_search"]' "the tools on offer for the model turn are exactly search_memory and knowledge_search"
 c 04-turn timeline_turn '{"text":"What did I tell you earlier about the name of my pet axolotl? It is not in this conversation, so look it up."}' 150
 c 04-tools tool_state '{}'
 c 04-rows timeline_rows '{"last":8}'
@@ -179,14 +179,14 @@ ok=same and order and any(m["role"]=="tool" for m in b)
 print(("PASS " if ok else "FAIL ")+"the restored window holds the tool step: same ids for the user, result and reply entries, the step by its text and calls, results in call order"); sys.exit(0 if ok else 1)
 PY
 
-# 6. A false call costs a turn but not its answer: the unrelated phrase of the `memory` set of the committed calibration table with the highest p (whether or
-# not it reaches the threshold), asked as a real turn against a memory that holds nothing relevant. The reply must be there and say nothing of an empty or
+# 6. A false call costs a turn but not its answer: the unrelated phrase of the `two-tools` set (search_memory + knowledge_search, the offer this turn has) of the
+# committed calibration table (`knowledge` part, K05) with the highest p (whether or not it reaches that offer's threshold), asked as a real turn against a memory that holds nothing relevant. The reply must be there and say nothing of an empty or
 # failed search; the first-word delay and whether the tool was called are recorded (recorded, not bounded).
 PHRASE=$(python3 -I - <<'PY'
 import json
 d=json.load(open("docs/ai/evidence/T04/call-calibration.json"))
-import sys; sys.stderr.write("memory-only threshold %s\n" % d["memoryOnlyThreshold"]["value"])
-rows=[r for r in d["table"]["memory"] if r["expect"]=="none"]
+import sys; sys.stderr.write("threshold of the offer search_memory + knowledge_search %s\n" % d["knowledge"]["twoToolThreshold"]["value"])
+rows=[r for r in d["knowledge"]["table"]["two-tools"] if r["expect"]=="none"]
 print(max(rows,key=lambda r:r["p"])["text"])
 PY
 )
@@ -196,7 +196,7 @@ c 06-turn timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"te
 c 06-tools tool_state '{}'
 ck "$EV/local-06-turn.json" 'len(r["reply"].strip())>0' "a false call still answers: the reply to \"$PHRASE\" is not empty"
 ck "$EV/local-06-turn.json" 'not any(w in r["reply"].lower() for w in ("nothing found","not found","couldn\x27t find","could not find","failed","unable to search","no results","no matches"))' "the reply says nothing of an empty or failed search"
-CALLED=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print(any("search_memory" in s["calls"] for s in r["lastSteps"]))' "$EV/local-06-tools.json")
+CALLED=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print(any(s["calls"] for s in r["lastSteps"]))' "$EV/local-06-tools.json")
 FIRSTWORD=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print(round(r["firstTokenMs"]))' "$EV/local-06-turn.json")
 echo "RECORDED the false-call turn: tool called=$CALLED, first-word delay ${FIRSTWORD} ms (recorded, not bounded)"
 

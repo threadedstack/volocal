@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# covers: validation/c03-prompt-baseline.json VolocalTests/Resources/memory-tool-section.txt VolocalTests/Resources/memory-tool-lead.txt Volocal/LLM/ContextBudget.swift Volocal/LLM/ContextBudgetReader.swift Volocal/LLM/RemoteUsage.swift Volocal/LLM/PromptAssembly.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LLMBackend.swift Volocal/LLM/ChatTemplates.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Settings/BrainSettingsModel.swift Volocal/Settings/BrainSettingsView.swift Volocal/Debug/HarnessCommandsBudget.swift Volocal/Debug/HarnessCommandsRules.swift Volocal/Persona
+# covers: validation/c03-prompt-baseline.json VolocalTests/Resources/knowledge-tool-section.txt VolocalTests/Resources/memory-tool-lead.txt Volocal/LLM/ContextBudget.swift Volocal/LLM/ContextBudgetReader.swift Volocal/LLM/RemoteUsage.swift Volocal/LLM/PromptAssembly.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LLMBackend.swift Volocal/LLM/ChatTemplates.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Settings/BrainSettingsModel.swift Volocal/Settings/BrainSettingsView.swift Volocal/Debug/HarnessCommandsBudget.swift Volocal/Debug/HarnessCommandsRules.swift Volocal/Persona
 # serial-audio
 # C03 part 1 on-device check. The prompts the model reads are unchanged: a short seeded conversation (two exchanges and one fixed question,
 # nothing for the fitter to cut) and a tool-bearing prompt; each rendered prompt's sha256 and length equal the baseline produced by the same steps on
-# main's build. Since T04 the memory tool is always on offer (plan 4.11), so the short prompt carries its tool section: that section is cut out
+# main's build. Since T04 the memory tool is always on offer (plan 4.11), and since K05 `knowledge_search` is too, so the short prompt carries their tool section: that section is cut out
 # (from the system block's start through `</IMPORTANT>` and the blank line after it) and what is left equals main's short prompt byte for byte;
-# the section itself must offer `search_memory` and nothing else. The fitter is proven separately: a seeded conversation that fills the window AND makes
+# the section itself must offer `search_memory` and `knowledge_search` and nothing else. The fitter is proven separately: a seeded conversation that fills the window AND makes
 # it drop turns (a user override of 1024 tokens and a reply setting that leaves room for the persona, the tool section and a few turns; the camera is
 # off, so the turn is one pass with no call and no result). Main's figure for the old fitter case (640-token reply, no tool section) is kept in the baseline
 # file as `_before_t04_full-override` (not compared: no tool section was on offer when it was made). Also: `budget_state` equals the arithmetic
@@ -150,8 +150,9 @@ hashes "$HASHFILE" || { echo "FAIL could not read the prompts"; exit 1; }
 c 01-set ui_set_text '{"id":"brain.nctx.value","text":"1024"}'
 c 01-apply ui_action '{"id":"brain.nctx.apply"}' 200
 loaded 01-wait 1024
-c 01-llm llm_config '{"maxTokens":250}'
-# The turn whose prompt is checked is ONE pass: the camera is off, so `look` is not on offer, and the memory tool's section is the only one in the prompt.
+# 142 = 250 less the 108 tokens `knowledge_search`'s definition adds to the tool section (counted with the model's tokenizer), so the turns keep the room they had.
+c 01-llm llm_config '{"maxTokens":142}'
+# The turn whose prompt is checked is ONE pass: the camera is off, so `look` is not on offer, and the tool section (the memory tool and `knowledge_search`) is the only one in the prompt.
 c 01-camoff set_setting '{"key":"camera.mode","value":"off"}'; CAMCHANGED=1
 c ov-seed seed_history "$SEED"
 c ov-turn timeline_turn '{"text":"Say hello to me.","until":"firstToken"}' 90
@@ -166,12 +167,12 @@ def r(n): d=json.load(open(f"{ev}/{n}.json")); return d.get("result",d)
 kept=r("ov-state")["llm"]["prefix"]["historyKept"]
 prompt=r("ov-prompt")["lastPrompt"]
 inprompt=prompt.count("<|im_start|>")-2
-# One pass, nothing a reply could have left in it: only the memory tool on offer, no call, no result, and the fixed question is the last message.
+# One pass, nothing a reply could have left in it: only the memory tool and `knowledge_search` on offer, no call, no result, and the fixed question is the last message.
 last=prompt[prompt.rfind("<|im_start|>user"):]
-# The tool section offers search_memory and nothing else, and the pass holds no call and no result of its own: nothing after the last user message but the opened reply.
+# The tool section offers search_memory and knowledge_search and nothing else, and the pass holds no call and no result of its own: nothing after the last user message but the opened reply.
 import re
 names=re.findall(r'"function": \{"name": "([^"]+)"',prompt)
-single=names==["search_memory"] and "<tool_call>" not in last and "<tool_response>" not in prompt and last.startswith("<|im_start|>user\nSay hello to me.<|im_end|>")
+single=names==["search_memory","knowledge_search"] and "<tool_call>" not in last and "<tool_response>" not in prompt and last.startswith("<|im_start|>user\nSay hello to me.<|im_end|>")
 print(("PASS " if single else "FAIL ")+f"the compared prompt is the single pass sent for the fixed question (tools on offer: {names})")
 # Part 2: the window is the room, so the fitter drops nothing the window kept, and no turn is over n less the reply reserve.
 b=r("ov-budget"); total=r("ov-state")["llm"]["prefix"]["lastTotal"]
@@ -191,13 +192,13 @@ python3 -I - "$BASE" "$HASHFILE" "$EV/short-prompt.json" <<'PY' || fail=1
 import json,sys,hashlib
 b=json.load(open(sys.argv[1])); n=json.load(open(sys.argv[2])); ok=True
 d=json.load(open(sys.argv[3])); short=(d.get("result",d)).get("lastPrompt") or d["result"]["prompt"]
-# The memory tool's section (T04, always on offer): from the system block's start through `</IMPORTANT>` and the blank line after it.
+# The tool section (the memory tool, T04, and `knowledge_search`, K05, always on offer): from the system block's start through `</IMPORTANT>` and the blank line after it.
 head="<|im_start|>system\n"; end="</IMPORTANT>\n\n"
 assert short.startswith(head+"# Tools"), "the short prompt does not start with the tool section"
 cut=short.index(end)+len(end)
 section=short[len(head):cut-2]   # through </IMPORTANT>, without the blank line after it
-golden=open("VolocalTests/Resources/memory-tool-section.txt").read()
-print(("PASS " if section==golden else "FAIL ")+"the memory tool's section on the phone is the pinned one (VolocalTests/Resources/memory-tool-section.txt)")
+golden=open("VolocalTests/Resources/knowledge-tool-section.txt").read()
+print(("PASS " if section==golden else "FAIL ")+"the tool section on the phone is the pinned one (VolocalTests/Resources/knowledge-tool-section.txt)")
 ok&=section==golden
 bare=head+short[cut:]
 # With any tool on offer the mood instruction carries the existing tool lead (PromptComposer.suffix): put the instruction's own wording back, once.
@@ -207,7 +208,7 @@ bare=bare.replace(lead,"Begin every reply with")
 n["short"]={"sha256":hashlib.sha256(bare.encode()).hexdigest(),"chars":len(bare)}
 for k in sorted(k for k in b if not k.startswith("_")):
     same=b[k]==n.get(k); ok&=same
-    print(("PASS " if same else "FAIL ")+f"prompt {k}: {n.get(k,{}).get('chars')} chars, sha256 {'equals main' if same else 'DIFFERS from main (main: '+str(b[k]['chars'])+' chars)'}"+(" (the memory tool's section cut out)" if k=="short" else ""))
+    print(("PASS " if same else "FAIL ")+f"prompt {k}: {n.get(k,{}).get('chars')} chars, sha256 {'equals main' if same else 'DIFFERS from main (main: '+str(b[k]['chars'])+' chars)'}"+(" (the tool section cut out)" if k=="short" else ""))
 sys.exit(0 if ok and {k for k in b if not k.startswith("_")}==set(n) else 1)
 PY
 

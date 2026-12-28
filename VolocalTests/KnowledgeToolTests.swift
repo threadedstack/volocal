@@ -106,4 +106,22 @@ final class KnowledgeToolTests: XCTestCase {
         let r = await run(tool(web: { _ in [KnowledgeResult(title: "City", text: text)] }))
         XCTAssertTrue(r.text?.contains(text) == true)
     }
+
+    /// The section of the prompt that offers the two tools of the normal state, pinned: the file is what `validation/c03-budget.sh` compares the phone's
+    /// rendered section with. The tool section of the memory tool alone stays pinned by `MemoryToolTests`.
+    @MainActor func testTheToolSectionOfThePromptIsPinned() throws {
+        let file = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "knowledge-tool-section", withExtension: "txt"), "knowledge-tool-section.txt is missing from the test bundle")
+        let golden = try String(contentsOf: file, encoding: .utf8)
+        let p = VoicePipeline()
+        XCTAssertEqual(Qwen35ToolFormat().systemBlock([p.memoryTool.spec, p.knowledgeTool.spec]), golden)
+        XCTAssertTrue(golden.contains(Self.literal))
+    }
+
+    @MainActor func testTheOfferedToolsIncludeKnowledgeSearchAfterTheMemoryTool() {
+        let p = VoicePipeline()
+        p.lookAvailable = { false }
+        XCTAssertEqual(p.toolRegistry.enabledSpecs().map(\.name), ["search_memory", "knowledge_search"])
+        p.lookAvailable = { true }
+        XCTAssertEqual(p.toolRegistry.enabledSpecs().map(\.name), ["look", "search_memory", "knowledge_search"])
+    }
 }

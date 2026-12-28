@@ -217,7 +217,7 @@ final class ToolLoopTests: XCTestCase {
 
     private func step(_ id: String, images: [VisionImage] = []) -> (calls: [ToolCall], results: [ToolResult]) {
         let c = ToolCall(id: id, name: "look")
-        return ([c], [ToolResult(callID: id, name: "look", kind: .ok, text: "ok", images: images, final: true)])
+        return ([c], [ToolResult(callID: id, name: "look", kind: .ok, text: "ok", images: images, final: false)])
     }
 
     func testToolStepsAreStoredAsEntriesAndRenderedBackNextTurn() {
@@ -393,7 +393,7 @@ final class ToolLoopTests: XCTestCase {
         XCTAssertEqual(backend.received[1][2].content, "SECRET-RESULT")
         XCTAssertEqual(backend.received[1][1].toolCallText, "<tool_call>echo SECRET-ARG</tool_call>", "the generated call text travels apart from the spoken text")
         XCTAssertEqual(backend.received[1][1].content, "[mood:curious:2]Let me check. ")
-        XCTAssertEqual(backend.toolsOffered[0], ["search_memory", "echo"], "look is not offered while the camera path cannot see; the memory tool always is")
+        XCTAssertEqual(backend.toolsOffered[0], ["search_memory", "knowledge_search", "echo"], "look is not offered while the camera path cannot see; the memory tool and knowledge_search always are")
         XCTAssertEqual(p.toolSteps.count, 1)
         XCTAssertEqual(p.conversationHistory.transcriptEntries.map(\.text), ["check it", "Let me check.", "echo text=SECRET-ARG -> ok: SECRET-RESULT", "It says hello there."])
     }
@@ -447,14 +447,58 @@ final class ToolLoopTests: XCTestCase {
         let ctx = ToolContext(capture: { side in await cam.newestFrameOffMain(maxSide: side).map { ($0, "fixture") } })
         let r = await loop([look]).run([ToolCall(name: "look")], context: ctx)
         XCTAssertEqual(r[0].kind, .ok)
-        XCTAssertTrue(r[0].final)
+        XCTAssertFalse(r[0].final, "a picture does not end the tool rounds")
         XCTAssertEqual(r[0].images.count, 1)
         XCTAssertLessThanOrEqual(max(r[0].images[0].width, r[0].images[0].height), VisionImageSize.request)
         let none = await loop([look]).run([ToolCall(name: "look")], context: ToolContext())
         XCTAssertEqual(none[0].kind, .error)
-        XCTAssertTrue(none[0].final)
+        XCTAssertFalse(none[0].final)
         look.enabledProvider = { false }
         XCTAssertFalse(look.enabled)
+    }
+
+    // MARK: `look`, then `knowledge_search`
+
+    private func lookPipeline(_ backend: MockToolBackend) -> VoicePipeline {
+        let p = pipeline(backend, speaker: FakeSpeaker())
+        p.lookAvailable = { true }
+        p.lookFrame = { _ in (VisionImage(width: 2, height: 2, rgb: Data(repeating: 128, count: 12)), "test") }
+        return p
+    }
+
+    func testALookResultDoesNotEndTheRoundsAndTheNextPassOffersTheTools() async throws {
+        let backend = MockToolBackend(passes: [[.calls([ToolCall(id: "l1", name: "look")])],
+                                               [.calls([ToolCall(id: "k1", name: "knowledge_search", args: [ToolArg(key: "query", value: .string("tortoise lifespan"))])])],
+                                               [.tok("[mood:calm:2]About a hundred years.")]])
+        let p = lookPipeline(backend)
+        p.debugInjectUtterance("How long do these live?")
+        try await finish(p) { p.conversationHistory.count >= 6 }
+        XCTAssertEqual(backend.toolsOffered.count, 3)
+        XCTAssertEqual(backend.toolsOffered[0], ["look", "search_memory", "knowledge_search"])
+        XCTAssertEqual(backend.toolsOffered[1], ["look", "search_memory", "knowledge_search"], "after the picture the tools are offered again")
+        XCTAssertEqual(backend.toolsOffered[2], ["look", "search_memory", "knowledge_search"])
+        XCTAssertEqual(p.toolSteps.map { $0.calls.map(\.name) }, [["look"], ["knowledge_search"]])
+    }
+
+    func testAfterThreeRoundsOfLooksNoToolsAreOffered() async throws {
+        let backend = MockToolBackend(passes: (1...4).map { [.calls([ToolCall(id: "l\($0)", name: "look")])] })
+        let p = lookPipeline(backend)
+        p.debugInjectUtterance("look again")
+        try await finish(p)
+        XCTAssertEqual(p.toolSteps.count, 3)
+        XCTAssertEqual(backend.toolsOffered.count, 4)
+        XCTAssertEqual(backend.toolsOffered[3], [], "three rounds, then the reply is spoken with no tools on offer")
+    }
+
+    func testTheRequestOfThePassAfterAPictureCarriesTheToolsAndForbidsNoCall() {
+        let tools = OpenAIToolFormat().templateTools([LookTool().spec, KnowledgeTool(sources: .init(webReady: { false }, web: { _ in [] }, offline: { _ in nil })).spec])
+        for type in [RemoteServerType.llamaCpp, .openAI] {
+            var c = RemoteServerConfig(); c.serverType = type
+            let body = RemoteOpenAIProvider.requestBody(messages: [], params: .voiceDefault, config: c, thinkingOff: false, tools: tools, callsAllowed: true, openerToken: 151657)
+            XCTAssertEqual((body["tools"] as? [Any])?.count, 2, "\(type)")
+            XCTAssertNil(body["tool_choice"], "\(type)")
+            XCTAssertNil(body["logit_bias"], "\(type)")
+        }
     }
 
     // MARK: Review additions

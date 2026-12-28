@@ -117,7 +117,7 @@ ck "$EV/remote-02-bounds-e2e.json" 'r["bound"] is not None' "the bound is in for
 # 3. End to end through the OpenAI tools adapter: the server's model calls the tool and answers from the result.
 c 03-reset reset_chat '{}'
 c 03-offered tool_state '{}'
-ck "$EV/remote-03-offered.json" 'r["enabled"]==["search_memory"]' "the tools on offer for the model turn are exactly search_memory"
+ck "$EV/remote-03-offered.json" 'r["enabled"]==["search_memory","knowledge_search"]' "the tools on offer for the model turn are exactly search_memory and knowledge_search"
 c 03-turn timeline_turn '{"text":"What did I tell you earlier about the name of my pet axolotl? It is not in this conversation, so look it up."}' 150
 c 03-tools tool_state '{}'
 c 03-body last_remote_body '{}'   # the follow-up request after the tool result, as sent: evidence for a failure
