@@ -189,6 +189,11 @@ final class KnowledgeSearchTests: XCTestCase {
         let ranking = try await s.rank(query)
         let answer = try XCTUnwrap(ranking.rows.firstIndex { row in row.cosine.map { $0 > 0.82 && $0 < 0.83 } ?? false && row.vectorRank == 2 })
         XCTAssertGreaterThan(answer, 10, "the answer is far down the fused list")
+        var passingBefore = 0
+        for row in ranking.rows[..<answer] where Double(row.cosine ?? 0) >= 0.7671 {
+            if try await s.resultPassage(row.passage) != nil { passingBefore += 1 }
+        }
+        XCTAssertGreaterThanOrEqual(passingBefore, 3, "in fused order three passing rows come first: the answer would have been left out")
         let results = try await s.search(query)
         XCTAssertEqual(results.count, 3)
         XCTAssertTrue(results.contains { $0.text.contains("8,848 m") }, "the answer is among the three results")
