@@ -201,7 +201,7 @@ private struct PackRowView: View {
             Button("Remove", role: .destructive) { packs.remove(row.id) }
                 .buttonStyle(.bordered)
                 .harnessControl(id: "knowledge.pack.remove.\(row.id)") { packs.remove(row.id) }
-        } else if row.unusable == nil, packs.catalog.contains(where: { $0.id == row.id }) {
+        } else if row.unusable == nil, !row.inStore, packs.catalog.contains(where: { $0.id == row.id }) {
             Button("Download") { packs.download(row.id) }
                 .buttonStyle(.borderedProminent)
                 .harnessControl(id: "knowledge.pack.download.\(row.id)") { packs.download(row.id) }

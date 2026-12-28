@@ -121,6 +121,8 @@ final class KnowledgePacks: ObservableObject {
         /// nil = the app can use it; else why not (a pack that would be refused cannot be downloaded).
         var unusable: String?
         var installed: Bool
+        /// A row of the packs table in any state (ready, or an install or removal not finished): never offered for download.
+        var inStore = false
         var phase: Phase?
     }
 
@@ -175,12 +177,12 @@ final class KnowledgePacks: ObservableObject {
         let have = Dictionary(installed.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         var out: [Row] = catalog.map { c in
             Row(id: c.id, title: c.title, articles: c.articles, downloadBytes: c.downloadBytes, installedBytes: c.installedBytes, dataDate: c.dataDate,
-                unusable: have[c.id] == nil ? c.unusableReason : nil, installed: have[c.id]?.isReady == true, phase: phases[c.id])
+                unusable: have[c.id] == nil ? c.unusableReason : nil, installed: have[c.id]?.isReady == true, inStore: have[c.id] != nil, phase: phases[c.id])
         }
         let listed = Set(catalog.map(\.id))
         out += installed.filter { !listed.contains($0.id) }.map { p in
             Row(id: p.id, title: p.title, articles: p.articles, downloadBytes: p.downloadBytes, installedBytes: p.installedBytes, dataDate: p.dataDate,
-                unusable: nil, installed: p.isReady, phase: phases[p.id])
+                unusable: nil, installed: p.isReady, inStore: true, phase: phases[p.id])
         }
         return out
     }
@@ -212,6 +214,7 @@ final class KnowledgePacks: ObservableObject {
 
     private func openStore() async throws {
         guard !(await store.isOpen) else { return }
+        if store === KnowledgeLive.store { try await KnowledgeLive.open(); return }
         try await store.open()
         try await store.cleanUpInterruptedPacks()
     }

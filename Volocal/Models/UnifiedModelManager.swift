@@ -62,6 +62,10 @@ final class UnifiedModelManager: ObservableObject {
         NotificationCenter.default.addObserver(forName: .modelFilesChanged, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.checkExistingModels() }
         }
+        // The knowledge file is opened at launch, which also finishes an install or removal a kill cut off (K02's `KnowledgeLive.open`).
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil, !ProcessInfo.processInfo.arguments.contains("-VolocalTestHost") {
+            Task { try? await KnowledgeLive.open() }
+        }
         // Knowledge packs (section 4 of the knowledge plan): once the required models are on the phone, a pack file a kill left behind is installed and the
         // first-launch offer of General starts, in the background. Hosted unit tests never start it.
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil, !ProcessInfo.processInfo.arguments.contains("-VolocalTestHost") {

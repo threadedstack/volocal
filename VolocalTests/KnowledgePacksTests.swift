@@ -349,4 +349,19 @@ final class KnowledgePacksTests: XCTestCase {
         let it = await r.downloader.wait(id: spec.id)
         guard case .failed(.diskFull) = it?.state else { return XCTFail("state \(String(describing: it?.state))") }
     }
+
+    func testAPackWithARowInTheStoreIsNeverOfferedForDownload() async throws {
+        let b = try generatedBytes("p", KnowledgeTestPack.science)
+        let r = try await rig(catalog: try catalogData([entry("science", bytes: b)]))
+        await r.packs.refreshCatalog()
+        var row = try XCTUnwrap(r.packs.rows.first)
+        XCTAssertFalse(row.inStore)
+        r.packs.seedForTests(catalog: r.packs.catalog, installed: [InstalledKnowledgePack(id: "science", title: "Science", articles: 2, passages: 4, downloadBytes: 1, installedBytes: 2,
+                                                                                   dataDate: "x", state: "installing", passageBlock: 1...4, articleBlock: 1...2)])
+        row = try XCTUnwrap(r.packs.rows.first)
+        XCTAssertTrue(row.inStore)
+        XCTAssertFalse(row.installed)
+        r.packs.download("science")
+        XCTAssertNil(r.packs.phases["science"], "no download starts for a pack that has a row")
+    }
 }
