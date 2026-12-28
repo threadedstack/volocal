@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_state",
-  "endMs" : 767724779.31666601,
-  "id" : "c179846420126672",
-  "launch" : "20261228-060444-d66b",
+  "endMs" : 788533952.98883295,
+  "id" : "c17984850104875",
+  "launch" : "20261228-120833-4ac9",
   "ok" : true,
   "result" : {
     "build" : {
@@ -11,9 +11,9 @@
       "readMs" : 0
     },
     "exchangesFinal" : true,
-    "footprintMB" : 1010.5,
+    "footprintMB" : 760.29999999999995,
     "forced" : null,
-    "historyKept" : 341,
+    "historyKept" : 0,
     "historyMessages" : 0,
     "historyStart" : 0,
     "idle" : {
@@ -30,28 +30,18 @@
         "rollup"
       ],
       "lastStop" : "configuration",
-      "maxConcurrent" : 1,
+      "maxConcurrent" : 0,
       "paused" : false,
       "pending" : false,
       "running" : null,
       "runs" : {
-        "build-read" : 5,
-        "prewarm" : 6
+
       },
       "stops" : {
-        "configuration" : 6,
-        "reset" : 4,
-        "speech" : 4
+        "configuration" : 1
       },
       "stopStates" : {
-        "reset" : {
-          "job" : "build-read"
-        },
-        "speech" : {
-          "done" : 256,
-          "job" : "build-read",
-          "total" : 978
-        }
+
       }
     },
     "inPlaceRewrites" : 0,
@@ -59,12 +49,12 @@
       "build-read" : {
         "restarts" : 0,
         "swaps" : 0,
-        "tokensRead" : 1387
+        "tokensRead" : 0
       },
       "notes" : {
         "accepted" : 0,
         "c" : {
-          "volocal-v3-Q4_K_S.gguf" : 86
+          "volocal-v3-Q4_K_S.gguf" : null
         },
         "exits" : {
 
@@ -99,16 +89,9 @@
       "sideSequence" : true,
       "trimsInPlace" : false
     },
-    "lastPrefix" : {
-      "maxChunkMs" : 1592.522833,
-      "mode" : "checkpoint",
-      "ms" : 1592.8532090000001,
-      "reused" : 32984,
-      "total" : 33065
-    },
     "mechanism" : 2,
     "mechanismLabel" : "second sequence in shared cells",
-    "memoryWarnings" : 3,
+    "memoryWarnings" : 0,
     "model" : "volocal-v3-Q4_K_S.gguf",
     "nCtx" : 36864,
     "readCells" : 0,
@@ -117,5 +100,5 @@
     "swaps" : 0,
     "swapWay" : 1
   },
-  "startMs" : 767724777.94779098
+  "startMs" : 788533951.22654104
 }

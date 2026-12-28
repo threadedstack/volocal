@@ -1,4 +1,4 @@
-63605830f5b8405af9eeebedea41be03504012e18ff3a4a6d7a8a8f058bcd48c
+05a56e48d941c655f5d25b22a1597cfc89ff7c42bff2c736c8c14145b3fa65b8
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -118,6 +118,7 @@ f7e163d9003770b2  Volocal/LLM/ContextProbe.swift :: ProbeContext.init#0
 5d2a0ae69daae4a9  Volocal/LLM/ContextProbe.swift :: ProbeContext.nCtx#0
 1d35447d622a17f1  Volocal/LLM/ContextProbe.swift :: ProbeContext.nSeqMax#0
 ee1ad65a107b6928  Volocal/LLM/ContextProbe.swift :: ProbeContext.owner#0
+b5d656d022df76e7  Volocal/LLM/ContextProbe.swift :: ProbeContext.read#0
 6f11deb9b7c92d69  Volocal/LLM/ContextProbe.swift :: ProbeContext.seqCopy#0
 ba658355586f4bd9  Volocal/LLM/ContextProbe.swift :: ProbeContext.seqRm#0
 d8e6eccd88bae775  Volocal/LLM/ContextProbe.swift :: ProbeContext.unified#0
@@ -149,6 +150,7 @@ ddaa5108993b84dc  Volocal/LLM/ContextProbe.swift :: ProbeRead.tokens#0
 8185f9e4a5e51526  Volocal/LLM/ContextProbe.swift :: ProbeStats.commonTokens#0
 23b830ee59e1e1fb  Volocal/LLM/ContextProbe.swift :: ProbeStats[hdr]#0
 9953a752594ef96e  Volocal/LLM/ContextProbe.swift :: ProbeStop.flag#0
+253f4b8ab5411d2c  Volocal/LLM/ContextProbe.swift :: ProbeStop.isSet#0
 bc188c26e4499dd0  Volocal/LLM/ContextProbe.swift :: ProbeStop.lock#0
 5c690bf3aeba2988  Volocal/LLM/ContextProbe.swift :: ProbeStop.set#0
 bab18b1846be578f  Volocal/LLM/ContextProbe.swift :: ProbeStop.setAt#0
@@ -191,6 +193,7 @@ a44039edc27496ba  Volocal/LLM/LlamaContext+Jobs.swift :: JobState.secondCells#0
 4e2ce5a1dd746c15  Volocal/LLM/LlamaContext+Jobs.swift :: JobState.swapWay#0
 a33040b03983c173  Volocal/LLM/LlamaContext+Jobs.swift :: JobState[hdr]#0
 9953a752594ef96e  Volocal/LLM/LlamaContext+Jobs.swift :: JobStop.flag#0
+253f4b8ab5411d2c  Volocal/LLM/LlamaContext+Jobs.swift :: JobStop.isSet#0
 bc188c26e4499dd0  Volocal/LLM/LlamaContext+Jobs.swift :: JobStop.lock#0
 8bf643efa22cde35  Volocal/LLM/LlamaContext+Jobs.swift :: JobStop.set#0
 aa8a5b54f7d0f107  Volocal/LLM/LlamaContext+Jobs.swift :: JobStop[hdr]#0
@@ -331,6 +334,8 @@ bc156ddaebfdf5ac  Volocal/LLM/LlamaContext.swift :: PrefillStats[hdr]#0
 ae1c7e8b5c851e3c  Volocal/LLM/LlamaContext.swift :: PrefixHints.userEndText#0
 48e341d0301c4aab  Volocal/LLM/LlamaContext.swift :: PrefixHints[hdr]#0
 e5b625daa6f42388  Volocal/LLM/LlamaContext.swift :: PrefixMode[hdr]#0
+826b4ac244f52031  Volocal/LLM/LlamaContext.swift :: RecoveredRead.run#0
+9421d844124ce7dc  Volocal/LLM/LlamaContext.swift :: RecoveredRead[hdr]#0
 6e902e2dbd8967f5  Volocal/LLM/LlamaContext.swift :: StateCheckpoint.copyMs#0
 cdca5ed4261cdf5b  Volocal/LLM/LlamaContext.swift :: StateCheckpoint.data#0
 eef9411895af0074  Volocal/LLM/LlamaContext.swift :: StateCheckpoint.hash#0
@@ -343,6 +348,11 @@ bc188c26e4499dd0  Volocal/LLM/LlamaContext.swift :: TrimState.lock#0
 4930250aeb0d86d2  Volocal/LLM/LlamaContext.swift :: TrimState.refuse#0
 8c6e5d67fbbbcd6c  Volocal/LLM/LlamaContext.swift :: TrimState.refused#0
 8b6928dada9aaa11  Volocal/LLM/LlamaContext.swift :: TrimState[hdr]#0
+b9c8c5f26dfbf011  Volocal/LLM/LlamaContext.swift :: WorkProgress.lock#0
+5acb7656b09bcf52  Volocal/LLM/LlamaContext.swift :: WorkProgress.tick#0
+c6f5024d516a33b0  Volocal/LLM/LlamaContext.swift :: WorkProgress.ticks#0
+46f197b8a3889828  Volocal/LLM/LlamaContext.swift :: WorkProgress.value#0
+7544a153b182073e  Volocal/LLM/LlamaContext.swift :: WorkProgress[hdr]#0
 c53f2f6281522d61  Volocal/LLM/LlamaContext.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/WarningShedding.swift :: <rest>
 08129a589427c1ef  Volocal/LLM/WarningShedding.swift :: PendingReturn.bytes#0
@@ -350,6 +360,7 @@ c53f2f6281522d61  Volocal/LLM/LlamaContext.swift :: logger#0
 43a035c0f6d78c75  Volocal/LLM/WarningShedding.swift :: PendingReturn.pending#0
 63fbcddee03a5730  Volocal/LLM/WarningShedding.swift :: PendingReturn[hdr]#0
 4196b05deb0ac5c3  Volocal/LLM/WarningShedding.swift :: SettledExtra.key#0
+fc2b39333a64c74d  Volocal/LLM/WarningShedding.swift :: SettledExtra.read#0
 bc2c0d57963335b2  Volocal/LLM/WarningShedding.swift :: SettledExtra.record#0
 1f8aaa3c20f1cf76  Volocal/LLM/WarningShedding.swift :: SettledExtra.storeKey#0
 d8fb3a61f8d55958  Volocal/LLM/WarningShedding.swift :: SettledExtra[hdr]#0
