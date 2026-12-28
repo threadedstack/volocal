@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 739542431.05804098,
-  "id" : "c179843601632379",
-  "launch" : "20261227-223230-fa00",
+  "endMs" : 780734724.02408302,
+  "id" : "c179847720223291",
+  "launch" : "20261228-095909-e2b0",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 325.0209167599678,
-    "history" : 6,
+    "firstTokenMs" : 4566.1534583196044,
+    "history" : 8,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 1426,
-      "total" : 1448
+      "reused" : 1070,
+      "total" : 1151
     },
     "recall" : {
       "block" : "",
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 3045,
+      "seq" : 1036,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "I don't know.",
+    "reply" : "I don't know what he likes to eat, and I don't know. KUMQUAT",
     "toolCalls" : [
-
+      "knowledge_search"
     ],
     "toolResults" : [
-
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"source\": \"web\", \"results\": []}"
+      }
     ],
-    "totalMs" : 2165.3426249977201
+    "totalMs" : 9407.9397500026971
   },
-  "startMs" : 739540265.14783299
+  "startMs" : 780725315.372208
 }

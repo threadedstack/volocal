@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 739666712.48399997,
-  "id" : "c179843613831243",
-  "launch" : "20261227-223230-fa00",
+  "endMs" : 780865282.03425002,
+  "id" : "c17984773328536",
+  "launch" : "20261228-095909-e2b0",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 424.62020833045244,
-    "history" : 2,
+    "firstTokenMs" : 6189.6515416447073,
+    "history" : 4,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 1301,
-      "total" : 1325
+      "reused" : 962,
+      "total" : 1043
     },
     "recall" : {
       "block" : "",
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 5935,
+      "seq" : 3947,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "He's an old neighbour of yours, you ran into him at the market today.",
+    "reply" : "I don't know him, so I can't say.",
     "toolCalls" : [
-
+      "knowledge_search"
     ],
     "toolResults" : [
-
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"source\": \"web\", \"results\": []}"
+      }
     ],
-    "totalMs" : 4945.8520833868533
+    "totalMs" : 9692.9184583714232
   },
-  "startMs" : 739661766.08333302
+  "startMs" : 780855588.87704098
 }

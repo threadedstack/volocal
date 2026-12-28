@@ -1,24 +1,25 @@
 {
   "cmd" : "mood_compliance",
-  "endMs" : 745642760.04208302,
-  "id" : "c179844209918947",
-  "launch" : "20261228-000938-c198",
+  "endMs" : 780539713.98012495,
+  "id" : "c179847699018718",
+  "launch" : "20261228-094928-80b0",
   "ok" : true,
   "result" : {
     "consecutive" : true,
-    "distinctMoods" : 6,
+    "distinctMoods" : 7,
     "distribution" : {
+      "anxious" : 1,
       "excited" : 1,
-      "happy" : 1,
-      "joyful" : 1,
+      "joyful" : 2,
       "love" : 1,
       "playful" : 1,
-      "shy" : 1
+      "shy" : 1,
+      "warm" : 1
     },
     "instructionTokens" : 146,
     "invalidNameRate" : 0,
     "malformedSpoken" : 0,
-    "midReplyTagRate" : 0,
+    "midReplyTagRate" : 0.33333333333333331,
     "model" : "volocal-v3-Q4_K_S.gguf",
     "prefill" : true,
     "rows" : [
@@ -26,30 +27,32 @@
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "playful"
-        ],
-        "prompt" : "It's a sunny Saturday and I'm having a lovely cup of coffee.",
-        "raw" : "[mood:playful] Sounds like the perfect way to start the day. What's on the menu?",
-        "tagPresent" : true
-      },
-      {
-        "invalidName" : false,
-        "malformedSpoken" : false,
-        "moods" : [
           "joyful"
         ],
-        "prompt" : "I just won the lottery!",
-        "raw" : "[mood:joyful] Yes, you did it! Congratulations, what a wonderful day to have won.",
+        "prompt" : "It's a sunny Saturday and I'm having a lovely cup of coffee.",
+        "raw" : "[mood:joyful:3] What a perfect day! Go enjoy it, nothing's going to take the cup away from you!",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "excited"
+          "joyful",
+          "warm"
+        ],
+        "prompt" : "I just won the lottery!",
+        "raw" : "[mood:joyful:3]Congratulations, what a wonderful day! [mood:warm] Now go sit down and relax, I bet it feels a little light.",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "excited",
+          "anxious"
         ],
         "prompt" : "I'm about to ride the biggest roller coaster in the world, I can't wait!",
-        "raw" : "[mood:excited:3] You're going to be so tall up there! Please ask if it's open for visitors right now, I can't wait to hear what happens!",
+        "raw" : "[mood:excited]Go, go, get on before it's gone! [mood:anxious:1] Just make sure the ride service's open first thing and you're in a seat for the drop.",
         "tagPresent" : true
       },
       {
@@ -59,7 +62,7 @@
           "shy"
         ],
         "prompt" : "Thank you for always being here for me.",
-        "raw" : "[mood:shy] You're too kind, I hardly know what to say. The coaster will be my favorite thing to hear about.",
+        "raw" : "[mood:shy:1] That's very kind, I'm only glad I get a seat beside you.",
         "tagPresent" : true
       },
       {
@@ -69,17 +72,17 @@
           "love"
         ],
         "prompt" : "I think I'm in love with my best friend.",
-        "raw" : "[mood:love:1]That's the one thing you'll remember, the whole trip. I'm so glad I've been here to hear it.",
+        "raw" : "[mood:love:1]A love like that is worth every ride. Keep your feet planted though, you're not rushing anything.",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "happy"
+          "playful"
         ],
         "prompt" : "Why do cats purr?",
-        "raw" : "[mood:happy:1] It's thought to be a self-soothing habit.",
+        "raw" : "[mood:playful:1] They do it for no reason I can explain, but it's so slow and steady it sounds like a happy rumble.",
         "tagPresent" : true
       }
     ],
@@ -87,5 +90,5 @@
     "tagPresentRate" : 1,
     "turns" : 6
   },
-  "startMs" : 745622700.80129099
+  "startMs" : 780513804.447083
 }

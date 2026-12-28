@@ -1,14 +1,15 @@
 {
   "cmd" : "tool_state",
-  "endMs" : 761606262.35779095,
-  "id" : "c17984580837269",
-  "launch" : "20261228-043455-3f08",
+  "endMs" : 781422025.54570794,
+  "id" : "c179847789830154",
+  "launch" : "20261228-100652-80b6",
   "ok" : true,
   "result" : {
     "blocker" : null,
     "calls" : 5,
     "enabled" : [
       "search_memory",
+      "knowledge_search",
       "slow_echo",
       "look"
     ],
@@ -35,7 +36,7 @@
 
         ],
         "result" : {
-          "callID" : "call_830e6a8f",
+          "callID" : "call_14db150b",
           "final" : false,
           "images" : 0,
           "kind" : "timeout",
@@ -51,7 +52,7 @@
         ],
         "result" : null,
         "role" : "assistant",
-        "text" : "The tool timed out before it could finish, after 1.5 seconds. Give me another go and I'll try again."
+        "text" : "It timed out after 1.5 seconds, so the pause didn't keep. Want me to give it another go?"
       }
     ],
     "lastCallText" : null,
@@ -62,7 +63,7 @@
       "format" : "qwen35",
       "grammarArmed" : true,
       "grammarTriggered" : false,
-      "pOpener" : 0.0045501315034925938
+      "pOpener" : 0.0017526199808344245
     },
     "lastSteps" : [
       {
@@ -71,7 +72,7 @@
         ],
         "results" : [
           {
-            "callID" : "call_830e6a8f",
+            "callID" : "call_14db150b",
             "final" : false,
             "images" : 0,
             "kind" : "timeout",
@@ -84,6 +85,7 @@
     "lookActive" : true,
     "registered" : [
       "search_memory",
+      "knowledge_search",
       "echo_args",
       "slow_echo",
       "par_a",
@@ -93,5 +95,5 @@
     "steps" : 4,
     "toolTurns" : 4
   },
-  "startMs" : 761606258.64491606
+  "startMs" : 781422020.45975006
 }

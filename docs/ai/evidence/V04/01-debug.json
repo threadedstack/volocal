@@ -1,57 +1,20 @@
 {
   "cmd" : "tool_debug",
-  "endMs" : 761307730.36049998,
-  "id" : "c17984577843696",
-  "launch" : "20261228-043455-3f08",
+  "endMs" : 781156821.64583302,
+  "id" : "c17984776339945",
+  "launch" : "20261228-100652-80b6",
   "ok" : true,
   "result" : {
     "blocker" : null,
     "calls" : 0,
     "enabled" : [
       "search_memory",
+      "knowledge_search",
       "look"
     ],
     "format" : "qwen35",
     "history" : [
-      {
-        "calls" : [
 
-        ],
-        "result" : null,
-        "role" : "user",
-        "text" : "Call slow_echo."
-      },
-      {
-        "calls" : [
-          "slow_echo"
-        ],
-        "result" : null,
-        "role" : "assistant",
-        "text" : ""
-      },
-      {
-        "calls" : [
-
-        ],
-        "result" : {
-          "callID" : "call_4315de2c",
-          "final" : false,
-          "images" : 0,
-          "kind" : "timeout",
-          "name" : "slow_echo",
-          "text" : "timed out after 1.5 s"
-        },
-        "role" : "tool",
-        "text" : "slow_echo -> timeout: timed out after 1.5 s"
-      },
-      {
-        "calls" : [
-
-        ],
-        "result" : null,
-        "role" : "assistant",
-        "text" : "I timed out after 1.5 seconds, so I'm not answering. Give me a go and I'll take it from."
-      }
     ],
     "lastCallText" : null,
     "lastPass" : null,
@@ -61,6 +24,7 @@
     "lookActive" : true,
     "registered" : [
       "search_memory",
+      "knowledge_search",
       "echo_args",
       "slow_echo",
       "par_a",
@@ -70,5 +34,5 @@
     "steps" : 0,
     "toolTurns" : 0
   },
-  "startMs" : 761307726.59595799
+  "startMs" : 781156802.47074997
 }

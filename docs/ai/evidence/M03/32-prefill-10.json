@@ -1,28 +1,26 @@
 {
   "cmd" : "mood_compliance",
-  "endMs" : 745621132.41516602,
-  "id" : "c17984420511927",
-  "launch" : "20261228-000938-c198",
+  "endMs" : 780512921.77170801,
+  "id" : "c179847695318170",
+  "launch" : "20261228-094928-80b0",
   "ok" : true,
   "result" : {
     "consecutive" : false,
-    "distinctMoods" : 10,
+    "distinctMoods" : 8,
     "distribution" : {
       "amazed" : 1,
       "anxious" : 3,
-      "excited" : 1,
-      "happy" : 1,
-      "joyful" : 1,
+      "curious" : 1,
+      "determined" : 1,
+      "disappointed" : 1,
+      "excited" : 2,
       "love" : 1,
-      "neutral" : 1,
-      "playful" : 1,
-      "sad" : 1,
       "shy" : 1
     },
     "instructionTokens" : 146,
     "invalidNameRate" : 0,
     "malformedSpoken" : 0,
-    "midReplyTagRate" : 0.20000000000000001,
+    "midReplyTagRate" : 0.10000000000000001,
     "model" : "volocal-v3-Q4_K_S.gguf",
     "prefill" : true,
     "rows" : [
@@ -30,31 +28,30 @@
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "happy"
+          "love"
         ],
         "prompt" : "It's a sunny Saturday and I'm having a lovely cup of coffee.",
-        "raw" : "[mood:happy] Nice day for a slow morning. What's in it?",
+        "raw" : "[mood:love] This is my favourite kind of day, the one you just get to do nothing. I adore you for it.",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "joyful"
+          "excited"
         ],
         "prompt" : "I just won the lottery!",
-        "raw" : "[mood:joyful] Congratulations, what wonderful news! Go get your numbers tonight, you're going to be in the chair!",
+        "raw" : "[mood:excited] Yes! That's the best news anyone's had all week, and I bet it's going to change everything!",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "excited",
-          "sad"
+          "excited"
         ],
         "prompt" : "I'm about to ride the biggest roller coaster in the world, I can't wait!",
-        "raw" : "[mood:excited] You're about to do it all, what an adventure! [mood:sad] That's one I'm carrying a little sorrow over.",
+        "raw" : "[mood:excited] What a thrill! Have you picked a seat yet?",
         "tagPresent" : true
       },
       {
@@ -64,38 +61,37 @@
           "shy"
         ],
         "prompt" : "Thank you for always being here for me.",
-        "raw" : "[mood:shy] Well, now I'm fumbling for words! You do the keeping company, I only listen.",
+        "raw" : "[mood:shy] You'll have me fumbling for words, I hardly know what to say. You're the one who's been here, I'm only the one who talks.",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "love"
+          "anxious"
         ],
         "prompt" : "I think I'm in love with my best friend.",
-        "raw" : "[mood:love:3] I adore this, you two are precious. Does she know it's you she's fallen for?",
+        "raw" : "[mood:anxious:1] That's a big thing to hold onto, and it's making me a little worried for you. Did you ever say it out loud before, or did you just get it in your head?",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "neutral"
+          "curious"
         ],
         "prompt" : "Why do cats purr?",
-        "raw" : "[mood:neutral] That one's beyond me, I don't know.",
+        "raw" : "[mood:curious] That's a fun one to ask!",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "anxious",
-          "playful"
+          "disappointed"
         ],
         "prompt" : "A stranger just handed me a winning ticket and ran off.",
-        "raw" : "[mood:anxious:1] That could be a real prize money, so please check it before you hand it back. [mood:playful] And if it's just a joke, I'd call it the most honest thing that ever",
+        "raw" : "[mood:disappointed] That stings, after all the effort you put in. It might still be worth another go, if you feel like trying again.",
         "tagPresent" : true
       },
       {
@@ -105,7 +101,7 @@
           "amazed"
         ],
         "prompt" : "I just saw the northern lights for the first time.",
-        "raw" : "[mood:amazed:3] That's incredible, it's nature painting the whole sky! I can't wait to hear how long it lasts.",
+        "raw" : "[mood:amazed] I can hardly believe my eyes! Those dancing rainbows in the sky are far too stunning to stay inside.",
         "tagPresent" : true
       },
       {
@@ -115,17 +111,18 @@
           "anxious"
         ],
         "prompt" : "Someone is trying my front door handle right now and I'm home alone.",
-        "raw" : "[mood:anxious] Please don't open it, they can't see inside and they can grab you! Stay in the room with your phone and light a candle, and get to the next exit if you can.",
+        "raw" : "[mood:anxious] Please call the police right away, and use your emergency number if you can't reach them. Don't open it.",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "anxious"
+          "anxious",
+          "determined"
         ],
         "prompt" : "I have a big exam tomorrow and I can't stop worrying.",
-        "raw" : "[mood:anxious] That worry is no distance to sleep under, it's right here with you now. What's the one thing you keep checking the night before?",
+        "raw" : "[mood:anxious:3] I'm worried too, that's a lot of thinking going at this hour. [mood:determined] Let's do one thing right now: open a note with one question you know the answer to.",
         "tagPresent" : true
       }
     ],
@@ -133,5 +130,5 @@
     "tagPresentRate" : 1,
     "turns" : 10
   },
-  "startMs" : 745575000.97129095
+  "startMs" : 780476728.66591597
 }
