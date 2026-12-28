@@ -353,12 +353,16 @@ extension TimelineStore {
     }
 
     /// Full-text branch: every saved turn that matches any of the query's terms, best BM25 first (its rank is all the branch gives).
-    func textCandidates(matches: [String], from: Date?, to: Date?, excluding: [ClosedRange<Int64>]) throws -> [Candidate] {
+    /// `kind` is the kind of row searched (`turn` for memory, `passage` for the knowledge file) and `limit` keeps the best rows only; the defaults are
+    /// memory search's own statement.
+    func textCandidates(matches: [String], from: Date?, to: Date?, excluding: [ClosedRange<Int64>],
+                        kind: String = "turn", limit: Int? = nil) throws -> [Candidate] {
         guard !matches.isEmpty else { return [] }
-        let s = try statement("SELECT CAST(ref AS INTEGER) FROM search WHERE search MATCH ? AND \(turnFilter(excluding)) ORDER BY rank")
+        let s = try statement("SELECT CAST(ref AS INTEGER) FROM search WHERE search MATCH ? AND \(turnFilter(excluding, kind: kind)) ORDER BY rank\(limit == nil ? "" : " LIMIT ?")")
         defer { sqlite3_reset(s) }
         bind(s, 1, matches.joined(separator: " OR "))
         bindTurnFilter(s, from: 2, from, to, excluding)
+        if let limit { sqlite3_bind_int64(s, Int32(4 + 2 * excluding.count), Int64(limit)) }
         var out: [Candidate] = []
         while true {
             let rc = sqlite3_step(s)
@@ -387,8 +391,9 @@ extension TimelineStore {
         return out
     }
 
-    private func turnFilter(_ excluding: [ClosedRange<Int64>]) -> String {
-        "kind = 'turn' AND CAST(ts AS REAL) BETWEEN ? AND ?\(rangeFilter("CAST(ref AS INTEGER)", excluding))"
+    /// `kind` is one of the store's own constants (never user text), so it is written into the statement.
+    private func turnFilter(_ excluding: [ClosedRange<Int64>], kind: String = "turn") -> String {
+        "kind = '\(kind)' AND CAST(ts AS REAL) BETWEEN ? AND ?\(rangeFilter("CAST(ref AS INTEGER)", excluding))"
     }
 
     private func bindTurnFilter(_ s: OpaquePointer, from i0: Int32, _ from: Date?, _ to: Date?, _ excluding: [ClosedRange<Int64>]) {
@@ -400,13 +405,18 @@ extension TimelineStore {
 
     /// Embedding branch: scans every stored vector of `model` in batches (Accelerate, no index) and returns every turn
     /// scored, most similar first. Vectors are L2-normalised when written, so the dot product is the cosine.
+    /// `kind` is the kind of row scanned (`turn` for memory, `passage` or `article` for the knowledge file); `only` limits the scan to rows whose `seq`
+    /// lies in one of the ranges (nil = every row). The defaults are memory search's own statement.
     func vectorCandidates(model: String, query: [Float], from: Date?, to: Date?, excluding: [ClosedRange<Int64>],
-                          hub: HubSum? = nil, sortedByScore: Bool = true) throws -> (ranked: [Candidate], scanned: Int) {
+                          hub: HubSum? = nil, sortedByScore: Bool = true, kind: String = "turn",
+                          only: [ClosedRange<Int64>]? = nil) throws -> (ranked: [Candidate], scanned: Int) {
         let dim = query.count
         guard dim > 0 else { return ([], 0) }
+        if let only, only.isEmpty { return ([], 0) }
+        let onlyFilter = only.map { r in " AND (" + r.map { _ in "seq BETWEEN ? AND ?" }.joined(separator: " OR ") + ")" } ?? ""
         let s = try statement("""
             SELECT seq, vec FROM vectors
-            WHERE model = ? AND kind = 'turn' AND dim = ? AND ts BETWEEN ? AND ?\(rangeFilter("seq", excluding))
+            WHERE model = ? AND kind = '\(kind)' AND dim = ? AND ts BETWEEN ? AND ?\(rangeFilter("seq", excluding))\(onlyFilter)
             """)
         defer { sqlite3_reset(s) }
         bind(s, 1, model)
@@ -415,6 +425,9 @@ extension TimelineStore {
         sqlite3_bind_double(s, 4, to?.timeIntervalSince1970 ?? .greatestFiniteMagnitude)
         var i: Int32 = 5
         for r in excluding {
+            sqlite3_bind_int64(s, i, r.lowerBound); sqlite3_bind_int64(s, i + 1, r.upperBound); i += 2
+        }
+        for r in only ?? [] {
             sqlite3_bind_int64(s, i, r.lowerBound); sqlite3_bind_int64(s, i + 1, r.upperBound); i += 2
         }
 

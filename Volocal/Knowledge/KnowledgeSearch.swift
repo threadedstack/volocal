@@ -1,0 +1,152 @@
+import Foundation
+
+private let logger = VLog.logger("knowledge")
+
+enum KnowledgeSearchError: Error, Equatable, CustomStringConvertible {
+    /// No pack is installed and ready.
+    case noPacks
+    /// The search model gave no vector for the query.
+    case embedding
+
+    var description: String {
+        switch self {
+        case .noPacks: return "no knowledge pack is installed"
+        case .embedding: return "the query could not be embedded"
+        }
+    }
+}
+
+/// One passage the offline search returns (section 2 of the knowledge plan): the passage as stored and the title of its article.
+struct KnowledgeResult: Equatable, Sendable {
+    var passage: Int64
+    var title: String
+    var text: String
+    /// The passage's closeness to the query.
+    var cosine: Float
+}
+
+/// A row of the one ranked list (section 5, step 4): every passage of the candidate articles, best first, with what the cut looks at.
+struct KnowledgeRow: Equatable, Sendable {
+    var passage: Int64
+    /// Fused score and the place in each branch.
+    var score: Double
+    var textRank: Int?
+    var vectorRank: Int?
+    var cosine: Float?
+}
+
+/// What one search looked at, for the calibration and the logs.
+struct KnowledgeRanking: Sendable {
+    var rows: [KnowledgeRow] = []
+    var candidateArticles: [Int64] = []
+    var keywordRows = 0
+    var articlesScanned = 0
+    var passagesScanned = 0
+}
+
+/// The minimum score of the offline search, read from the bundled calibration (section 6): the lowest closeness at which no question about a subject
+/// no installed pack holds gets a result. It belongs to one search model and one pack format.
+struct KnowledgeCalibration: Decodable, Equatable, Sendable {
+    struct Model: Decodable, Equatable, Sendable { let name: String; let version: String }
+    let cut: Double
+    let model: Model
+    let packFormat: Int
+
+    /// True when the cut was fitted for the app's own search model and pack format.
+    var isForThisApp: Bool {
+        model.name == EmbedderModel.modelID && model.version == EmbedderModel.sha256 && packFormat == KnowledgePackMeta.formatVersion
+    }
+
+    static func load(from data: Data) -> KnowledgeCalibration? { try? JSONDecoder().decode(KnowledgeCalibration.self, from: data) }
+
+    static func load(bundle: Bundle = .main) -> KnowledgeCalibration? {
+        guard let url = bundle.url(forResource: "calibration", withExtension: "json", subdirectory: "K02"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return load(from: data)
+    }
+
+    /// The calibration of the shipped build.
+    static let shipped = load()
+}
+
+/// The offline search over the installed packs (section 5): the keyword list over every passage, the candidate articles, the vector list inside
+/// them, one fused ranking, and the cut. Both branches and the fusion are `TimelineSearch`'s own.
+struct KnowledgeSearch: Sendable {
+    /// Articles taken on from the article stage.
+    static let candidateArticles = 10
+    /// The keyword list's length, as memory search's keyword branch gives it for the article stage.
+    static let keywordLimit = 200
+    /// Results returned at most.
+    static let maxResults = 3
+    /// A passage is returned only between these word counts (section 4).
+    static let wordBounds = 20...55
+
+    let store: TimelineStore
+    let embedder: QueryEmbedding
+    /// The minimum closeness of a result.
+    var cut: Double
+
+    /// The ranked list of the candidate articles' passages for `query`, with no cut applied. Throws `noPacks` when no pack is ready.
+    func rank(_ query: String) async throws -> KnowledgeRanking {
+        let blocks = try await store.readyBlocks()
+        guard !blocks.passages.isEmpty else { throw KnowledgeSearchError.noPacks }
+        var out = KnowledgeRanking()
+
+        // 1. Keyword list, over every installed passage.
+        let matches = SearchQuery.termMatches(query)
+        let keyword = try await store.textCandidates(matches: matches, from: nil, to: nil, excluding: [], kind: "passage", limit: Self.keywordLimit)
+            .filter { c in blocks.passages.contains { $0.contains(c.seq) } }
+        out.keywordRows = keyword.count
+
+        // 2. Candidate articles: the order the keyword list meets them in, fused with the order of their own vectors' closeness.
+        guard let q = await embedder.embedQuery(query) else { throw KnowledgeSearchError.embedding }
+        var keywordArticles: [TimelineStore.Candidate] = []
+        var seen = Set<Int64>()
+        for c in keyword {
+            guard let a = try await store.articleNumber(ofPassage: c.seq) else { continue }
+            if seen.insert(a).inserted { keywordArticles.append(TimelineStore.Candidate(seq: a, score: 0)) }
+        }
+        let articleScan = try await store.vectorCandidates(model: embedder.modelID, query: q, from: nil, to: nil, excluding: [], kind: "article", only: blocks.articles)
+        out.articlesScanned = articleScan.scanned
+        let articles = TimelineSearch.fuse(text: keywordArticles, vector: articleScan.ranked).prefix(Self.candidateArticles).map(\.seq)
+        out.candidateArticles = Array(articles)
+
+        // 3. Vector list: the passages of those articles only.
+        let ranges = try await store.passageRanges(ofArticles: Array(articles))
+        let passageScan = try await store.vectorCandidates(model: embedder.modelID, query: q, from: nil, to: nil, excluding: [], kind: "passage", only: ranges)
+        out.passagesScanned = passageScan.scanned
+
+        // 4. One ranked list, both limited to those articles.
+        let inside = keyword.filter { c in ranges.contains { $0.contains(c.seq) } }
+        out.rows = TimelineSearch.fuse(text: inside, vector: passageScan.ranked).map {
+            KnowledgeRow(passage: $0.seq, score: $0.score, textRank: $0.textRank, vectorRank: $0.vectorRank, cosine: $0.cosine)
+        }
+        return out
+    }
+
+    /// A passage's article title and text, nil when it is not sized for a result (under 20 or over 55 words, section 4).
+    func resultPassage(_ n: Int64) async throws -> (title: String, text: String)? {
+        guard let p = try await store.passage(n), Self.wordBounds.contains(EmbeddingJob.wordCount(p.text)) else { return nil }
+        return p
+    }
+
+    /// The highest closeness among the rows sized for a result (nil = none): what the cut is fitted against.
+    func highestSizedCosine(_ ranking: KnowledgeRanking) async throws -> Float? {
+        for row in ranking.rows.filter({ $0.cosine != nil }).sorted(by: { $0.cosine! > $1.cosine! }) {
+            if try await resultPassage(row.passage) != nil { return row.cosine }
+        }
+        return nil
+    }
+
+    /// The results: the first three rows of the ranked list that are sized for a result and whose closeness reaches the cut, each judged alone.
+    func search(_ query: String) async throws -> [KnowledgeResult] {
+        let ranking = try await rank(query)
+        var out: [KnowledgeResult] = []
+        for row in ranking.rows {
+            guard let c = row.cosine, Double(c) >= cut, let p = try await resultPassage(row.passage) else { continue }
+            out.append(KnowledgeResult(passage: row.passage, title: p.title, text: p.text, cosine: c))
+            if out.count == Self.maxResults { break }
+        }
+        return out
+    }
+}
