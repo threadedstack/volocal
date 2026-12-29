@@ -218,10 +218,10 @@ for i in 0 1 2 3 4; do
     --source "$(scripts/make-utterance.sh "${Q[$i]}" --gap-ms 300 --rate 170 --out build/utterances/c04-q$i.aiff)" --destination Documents/c04-q$i.aiff --quiet >/dev/null 2>&1 \
     || { echo "FAIL copy recording $i"; exit 1; }
 done
-c sp0 bg_turn '{"audio":"c04-q0.aiff","limitS":120}' 140
-for i in 1 2 3; do c sp$i bg_turn "{\"audio\":\"c04-q$i.aiff\",\"limitS\":120}" 140; $D cmd bg_wait '{"for":"idle","timeout":120}' 140 >/dev/null 2>&1; done
+c sp0 bg_turn '{"audio":"c04-q0.aiff"}' 80
+for i in 1 2 3; do c sp$i bg_turn "{\"audio\":\"c04-q$i.aiff\"}" 80; $D cmd bg_wait '{"for":"idle","timeout":120}' 140 >/dev/null 2>&1; done
 # The turn that interrupts a note job: it follows the last reply at once, while the break is still being used.
-c sp4 bg_turn '{"audio":"c04-q4.aiff","limitS":120}' 140
+c sp4 bg_turn '{"audio":"c04-q4.aiff"}' 80
 python3 -I - "$EV" "$KEY" "$BASEKEY" <<'PY' || fail=1
 import json,sys
 ev,key,base=sys.argv[1:4]

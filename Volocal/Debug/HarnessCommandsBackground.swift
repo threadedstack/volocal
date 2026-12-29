@@ -263,7 +263,7 @@ enum HarnessCommandsBackground {
         // scheduler's stops (`HarnessCommandsContext.spokenTurn`).
         h.register("bg_turn") { args in
             guard let rel = args["audio"] as? String else { throw HarnessError("needs audio") }
-            var o = try await HarnessCommandsContext.spokenTurn(pipeline, rel, limitS: (args["limitS"] as? Double) ?? 300)
+            var o = try await HarnessCommandsContext.spokenTurn(pipeline, rel, stallS: (args["timeout"] as? Double) ?? 60)
             o["underruns"] = pipeline.sharedAudio.starvations
             o["stops"] = pipeline.idle.stops
             o["lastStop"] = pipeline.idle.lastStopReason ?? NSNull()

@@ -214,8 +214,8 @@ if sys.argv[1] == "--freeze":
 if sys.argv[1] == "--times":
     for k, (p, t) in parts().items():
         measured = bool(pinned_groups(k.split("+")[0])) and not k.endswith("+override")   # a part that has been run: its seconds are measured
-        limit = CAP_S if measured else LIMIT_S
-        print(f"{k:34s} {p:16s} {t:4.0f} s{'  OVER the limit: needs a measured speed' if t > limit else ''}")
+        planned = CAP_S if measured else LIMIT_S
+        print(f"{k:34s} {p:16s} {t:4.0f} s (estimate){'  over the planning estimate of ' + str(planned) + ' s: needs a measured speed' if t > planned else ''}")
     sys.exit(0)
 k = sys.argv[1].lower()
 if k == "0-install":

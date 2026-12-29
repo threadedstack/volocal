@@ -45,7 +45,6 @@ TAG="${PART//+/-}"
 # (its copy cost is a cell of its own), `ctxb` and `uni` read it back; `uni` (last) deletes it, and any failure deletes it too.
 has() { case "$1" in single|ctxb|uni) [[ "+$PART+" == *"+$1+"* || "+$PART+" == *"+full+"* ]] ;; *) [[ "+$PART+" == *"+$1+"* ]] ;; esac; }
 DEF="$(python3 -I -c "import json;d=json.load(open('Volocal/Resources/model-catalog.json'));print(d['defaultID'].split('/')[-1])")"
-TURN_LIMIT="${C01_TURN_LIMIT_S:-540}"   # the one place the turns command's own limit is set: its wait and the harness call both use it
 NCTX="${C01_NCTX:-4096}"          # the user-override size of the override part
 MECH="${C01_MECH_NCTX:-2048}"     # the small size the mechanism probes run at (they prove criteria of mechanism, not of size)
 MODE0=""; SAVING0=""; CTX0="null"; CAM0=""; SAVED=0
@@ -178,7 +177,7 @@ if has override; then
   # The default model's turns at the user-override size.
   $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":{\"nCtx\":$NCTX}}" >/dev/null
   $D cmd select_model "{\"id\":\"$FILE\",\"force\":true}" 300 > "$EV/$KEY-select-override.json" 2>&1
-  $D cmd ctx_matrix "{\"part\":\"turns\",\"audios\":$AUD,\"limitS\":300}" 320 > "$EV/$KEY-turns-override.json" 2>&1 || { echo "FAIL ctx_matrix turns (override size): $(head -c 300 "$EV/$KEY-turns-override.json")"; exit 1; }
+  $D cmd ctx_matrix "{\"part\":\"turns\",\"audios\":$AUD}" 80 > "$EV/$KEY-turns-override.json" 2>&1 || { echo "FAIL ctx_matrix turns (override size): $(head -c 300 "$EV/$KEY-turns-override.json")"; exit 1; }
   python3 -I - "$EV" "$KEY" <<'PY'
 import json,sys
 ev,key=sys.argv[1:3]
@@ -195,10 +194,10 @@ $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":null}" >/dev/null
 if { has mech && ! has single && ! has ctxb && ! has uni && ! has turns && ! has turnsa && ! has turnsb; } || has turnsb; then :
 else $D cmd select_model "{\"id\":\"$FILE\",\"force\":true}" 300 > "$EV/$KEY-select.json" 2>&1; fi
 if has turns; then
-  $D cmd ctx_matrix "{\"part\":\"turns\",\"audios\":$AUD,\"limitS\":$TURN_LIMIT}" $((TURN_LIMIT+20)) > "$EV/$KEY-turns.json" 2>&1 || { echo "FAIL ctx_matrix turns: $(head -c 300 "$EV/$KEY-turns.json")"; exit 1; }
+  $D cmd ctx_matrix "{\"part\":\"turns\",\"audios\":$AUD}" 80 > "$EV/$KEY-turns.json" 2>&1 || { echo "FAIL ctx_matrix turns: $(head -c 300 "$EV/$KEY-turns.json")"; exit 1; }
 fi
 if has turnsa; then
-  $D cmd ctx_matrix "{\"part\":\"turns\",\"phase\":\"a\",\"audios\":$AUD,\"limitS\":$TURN_LIMIT}" $((TURN_LIMIT+20)) > "$EV/$KEY-turns.json" 2>&1 || { echo "FAIL ctx_matrix turns phase a: $(head -c 300 "$EV/$KEY-turns.json")"; exit 1; }
+  $D cmd ctx_matrix "{\"part\":\"turns\",\"phase\":\"a\",\"audios\":$AUD}" 80 > "$EV/$KEY-turns.json" 2>&1 || { echo "FAIL ctx_matrix turns phase a: $(head -c 300 "$EV/$KEY-turns.json")"; exit 1; }
 fi
 if has turnsb; then
   rm -f "$ROOT/build/c01-turnsa-pending"   # consumed: turnsb is the pair's second half
@@ -211,7 +210,7 @@ d=json.load(open(sys.argv[1])); r=d.get("result",d)
 print(json.dumps({"expectTokens":r["leftTokens"],"expectNCtx":r["nCtx"],"expectModel":sys.argv[2],"aPrefillMs":r["a"]["prefillMs"]}))
 PY
 )" || { echo "FAIL cannot read what turnsa left ($AEV)"; exit 1; }
-  $D cmd ctx_matrix "{\"part\":\"turns\",\"phase\":\"b\",\"audios\":$AUD,\"limitS\":$TURN_LIMIT,${BARGS:1}" $((TURN_LIMIT+20)) > "$EV/$KEY-turns.json" 2>&1 || { echo "FAIL ctx_matrix turns phase b: $(head -c 400 "$EV/$KEY-turns.json")"; exit 1; }
+  $D cmd ctx_matrix "{\"part\":\"turns\",\"phase\":\"b\",\"audios\":$AUD,${BARGS:1}" 80 > "$EV/$KEY-turns.json" 2>&1 || { echo "FAIL ctx_matrix turns phase b: $(head -c 400 "$EV/$KEY-turns.json")"; exit 1; }
 fi
 if has mech || has single || has ctxb || has uni; then
   MECHB=false; ENGB=false; SINGB=false; CTXBB=false; UNIB=false; has mech && MECHB=true; has single && SINGB=true; has ctxb && CTXBB=true; has uni && UNIB=true

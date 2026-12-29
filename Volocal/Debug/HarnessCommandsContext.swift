@@ -918,7 +918,7 @@ enum HarnessCommandsContext {
 
     // MARK: - turns (the app's own turns at the loaded size)
 
-    /// `ctx_matrix{part:"turns", audios, limitS?, phase?: "all" | "a" | "b", expectTokens?, expectNCtx?, expectModel?, aPrefillMs?}`.
+    /// `ctx_matrix{part:"turns", audios, timeout?, phase?: "all" | "a" | "b", expectTokens?, expectNCtx?, expectModel?, aPrefillMs?}`.
     /// `phase` splits a window read that does not fit one invocation: `a` reads the first half of the history through the app's own
     /// pre-decode (the real path) and leaves the context loaded with its rolling checkpoint; `b` first checks the loaded model, the size
     /// and the exact token count `a` left, then runs the measured turns, the first of which reads the other half.
@@ -927,7 +927,7 @@ enum HarnessCommandsContext {
         let llm = pipeline.llmManager.local
         guard llm.isModelLoaded, let ctx = llm.context, let loaded = llm.loadReport else { throw HarnessError("ctx_matrix turns: model not loaded") }
         let phase = (args["phase"] as? String) ?? "all"
-        let limitS = (args["limitS"] as? Double) ?? 540
+        let stallS = (args["timeout"] as? Double) ?? 60
         guard let all = args["audios"] as? [String], all.count >= 3 else {
             throw HarnessError("ctx_matrix turns: audios needs a warm-up, the turn that reads the window and the turns that reuse it")
         }
@@ -971,7 +971,7 @@ enum HarnessCommandsContext {
         o["seedPlan"] = ["systemAndQuestionTokens": base, "tokensPerExchange": perExchange, "toolTokens": toolTokens, "room": room]
         if let warmup {
             pipeline.resetChat()
-            let warm = try await spokenTurn(pipeline, warmup, limitS: limitS)
+            let warm = try await spokenTurn(pipeline, warmup, stallS: stallS)
             o["warmup"] = ["firstAudioMs": warm["firstAudioMs"] ?? 0, "heard": warm["heard"] ?? ""]
         }
         let warnings0 = llm.memoryWarnings
@@ -1010,7 +1010,7 @@ enum HarnessCommandsContext {
         var rows: [String: Any] = [:]
         // On this build a lost sequence 0 is re-read as the whole window, so the first turn is both the "turn that reads the whole window" and
         // the "turn that has lost its state".
-        var first = try await spokenTurn(pipeline, audios[0], limitS: limitS)
+        var first = try await spokenTurn(pipeline, audios[0], stallS: stallS)
         if phase == "b", let aMs = args["aPrefillMs"] as? Double {
             first["coldWindowReadMsSum"] = r1(aMs + ((first["prefillMs"] as? Double) ?? 0))
             first["coldWindowReadMsSumOf"] = "phase a's pre-decode prefill + this turn's prefill (a sum of two measured parts, not one read)"
@@ -1027,7 +1027,7 @@ enum HarnessCommandsContext {
         let checkpointKept = !ctx.isRecurrent || rollingNow > 0
         o["rollingCheckpointKeptAfterFullRead"] = checkpointKept
         if checkpointKept {
-            for a in audios.dropFirst() { reuse.append(try await spokenTurn(pipeline, a, limitS: limitS)) }
+            for a in audios.dropFirst() { reuse.append(try await spokenTurn(pipeline, a, stallS: stallS)) }
         } else {
             o["reuseNotRun"] = "the rolling checkpoint was dropped (memory warning) after the turn that read the window: the next turn would re-read the whole window"
         }
@@ -1049,7 +1049,7 @@ enum HarnessCommandsContext {
 
     /// One real turn through the real audio path: a recording is played into the recogniser (mic isolated), and the delays are timed
     /// from the end of the utterance (the last speech frame), the first-word delay of 4.6.
-    static func spokenTurn(_ pipeline: VoicePipeline, _ rel: String, limitS: Double = 540) async throws -> [String: Any] {
+    static func spokenTurn(_ pipeline: VoicePipeline, _ rel: String, stallS: Double = 60) async throws -> [String: Any] {
         let llm = pipeline.llmManager.local
         let a = pipeline.sharedAudio
         let began = Date()
@@ -1059,14 +1059,21 @@ enum HarnessCommandsContext {
         let inj: [String: Any]
         do { inj = try await HarnessCommands.injectAudio(pipeline: pipeline, rel: rel) } catch { _ = a.stopCapture(); throw error }
         let speechEnd = (inj["speechEndAt"] as? Double) ?? CFAbsoluteTimeGetCurrent()
-        let start = Date()
-        // The turn that reads the whole window takes minutes; the wait ends when the turn does, bounded by the command's own limit.
-        while Date().timeIntervalSince(start) < limitS {
+        // The turn that reads the whole window takes minutes; the wait ends when the turn does. `stallS` is a stall allowance, not a total
+        // (as `timeline_turn`): the turn fails only when nothing advanced for that long (prefill chunks, generated tokens, the reply growing,
+        // the history or the pipeline state changing).
+        var seen = (WorkProgress.value, pipeline.currentResponse.count, pipeline.conversationHistory.count, pipeline.debugTurnsBegun, pipeline.state)
+        var lastMove = Date()
+        while true {
             if pipeline.debugTurnsBegun > before, pipeline.state == .listening || pipeline.state == .idle { break }
+            let now = (WorkProgress.value, pipeline.currentResponse.count, pipeline.conversationHistory.count, pipeline.debugTurnsBegun, pipeline.state)
+            if now != seen { seen = now; lastMove = Date() }
+            if Date().timeIntervalSince(lastMove) > stallS { break }
             try await Task.sleep(for: .milliseconds(100))
         }
         let cap = a.stopCapture()
-        guard pipeline.debugTurnsBegun > before else { throw HarnessError("the recording \(rel) started no turn (transcript not recognised)") }
+        guard pipeline.debugTurnsBegun > before else { throw HarnessError("the recording \(rel) started no turn (transcript not recognised, nothing advanced for \(Int(stallS)) s)") }
+        guard pipeline.state == .listening || pipeline.state == .idle else { throw HarnessError("the turn for \(rel) stalled: nothing advanced for \(Int(stallS)) s, state=\(pipeline.state)") }
         let st = llm.lastPrefix
         let heard = pipeline.conversationHistory.last(where: { $0.role == .user })?.text ?? ""
         return ["firstAudioMs": cap.chunks.first.map { r1(($0.t - speechEnd) * 1000) } ?? -1, "firstTokenMs": r1(llm.lastTTFTms), "wallS": r1(Date().timeIntervalSince(began)),

@@ -266,11 +266,11 @@ for i in 0 1 2 3 4; do
 done
 $D cmd reset_chat >/dev/null
 c bgseed3 bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60}"
-c sp0 bg_turn '{"audio":"c02-q0.aiff","limitS":120}' 140   # a warm-up turn
-for i in 1 2 3; do c sp$i bg_turn "{\"audio\":\"c02-q$i.aiff\",\"limitS\":120}" 140; c w-sp$i bg_wait '{"for":"prewarm","timeout":120}' 140; done
+c sp0 bg_turn '{"audio":"c02-q0.aiff"}' 80   # a warm-up turn
+for i in 1 2 3; do c sp$i bg_turn "{\"audio\":\"c02-q$i.aiff\"}" 80; c w-sp$i bg_wait '{"for":"prewarm","timeout":120}' 140; done
 c sb4 side_build '{"leaving":1}' 30
 if [ $INPLACE = 0 ]; then c w14 bg_wait '{"for":"build","timeout":60}' 80; fi
-c sp4 bg_turn '{"audio":"c02-q4.aiff","limitS":120}' 140
+c sp4 bg_turn '{"audio":"c02-q4.aiff"}' 80
 python3 -I - "$EV" "$KEY" "$BASEKEY" "$NCTX" <<'PY' || fail=1
 import json,sys
 ev,key,base,nctx=sys.argv[1:5]
