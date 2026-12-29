@@ -22,7 +22,7 @@
     },
     {
      "key": "list",
-     "value": "[]"
+     "value": "[\"code\"]"
     },
     {
      "key": "obj",
@@ -33,7 +33,7 @@
    "invalid": null,
    "name": "echo_args"
   },
-  "callText": "<tool_call>\n<function=echo_args>\n<parameter=text>\nthe quick brown fox\n</parameter>\n<parameter=count>\n7\n</parameter>\n<parameter=ratio>\n1\n</parameter>\n<parameter=flag>\ntrue\n</parameter>\n<parameter=list>\n[]\n</parameter>\n<parameter=obj>\n{\"a\": 3}\n</parameter>\n<parameter=body>\nfor i in range(3):\n    print(data[i], {'k': [1, 2]})\n</parameter>\n</function>\n</tool_call>",
+  "callText": "<tool_call>\n<function=echo_args>\n<parameter=text>\nthe quick brown fox\n</parameter>\n<parameter=count>\n7\n</parameter>\n<parameter=ratio>\n1\n</parameter>\n<parameter=flag>\ntrue\n</parameter>\n<parameter=list>\n[\"code\"]\n</parameter>\n<parameter=obj>\n{\"a\": 3}\n</parameter>\n<parameter=body>\nfor i in range(3):\n    print(data[i], {'k': [1, 2]})\n</parameter>\n</function>\n</tool_call>",
   "pass": {
    "calls": 1,
    "firstTop": "<tool_call>",
@@ -41,7 +41,7 @@
    "format": "qwen35",
    "grammarArmed": true,
    "grammarTriggered": true,
-   "pOpener": 0.9977418184280396
+   "pOpener": 0.9975169897079468
   }
  },
  "parallel": {
