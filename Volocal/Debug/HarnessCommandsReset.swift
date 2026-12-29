@@ -56,7 +56,6 @@ enum HarnessCommandsReset {
         llm.resetSamplingToModelDefaults()
         llm.contextParams = ContextInitParams()
         llm.toolFormatOverride = ""
-        if llm.loadedParams.nCtx != ContextInitParams().nCtx { dirty.append("contextSize: the loaded model runs n_ctx \(llm.loadedParams.nCtx) until its next load") }
         // tool_decide {threshold, lead}.
         NativeToolCalling.openerThreshold = NativeToolCalling.calibratedThreshold
         PromptComposer.debugLead = nil

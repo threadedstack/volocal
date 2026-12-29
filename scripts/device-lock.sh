@@ -48,7 +48,10 @@ phone_reset() { local me="$1" dev="${VOLOCAL_DEVICE:-3D3E58F9-30DF-581B-8251-D89
   if [ "$rc" -ne 0 ]; then echo "PHONE NOT RESET: devicectl could not list the apps ($(printf '%s' "$apps" | tr '\n' ' ' | cut -c1-160))"; return 2; fi
   case "$apps" in *"$bundle"*) ;; *) echo "PHONE NOT RESET: $bundle is not installed on the phone (nothing to reset)"; return 0 ;; esac
   for n in 1 2; do
-    if ! SKIP_LOCK_CHECK=1 VOLOCAL_LOCK_OWNER="$me" "$sh" running >/dev/null 2>&1; then SKIP_LOCK_CHECK=1 VOLOCAL_LOCK_OWNER="$me" "$sh" launch >/dev/null 2>&1 || true; fi
+    if ! SKIP_LOCK_CHECK=1 VOLOCAL_LOCK_OWNER="$me" "$sh" running >/dev/null 2>&1; then
+      SKIP_LOCK_CHECK=1 VOLOCAL_LOCK_OWNER="$me" "$sh" launch >/dev/null 2>&1 || true
+      SKIP_LOCK_CHECK=1 VOLOCAL_LOCK_OWNER="$me" "$sh" cmd wait_ready '{"timeout":240}' 260 >/dev/null 2>&1 || true   # the reset runs on a booted app
+    fi
     out="$(SKIP_LOCK_CHECK=1 VOLOCAL_LOCK_OWNER="$me" "$sh" cmd phone_reset '{}' 60 2>&1)" && rc=0 || rc=$?
     [ "$rc" -eq 0 ] && break
   done
@@ -56,11 +59,14 @@ phone_reset() { local me="$1" dev="${VOLOCAL_DEVICE:-3D3E58F9-30DF-581B-8251-D89
 import json,sys
 raw=sys.stdin.read()
 try:
-    d=json.loads(raw[raw.index("{"):raw.rindex("}")+1])
+    env=json.loads(raw[raw.index("{"):raw.rindex("}")+1])
 except Exception:
     print("PHONE NOT RESET: " + " ".join(raw.split())[:300]); sys.exit(2)
-if d.get("dirty") or not d.get("ok", False):
-    print("PHONE NOT RESET: " + (json.dumps(d.get("dirty")) if d.get("dirty") else str(d.get("error") or " ".join(raw.split())[:300]))); sys.exit(2)
+d=env.get("result") if isinstance(env.get("result"),dict) else env
+if "unknown command" in str(env.get("error","")):
+    print("PHONE NOT RESET: the installed build has no phone_reset (deploy this build first, then run scripts/device.sh cmd phone_reset)"); sys.exit(0)
+if d.get("dirty") or not d.get("ok", False) or not env.get("ok", True):
+    print("PHONE NOT RESET: " + (json.dumps(d.get("dirty")) if d.get("dirty") else str(env.get("error") or d.get("error") or " ".join(raw.split())[:300]))); sys.exit(2)
 print("PHONE RESET: memory %s, turns %s, persona %s, mode %s, camera %s, autoRecall %s, maxTokens %s, rules %s" % (
     d.get("memoryRows"), d.get("turns"), str(d.get("personaName","")).lower(), d.get("llmMode"), d.get("cameraMode"),
     str(d.get("autoRecall")).lower(), d.get("maxTokens"), d.get("rules")))'
