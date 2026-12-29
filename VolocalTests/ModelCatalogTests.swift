@@ -5,7 +5,7 @@ import XCTest
 final class ModelCatalogTests: XCTestCase {
     func testBundledCatalogDecodesWithUniqueIDsAndPlausibleSizes() throws {
         let c = try ModelCatalog.loadBundled()
-        XCTAssertEqual(c.entries.map(\.model), ["volocal-v3", "qwen3-1.7b", "gemma-3-1b", "llama-3.2-1b", "llama-3.2-3b", "lfm2.5-2.6b"])
+        XCTAssertEqual(c.entries.map(\.model), ["volocal-v4", "qwen3-1.7b", "gemma-3-1b", "llama-3.2-1b", "llama-3.2-3b", "lfm2.5-2.6b"])
         XCTAssertEqual(Set(c.entries.map(\.id)).count, c.entries.count)
         for e in c.entries {
             XCTAssertTrue((300_000_000...3_500_000_000).contains(e.sizeBytes), e.id)
@@ -14,11 +14,11 @@ final class ModelCatalogTests: XCTestCase {
                 XCTAssertEqual(e.downloadURL.absoluteString, "https://huggingface.co/\(e.hfRepo)/resolve/main/\(e.hfFilename)")
             }
         }
-        XCTAssertEqual(c.defaultID, "threadedstack/volocal/volocal-v3-Q4_K_S.gguf")
-        XCTAssertEqual(c.defaultEntry.hfFilename, "volocal-v3-Q4_K_S.gguf")
+        XCTAssertEqual(c.defaultID, "threadedstack/volocal/volocal-v4-Q4_K_S.gguf")
+        XCTAssertEqual(c.defaultEntry.hfFilename, "volocal-v4-Q4_K_S.gguf")
         XCTAssertEqual(c.defaultEntry.sizeBytes, 1_246_308_928)
-        XCTAssertEqual(c.defaultEntry.sha256, "8d65ae3f42b4759190eeb423302a68cdee8f8fea42e00bad9f7a14e03d161d58")
-        XCTAssertEqual(c.defaultEntry.downloadURL.absoluteString, "https://github.com/threadedstack/volocal/releases/download/volocal-v3/volocal-v3-Q4_K_S.gguf")
+        XCTAssertEqual(c.defaultEntry.sha256, "45666980a3c556634d30ccee37152b94720bca70fa19b3a95d31707af0401afb")
+        XCTAssertEqual(c.defaultEntry.downloadURL.absoluteString, "https://github.com/threadedstack/volocal/releases/download/volocal-v4/volocal-v4-Q4_K_S.gguf")
         XCTAssertEqual(ModelCatalog.fallbackEntry.id, c.defaultID)
         XCTAssertEqual(ModelCatalog.fallbackEntry.downloadURL, c.defaultEntry.downloadURL)
         XCTAssertTrue(c.defaultEntry.thinking)

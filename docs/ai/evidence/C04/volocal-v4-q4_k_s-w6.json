@@ -1,0 +1,91 @@
+{
+  "cmd" : "bg_wait",
+  "endMs" : 838605585.57108295,
+  "id" : "c179853507528456",
+  "launch" : "20261229-013052-6634",
+  "ok" : true,
+  "result" : {
+    "background" : {
+      "build" : {
+        "cellsRead" : 0,
+        "footprintMB" : 0,
+        "readMs" : 0
+      },
+      "forced" : null,
+      "inPlaceRewrites" : 0,
+      "lastBuild" : {
+        "buildTokens" : 961,
+        "cellsRead" : 2946,
+        "footprintMB" : 1265.7,
+        "forced" : true,
+        "k" : null,
+        "leaving" : 3,
+        "readMs" : 12242.085417000002
+      },
+      "mechanism" : 2,
+      "mechanismLabel" : "second sequence in shared cells",
+      "plan" : {
+        "build" : 3185,
+        "due" : false,
+        "k" : 7,
+        "leaving" : 6,
+        "path" : "sharedCells",
+        "threshold" : 3667
+      },
+      "readCells" : 8080,
+      "readTokensPerSecond" : 170.29873627168158,
+      "stepInProgress" : false,
+      "swaps" : 0,
+      "swapWay" : 1
+    },
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 6,
+      "breakSeconds" : 3.272295729179556,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : "turn",
+      "maxConcurrent" : 1,
+      "paused" : false,
+      "pending" : false,
+      "running" : null,
+      "runs" : {
+        "build-read" : 12,
+        "embedding" : 95,
+        "notes" : 81,
+        "prewarm" : 763,
+        "rollup" : 10
+      },
+      "stops" : {
+        "configuration" : 13,
+        "reset" : 3,
+        "speech" : 3,
+        "turn" : 20
+      },
+      "stopStates" : {
+        "configuration" : {
+          "job" : "notes"
+        },
+        "reset" : {
+          "job" : "notes"
+        },
+        "speech" : {
+          "job" : "notes"
+        },
+        "turn" : {
+          "job" : "notes"
+        }
+      }
+    },
+    "reached" : true,
+    "waitedMs" : 7100.3390550613403
+  },
+  "startMs" : 838598485.03941596
+}

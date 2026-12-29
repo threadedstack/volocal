@@ -1,63 +1,65 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 808091883.04908299,
-  "id" : "c179850456220663",
-  "launch" : "20261228-173226-ce8a",
+  "endMs" : 838056002.26487505,
+  "id" : "c179853452926100",
+  "launch" : "20261229-013052-6634",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 2561.3942083436996,
-    "history" : 4,
+    "firstTokenMs" : 532.40804164670408,
+    "history" : 6,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 1477,
+      "total" : 1502
+    },
     "recall" : {
-      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-28, the user said: What is my locker number at the Quillfeather gym?\n2026-12-28, you replied: It's 4417.\n2026-12-28, the user said: My locker number at the Quillfeather gym is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class.\n2026-12-28, you replied: Got it, 4417. What's inside the bag is a good thing to keep safe, so I'll hold onto it.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
-      "ceiling" : 1398,
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-29, the user said: What is my locker number at the Quillfeather gym?\n2026-12-29, you replied: 4417.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 2576,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 1398,
-      "gap" : 3.4089462793051934,
+      "freeCells" : 2576,
       "gapRows" : [
-        1470,
-        1513
+
       ],
-      "passed" : 2,
+      "passed" : 1,
       "query" : "What is my locker number at the Quillfeather gym?",
-      "readSpeed" : 1006.602899406775,
+      "readSpeed" : 953.73207757944056,
       "rows" : [
-        1470,
-        1471,
-        1513,
-        1514
+        986,
+        987
       ],
-      "rowsSearched" : 44,
+      "rowsSearched" : 2,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 24.214916629716754,
-      "seq" : 1566,
-      "spread" : 0.25794629962867771,
+      "searchMs" : 50.558541668578982,
+      "seq" : 1039,
+      "spread" : 0.52694841610488075,
       "termRows" : [
-        1470,
-        1513
+        986
       ],
-      "tokens" : 196,
+      "tokens" : 87,
       "top" : [
 
       ],
       "topicMatched" : [
 
       ],
-      "totalMs" : 32.187208300456405,
-      "used" : 4,
+      "totalMs" : 59.747291612438858,
+      "undefined" : "fewer than two rows above the mean",
+      "used" : 2,
       "waitSeconds" : 60
     },
-    "reply" : "4417, and I'll keep it safe for you.",
+    "reply" : "That's 4417.",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 6738.8379166368395
+    "totalMs" : 3143.6991249211133
   },
-  "startMs" : 808085144.10562503
+  "startMs" : 838052858.13954103
 }

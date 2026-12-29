@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# per-model: python3 scripts/c01-model.py --list
 # T05 (context plan 4.3, 4.5) on the iPhone, one model per invocation: the scheduled compaction of the kept history, local path.
 #   The seed is five weeks (scripts/fixtures/t05-seed.py): ten days with three exchanges each, one further day of real size (so many notes that their
 #   total is over the model's capacity `c`, so the cut into consecutive parts runs on the phone), their notes, facts and vectors, a name, a number and a

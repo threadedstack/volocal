@@ -297,7 +297,7 @@ final class ChatTemplatesTests: XCTestCase {
 @MainActor
 final class ChatTemplatesModelTests: XCTestCase {
     private func ctx() throws -> LlamaContext {
-        let path = try XCTUnwrap(ModelRegistry.llmModelPath, "Volocal v3 GGUF missing from the app container")
+        let path = try XCTUnwrap(ModelRegistry.llmModelPath, "Volocal v4 GGUF missing from the app container")
         var o = LlamaLoadOptions()
         o.contextSize = 1024
         return try LlamaContext.create(path: path, options: o)

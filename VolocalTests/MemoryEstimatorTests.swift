@@ -7,7 +7,7 @@ final class MemoryEstimatorTests: XCTestCase {
     private let mb: UInt64 = 1_048_576
 
     private func qwen35() throws -> CatalogEntry {
-        try XCTUnwrap(ModelCatalog.bundled.entries.first { $0.hfFilename == "volocal-v3-Q4_K_S.gguf" })
+        try XCTUnwrap(ModelCatalog.bundled.entries.first { $0.hfFilename == "volocal-v4-Q4_K_S.gguf" })
     }
 
     func testQwen35EstimateIsDominatedByTheLogitReserveNotKV() throws {
@@ -46,12 +46,18 @@ final class MemoryEstimatorTests: XCTestCase {
         let cold = MemoryEstimator.estimate(geometry: g, weightsBytes: UInt64(e.sizeBytes), params: p, anchorMB: anchor, metalCold: true)
         XCTAssertEqual(cold.footprintBytes - warm.footprintBytes, MemoryEstimator.metalInitBytes)
         XCTAssertEqual(cold.source, "anchored")
-        // Settled growth of three iPhone cold-Metal loads of this model at n_ctx 2048 (MB): the estimate sits on their median and
+        // Settled growth of three iPhone cold-Metal loads of Volocal v3 at n_ctx 2048 (MB): the estimate sits on their median and
         // within 15% of the runs around it (the +-9 MB run-to-run spread is not the estimator's error).
         let runs: [Double] = [134.6, 144.5, 152.3]
         let errs = runs.map { abs(MemoryEstimator.errorPercent(estimateBytes: cold.footprintBytes, actualBytes: UInt64($0 * 1_048_576)) ?? 100) }
         XCTAssertLessThanOrEqual(abs(MemoryEstimator.errorPercent(estimateBytes: cold.footprintBytes, actualBytes: UInt64(144.5 * 1_048_576)) ?? 100), 3)
         XCTAssertEqual(errs.filter { $0 <= 15 }.count, 3)
+        // Three cold launches of Volocal v4 at its automatic n_ctx 36,864 (n_ubatch 128): the logged growth of the load (MB).
+        var big = p; big.nCtx = 36_864; big.nUBatch = 128
+        let v4 = MemoryEstimator.estimate(geometry: g, weightsBytes: UInt64(e.sizeBytes), params: big, anchorMB: anchor, metalCold: true)
+        for actual in [549.9, 566.0, 552.4] {
+            XCTAssertLessThanOrEqual(abs(MemoryEstimator.errorPercent(estimateBytes: v4.footprintBytes, actualBytes: UInt64(actual * 1_048_576)) ?? 100), 3, "\(actual)")
+        }
         var cpu = p; cpu.nGpuLayers = 0
         let none = MemoryEstimator.estimate(geometry: g, weightsBytes: UInt64(e.sizeBytes), params: cpu, anchorMB: anchor, metalCold: true)
         XCTAssertEqual(none.footprintBytes, MemoryEstimator.estimate(geometry: g, weightsBytes: UInt64(e.sizeBytes), params: cpu, anchorMB: anchor).footprintBytes)

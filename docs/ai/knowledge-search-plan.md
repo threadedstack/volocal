@@ -1,6 +1,6 @@
 # knowledge_search: spec and plan
 
-Status: **approved 2026-12-25; building since 2026-12-27** on main `bf2eeb9c`, which has Volocal v3 (`threadedstack/volocal`, `volocal-v3-Q4_K_S.gguf`, trained on the `knowledge_search` definition below) as the default model on the phone and on the Mac server. Items K00 to K05 build in lanes `k00` to `k05`. Line references are as of that main.
+Status: **approved 2026-12-25; building since 2026-12-27** on main `bf2eeb9c`, which had Volocal v3 (`threadedstack/volocal`, `volocal-v3-Q4_K_S.gguf`, trained on the `knowledge_search` definition below) as the default model on the phone and on the Mac server. Items K00 to K05 build in lanes `k00` to `k05`. Line references are as of that main.
 
 Words used below:
 
@@ -340,7 +340,7 @@ The harness command `knowledge_run` and the stand-in server `brave-stub.py` are 
 - **Order inside the item:** register and change `look`; measure the phrases on the phone and commit the table; set the constant from it; then review, tests and the iPhone check.
 - **Tests (Simulator):** a `look` result does not end the tool rounds and the next pass offers the tools; the request a remote model gets on that pass carries the tools and nothing that forbids a call; after 3 rounds no tools are offered; the constant equals the value the rule gives on the committed table, and the condition for the three-tool offer holds on it; `threshold(for:)` gives it for `search_memory` + `knowledge_search` and gives the other offers what they have today; the tool section of the prompt equals the pinned file; the offered tools include `knowledge_search`.
 - **iPhone check (`validation/k05.sh`):**
-  0. Set up: the fixture pack is copied to the phone and installed (`knowledge_install`), and the key from `~/.config/tdsk` is set through the harness. The phone runs Volocal v3.
+  0. Set up: the fixture pack is copied to the phone and installed (`knowledge_install`), and the key from `~/.config/tdsk` is set through the harness. The phone runs Volocal v4.
   1. A fact question the fixture pack covers returns `web` online (live Brave) and `offline` with results when the network is cut. A question no installed pack covers returns `{"source": "offline", "results": []}` with the network cut. With the network cut, the tools on offer still include `knowledge_search`. The network is cut with the app's existing offline switch (`OfflineGuard`), which the project's offline proof uses.
   2. One spoken fact question: the model calls `knowledge_search`, the result reaches it, and the reply says what the result says. The same turn is run once more with a remote model answering, with the same expectations.
   3. The contract's check 4, with its own phrase: with a photo of a tortoise as the camera's source, ask "How long do these live?". Expect `look`, then `knowledge_search`, then one spoken reply. The same turn is run once more with a remote model answering, with the same expectations.

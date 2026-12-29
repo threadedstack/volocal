@@ -1,12 +1,12 @@
 import XCTest
 @testable import Volocal
 
-/// A01: LlamaContext correctness. These run ON the iPhone against the real Volocal v3 GGUF that the app
+/// A01: LlamaContext correctness. These run ON the iPhone against the real Volocal v4 GGUF that the app
 /// already downloaded into its container (hosted tests share the app container).
 @MainActor
 final class LlamaContextTests: XCTestCase {
     private func modelPath() throws -> String {
-        try XCTUnwrap(ModelRegistry.llmModelPath, "Volocal v3 GGUF missing from the app container (run download_models)")
+        try XCTUnwrap(ModelRegistry.llmModelPath, "Volocal v4 GGUF missing from the app container (run download_models)")
     }
 
     private func makeContext(contextSize: UInt32 = 2048, seed: UInt32? = nil) throws -> LlamaContext {

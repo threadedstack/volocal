@@ -1,17 +1,17 @@
 {
   "cmd" : "list_models",
-  "endMs" : 810142479.28970802,
-  "id" : "c179850661925422",
-  "launch" : "20261228-180959-d2cc",
+  "endMs" : 823661052.72099996,
+  "id" : "c17985201387098",
+  "launch" : "20261228-215523-7723",
   "ok" : true,
   "result" : {
-    "active" : "volocal-v3-Q4_K_S.gguf",
-    "activeModelID" : "volocal-v3-Q4_K_S.gguf",
+    "active" : "volocal-v4-Q4_K_S.gguf",
+    "activeModelID" : "volocal-v4-Q4_K_S.gguf",
     "chip" : "A15",
     "deviceTier" : "mid",
     "identifier" : "iPhone14,3",
     "local" : {
-      "freeBytes" : 32183078577,
+      "freeBytes" : 46798270281,
       "importing" : false,
       "models" : [
         {
@@ -227,17 +227,50 @@
           },
           "uiID" : "threadedstack_volocal_volocal-v3-Q4_K_S.gguf",
           "visionCapable" : true
+        },
+        {
+          "addedAt" : 1798511559.147891,
+          "displayName" : "Volocal v4",
+          "id" : "threadedstack\/volocal\/volocal-v4-Q4_K_S.gguf",
+          "meta" : {
+            "arch" : "qwen35",
+            "hasTemplate" : true,
+            "name" : "Merged",
+            "nCtxTrain" : 262144,
+            "nParams" : 1942653248,
+            "paramsLabel" : "1.9B",
+            "tensorCount" : 335,
+            "version" : 3
+          },
+          "mmprojRelativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
+          "mmprojSizeBytes" : 668227136,
+          "origin" : "preset",
+          "params" : 1942653248,
+          "paramsLabel" : "1.9B",
+          "projectorStatus" : "downloaded",
+          "relativePath" : "hf\/threadedstack\/volocal\/volocal-v4-Q4_K_S.gguf",
+          "sizeBytes" : 1246308928,
+          "templateVerdict" : {
+            "mismatched" : [
+
+            ],
+            "ok" : true,
+            "source" : "jinja",
+            "templateID" : "gguf"
+          },
+          "uiID" : "threadedstack_volocal_volocal-v4-Q4_K_S.gguf",
+          "visionCapable" : true
         }
       ],
       "partialBytes" : 0,
-      "totalBytes" : 10646811232
+      "totalBytes" : 11893120160
     },
     "ramBand" : "4-6",
     "ramBytes" : 5913853952,
     "selector" : {
-      "active" : "volocal-v3-Q4_K_S.gguf",
+      "active" : "volocal-v4-Q4_K_S.gguf",
       "failure" : null,
-      "loadState" : "ready:volocal-v3-Q4_K_S.gguf",
+      "loadState" : "ready:volocal-v4-Q4_K_S.gguf",
       "notice" : null,
       "pending" : null,
       "selectCount" : 0,
@@ -245,5 +278,5 @@
     },
     "socClass" : "mid"
   },
-  "startMs" : 810142397.08074999
+  "startMs" : 823660968.05287504
 }

@@ -1,4 +1,4 @@
-2a88b43b434202ec2aaab8682c16ac7a8de336455a4a38975702c57d6ab9af82
+b84bd52e71d181d98fef5d139c0e8452671c78b2d3a2841d7d0a957d79e2e9fb
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -387,6 +387,6 @@ b9b34069fded7119  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats[hdr]
 bc188c26e4499dd0  Volocal/LLM/RemoteOpenAIProvider.swift :: StallClock.lock#0
 c773952117afc220  Volocal/LLM/RemoteOpenAIProvider.swift :: StallClock[hdr]#0
 6d4df360de7cc9fe  Volocal/LLM/RemoteOpenAIProvider.swift :: logger#0
-fbcd20e28ed0a151  scripts/mac-llm-server.sh :: <file>
+8a5cfc89b49c89a1  scripts/mac-llm-server.sh :: <file>
 abbeca153824a6e4  scripts/sse-chaos-proxy.py :: <file>
 9688b4594588cff3  validation/r03.sh :: <file>

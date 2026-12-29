@@ -2,7 +2,7 @@ import XCTest
 @testable import Volocal
 
 /// M01: Mood vocabulary, aliases, resolve() and the composed prompt. The token-budget test runs against the
-/// real Volocal v3 tokenizer in the app container.
+/// real Volocal v4 tokenizer in the app container.
 @MainActor
 final class MoodTests: XCTestCase {
     func testThirtyThreeCanonicalMoods() {
@@ -98,7 +98,7 @@ final class MoodTests: XCTestCase {
 
     /// Acceptance (R2): instruction <= 250 tokens with the loaded tokenizer.
     func testInstructionTokenBudgetWithLoadedTokenizer() async throws {
-        let path = try XCTUnwrap(ModelRegistry.llmModelPath, "Volocal v3 GGUF missing")
+        let path = try XCTUnwrap(ModelRegistry.llmModelPath, "Volocal v4 GGUF missing")
         var o = LlamaLoadOptions(); o.contextSize = 512
         let ctx = try LlamaContext.create(path: path, options: o)
         let n = await ctx.tokenCount(MoodPrompt.instruction())

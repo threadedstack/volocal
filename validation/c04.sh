@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# per-model: python3 scripts/c01-model.py --list
 # C04 (context plan 4.2, 4.3, 4.4, 4.6) on the iPhone, one model per invocation: auto-compaction on the local path at the model's loaded size.
 #   a name, a number and a preference are planted in the first exchanges; the note job writes their notes in the breaks (the writer, `c`, the job time and the
 #     rejections are recorded); the history is then seeded and live turns follow until the planted exchanges are only in the memory block;

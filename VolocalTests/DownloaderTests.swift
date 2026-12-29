@@ -340,7 +340,7 @@ final class DownloaderTests: XCTestCase {
                                 tokenProvider: { "hf_secret" }, setIdleTimerDisabled: { _ in }, persistQueue: false,
                                 progressInterval: .milliseconds(50), retryDelay: { _ in .milliseconds(10) }, reserveCheckBytes: 256 * 1024)
         let s = DownloadSpec(repo: "acme/tiny-GGUF", file: "tiny-Q4.gguf", size: Int64(payload.count), sha256: sha(payload),
-                             url: URL(string: "https://github.com/threadedstack/volocal/releases/download/volocal-v3/tiny-Q4.gguf")!)
+                             url: URL(string: "https://github.com/threadedstack/volocal/releases/download/volocal-v4/tiny-Q4.gguf")!)
         d.enqueue(s)
         let it = await d.wait(id: s.id)
         XCTAssertEqual(it?.state, .done, "state=\(String(describing: it?.state))")

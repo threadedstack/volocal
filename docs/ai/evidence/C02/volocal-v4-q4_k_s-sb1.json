@@ -1,0 +1,57 @@
+{
+  "cmd" : "side_build",
+  "endMs" : 820598618.97291601,
+  "id" : "c179851707418381",
+  "launch" : "20261228-203421-9a6d",
+  "ok" : true,
+  "result" : {
+    "background" : {
+      "build" : {
+        "cellsRead" : 256,
+        "footprintMB" : 727.39999999999998,
+        "readMs" : 758.89829099999997
+      },
+      "forced" : 1,
+      "inPlaceRewrites" : 0,
+      "lastBuild" : {
+        "buildTokens" : 1046,
+        "cellsRead" : 797,
+        "footprintMB" : 839.20000000000005,
+        "forced" : false,
+        "k" : 9,
+        "leaving" : 31,
+        "readMs" : 4437.9320000000007
+      },
+      "lastSwap" : {
+        "entries" : 797,
+        "ms" : 2.0464169999999999,
+        "positions" : 797,
+        "way" : 1
+      },
+      "mechanism" : 2,
+      "mechanismLabel" : "second sequence in shared cells",
+      "plan" : {
+        "build" : 839,
+        "due" : false,
+        "k" : 2,
+        "leaving" : 0,
+        "path" : "sharedCells",
+        "threshold" : 981
+      },
+      "readCells" : 6465,
+      "readTokensPerSecond" : 194.46493951166462,
+      "stepInProgress" : true,
+      "swaps" : 1,
+      "swapWay" : 1
+    },
+    "during" : {
+      "buildCells" : 128,
+      "buildEntries" : 128,
+      "pipeline" : "listening",
+      "running" : "build-read",
+      "waitedMs" : 438.33005428314209
+    },
+    "injected" : true
+  },
+  "startMs" : 820597427.97116601
+}

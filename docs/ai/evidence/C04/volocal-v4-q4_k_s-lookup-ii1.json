@@ -1,0 +1,65 @@
+{
+  "cmd" : "timeline_turn",
+  "endMs" : 838260593.27416599,
+  "id" : "c179853472823439",
+  "launch" : "20261229-013052-6634",
+  "ok" : true,
+  "result" : {
+    "backend" : "local",
+    "firstTokenMs" : 3477.5140832643956,
+    "history" : 4,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 860,
+      "total" : 1093
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 0,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "Can you recall what I said about the Quillfeather gym?",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 0,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 0,
+      "seq" : 1097,
+      "skipped" : "off",
+      "spread" : 0,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 0,
+      "used" : 0
+    },
+    "reply" : "That's 4417. It's locked in, so it's safe with me.",
+    "toolCalls" : [
+      "search_memory"
+    ],
+    "toolResults" : [
+      {
+        "name" : "search_memory",
+        "text" : "[2026-12-29, user] What is my locker number at the Quillfeather gym?\n[2026-12-29, assistant] 4417.\n[2026-12-29, user] What is my locker number at the Quillfeather gym?\n[2026-12-29, assistant] That's 4417.\n[2026-12-29, user] My locker number at the Quillfeather gym is 4417, please remember it.\n[2026-12-29, assistant] Locked in, it's 4417."
+      }
+    ],
+    "totalMs" : 8941.4248749380931
+  },
+  "startMs" : 838251651.28262496
+}

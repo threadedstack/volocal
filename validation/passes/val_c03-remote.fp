@@ -1,4 +1,4 @@
-09003937e9d4de0e5b243ed5df1aba4876723d7a266b84503d738d495056774d
+0e496602b7c8e0231e5b89a7295fd44111f675fe645d63bc24dbdefa6c3044cb
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -620,5 +620,5 @@ bf63d0a3629799d7  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.vision#0
 d342a4e54996ced5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.writtenReply#0
 89d8544c8c5d9db4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline[hdr]#0
 c0765959b4ffd08f  Volocal/Pipeline/VoicePipeline.swift :: logger#0
-fbcd20e28ed0a151  scripts/mac-llm-server.sh :: <file>
+8a5cfc89b49c89a1  scripts/mac-llm-server.sh :: <file>
 c2d91fbdbf7f43cf  validation/c03-remote.sh :: <file>

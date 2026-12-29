@@ -4,7 +4,9 @@
 # T01 on-device validation (the saved conversation): turns are saved as rows, the conversation is restored after a
 # relaunch and a fact from before the relaunch is still answered, Reset chat empties the window and keeps the rows, a
 # reply cut by a barge-in is saved as interrupted, Erase memory (its Settings control) empties every table, and saving
-# does not delay the first token (8 turns with saving off and 8 with it on, same session).
+# does not delay the first token (8 turns with saving off and 8 with it on, same session; turns that called knowledge_search are left out, their first word waits for the search).
+# A fact question (the moon) makes the model call knowledge_search, so a turn may be user, tool row(s), assistant: the checks read the
+# rows by role (turn rows = user and assistant, tool rows only sit between a user and its reply), never a fixed count.
 # Evidence -> docs/ai/evidence/T01/.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
@@ -46,14 +48,15 @@ c 02-turn2 timeline_turn '{"text":"What is a good thing to eat for breakfast?"}'
 c 02-turn3 timeline_turn '{"text":"Tell me one short fact about the moon."}' 90
 c 02-rows timeline_rows '{}'
 c 02-window timeline_window '{}'
-ck "$EV/02-rows.json" '[x["role"] for x in r["rows"]]==["user","assistant"]*3 and [x["seq"] for x in r["rows"]]==list(range(r["rows"][0]["seq"],r["rows"][0]["seq"]+6))' "six rows in order: (user, assistant) x 3"
+ck "$EV/02-rows.json" '[x["role"] for x in r["rows"] if x["role"]!="tool"]==["user","assistant"]*3 and [x["seq"] for x in r["rows"]]==list(range(r["rows"][0]["seq"],r["rows"][0]["seq"]+len(r["rows"]))) and all(r["rows"][i-1]["role"] in ("user","tool") and r["rows"][i+1]["role"] in ("tool","assistant") for i,x in enumerate(r["rows"]) if x["role"]=="tool")' "rows in order with consecutive seq: (user, assistant) x 3, any tool row sits between a user and its reply"
 ck "$EV/02-rows.json" 'all(x.get("route")=="local" and x.get("model") for x in r["rows"] if x["role"]=="assistant") and "Biscuit" in r["rows"][0]["text"]' "reply rows carry route and model; the utterance text is saved"
-ck2 "$EV/02-rows.json" "$EV/02-window.json" '[(x["id"],x["seq"],x["text"]) for x in a["rows"]]==[(m["id"],m["seq"],m["text"]) for m in b["messages"]]' "live messages carry the id and seq of their rows"
+# A live tool-call message (an assistant message holding the call, no row of its own) is followed by the tool message that answers it.
+ck2 "$EV/02-rows.json" "$EV/02-window.json" '[(x["id"],x["seq"],x["role"]) for x in a["rows"]]==[(m["id"],m["seq"],m["role"]) for m in b["messages"] if m["seq"] is not None] and [x["text"] for x in a["rows"] if x["role"]!="tool"]==[m["text"] for m in b["messages"] if m["seq"] is not None and m["role"]!="tool"] and all(m["seq"] is not None or (m["calls"] and b["messages"][i+1]["resultFor"]==m["calls"][0]) for i,m in enumerate(b["messages"]))' "live messages carry the id and seq of their rows"
 
 # 3. Terminate and relaunch: the conversation is back and the fact is answered from it.
 relaunch 03
 c 03-window timeline_window '{}'
-ck2 "$EV/02-window.json" "$EV/03-window.json" 'b["count"]==6 and [(m["id"],m["seq"],m["role"],m["text"]) for m in a["messages"]]==[(m["id"],m["seq"],m["role"],m["text"]) for m in b["messages"]]' "after a relaunch the live history equals the saved turns"
+ck2 "$EV/02-window.json" "$EV/03-window.json" 'b["count"]==a["count"] and [(m["id"],m["seq"],m["role"],m["text"]) for m in a["messages"] if m["seq"] is not None]==[(m["id"],m["seq"],m["role"],m["text"]) for m in b["messages"] if m["seq"] is not None] and [(m["role"],len(m["calls"]),m["resultFor"] is None) for m in a["messages"]]==[(m["role"],len(m["calls"]),m["resultFor"] is None) for m in b["messages"]]' "after a relaunch the live history equals the saved turns"
 c 03-ask timeline_turn '{"text":"What is my dog called?"}' 90
 ck "$EV/03-ask.json" '"biscuit" in r["reply"].lower()' "the fact planted before the relaunch is answered from the restored conversation"
 shot T01-restored
@@ -63,13 +66,13 @@ c 04-reset reset_chat '{}'
 c 04-window timeline_window '{}'
 c 04-rows timeline_rows '{}'
 ck "$EV/04-window.json" 'r["count"]==0' "Reset chat empties the live window"
-ck "$EV/04-rows.json" 'r["count"]==9 and r["rows"][-1]["role"]=="reset" and len([x for x in r["rows"] if x["role"]!="reset"])==8' "Reset chat writes a marker and deletes nothing"
+ck2 "$EV/02-rows.json" "$EV/04-rows.json" '[x["role"] for x in b["rows"]].count("reset")==1 and b["rows"][-1]["role"]=="reset" and [x["id"] for x in b["rows"]][:len(a["rows"])]==[x["id"] for x in a["rows"]] and [x["role"] for x in b["rows"] if x["role"] in ("user","assistant")].count("user")==4 and [x["role"] for x in b["rows"] if x["role"] in ("user","assistant")].count("assistant")==4 and b["count"]==len(b["rows"])' "Reset chat writes one marker and deletes nothing: the three first turns are still there, then the dog question, then the marker"
 relaunch 04
 c 04-window2 timeline_window '{}'
 c 04-rows2 timeline_rows '{}'
 c 04-state timeline_state '{}'
 ck "$EV/04-window2.json" 'r["count"]==0' "after a relaunch the window is still empty"
-ck2 "$EV/04-rows.json" "$EV/04-rows2.json" 'a["rows"]==b["rows"]' "the eight turns from before the reset are still saved"
+ck2 "$EV/04-rows.json" "$EV/04-rows2.json" 'a["rows"]==b["rows"]' "every row from before the reset is still saved"
 ck "$EV/04-state.json" 'r["writeErrors"]==0' "no write failed"
 
 # 5. A reply cut by a barge-in while it is being generated is saved as interrupted and stays out of the window.
@@ -77,10 +80,10 @@ c 05-llm llm_config '{"maxTokens":200}'
 c 05-start timeline_turn '{"text":"Tell me a long story about a lighthouse keeper.","until":"firstToken"}' 90
 c 05-barge timeline_turn '{"text":"Stop. Just say hello."}' 90
 c 05-llm2 llm_config '{"maxTokens":48}'
-c 05-rows timeline_rows '{"last":4}'
+c 05-rows timeline_rows '{"last":8}'
 c 05-window timeline_window '{}'
-ck "$EV/05-rows.json" '[x["role"] for x in r["rows"]]==["user","assistant","user","assistant"] and r["rows"][1].get("interrupted")==True and len(r["rows"][1]["text"].strip())>0 and not r["rows"][3].get("interrupted")' "the cut reply is saved with the part generated so far, flagged interrupted"
-ck2 "$EV/05-rows.json" "$EV/05-window.json" 'b["count"]==2 and [m["role"] for m in b["messages"]]==["user","assistant"] and a["rows"][1]["text"] not in [m["text"] for m in b["messages"]] and b["messages"][0]["seq"]==a["rows"][0]["seq"]' "the interrupted reply is not in the live window; the merged utterance keeps its first row"
+ck "$EV/05-rows.json" '(lambda T: [x["role"] for x in T]==["user","assistant","user","assistant"] and T[1].get("interrupted")==True and len(T[1]["text"].strip())>0 and not T[3].get("interrupted"))([x for x in r["rows"] if x["role"]!="tool"][-4:])' "the cut reply is saved with the part generated so far, flagged interrupted"
+ck2 "$EV/05-rows.json" "$EV/05-window.json" '(lambda T: [m["role"] for m in b["messages"] if not m["calls"] and m["role"]!="tool"]==["user","assistant"] and T[1]["text"] not in [m["text"] for m in b["messages"]] and b["messages"][0]["seq"]==T[0]["seq"])([x for x in a["rows"] if x["role"]!="tool"][-4:])' "the interrupted reply is not in the live window; the merged utterance keeps its first row"
 
 # 5b. A reply from the remote LLM is saved the same way, with its route and model.
 scripts/mac-llm-server.sh status >/dev/null 2>&1 || scripts/mac-llm-server.sh start >/dev/null 2>&1
@@ -88,10 +91,10 @@ c 05b-remote set_remote '{"baseURL":"http://100.119.72.125:8080/v1","modelName":
 c 05b-mode set_llm_mode '{"mode":"remotePreferredWithLocalFallback"}'
 c 05b-route reset_route '{}'
 c 05b-turn timeline_turn '{"text":"Say the word remote."}' 90
-c 05b-rows timeline_rows '{"last":2}'
+c 05b-rows timeline_rows '{"last":6}'
 c 05b-mode2 set_llm_mode '{"mode":"localOnly"}'
 c 05b-route2 reset_route '{}'
-ck "$EV/05b-rows.json" '[x["role"] for x in r["rows"]]==["user","assistant"] and r["rows"][1].get("route")=="remote" and r["rows"][1].get("model")=="local" and len(r["rows"][1]["text"])>0' "a remote reply is saved with route remote and the remote model name"
+ck "$EV/05b-rows.json" '[x["role"] for x in r["rows"] if x["role"]!="tool"][-2:]==["user","assistant"] and [x for x in r["rows"] if x["role"]=="assistant"][-1].get("route")=="remote" and [x for x in r["rows"] if x["role"]=="assistant"][-1].get("model")=="local" and len([x for x in r["rows"] if x["role"]=="assistant"][-1]["text"])>0' "a remote reply is saved with route remote and the remote model name"
 
 # 6. Saving does not delay the first token: 8 turns off, 8 on, alternating, each from an empty window.
 Q=("Name a colour." "Name an animal." "Name a fruit." "Name a city." "Name a planet." "Name a metal." "Name a sport." "Name a tree.")
@@ -109,12 +112,15 @@ ev=sys.argv[1]
 def arm(a):
     out=[]
     for i in range(8):
-        d=json.load(open(f"{ev}/06-{a}-{i}.json")); r=d.get("result",d); out.append(round(r["firstTokenMs"],1))
+        d=json.load(open(f"{ev}/06-{a}-{i}.json")); r=d.get("result",d)
+        if not r.get("toolCalls"): out.append(round(r["firstTokenMs"],1))   # a turn that searched waits for the search before its first word: not what saving could delay
     return out
 try:
     off,on=arm("off"),arm("on")
 except Exception as e:
     print(f"FAIL first token comparison: {e!r}"); sys.exit(1)
+if min(len(off),len(on))<4:
+    print(f"FAIL first token comparison: too few turns without a tool call (off {len(off)}, on {len(on)})"); sys.exit(1)
 mo,mn=statistics.median(off),statistics.median(on)
 json.dump({"offMs":off,"onMs":on,"medianOffMs":mo,"medianOnMs":mn},open(f"{ev}/06-summary.json","w"),indent=1)
 ok=mn<=mo+50

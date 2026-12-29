@@ -85,8 +85,9 @@ def cheapest(d):
         for sub in itertools.combinations(items,r):
             names={n for n,_ in sub}; b=sum(m for _,m in sub)
             if b<d["excessMB"]-0.05: continue
-            kept=max([toks[k] for k in toks if k not in names],default=0)
-            cost=(d["projectorRebuildSeconds"] if "projector" in names else 0)+((top-kept)/rate if names-{"projector"} else 0)
+            keptT=[toks[k] for k in toks if k not in names]
+            reread=sum(toks[k]-max([t for t in keptT if t<toks[k]],default=0) for k in names if k in toks)
+            cost=(d["projectorRebuildSeconds"] if "projector" in names else 0)+reread/rate
             key=(round(cost,3),round(b,3))
             if best is None or key<best[0]: best=(key,names)
     return best[1] if best else None

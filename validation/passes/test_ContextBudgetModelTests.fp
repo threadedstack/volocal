@@ -1,4 +1,4 @@
-f2caff00d986df1650f54a88bf23411aeef369692cad28f0351ddac5f2343f45
+99fdabda65938c656da47cc29a759e00b5fd39d1344f50d94adaacad0e86aea3
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -471,7 +471,7 @@ d428a0a1d03e0f03  Volocal/Vision/ContinuousFrames.swift :: FrameEncoder.isVision
 d8207e5619cc394a  Volocal/Vision/ContinuousFrames.swift :: FrameEncoder[hdr]#0
 76f603fd4c68b911  Volocal/Vision/ContinuousFrames.swift :: LocalLlamaProvider[hdr]#0
 3427deb3c0f96076  VolocalTests/ContextBudgetModelTests.swift :: <rest>
-fc3b103834f8caa7  VolocalTests/ContextBudgetModelTests.swift :: ContextBudgetModelTests.provider#0
+e21f6ad1022072f7  VolocalTests/ContextBudgetModelTests.swift :: ContextBudgetModelTests.provider#0
 40cc1677b80ed200  VolocalTests/ContextBudgetModelTests.swift :: ContextBudgetModelTests.testSystemAndToolTermsFollowTheCurrentSettings#0
 c550d1cbb9a3c370  VolocalTests/ContextBudgetModelTests.swift :: ContextBudgetModelTests.turn#0
 74f7e21704084719  VolocalTests/ContextBudgetModelTests.swift :: ContextBudgetModelTests[hdr]#0

@@ -1,32 +1,32 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 811104138.01508296,
-  "id" : "c179850757529000",
-  "launch" : "20261228-182502-fbca",
+  "endMs" : 832861382.23687506,
+  "id" : "c179852933331706",
+  "launch" : "20261229-002751-8fda",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 946.98795827571303,
+    "firstTokenMs" : 641.34583331178874,
     "history" : 4,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 923,
-      "total" : 1026
+      "reused" : 787,
+      "total" : 893
     },
     "recall" : {
-      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-17, the user said: My locker combination is 27 14 9.\n2026-12-18, you replied: I'll keep it safe.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
-      "ceiling" : 9240,
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-18, the user said: My locker combination is 27 14 9.\n2026-12-18, you replied: I'll keep it safe.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 18772,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 35888,
-      "gap" : 5.0296352836065603,
+      "freeCells" : 36024,
+      "gap" : 5.0215387375232989,
       "gapRows" : [
         47
       ],
       "passed" : 1,
       "query" : "What's my locker combination?",
-      "readSpeed" : 154.01517626855335,
+      "readSpeed" : 312.87164760730207,
       "rows" : [
         47,
         48
@@ -35,9 +35,9 @@
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 34.351583337411284,
+      "searchMs" : 36.550375050865114,
       "seq" : 99,
-      "spread" : 0.11693675860772784,
+      "spread" : 0.11680086139556607,
       "termRows" : [
 
       ],
@@ -48,18 +48,18 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 44.037333340384066,
+      "totalMs" : 44.692333322018385,
       "used" : 2,
       "waitSeconds" : 60
     },
-    "reply" : "27, 14, 9, and I've got it safe.",
+    "reply" : "You told me it's 27 14 9.",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 5793.5705416603014
+    "totalMs" : 4649.3357915896922
   },
-  "startMs" : 811098344.05025005
+  "startMs" : 832856732.61491597
 }

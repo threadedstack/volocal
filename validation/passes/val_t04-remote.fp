@@ -1,4 +1,4 @@
-3b0ef781ebd791d009826859ff93c2ca590542a99d989bfdbc0f5fe5100d21b7
+b4ed0040d8588900ac98d8d2e2550a7b37d84046854b1e932c9a819da7dbf40e
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -1360,9 +1360,9 @@ d254896b490ca49f  Volocal/Tools/MemoryTool.swift :: MemoryToolText.searchFailed#
 18f86d48c5039b41  Volocal/Tools/MemoryTool.swift :: MemoryTool[hdr]#0
 d4e926bd1647e080  Volocal/Tools/MemoryTool.swift :: logger#0
 55aac2c2aa641984  Volocal/Tools/NativeToolCalling.swift :: <rest>
-644f2192b1185a75  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calibratedThreshold#0
-84f414c1e801e2d4  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.knowledgeOfferThreshold#0
-6b49c9977932b93b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.memoryOnlyThreshold#0
+1eee3529448852f3  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calibratedThreshold#0
+af6353510b02ce37  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.knowledgeOfferThreshold#0
+98ed965067cc94d5  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.memoryOnlyThreshold#0
 22c048edcf1a5f4b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#0
 45330d764690db21  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#1
 473554e13f0ce1ec  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.threshold#0
@@ -1509,5 +1509,5 @@ f0d31d2200dbf90d  Volocal/Tools/ToolTypes.swift :: ToolSpec.localDescription#0
 7a0c7cea898d0f94  Volocal/Tools/ToolTypes.swift :: ToolValue[hdr]#0
 8de673a429dc835c  Volocal/Tools/ToolTypes.swift :: Tool[hdr]#0
 429b8fc10eb8abc5  Volocal/Tools/ToolTypes.swift :: Tool[hdr]#1
-fbcd20e28ed0a151  scripts/mac-llm-server.sh :: <file>
+8a5cfc89b49c89a1  scripts/mac-llm-server.sh :: <file>
 878c7c8575f5ae17  validation/t04-remote.sh :: <file>

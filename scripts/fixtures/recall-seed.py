@@ -131,11 +131,15 @@ def turns(ev, name, kind):
     return [load(f"{ev}/{name}-{kind}-{i}.json") for i in range(3)]
 
 def moods(ev, name, n):
-    rows = load(f"{ev}/{name}-rows.json")["rows"][-n:]
+    """The rows of one pass: everything after its Reset chat marker. `n` turns were asked (user + reply each); tool rows (knowledge_search) are not turns."""
+    allrows = load(f"{ev}/{name}-rows.json")["rows"]
+    marks = [i for i, r in enumerate(allrows) if r["role"] == "reset"]
+    check(bool(marks), f"{name}: the pass's Reset chat marker is among the saved rows")
+    rows = allrows[marks[-1] + 1:] if marks else allrows
     users = [r for r in rows if r["role"] == "user"]
-    check(all("[Facts you remember" not in r["text"] and "[End of memory]" not in r["text"] for r in users) and len(users) == n // 2, f"{name}: the saved user turns hold only the user's words")
+    check(all("[Facts you remember" not in r["text"] and "[End of memory]" not in r["text"] for r in users) and len(users) == n, f"{name}: the saved user turns ({len(users)}) hold only the user's words")
     replies = [r for r in rows if r["role"] == "assistant"]
-    check(len(replies) == n // 2 and all(r.get("mood") for r in replies), f"{name}: every reply carries a mood ({[r.get('mood') for r in replies]})")
+    check(len(replies) == n and all(r.get("mood") for r in replies), f"{name}: every reply ({len(replies)}) carries a mood ({[r.get('mood') for r in replies]})")
 
 def local(ev):
     on_ask, on_plain = turns(ev, "02-on", "ask"), turns(ev, "02-on", "plain")
@@ -176,7 +180,7 @@ def local(ev):
     print(f"REPORT first token, nothing recalled: {ft(on_plain[:1]):.0f} ms with recall on, {ft(off_plain[:1]):.0f} ms with it off")
     print(f"REPORT first token, the turn after a recall turn: {ft(on_plain[1:]):.0f} ms on, {ft(off_plain[1:]):.0f} ms off")
     print(f"REPORT first token, a turn with a block: {ft(on_ask):.0f} ms on, {ft(off_ask):.0f} ms off")
-    moods(ev, "02-on", 12)
+    moods(ev, "02-on", 6)
     json.dump({"firstTokenMs": {"afterRecallOn": ft(on_plain[1:]), "afterRecallOff": ft(off_plain[1:]), "askOn": ft(on_ask), "askOff": ft(off_ask)},
                "blockTokens": [t["recall"]["tokens"] for t in on_ask],
                "recallMs": [round(t["recall"]["totalMs"], 1) for t in on_plain + on_ask]}, open(f"{ev}/local-summary.json", "w"), indent=1)
@@ -236,7 +240,7 @@ def remote(ev):
         t = load(f"{ev}/04-plain-{i}.json")
         check(t["recall"]["used"] == 0, f"Mac server, unrelated turn \"{q}\": no block")
     timebound(ev, "04-t")
-    moods(ev, "04", 6)
+    moods(ev, "04", 3)
 
 def hubcost(ev, dst):
     """The phone's cost of the running hub sum (harness `hub_cost`): per write, per delete, per recall scan with the gap decision, per rebuild."""

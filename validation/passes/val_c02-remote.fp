@@ -1,4 +1,4 @@
-f7fb7a8332ae7209482361ebac3212dcc0a65b441f567d41299f7c3b8406354d
+5d52d54a3e94d03fc572091037ba11c4a2afd0bb3e9de1bd3ce4b7a0a8e0d273
 v2
 f3bdecaa1fcfb3d5  Volocal/Debug/HarnessCommands.swift :: <rest>
 663c519b5498b74a  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.cmd:get_settings#0
@@ -281,5 +281,5 @@ bc188c26e4499dd0  Volocal/LLM/RemoteOpenAIProvider.swift :: StallClock.lock#0
 c773952117afc220  Volocal/LLM/RemoteOpenAIProvider.swift :: StallClock[hdr]#0
 6d4df360de7cc9fe  Volocal/LLM/RemoteOpenAIProvider.swift :: logger#0
 cf91b5433cabea8f  scripts/c01-install-check.sh :: <file>
-fbcd20e28ed0a151  scripts/mac-llm-server.sh :: <file>
+8a5cfc89b49c89a1  scripts/mac-llm-server.sh :: <file>
 c82a882d43f7b613  validation/c02-remote.sh :: <file>

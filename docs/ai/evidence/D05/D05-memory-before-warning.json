@@ -1,25 +1,25 @@
 {
   "cmd" : "memory",
-  "endMs" : 808756876.91054106,
-  "id" : "c179850523312687",
-  "launch" : "20261228-174414-d29c",
+  "endMs" : 822570620.35150003,
+  "id" : "c179851904713625",
+  "launch" : "20261228-213515-7a03",
   "ok" : true,
   "result" : {
-    "availableMB" : 2497,
+    "availableMB" : 2498.1999999999998,
     "bootCeilingMB" : 4096,
     "bootOrder" : [
       "stt",
       "tts",
       "llm"
     ],
-    "bootPeakMB" : 1517.5999999999999,
+    "bootPeakMB" : 1528.5999999999999,
     "bootPeakPass" : true,
-    "bootPeakPctOfCeiling" : 37.100000000000001,
+    "bootPeakPctOfCeiling" : 37.299999999999997,
     "ceilingMB" : 4096,
     "components" : {
-      "llm" : 549.20000000000005,
-      "stt" : 98.400000000000006,
-      "tts" : 58.5
+      "llm" : 532.20000000000005,
+      "stt" : 104.3,
+      "tts" : 73.299999999999997
     },
     "coreMLFirst" : true,
     "entitled" : true,
@@ -28,15 +28,15 @@
       "bartowski\/Llama-3.2-3B-Instruct-GGUF\/Llama-3.2-3B-Instruct-Q4_K_M.gguf" : "fits",
       "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf" : "fits",
       "LiquidAI\/LFM2.5-2.6B-GGUF\/LFM2.5-2.6B-Q4_K_M.gguf" : "fits",
-      "threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf" : "fits",
+      "threadedstack\/volocal\/volocal-v4-Q4_K_S.gguf" : "fits",
       "unsloth\/Qwen3-1.7B-GGUF\/Qwen3-1.7B-Q4_K_M.gguf" : "fits"
     },
-    "footprintMB" : 1599,
+    "footprintMB" : 1597.8,
     "lifecycle" : {
       "backgroundUnloads" : 1,
       "isInactive" : false,
       "lastParkFreedMB" : 1178.0999999999999,
-      "lastReloadMs" : 2422.0809936523438,
+      "lastReloadMs" : 2245.3830242156982,
       "lastWarningDetail" : {
 
       },
@@ -52,28 +52,28 @@
     },
     "llm" : {
       "estimate" : {
-        "actualMB" : 561.79999999999995,
+        "actualMB" : 546.10000000000002,
         "arch" : "qwen35",
-        "errorPercent" : -1.8,
+        "errorPercent" : 1,
         "estMB" : 551.60000000000002,
         "source" : "anchored"
       },
       "loaded" : true,
-      "measuredResidentMB" : 472.60000000000002,
+      "measuredResidentMB" : 501.60000000000002,
       "nCtx" : 36864,
       "parkedForBackground" : false
     },
-    "llmCheckpointMB" : 121.7,
+    "llmCheckpointMB" : 120.8,
     "llmModelSizeMB" : 1178.0999999999999,
     "noLLMCeilingMB" : 4096,
-    "othersMB" : 214.40000000000001,
+    "othersMB" : 233.30000000000001,
     "perComponent" : {
-      "llm" : 549.20000000000005,
-      "llmCheckpoint" : 121.7,
-      "stt" : 98.400000000000006,
-      "tts" : 58.5
+      "llm" : 532.20000000000005,
+      "llmCheckpoint" : 120.8,
+      "stt" : 104.3,
+      "tts" : 73.299999999999997
     },
     "physicalMemoryMB" : 5639.8999999999996
   },
-  "startMs" : 808756875.88412499
+  "startMs" : 822570605.071208
 }

@@ -13,7 +13,7 @@ EV=docs/ai/evidence/V01; mkdir -p "$EV"
 REPO=bartowski/Qwen_Qwen3.5-2B-GGUF
 PROJ=mmproj-Qwen_Qwen3.5-2B-f16.gguf
 PID="$REPO/$PROJ"
-MODEL_ID=threadedstack/volocal/volocal-v3-Q4_K_S.gguf
+MODEL_ID=threadedstack/volocal/volocal-v4-Q4_K_S.gguf
 SIZE=668227136
 SHA=044a0ea136cca70711ae16e23b24d754b44eab6f2462d187aee4d7c7a9503d36
 fail() { echo "FAIL: $*" >&2; exit 1; }

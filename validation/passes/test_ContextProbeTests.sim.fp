@@ -1,4 +1,4 @@
-1026c9070019ce64b70891b75840bdc284d0eb6a8e38715706003d9fad9b1f01
+262e996d6d15ef9734b073eb4e4306497f8546d6d444dad9479c87610377d85f
 v2
 a88ebdbb70c9c54f  Volocal/Debug/HarnessCommandsContext.swift :: <rest>
 e49082a8ae0a3b26  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.ProbeText.adjectives#0
@@ -257,7 +257,7 @@ d94a36847dac4652  Volocal/LLM/ContextProbe.swift :: SwapWay.choose#0
 c90fd3b9b5301888  Volocal/LLM/ContextProbe.swift :: SwapWay[hdr]#1
 3427deb3c0f96076  VolocalTests/ContextProbeTests.swift :: <rest>
 be08bd11b3cfbf9d  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testBoundaryMovesBackWhenTheLastPrefixTokenFusesWithTheUserText#0
-9f8951a2e30f6165  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testCalibrationEntriesAsTheMergeScriptWritesThem#0
+2dba4a511c58a073  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testCalibrationEntriesAsTheMergeScriptWritesThem#0
 635523f959366b23  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testCalibrationRoundTripAndMerge#0
 ef41f140ad2a5ee8  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testCommonPrefixOfTextAndTokens#0
 ebb666a29f67cdf6  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testEveryTemplateSharesTheConversationBeforeTheUserText#0

@@ -1,4 +1,4 @@
-979601b87f0b5c12b58306778932c74e86ada50328a5b08a472163c91681556b
+c6e0a1e134baac21228289934f6794fe151fb7d49f4bddd1dab498be39aa6a64
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -501,7 +501,7 @@ fcd7282a87cf5fbd  VolocalTests/MoodTests.swift :: MoodTests.testEveryCaseResolve
 eed48f85058432af  VolocalTests/MoodTests.swift :: MoodTests.testFitterKeepsInstructionWithHugePersona#0
 4bd6ff29f437ca5c  VolocalTests/MoodTests.swift :: MoodTests.testGroupsCoverEveryMoodExactlyOnce#0
 a287ebeafa0724b7  VolocalTests/MoodTests.swift :: MoodTests.testInstructionContainsEveryMood#0
-d26002f3af274f70  VolocalTests/MoodTests.swift :: MoodTests.testInstructionTokenBudgetWithLoadedTokenizer#0
+a20f91504e08459f  VolocalTests/MoodTests.swift :: MoodTests.testInstructionTokenBudgetWithLoadedTokenizer#0
 0460dd40ad4b6046  VolocalTests/MoodTests.swift :: MoodTests.testLLMManagerInstallsComposedPrompt#0
 24da81889c1609aa  VolocalTests/MoodTests.swift :: MoodTests.testNoAliasKeyIsACaseName#0
 778d81827052bed5  VolocalTests/MoodTests.swift :: MoodTests.testResolveExactDoesNotBeFuzzy#0

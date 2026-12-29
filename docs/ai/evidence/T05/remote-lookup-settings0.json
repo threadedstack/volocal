@@ -1,11 +1,11 @@
 {
   "cmd" : "get_settings",
-  "endMs" : 811585357.80329096,
-  "id" : "c17985080625671",
-  "launch" : "20261228-183357-edfc",
+  "endMs" : 844515144.44841599,
+  "id" : "c17985409924760",
+  "launch" : "20261229-031337-f91c",
   "ok" : true,
   "result" : {
-    "activeModelID" : "volocal-v3-Q4_K_S.gguf",
+    "activeModelID" : "volocal-v4-Q4_K_S.gguf",
     "activePersonaID" : "00000000-0000-0000-0000-00000000D0F1",
     "apiKeyError" : null,
     "apiKeySet" : false,
@@ -23,48 +23,16 @@
 
     },
     "camera" : {
-      "intervalMs" : 500,
-      "mode" : "onRequest",
+      "intervalMs" : 1000,
+      "mode" : "continuous",
       "position" : "front"
     },
     "catalogRefresh" : false,
     "ctxByModelID" : {
-      "Llama-3.2-1B-Instruct-Q4_K_M.gguf" : {
-        "cacheTypeK" : "f16",
-        "cacheTypeV" : "f16",
-        "flashAttn" : "auto",
-        "kvUnified" : false,
-        "nBatch" : 512,
-        "nCtx" : 1024,
-        "nGpuLayers" : 99,
-        "nSeqMax" : 1,
-        "useMmap" : true
-      },
-      "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : {
-        "cacheTypeK" : "f16",
-        "cacheTypeV" : "f16",
-        "flashAttn" : "auto",
-        "kvUnified" : false,
-        "nBatch" : 512,
-        "nCtx" : 0,
-        "nGpuLayers" : 99,
-        "nSeqMax" : 1,
-        "useMmap" : true
-      },
-      "volocal-v3-Q4_K_S.gguf" : {
-        "cacheTypeK" : "f16",
-        "cacheTypeV" : "f16",
-        "flashAttn" : "auto",
-        "kvUnified" : false,
-        "nBatch" : 512,
-        "nCtx" : 0,
-        "nGpuLayers" : 99,
-        "nSeqMax" : 1,
-        "useMmap" : true
-      }
+
     },
     "debug" : {
-      "moodPrefill" : false,
+      "moodPrefill" : true,
       "sleepScale" : 1
     },
     "face" : {
@@ -77,11 +45,11 @@
     },
     "file" : "settings.json",
     "knowledgeOffer" : "notShown",
-    "lastGoodModelID" : "volocal-v3-Q4_K_S.gguf",
+    "lastGoodModelID" : "volocal-v4-Q4_K_S.gguf",
     "lastSaveError" : null,
     "llm" : {
-      "localModelID" : "volocal-v3-Q4_K_S.gguf",
-      "mode" : "localOnly",
+      "localModelID" : "volocal-v4-Q4_K_S.gguf",
+      "mode" : "remotePreferredWithLocalFallback",
       "remote" : {
         "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
         "contextWindow" : 0,
@@ -115,6 +83,7 @@
     "loadingOverride" : null,
     "memory" : {
       "autoRecall" : true,
+      "longestWaitSeconds" : 60,
       "summariseEvery" : "2weeks"
     },
     "migratedFrom" : null,
@@ -124,7 +93,7 @@
     "samplingByModelID" : {
 
     },
-    "saveCount" : 8,
+    "saveCount" : 83,
     "schemaVersion" : 4,
     "staleSentinelAtLaunch" : null,
     "templateOverrideID" : "",
@@ -134,5 +103,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 811585355.86120796
+  "startMs" : 844515141.78029096
 }

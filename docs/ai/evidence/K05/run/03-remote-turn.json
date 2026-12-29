@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 813534386.64362502,
-  "id" : "c179851000211828",
-  "launch" : "20261228-190446-c6be",
+  "endMs" : 838993457.16745806,
+  "id" : "c179853546625137",
+  "launch" : "20261229-020814-5c7e",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 2876.729250070639,
-    "history" : 6,
+    "firstTokenMs" : 1482.6900833286345,
+    "history" : 4,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
       "reused" : 875,
-      "total" : 1410
+      "total" : 941
     },
     "recall" : {
       "block" : "",
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 93,
+      "seq" : 1465,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,22 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "That's an African spurred tortoise, and they're one of the most long-lived reptile species in the world!",
+    "reply" : "I don't know, I don't have that.",
     "toolCalls" : [
-      "look",
-      "knowledge_search"
+      "search_memory"
     ],
     "toolResults" : [
       {
-        "name" : "look",
-        "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
-      },
-      {
-        "name" : "knowledge_search",
-        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"African Spurred Tortoise Lifespan & Life Cycle: Complete Guide\", \"text\": \"Skip to content November 20, 2025 Tortoiseturtle African Spurred Tortoise Lifespan & Life Cycle Complete Guide The African spurred tortoise, also known as the Sulcata tortoise (Centrochelys sulcata), is one of the most iconic and long-lived reptile species in the world.\"}, {\"title\": \"African Spurred Tortoise | Oakland Zoo\", \"text\": \"African spurred tortoises, also known as sulcata tortoises, are the largest species of African tortoise and the third largest known species of tortoise overall.This species can reach 30 inches in length and weigh upwards of 100lbs, with some large males reaching 200lbs.\"}]}"
+        "name" : "search_memory",
+        "text" : "[2026-12-29, user] How long do these live?\n[2026-12-29, assistant] I don't know, I don't have that."
       }
     ],
-    "totalMs" : 9258.7728750659153
+    "totalMs" : 4052.3914583027363
   },
-  "startMs" : 813525127.27925003
+  "startMs" : 838989404.47074997
 }

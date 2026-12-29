@@ -1,4 +1,4 @@
-a0043033ad39426d1e857edd49bf82affa2b3c43eded40a7bd82adc70cdf6575
+cff31ff382c2532100f0deb2ad07f9a430adf435dcca4c4f38c97b0112bb5ef6
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -421,5 +421,5 @@ ac4b126dfa5ceb29  Volocal/Models/ModelResolver.swift :: ModelResolution.projecto
 23db400fe0a7da95  Volocal/Models/ModelResolver.swift :: ModelResolver[hdr]#0
 fdebd18110da53c9  Volocal/Models/ModelResolver.swift :: UInt64.saturatingSub#0
 dad657b47e08d245  Volocal/Models/ModelResolver.swift :: UInt64[hdr]#0
-c84c0540bf7e23bd  Volocal/Resources/model-catalog.json :: <file>
-5c08e00095f756c0  validation/d05.sh :: <file>
+0f3b800a9efa20a3  Volocal/Resources/model-catalog.json :: <file>
+a8eeb29a9747702f  validation/d05.sh :: <file>

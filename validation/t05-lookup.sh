@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# per-model: python3 scripts/c01-model.py --list
 # T05 lookup after a day summary and after a period summary (context plan 4.3, 4.9, 4.11), local path, one model per invocation. The five-week seed of
 # validation/t05.sh is used (seeded here when absent). The gate of each lookup is a detail of one seeded
 # exchange (its minutes, said by no other note, no fact line) that the summary covering it holds, picked after the summaries are written

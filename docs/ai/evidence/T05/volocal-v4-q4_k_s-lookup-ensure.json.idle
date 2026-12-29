@@ -1,0 +1,85 @@
+{
+  "cmd" : "bg_wait",
+  "endMs" : 844343016.95570803,
+  "id" : "c17985405557170",
+  "launch" : "20261229-031337-f91c",
+  "ok" : true,
+  "result" : {
+    "background" : {
+      "build" : {
+        "cellsRead" : 0,
+        "footprintMB" : 0,
+        "readMs" : 0
+      },
+      "forced" : null,
+      "inPlaceRewrites" : 0,
+      "lastBuild" : {
+        "buildTokens" : 2360,
+        "cellsRead" : 1937,
+        "footprintMB" : 1204.3,
+        "forced" : true,
+        "k" : null,
+        "leaving" : 1,
+        "readMs" : 12751.879916
+      },
+      "mechanism" : 2,
+      "mechanismLabel" : "second sequence in shared cells",
+      "readCells" : 3193,
+      "readTokensPerSecond" : 170.65160194586988,
+      "stepInProgress" : false,
+      "swaps" : 0,
+      "swapWay" : 1
+    },
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 0,
+      "breakSeconds" : null,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : "turn",
+      "maxConcurrent" : 1,
+      "paused" : false,
+      "pending" : false,
+      "running" : null,
+      "runs" : {
+        "build-read" : 1,
+        "embedding" : 21,
+        "notes" : 28,
+        "prewarm" : 17,
+        "rollup" : 3
+      },
+      "stops" : {
+        "camera-pre-decode" : 1,
+        "configuration" : 6,
+        "input" : 1,
+        "reset" : 4,
+        "speech" : 7,
+        "turn" : 5
+      },
+      "stopStates" : {
+        "camera-pre-decode" : {
+          "job" : "notes"
+        },
+        "reset" : {
+          "job" : "notes"
+        },
+        "speech" : {
+          "job" : "notes"
+        },
+        "turn" : {
+          "job" : "notes"
+        }
+      }
+    },
+    "reached" : true,
+    "waitedMs" : 265060.47105789185
+  },
+  "startMs" : 844077957.90958297
+}

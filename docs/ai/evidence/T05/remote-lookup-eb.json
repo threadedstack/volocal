@@ -1,29 +1,29 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 811704101.24470794,
-  "id" : "c179850818124528",
-  "launch" : "20261228-183357-edfc",
+  "endMs" : 844637927.29116595,
+  "id" : "c179854111512379",
+  "launch" : "20261229-031337-f91c",
   "ok" : true,
   "result" : {
     "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 13.297915458679199,
+      "lastEmbedMs" : 9.8999738693237305,
       "loaded" : true,
-      "loadMs" : 64.674019813537598,
+      "loadMs" : 101.64093971252441,
       "maxTokens" : 512,
-      "meanEmbedMs" : 12.897072388575626,
-      "residentMB" : 31.899999999999999,
-      "texts" : 260,
+      "meanEmbedMs" : 21.250487305223942,
+      "residentMB" : 34.299999999999997,
+      "texts" : 768,
       "threads" : 2
     },
-    "footprintMB" : 907.5,
+    "footprintMB" : 1154.4000000000001,
     "idle" : {
       "blocker" : null,
       "break" : true,
-      "breakSamples" : 4,
-      "breakSeconds" : 8.3454639270785265,
+      "breakSamples" : 3,
+      "breakSeconds" : 24.710548138866823,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -38,29 +38,42 @@
       "pending" : true,
       "running" : null,
       "runs" : {
-        "build-read" : 1,
-        "embedding" : 13,
-        "notes" : 9,
-        "prewarm" : 10,
-        "rollup" : 7
+        "build-read" : 3,
+        "embedding" : 41,
+        "notes" : 44,
+        "prewarm" : 30,
+        "rollup" : 5
       },
       "stops" : {
-        "configuration" : 2,
-        "turn" : 3
+        "camera-pre-decode" : 1,
+        "configuration" : 10,
+        "input" : 1,
+        "reset" : 6,
+        "speech" : 7,
+        "turn" : 9
       },
       "stopStates" : {
+        "camera-pre-decode" : {
+          "job" : "notes"
+        },
         "configuration" : {
+          "job" : "notes"
+        },
+        "reset" : {
           "job" : "rollup"
         },
-        "turn" : {
+        "speech" : {
           "job" : "notes"
+        },
+        "turn" : {
+          "job" : "embedding"
         }
       }
     },
     "job" : {
-      "cursor" : 163,
-      "embedded" : 120,
-      "embeddedEntries" : 120,
+      "cursor" : 319,
+      "embedded" : 291,
+      "embeddedEntries" : 321,
       "failed" : 0,
       "stoppedMidText" : 1
     },
@@ -79,8 +92,8 @@
     },
     "seeded" : 0,
     "seededVectors" : 0,
-    "vectors" : 124,
-    "waitedMs" : 11.739749927073717
+    "vectors" : 96,
+    "waitedMs" : 11.526958318427205
   },
-  "startMs" : 811704085.79641604
+  "startMs" : 844637912.18774998
 }

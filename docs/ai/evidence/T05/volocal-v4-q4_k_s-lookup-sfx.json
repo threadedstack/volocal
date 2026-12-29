@@ -1,0 +1,65 @@
+{
+  "cmd" : "timeline_turn",
+  "endMs" : 844414085.90033305,
+  "id" : "c179854087113031",
+  "launch" : "20261229-031337-f91c",
+  "ok" : true,
+  "result" : {
+    "backend" : "local",
+    "firstTokenMs" : 16585.290875053033,
+    "history" : 4,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 2000,
+      "total" : 2330
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 3.1549872653504707,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gap" : 0.69984497844308735,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "Look it up in your memory.",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 88,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 34.071791684255004,
+      "seq" : 208,
+      "spread" : 0.091496507442350203,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 34.075416740961373,
+      "used" : 0
+    },
+    "reply" : "Your locker number is 4417.",
+    "toolCalls" : [
+      "search_memory"
+    ],
+    "toolResults" : [
+      {
+        "name" : "search_memory",
+        "text" : "[2026-11-25, user] My locker number is 4417, please remember it.\n[2026-11-25, assistant] Locker 4417, I'll remember it.\n[2026-11-25, fact] my locker number is 4417\n[2026-11-25, note] The user said her locker number is 4417.\n[2026-12-29, user] Tell me one small thing about the number 11, in one short sentence.\n[2026-12-29, assistant] It's the number of the eleventh hour, the hour of the last call.\n[2026-11-25, summary] The user said their locker number is 4417 and that they spent 371 minutes baking bread with Fnulndrev; the assistant called it a good use of the time.\n[2026-12-29, note] The user asked for one small thing about the number 11; the assistant said it's the number of the eleventh hour."
+      }
+    ],
+    "totalMs" : 19992.258625105023
+  },
+  "startMs" : 844394093.26366603
+}

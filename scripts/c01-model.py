@@ -5,7 +5,7 @@
   scripts/c01-model.py --list         prints every key, one per line
   scripts/c01-model.py --times        prints every key with its estimated minutes
 
-A key is `<model>-<quant>` in lower case (volocal-v3-q4_k_s, ...); the catalog file name is accepted too.
+A key is `<model>-<quant>` in lower case (volocal-v4-q4_k_s, ...); the catalog file name is accepted too.
 Parts: mech (mechanism at a small size), single and uni (engine baselines at the automatic size on one sequence and on the unified buffer; `full` = both), turns (the app's own turns), override.
 `<default key>+override` = the default model's turns at the user-override size. `0-install` installs the build (once per batch).
 The parts of a model (mech, full, turns) are grouped into the fewest invocations that each fit LIMIT_S; the first group is `<key>`, the

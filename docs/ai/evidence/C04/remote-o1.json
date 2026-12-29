@@ -1,13 +1,19 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 808280486.32433295,
-  "id" : "c17985047544971",
-  "launch" : "20261228-173226-ce8a",
+  "endMs" : 838409395.68299997,
+  "id" : "c17985348814767",
+  "launch" : "20261229-013052-6634",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 555.60820840764791,
-    "history" : 10,
+    "firstTokenMs" : 1244.5034582633525,
+    "history" : 12,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 860,
+      "total" : 1093
+    },
     "recall" : {
       "block" : "",
       "ceiling" : 0,
@@ -27,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 1712,
+      "seq" : 1237,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -43,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "I don't know that at all, sorry.",
+    "reply" : "Green, the one on the spot. Lovely pick.",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "[2026-12-29, user] My favourite colour is green.\n[2026-12-29, assistant] Green, right on the spot. That's a lovely pick."
+      }
     ],
-    "totalMs" : 3032.007500063628
+    "totalMs" : 4847.794916597195
   },
-  "startMs" : 808277453.94225001
+  "startMs" : 838404547.57245803
 }

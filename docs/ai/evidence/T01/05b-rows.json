@@ -1,31 +1,68 @@
 {
   "cmd" : "timeline_rows",
-  "endMs" : 810395541.285375,
-  "id" : "c179850687227785",
-  "launch" : "20261228-181346-518e",
+  "endMs" : 847944109.45074999,
+  "id" : "c179854442113830",
+  "launch" : "20261229-043919-cdc3",
   "ok" : true,
   "result" : {
-    "count" : 2,
+    "count" : 6,
     "rows" : [
       {
-        "id" : "9D4F9531-2055-47D1-B722-1154DB576CFD",
+        "id" : "B051588F-FF12-41F7-B6D9-7C74345610EA",
         "role" : "user",
-        "seq" : 45,
-        "text" : "Say the word remote.",
-        "ts" : 1798506869.47875
+        "seq" : 11,
+        "text" : "Tell me a long story about a lighthouse keeper.",
+        "ts" : 1798544384.675734
       },
       {
-        "id" : "4148E572-F28C-40CC-8D40-E7067C26A641",
+        "id" : "1B9F0365-3F26-4490-8FC1-B7ADE2A0534D",
+        "interrupted" : true,
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "disappointed:3",
+        "raw" : "[mood:disappointed:3] I'm so sorry, that story can't even begin. All I",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 12,
+        "text" : "I'm so sorry, that story can't even begin. All I",
+        "ts" : 1798544389.0985999
+      },
+      {
+        "id" : "9E754AD5-F06D-4009-93B0-5AAFB3085F59",
+        "role" : "user",
+        "seq" : 13,
+        "text" : "Stop. Just say hello.",
+        "ts" : 1798544389.106576
+      },
+      {
+        "id" : "2D686E65-34ED-4F73-890B-148208CF25E7",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "disappointed:2",
+        "raw" : "[mood:disappointed] I'm sorry, the whole story won't even begin. It's pitch black on my end, and only the very bottom corner is showing, so I can't get to the start.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 14,
+        "text" : "I'm sorry, the whole story won't even begin. It's pitch black on my end, and only the very bottom corner is showing, so I can't get to the start.",
+        "ts" : 1798544398.2206678
+      },
+      {
+        "id" : "2D54AC8C-6F55-4A42-A47C-5F362C9C4295",
+        "role" : "user",
+        "seq" : 15,
+        "text" : "Say the word remote.",
+        "ts" : 1798544407.728878
+      },
+      {
+        "id" : "186B4D56-2B10-47A5-947E-1252387DF408",
         "model" : "local",
-        "mood" : "attentive:2",
-        "raw" : "[mood:attentive] Remote.",
+        "mood" : "frustrated:2",
+        "raw" : "[mood:frustrated] All I keep getting is a dark shape in one corner and a sliver of a screen in the very bottom right corner, with some red glow. It's no story, and I keep trying and it",
         "role" : "assistant",
         "route" : "remote",
-        "seq" : 46,
-        "text" : "Remote.",
-        "ts" : 1798506870.479357
+        "seq" : 16,
+        "text" : "All I keep getting is a dark shape in one corner and a sliver of a screen in the very bottom right corner, with some red glow. It's no story, and I keep trying and it",
+        "ts" : 1798544409.5267739
       }
     ]
   },
-  "startMs" : 810395540.56745803
+  "startMs" : 847944107.12720799
 }
