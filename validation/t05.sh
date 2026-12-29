@@ -187,7 +187,7 @@ for i in 0 1 2; do
     --source "$(scripts/make-utterance.sh "${Q[$i]}" --gap-ms 300 --rate 170 --out build/utterances/t05-q$i.aiff)" --destination Documents/t05-q$i.aiff --quiet >/dev/null 2>&1 \
     || { echo "FAIL copy recording $i"; exit 1; }
 done
-for i in 0 1 2; do c sp$i bg_turn "{\"audio\":\"t05-q$i.aiff\",\"limitS\":120}" 140; done
+for i in 0 1 2; do c sp$i bg_turn "{\"audio\":\"t05-q$i.aiff\"}" 80; done
 python3 -I - "$EV" "$KEY" "$V" <<'PY' || fail=1
 import json,sys
 ev,key,base=sys.argv[1:4]

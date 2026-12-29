@@ -74,7 +74,7 @@ enum HarnessCommandsCkpt {
         // ckpt_turn {audio}: one spoken turn (an injected recording), as `ctx_matrix` runs them.
         h.register("ckpt_turn") { args in
             guard let a = args["audio"] as? String else { throw HarnessError("ckpt_turn needs audio") }
-            var r = try await HarnessCommandsContext.spokenTurn(pipeline, a, limitS: (args["limitS"] as? Double) ?? 120)
+            var r = try await HarnessCommandsContext.spokenTurn(pipeline, a, stallS: (args["timeout"] as? Double) ?? 60)
             r["state"] = await state(llm)
             r["warningHistory"] = llm.warningHistory
             return r
