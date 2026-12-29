@@ -43,12 +43,11 @@ enum WarningShedding {
     }
 
     /// The cheapest set (projector and checkpoints) whose bytes cover `excess`; everything when nothing covers it, nothing when `excess` is 0.
-    /// Losing checkpoints costs the tokens between the largest one kept (0 when none) and the largest one held, over `readTokensPerSecond`.
+    /// Each lost checkpoint costs the tokens between it and the largest one kept below it (0 when none), over `readTokensPerSecond`.
     static func plan(excess: UInt64, checkpoints: [Checkpoint], projectorBytes: UInt64, projectorRebuildSeconds: Double,
                      readTokensPerSecond: Double) -> Plan {
         guard excess > 0 else { return Plan() }
         let rate = max(readTokensPerSecond, 1e-9)
-        let top = checkpoints.map(\.tokens).max() ?? 0
         let n = checkpoints.count
         var best: Plan?
         var fallback = Plan()
@@ -56,12 +55,16 @@ enum WarningShedding {
             var p = Plan()
             p.dropProjector = mask & 1 == 1 && projectorBytes > 0
             if mask & 1 == 1 && projectorBytes == 0 { continue }
-            var kept = 0
+            var dropped: [Checkpoint] = [], kept: [Checkpoint] = []
             for (i, c) in checkpoints.enumerated() {
-                if mask & (2 << i) != 0 { p.dropCheckpoints.insert(c.kind); p.freedBytes += c.bytes } else { kept = max(kept, c.tokens) }
+                if mask & (2 << i) != 0 { p.dropCheckpoints.insert(c.kind); p.freedBytes += c.bytes; dropped.append(c) } else { kept.append(c) }
             }
             if p.dropProjector { p.freedBytes += projectorBytes }
-            p.rebuildSeconds = (p.dropProjector ? projectorRebuildSeconds : 0) + (p.dropCheckpoints.isEmpty ? 0 : Double(top - kept) / rate)
+            // A dropped checkpoint is the restore point the next read starts from when the ones above it cannot be used (the history changed
+            // before them, a restore failed): without it that read starts at the checkpoint below it, or at 0. So each costs the tokens
+            // between it and the largest checkpoint kept below it (the newest one is also the one the very next turn restores).
+            let reread = dropped.reduce(0) { sum, d in sum + d.tokens - (kept.filter { $0.tokens < d.tokens }.map(\.tokens).max() ?? 0) }
+            p.rebuildSeconds = (p.dropProjector ? projectorRebuildSeconds : 0) + Double(reread) / rate
             if p.freedBytes > fallback.freedBytes { fallback = p }
             guard p.freedBytes >= excess else { continue }
             if let b = best, b.rebuildSeconds < p.rebuildSeconds || (b.rebuildSeconds == p.rebuildSeconds && b.freedBytes <= p.freedBytes) { continue }

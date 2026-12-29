@@ -106,7 +106,7 @@ final class WarningSheddingTests: XCTestCase {
     }
 
     func testEqualCostFreesFewerBytes() {
-        // two sets with the same rebuild cost (0 s: nothing to re-read, no projector): the one that frees fewer bytes wins
+        // two sets with the same rebuild cost (1 s each: one checkpoint of 100 tokens at 100/s, no projector): the one that frees fewer bytes wins
         let c = [WarningShedding.Checkpoint(kind: .turn, tokens: 100, bytes: 50 * mb), WarningShedding.Checkpoint(kind: .beforeLastFrame, tokens: 100, bytes: 80 * mb)]
         let p = WarningShedding.plan(excess: 40 * mb, checkpoints: c, projectorBytes: 0, projectorRebuildSeconds: 0, readTokensPerSecond: 100)
         XCTAssertEqual(p.dropCheckpoints, [.turn])
@@ -130,7 +130,15 @@ final class WarningSheddingTests: XCTestCase {
     func testCheapCheckpointBeforeTheRollingOneWhenNoProjector() {
         let p = WarningShedding.plan(excess: 40 * mb, checkpoints: cks(), projectorBytes: 0, projectorRebuildSeconds: 0, readTokensPerSecond: 100)
         XCTAssertEqual(p.dropCheckpoints, [.system])
-        XCTAssertEqual(p.rebuildSeconds, 0, accuracy: 0.01)   // the rolling one stays: the next turn restores it, nothing is re-read
+        XCTAssertEqual(p.rebuildSeconds, 253 / 100, accuracy: 0.01)   // the rolling one stays: the next turn restores it; the system one's tokens are its fallback cost
+    }
+
+    func testProjectorBeforeTheSystemCheckpointWhenTheProjectorIsCheaper() {
+        // 22 MB over: the system checkpoint (875 tokens at 108/s = 8 s of fallback read) covers it, the projector (0.8 s to reload) is cheaper
+        let c = [WarningShedding.Checkpoint(kind: .system, tokens: 875, bytes: 29 * mb), .init(kind: .rolling, tokens: 32_785, bytes: 404 * mb)]
+        let p = WarningShedding.plan(excess: 22 * mb, checkpoints: c, projectorBytes: 707 * mb, projectorRebuildSeconds: 0.8, readTokensPerSecond: 108)
+        XCTAssertTrue(p.dropProjector)
+        XCTAssertTrue(p.dropCheckpoints.isEmpty)
     }
 
     func testRollingGoesOnlyWhenNothingCheaperCovers() {
