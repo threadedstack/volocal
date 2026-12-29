@@ -95,6 +95,7 @@ enum HarnessCommandsReset {
                         "idleHeld": pipeline.idle.debugHeld.sorted(), "savingOff": rec.debugSavingOff,
                         "toolFormatOverride": llm.toolFormatOverride, "openerThreshold": NativeToolCalling.openerThreshold, "debugLead": PromptComposer.debugLead ?? "",
                         "aec": pipeline.sharedAudio.voiceProcessingAllowed] as [String: Any],
+            "calibratedOpenerThreshold": NativeToolCalling.calibratedThreshold,
             "dirty": dirty,
         ]
     }

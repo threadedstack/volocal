@@ -80,7 +80,7 @@ for k in ["memoryRows","turns","notes","summaries","facts","rules","personaName"
 ck(after["memoryRows"]==0 and after["turns"]==0 and after["rules"]==0 and after["history"]==0,"no saved memory, no rules, empty window")
 t=after["toggles"]
 ck(not t["offline"] and not t["micIsolated"] and not t["facePaused"] and t["idleHeld"]==[] and not t["savingOff"] and t["debugLead"]=="","debug toggles are off")
-ck(abs(t["openerThreshold"]-0.40)<1e-9,"openerThreshold is the calibrated one")
+ck(abs(t["openerThreshold"]-after["calibratedOpenerThreshold"])<1e-9,"openerThreshold is the calibrated one (value read from the app: NativeToolCalling.calibratedThreshold)")
 ck(after["dirty"]==[] and after["ok"] is True,"nothing dirty")
 # What the phone is installed with stays.
 def strip(x,drop):
