@@ -6,9 +6,13 @@ import Foundation
 @MainActor
 enum HarnessCommandsCkpt {
     /// The held allocation (pages filled with random bytes, so they are resident and not compressible away).
-    private static var held: (ptr: UnsafeMutableRawPointer, bytes: Int)?
+    private static var held: (blocks: [(ptr: UnsafeMutableRawPointer, bytes: Int)], bytes: Int)?
     /// Where the warning history stood, and what the process had available, when the allocation was made.
     private static var atHold: (index: Int, readings: [String: Any])?
+
+    /// The footprint once it has stopped moving, with the plateau the system's lazy return of freed Metal buffers makes (a turn ends a moment before): the same wait
+    /// `vision_load` uses after a free. Three equal reads 100 ms apart are not a settled state there (35 MB were still to be returned after them).
+    private static func settle() async -> UInt64 { await MemoryBudget.settledFootprint(maxMs: 8000, stableReads: 20) }
 
     private static func readings() -> [String: Any] {
         ["footprintMB": MemoryBudget.mb(MemoryBudget.footprint()), "availableMB": MemoryBudget.mb(MemoryBudget.available())]
@@ -33,7 +37,7 @@ enum HarnessCommandsCkpt {
             // After a hold the system may already have warned for it (the handler ran by itself): that warning is the one reported, the
             // handler is not run again on top of it. Otherwise the handler is run here, once, on the state the app is in.
             let natural = atHold.map { llm.warningHistory.count > $0.index } ?? false
-            if !natural { _ = await MemoryBudget.settledFootprint() }
+            if !natural { _ = await settle() }
             let before = natural ? (atHold?.readings ?? readings()) : readings()
             let beforeState = await state(llm)
             let index = atHold?.index ?? llm.warningHistory.count
@@ -46,7 +50,7 @@ enum HarnessCommandsCkpt {
             // The held allocation is let go as soon as the handler is done: while it is held the system keeps warning for it, and those warnings
             // are not what is measured here. Its bytes come back with it, so the shed's own are what rises beyond them.
             let heldMB = held.map { $0.bytes / 1_048_576 } ?? 0
-            if let p = held { p.ptr.deallocate(); held = nil }
+            if let p = held { p.blocks.forEach { $0.ptr.deallocate() }; held = nil }
             atHold = nil
             let excessMB = (detail["excessMB"] as? Double) ?? 0
             let a0 = (before["availableMB"] as? Double) ?? 0
@@ -58,15 +62,26 @@ enum HarnessCommandsCkpt {
         // ckpt_hold {mb}: holds `mb` MB of resident memory (replacing any held); 0 releases it.
         h.register("ckpt_hold") { args in
             let mb = (args["mb"] as? Int) ?? 0
-            if mb > 0 { _ = await MemoryBudget.settledFootprint() }
+            if mb > 0 { _ = await settle() }
             let before = readings()
-            if let p = held { p.ptr.deallocate(); held = nil }
+            if let p = held { p.blocks.forEach { $0.ptr.deallocate() }; held = nil }
             atHold = nil
             if mb > 0 {
-                let bytes = mb * 1_048_576
-                let p = UnsafeMutableRawPointer.allocate(byteCount: bytes, alignment: 16384)
-                arc4random_buf(p, bytes)
-                held = (p, bytes)
+                // The hold is `mb` MB taken out of what the process has available. The rest of the process frees a few MB while the pages are
+                // filled (allocator scavenging, buffers let go), so what the allocation took is read back and the shortfall is held too:
+                // the footprint then sits `mb` MB over where it was, not `mb` MB less what drifted away meanwhile.
+                var blocks: [(ptr: UnsafeMutableRawPointer, bytes: Int)] = []
+                var total = 0
+                let a0 = MemoryBudget.mb(MemoryBudget.available())
+                var wantMB = Double(mb)
+                for _ in 0..<8 where wantMB > 0 {
+                    let bytes = Int(min(wantMB, Double(mb)).rounded(.up)) * 1_048_576
+                    let p = UnsafeMutableRawPointer.allocate(byteCount: bytes, alignment: 16384)
+                    arc4random_buf(p, bytes)
+                    blocks.append((p, bytes)); total += bytes
+                    wantMB = Double(mb) - (a0 - MemoryBudget.mb(MemoryBudget.available()))
+                }
+                held = (blocks, total)
             }
             if mb > 0 { atHold = (llm.warningHistory.count, readings()) }
             return ["before": before, "after": readings(), "heldMB": held.map { $0.bytes / 1_048_576 } ?? 0] as [String: Any]

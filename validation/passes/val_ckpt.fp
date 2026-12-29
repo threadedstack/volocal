@@ -1,4 +1,4 @@
-33e1d53e9451542921bb8c3ba9ae6e74a7e46c876c7c1519891977b9c587a193
+964bac0fe7ea2ae7ea72420954f859f6aa286a3f81c0864b36b81b778392011c
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -110,14 +110,15 @@ bde2274b5e4f272d  Volocal/Debug/HarnessCommandsCamera.swift :: HarnessCommandsCa
 2895015cfdc4cebf  Volocal/Debug/HarnessCommandsCamera.swift :: HarnessCommandsCamera[hdr]#0
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsCkpt.swift :: <rest>
 6786cf754e961cdf  Volocal/Debug/HarnessCommandsCkpt.swift :: HarnessCommandsCkpt.atHold#0
-fb37b54bb94f9f26  Volocal/Debug/HarnessCommandsCkpt.swift :: HarnessCommandsCkpt.cmd:ckpt_hold#0
-6bd85f5d33abe029  Volocal/Debug/HarnessCommandsCkpt.swift :: HarnessCommandsCkpt.cmd:ckpt_turn#0
-4472290ebf1a2797  Volocal/Debug/HarnessCommandsCkpt.swift :: HarnessCommandsCkpt.cmd:ckpt_warning#0
-99e9d3a3285b2a22  Volocal/Debug/HarnessCommandsCkpt.swift :: HarnessCommandsCkpt.held#0
+8c6c11eeb100c35d  Volocal/Debug/HarnessCommandsCkpt.swift :: HarnessCommandsCkpt.cmd:ckpt_hold#0
+183825351cc7f342  Volocal/Debug/HarnessCommandsCkpt.swift :: HarnessCommandsCkpt.cmd:ckpt_turn#0
+371183f3a593824d  Volocal/Debug/HarnessCommandsCkpt.swift :: HarnessCommandsCkpt.cmd:ckpt_warning#0
+130f59bcccd86a74  Volocal/Debug/HarnessCommandsCkpt.swift :: HarnessCommandsCkpt.held#0
 209e629621c45ddd  Volocal/Debug/HarnessCommandsCkpt.swift :: HarnessCommandsCkpt.install#0
 50cac79bd936e7a1  Volocal/Debug/HarnessCommandsCkpt.swift :: HarnessCommandsCkpt.local:h#0
 7798172d594947d0  Volocal/Debug/HarnessCommandsCkpt.swift :: HarnessCommandsCkpt.local:llm#0
 cbe14d1a8ebda382  Volocal/Debug/HarnessCommandsCkpt.swift :: HarnessCommandsCkpt.readings#0
+fa3e9fc2cfa61970  Volocal/Debug/HarnessCommandsCkpt.swift :: HarnessCommandsCkpt.settle#0
 ca9922c4581f4ccf  Volocal/Debug/HarnessCommandsCkpt.swift :: HarnessCommandsCkpt.state#0
 ed5a49f7a552c559  Volocal/Debug/HarnessCommandsCkpt.swift :: HarnessCommandsCkpt[hdr]#0
 a88ebdbb70c9c54f  Volocal/Debug/HarnessCommandsContext.swift :: <rest>
@@ -143,9 +144,9 @@ a9e5547e46748cd5  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsC
 2d2f9afc2dc9ac72  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.r1#0
 a5bcf4bec293dd9b  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.requireIsolatedMic#0
 0a374684595ef3b4  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.rounded#0
-8a3399ffbdc63b83  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.spokenTurn#0
+fc0b7383d1d82912  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.spokenTurn#0
 03dc3a8e5bb85ecd  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.trigger#0
-6986b0f649e11015  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.turns#0
+3a814134b3473cf2  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.turns#0
 c526a5aed1d9c9ab  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext[hdr]#0
 fb7c3a695974e853  Volocal/Debug/HarnessCommandsContext.swift :: UncheckedBox.init#0
 14958af4887f56da  Volocal/Debug/HarnessCommandsContext.swift :: UncheckedBox.value#0
