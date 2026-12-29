@@ -1,4 +1,4 @@
-604b1e70c8613de1330c02ac7a30f900b049262a69bd0a1b34ba20d48c8ca975
+f76ce8777fd0d76410a7c05d25611fbe625f6ddb0a57b7cd942cb84e0a9ca100
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -450,11 +450,11 @@ da447602436b2d37  Volocal/Tools/LookToolText.swift :: LookToolText[hdr]#0
 55aac2c2aa641984  Volocal/Tools/NativeToolCalling.swift :: <rest>
 77c5645e9fabfe10  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.cache#0
 fef3d8c6eead5735  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.cacheLock#0
-644f2192b1185a75  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calibratedThreshold#0
+1eee3529448852f3  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calibratedThreshold#0
 50df41041270c750  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.grammarSpec#0
 c63ba3c032bd1b1c  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.isCall#0
-84f414c1e801e2d4  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.knowledgeOfferThreshold#0
-6b49c9977932b93b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.memoryOnlyThreshold#0
+af6353510b02ce37  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.knowledgeOfferThreshold#0
+98ed965067cc94d5  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.memoryOnlyThreshold#0
 22c048edcf1a5f4b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#0
 45330d764690db21  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#1
 77e9fc990d14a257  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.sharedHead#0

@@ -29,33 +29,35 @@ enum NativeToolCalling {
 
     /// The first-position decision is the model's own probability of the call opener (softmax of the logits read at the last prompt
     /// token), not whether it is the single most likely token: the call is made when p(opener) reaches this. Measured on the iPhone with
-    /// the model loaded (`tool_decide`, table in `docs/ai/evidence/T04/call-calibration.json`): with `look` and `search_memory` on offer,
-    /// all 42 memory questions of `memory-phrases.json` and all 42 look phrases of `tool-phrases.json` are at or above it (lowest 0.991 and
-    /// 0.644), and in each file 1 of the 48 unrelated phrases is. `MemoryCallThresholdTests` asserts these counts against the table.
-    static let calibratedThreshold = 0.40
+    /// Volocal v4 loaded (`tool_decide`, table in `docs/ai/evidence/T04/call-calibration.json`): with `look` and `search_memory` on offer, 41 of the 42
+    /// memory questions of `memory-phrases.json` and all 42 look phrases of `tool-phrases.json` are at or above it (the memory question below it is
+    /// 0.0095), and in each file 1 of the 48 unrelated phrases is. The value is the rule's on the core and calibration phrases of both sets together: the largest gap
+    /// between the share of calling phrases that call and the share of unrelated phrases that call, ties to the higher value. `MemoryCallThresholdTests`
+    /// asserts these counts and recomputes the value from the table.
+    static let calibratedThreshold = 0.09
     #if DEBUG
     nonisolated(unsafe) static var openerThreshold = calibratedThreshold   // `tool_decide {threshold}` calibrates with it
     #else
     static let openerThreshold = calibratedThreshold
     #endif
 
-    /// The call threshold when the memory tool is the only tool on offer (`look` absent; the app's normal state since `knowledge_search` is registered is the offer below). Measured on the iPhone
-    /// with `search_memory` alone over `memory-phrases.json`: all 42 memory questions are at or above it (lowest 0.992) and 1 of the 48
-    /// unrelated phrases is; of the 4 camera questions (`what am I holding?` and three more, which belong to `look`) 2 are. The same value as
-    /// `calibratedThreshold`, from the same table; `MemoryCallThresholdTests` asserts the counts and both values.
-    static let memoryOnlyThreshold = 0.40
+    /// The call threshold when the memory tool is the only tool on offer (`look` absent, no `knowledge_search`). Measured on the iPhone
+    /// with `search_memory` alone over `memory-phrases.json`: 41 of the 42 memory questions are at or above it (the one below is 0.0067) and 2 of the 48
+    /// unrelated phrases are; of the 4 camera questions (`what am I holding?` and three more, which belong to `look`) 3 are. The rule's value on the core and calibration
+    /// phrases of that set, as for `calibratedThreshold`; `MemoryCallThresholdTests` asserts the counts and recomputes both values.
+    static let memoryOnlyThreshold = 0.15
 
-    /// The call threshold of the offer `search_memory` + `knowledge_search` (the app's normal state, `look` absent). Measured on the iPhone with Volocal v3
-    /// loaded over `knowledge-phrases.json` (`tool_decide`, the `knowledge` part of `docs/ai/evidence/T04/call-calibration.json`): all 51 `knowledge` and
-    /// `memory` phrases are at or above it (lowest 0.9956), and of the 39 unrelated phrases (sums, chat, feelings, opinions) 3 are, against 8 at 0.40;
-    /// on core and calibration, the phrases the value is chosen on, 2 of 23 are against 4 of 23 at 0.40. The value is the rule's: the largest gap
+    /// The call threshold of the offer `search_memory` + `knowledge_search` (the app's normal state, `look` absent). Measured on the iPhone with Volocal v4
+    /// loaded over `knowledge-phrases.json` (`tool_decide`, the `knowledge` part of `docs/ai/evidence/T04/call-calibration.json`): 46 of the 51 `knowledge` and
+    /// `memory` phrases are at or above it and of the 39 unrelated phrases (sums, chat, feelings, opinions) 2 are, against 45 and 2 at 0.40;
+    /// on core and calibration, the phrases the value is chosen on, 28 of 31 calling phrases and 1 of 23 unrelated are, against 27 and 1 at 0.40. The value is the rule's: the largest gap
     /// between the share of calling phrases that call and the share of unrelated phrases that call, ties to the higher value. `KnowledgeCallThresholdTests`
     /// recomputes it from the table.
-    static let knowledgeOfferThreshold = 0.99
+    static let knowledgeOfferThreshold = 0.25
 
     /// The threshold for the tools on offer, by the exact list: the memory tool alone and the memory tool with `knowledge_search` have their own measured
-    /// values; any other offer (`look` with either, or tools of tests) keeps `openerThreshold`: with `look` and both tools on offer the same 51 phrases
-    /// all call at 0.40 (`KnowledgeCallThresholdTests`).
+    /// values; any other offer (`look` with either, or tools of tests) keeps `openerThreshold`: with `look` and both tools on offer 48 of the 51 phrases
+    /// call and 6 of the 39 unrelated phrases at `openerThreshold` (`KnowledgeCallThresholdTests`).
     static func threshold(for tools: [ToolSpec]) -> Double {
         switch tools.map(\.name) {
         case ["search_memory"]: return memoryOnlyThreshold

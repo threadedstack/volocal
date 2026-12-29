@@ -1,4 +1,4 @@
-de82ad08794d50b39443c1ad4939d138415c588d30430ea78235c248fbfa37ba
+b58c0567ded5c4c17abdc1b24157e5e4f9441e647de6bdda22ac0573df33fdf8
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -688,7 +688,7 @@ a8e17998409c50e7  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.drai
 d06136ed7ae86175  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.filler#0
 3b6632779ed77627  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.g1log#0
 6fa47544ab4c5825  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.makeContext#0
-7270b787a7b29096  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.modelPath#0
+94c955802e234d80  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.modelPath#0
 49b9e529014da1e0  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.multiByteSample#0
 d9bb05254a71e5e7  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.test1800TokenPromptDoesNotCrash#0
 61d595fa506a7c89  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.testCancelDuringPrefillReturnsWithinOneChunk#0

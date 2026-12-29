@@ -1,4 +1,4 @@
-7f7dc395fdf181b63daad5f090535a7eeb576507dc30b8d1004b8710c2af50c7
+7dda509b6614b6c40984e3269993c757ce67fd8304d83f6ce9131ffac4336b33
 v2
 cf9e5b5c17a72cad  Volocal/Debug/GGUFFixtures.swift :: <rest>
 0e444fe7433ecd34  Volocal/Debug/GGUFFixtures.swift :: GGUFBuilder.Tensor.dims#0
@@ -109,9 +109,9 @@ c29b789ebb74450c  Volocal/Tools/Formats/ToolJSON.swift :: ToolValue.jinja#0
 a6c3cba072156d1b  Volocal/Tools/Formats/ToolJSON.swift :: ToolValue.obj#0
 50cd343269d6be5e  Volocal/Tools/Formats/ToolJSON.swift :: ToolValue[hdr]#0
 55aac2c2aa641984  Volocal/Tools/NativeToolCalling.swift :: <rest>
-644f2192b1185a75  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calibratedThreshold#0
-84f414c1e801e2d4  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.knowledgeOfferThreshold#0
-6b49c9977932b93b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.memoryOnlyThreshold#0
+1eee3529448852f3  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calibratedThreshold#0
+af6353510b02ce37  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.knowledgeOfferThreshold#0
+98ed965067cc94d5  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.memoryOnlyThreshold#0
 22c048edcf1a5f4b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#0
 45330d764690db21  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#1
 473554e13f0ce1ec  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.threshold#0
@@ -210,10 +210,10 @@ f3f3e79a6d920bda  VolocalTests/KnowledgeCallThresholdTests.swift :: KnowledgeCal
 54e865ab25ad43bc  VolocalTests/KnowledgeCallThresholdTests.swift :: KnowledgeCallThresholdTests.look#0
 c96540e0021d912a  VolocalTests/KnowledgeCallThresholdTests.swift :: KnowledgeCallThresholdTests.memory#0
 a62cafe3f4b4452d  VolocalTests/KnowledgeCallThresholdTests.swift :: KnowledgeCallThresholdTests.shares#0
-38ecc1df2bd65772  VolocalTests/KnowledgeCallThresholdTests.swift :: KnowledgeCallThresholdTests.testTheConstantIsTheValueTheRuleGivesOnTheCommittedTable#0
-5b4c704107f30d11  VolocalTests/KnowledgeCallThresholdTests.swift :: KnowledgeCallThresholdTests.testThePhrasesAndTheTableHaveTheMemorySetsShape#0
-08c32c9672b246d4  VolocalTests/KnowledgeCallThresholdTests.swift :: KnowledgeCallThresholdTests.testTheThreeToolOfferKeepsItsValueWhenItsShareOfCallsIsNotLower#0
-ac5557128833a960  VolocalTests/KnowledgeCallThresholdTests.swift :: KnowledgeCallThresholdTests.testTheThresholdFollowsTheOfferedTools#0
+f938797a8d2c9409  VolocalTests/KnowledgeCallThresholdTests.swift :: KnowledgeCallThresholdTests.testTheConstantIsTheValueTheRuleGivesOnTheCommittedTable#0
+ebb966a9e97d429b  VolocalTests/KnowledgeCallThresholdTests.swift :: KnowledgeCallThresholdTests.testThePhrasesAndTheTableHaveTheMemorySetsShape#0
+81b4bd9c61dec525  VolocalTests/KnowledgeCallThresholdTests.swift :: KnowledgeCallThresholdTests.testTheThreeToolOfferKeepsItsValueWhenItsShareOfCallsIsNotLower#0
+7b7c1714aaabaaac  VolocalTests/KnowledgeCallThresholdTests.swift :: KnowledgeCallThresholdTests.testTheThresholdFollowsTheOfferedTools#0
 761d14d77c21b8ac  VolocalTests/KnowledgeCallThresholdTests.swift :: KnowledgeCallThresholdTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>

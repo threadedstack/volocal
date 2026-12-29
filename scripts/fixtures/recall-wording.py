@@ -3,7 +3,7 @@
 
   recall-wording.py <results json> [answers per question = 30]
 
-Mac only: the Mac's llama-server (the same GGUF as the phone's default, Volocal v3 Q4_K_S), `/v1/chat/completions`. The remote form is the request
+Mac only: the Mac's llama-server (the same GGUF as the phone's default, Volocal v4 Q4_K_S), `/v1/chat/completions`. The remote form is the request
 exactly as the app builds it: the system prompt, the user message that carries the block in front of the question, `tools: [look]`, thinking off,
 the app's own sampling (`SamplingParams` defaults: temperature 0.7, top_k 40, top_p 0.95, min_p 0.05, repeat penalty 1) with a different seed per
 answer. The local form is the same prompt with the assistant turn opened by `[mood:` (the prefill the local path uses). The block holds the planted
@@ -77,7 +77,7 @@ def main(dst, n):
         q["answers"] += 1; q["holds"] += int(r); cell["answers"] += 1; cell["holds"] += int(r)
     for name, forms in table.items():
         for form, c in forms.items(): c["fraction"] = round(c["holds"] / max(1, c["answers"]), 3)
-    out = {"model": "volocal-v3-Q4_K_S.gguf on the Mac llama-server", "answersPerQuestion": n, "sampling": SAMPLING, "questions": [f[1] for f in FACTS],
+    out = {"model": "volocal-v4-Q4_K_S.gguf on the Mac llama-server", "answersPerQuestion": n, "sampling": SAMPLING, "questions": [f[1] for f in FACTS],
            "wordings": {k: {"header": v["header"], "labels": [v["user"], v["reply"]], "order": "user line then reply line" if v["order"] == "ur" else "reply line then user line", "layout": v.get("layout", "joined")} for k, v in WORDINGS.items()},
            "results": table}
     json.dump(out, open(dst, "w"), indent=1)

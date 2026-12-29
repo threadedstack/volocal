@@ -1,4 +1,4 @@
-9ff7bf997af7dc4900ddb0b6c142867f21626040fc81b865e4a4b6c6fe4e2ad8
+ece0d76400c3122ba77e723726c706f8eeccaca4ee860aeaee2e9905fdee4b1d
 v2
 55aac2c2aa641984  Volocal/Audio/BargeGate.swift :: <rest>
 50573f0890ccaf01  Volocal/Audio/BargeGate.swift :: BargeGate.config#0
@@ -302,13 +302,14 @@ af9cc47ddb1950c2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleSe
 2e7a8915a52e10a4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.historyRevision#0
 713b4e941eb5a311  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idle#0
 930fd10a2ffbb4f5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
-4445a67c9472d167  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
+d1d7aee4ce7ba1ba  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
 dd5fd5f4229309bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interrupt#0
 fd65d3e00f44bfc6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interruptEvents#0
 e5d0516641c86a58  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isReady#0
 712e8f2c2667b4bd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isReasoning#0
 287512f6c1cdd275  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isRetryingLLM#0
 04bfc72d21aec940  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.keepCounts#0
+dcbf1042fe485c7c  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.knowledgeTool#0
 f9ff84eb0afa5c5b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastBargeLatencyMs#0
 53e64d4f77d70a80  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastGateInput#0
 c359e5d0604c28fd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastGateOutput#0
@@ -383,7 +384,8 @@ f93af89278957e65  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollKey#
 76190aa028b9a630  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollTick#0
 4b372b38790d339d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollupNow#0
 70b8b5eb0dbde4ee  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.routeLog#0
-dfd7b3f15d3a8384  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
+16a8d4fe7b47d14e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
+1790c358ecd661f8  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runningToolStep#0
 8ead27be5210c134  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#0
 83b48a5c84de1faf  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#1
 337f203a08ae779e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentBegan#0

@@ -1,19 +1,19 @@
 {
   "cmd" : "list_models",
-  "endMs" : 708175990.91158295,
-  "id" : "c17984046527334",
-  "launch" : "20261227-135038-c9b1",
+  "endMs" : 818618952.9655,
+  "id" : "c179851509529628",
+  "launch" : "20261228-203010-8792",
   "ok" : true,
   "result" : {
-    "active" : "volocal-v3-Q4_K_S.gguf",
-    "activeModelID" : "volocal-v3-Q4_K_S.gguf",
+    "active" : "volocal-v4-Q4_K_S.gguf",
+    "activeModelID" : "volocal-v4-Q4_K_S.gguf",
     "ceilingBytes" : 4294967296,
     "chip" : "A15",
-    "defaultID" : "threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf",
+    "defaultID" : "threadedstack\/volocal\/volocal-v4-Q4_K_S.gguf",
     "deviceTier" : "mid",
     "entries" : [
       {
-        "displayName" : "Volocal v3",
+        "displayName" : "Volocal v4",
         "fit" : {
           "ceilingBytes" : 4294967296,
           "estimate" : {
@@ -34,10 +34,10 @@
           "source" : "anchored",
           "verdict" : "fits"
         },
-        "id" : "threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf",
+        "id" : "threadedstack\/volocal\/volocal-v4-Q4_K_S.gguf",
         "minRamGB" : 2.3999999999999999,
         "quant" : "Q4_K_S",
-        "sha256" : "8d65ae3f42b4759190eeb423302a68cdee8f8fea42e00bad9f7a14e03d161d58",
+        "sha256" : "45666980a3c556634d30ccee37152b94720bca70fa19b3a95d31707af0401afb",
         "sizeBytes" : 1246308928,
         "tags" : [
           "default",
@@ -46,7 +46,7 @@
         ],
         "template" : "qwen3",
         "thinking" : true,
-        "url" : "https:\/\/github.com\/threadedstack\/volocal\/releases\/download\/volocal-v3\/volocal-v3-Q4_K_S.gguf"
+        "url" : "https:\/\/github.com\/threadedstack\/volocal\/releases\/download\/volocal-v4\/volocal-v4-Q4_K_S.gguf"
       },
       {
         "displayName" : "Qwen3 1.7B",
@@ -224,7 +224,7 @@
     ],
     "identifier" : "iPhone14,3",
     "local" : {
-      "freeBytes" : 38826486258,
+      "freeBytes" : 50115709171,
       "importing" : false,
       "models" : [
         {
@@ -251,7 +251,7 @@
           "visionCapable" : false
         },
         {
-          "addedAt" : 1798378954.4641299,
+          "addedAt" : 1798466857.7305419,
           "displayName" : "Gemma 3 1B",
           "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
           "meta" : {
@@ -440,16 +440,49 @@
           },
           "uiID" : "threadedstack_volocal_volocal-v3-Q4_K_S.gguf",
           "visionCapable" : true
+        },
+        {
+          "addedAt" : 1798511559.147891,
+          "displayName" : "Volocal v4",
+          "id" : "threadedstack\/volocal\/volocal-v4-Q4_K_S.gguf",
+          "meta" : {
+            "arch" : "qwen35",
+            "hasTemplate" : true,
+            "name" : "Merged",
+            "nCtxTrain" : 262144,
+            "nParams" : 1942653248,
+            "paramsLabel" : "1.9B",
+            "tensorCount" : 335,
+            "version" : 3
+          },
+          "mmprojRelativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
+          "mmprojSizeBytes" : 668227136,
+          "origin" : "preset",
+          "params" : 1942653248,
+          "paramsLabel" : "1.9B",
+          "projectorStatus" : "downloaded",
+          "relativePath" : "hf\/threadedstack\/volocal\/volocal-v4-Q4_K_S.gguf",
+          "sizeBytes" : 1246308928,
+          "templateVerdict" : {
+            "mismatched" : [
+
+            ],
+            "ok" : true,
+            "source" : "jinja",
+            "templateID" : "gguf"
+          },
+          "uiID" : "threadedstack_volocal_volocal-v4-Q4_K_S.gguf",
+          "visionCapable" : true
         }
       ],
       "partialBytes" : 0,
-      "totalBytes" : 10646811232
+      "totalBytes" : 11893120160
     },
     "ramBand" : "4-6",
     "ramBytes" : 5913853952,
     "recommended" : [
       {
-        "displayName" : "Volocal v3",
+        "displayName" : "Volocal v4",
         "fit" : {
           "ceilingBytes" : 4294967296,
           "estimate" : {
@@ -470,10 +503,10 @@
           "source" : "anchored",
           "verdict" : "fits"
         },
-        "id" : "threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf",
+        "id" : "threadedstack\/volocal\/volocal-v4-Q4_K_S.gguf",
         "minRamGB" : 2.3999999999999999,
         "quant" : "Q4_K_S",
-        "sha256" : "8d65ae3f42b4759190eeb423302a68cdee8f8fea42e00bad9f7a14e03d161d58",
+        "sha256" : "45666980a3c556634d30ccee37152b94720bca70fa19b3a95d31707af0401afb",
         "sizeBytes" : 1246308928,
         "tags" : [
           "default",
@@ -482,7 +515,7 @@
         ],
         "template" : "qwen3",
         "thinking" : true,
-        "url" : "https:\/\/github.com\/threadedstack\/volocal\/releases\/download\/volocal-v3\/volocal-v3-Q4_K_S.gguf"
+        "url" : "https:\/\/github.com\/threadedstack\/volocal\/releases\/download\/volocal-v4\/volocal-v4-Q4_K_S.gguf"
       },
       {
         "displayName" : "Gemma 3 1B",
@@ -660,9 +693,9 @@
     ],
     "refreshed" : false,
     "selector" : {
-      "active" : "volocal-v3-Q4_K_S.gguf",
+      "active" : "volocal-v4-Q4_K_S.gguf",
       "failure" : null,
-      "loadState" : "ready:volocal-v3-Q4_K_S.gguf",
+      "loadState" : "ready:volocal-v4-Q4_K_S.gguf",
       "notice" : null,
       "pending" : null,
       "selectCount" : 0,
@@ -670,5 +703,5 @@
     },
     "socClass" : "mid"
   },
-  "startMs" : 708175899.22249997
+  "startMs" : 818618723.38399994
 }

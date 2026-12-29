@@ -1,4 +1,4 @@
-60e0572f2bc5449db20f273bba1bdaaea142767042d4afef4208a84cfb6b794d
+4a6d003fad7d6a9416f63490119abc1d152e23964b20f257bd06df41501a5d32
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -1105,9 +1105,9 @@ fb6cbacc12286789  Volocal/Vision/VisionContext.swift :: VisionError.errorDescrip
 b4eef1823aaf9634  Volocal/Vision/VisionContext.swift :: logger#0
 df94fe7938b96340  scripts/c01-calibration.py :: <file>
 cf91b5433cabea8f  scripts/c01-install-check.sh :: <file>
-11d20111c9d8ed52  scripts/c01-keys.json :: <file>
+9b067f27d31157ca  scripts/c01-keys.json :: <file>
 bcbfa31f132a32b4  scripts/c01-lib.sh :: <file>
-0651cb4d6a551ec3  scripts/c01-model.py :: <file>
+83e1b13965c55df2  scripts/c01-model.py :: <file>
 2c8bc5f90833c9c3  scripts/c01-times.json :: <file>
 29c4d75fb982fb0a  scripts/make-utterance.sh :: <file>
-97ff54a5c59efbf4  validation/c01.sh :: <file>
+9ead49cdb7c9e3a7  validation/c01.sh :: <file>

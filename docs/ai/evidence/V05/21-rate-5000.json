@@ -1,14 +1,14 @@
 {
   "cmd" : "frame_stats",
-  "endMs" : 812580801.775208,
-  "id" : "c179850905129072",
-  "launch" : "20261228-184919-e9cb",
+  "endMs" : 825425266.66766596,
+  "id" : "c17985218967966",
+  "launch" : "20261228-222314-e1e7",
   "ok" : true,
   "result" : {
     "active" : true,
     "captured" : 1,
     "capturedPerSec" : 0.16666666666666666,
-    "checkpointMB" : 60.5,
+    "checkpointMB" : 64.599999999999994,
     "contextTokens" : 36864,
     "dropped" : 0,
     "droppedPerSec" : 0,
@@ -18,26 +18,21 @@
     },
     "encoded" : 1,
     "encodedPerSec" : 0.16666666666666666,
-    "encodeMsMean" : 131.85799121856689,
-    "encodeMsP50" : 131.85799121856689,
-    "encodeMsP95" : 131.85799121856689,
+    "encodeMsMean" : 134.13798809051514,
+    "encodeMsP50" : 134.13798809051514,
+    "encodeMsP95" : 134.13798809051514,
     "failed" : 0,
-    "footprintMB" : 1588.3,
+    "footprintMB" : 1575,
     "intervalMs" : 5000,
-    "lastTurnFrames" : 1,
-    "lastTurnPinMode" : "fresh",
-    "lastTurnPrefillTokens" : 1044,
+    "lastTurnFrames" : 3,
+    "lastTurnPinMode" : "newestSwapped",
+    "lastTurnPrefillTokens" : 1230,
     "lastTurnPrefixMode" : "full",
     "lastTurnReused" : 0,
-    "lastTurnTokens" : 50,
-    "lastTurnTtftMs" : 10533.735036849976,
+    "lastTurnTokens" : 150,
+    "lastTurnTtftMs" : 9910.7400178909302,
     "llmMode" : "localOnly",
     "perSecond" : [
-      {
-        "captured" : 0,
-        "dropped" : 0,
-        "encoded" : 0
-      },
       {
         "captured" : 0,
         "dropped" : 0,
@@ -62,14 +57,19 @@
         "captured" : 0,
         "dropped" : 0,
         "encoded" : 0
+      },
+      {
+        "captured" : 0,
+        "dropped" : 0,
+        "encoded" : 0
       }
     ],
-    "preDecodeCount" : 5,
+    "preDecodeCount" : 7,
     "seconds" : 6,
-    "sensorFps" : 5.0008979044716604,
+    "sensorFps" : 4.9664662133527324,
     "source" : "sensor",
     "tokensPerFrame" : 50,
     "windowFrames" : 2
   },
-  "startMs" : 812574767.03137505
+  "startMs" : 825419241.22616601
 }

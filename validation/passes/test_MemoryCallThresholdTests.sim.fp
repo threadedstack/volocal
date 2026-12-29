@@ -1,4 +1,4 @@
-ce9c4743753fb13c74973b27274ab6f899a26f0c6d1c4c7bb4e839e3f9f01574
+56c89be69eeee67e3c432307b0c6eb837dab84a5907cdc3a00014c745860ff24
 v2
 cf9e5b5c17a72cad  Volocal/Debug/GGUFFixtures.swift :: <rest>
 0e444fe7433ecd34  Volocal/Debug/GGUFFixtures.swift :: GGUFBuilder.Tensor.dims#0
@@ -109,10 +109,10 @@ c29b789ebb74450c  Volocal/Tools/Formats/ToolJSON.swift :: ToolValue.jinja#0
 a6c3cba072156d1b  Volocal/Tools/Formats/ToolJSON.swift :: ToolValue.obj#0
 50cd343269d6be5e  Volocal/Tools/Formats/ToolJSON.swift :: ToolValue[hdr]#0
 55aac2c2aa641984  Volocal/Tools/NativeToolCalling.swift :: <rest>
-644f2192b1185a75  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calibratedThreshold#0
+1eee3529448852f3  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calibratedThreshold#0
 c63ba3c032bd1b1c  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.isCall#0
-84f414c1e801e2d4  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.knowledgeOfferThreshold#0
-6b49c9977932b93b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.memoryOnlyThreshold#0
+af6353510b02ce37  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.knowledgeOfferThreshold#0
+98ed965067cc94d5  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.memoryOnlyThreshold#0
 22c048edcf1a5f4b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#0
 45330d764690db21  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#1
 77e9fc990d14a257  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.sharedHead#0
@@ -204,8 +204,8 @@ e22f17aadf6dadbd  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThres
 f3f3e79a6d920bda  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThresholdTests.Value[hdr]#0
 78c45c49cf99c039  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThresholdTests.count#0
 343b2b44a399c3f4  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThresholdTests.load#0
-ebf5e7f5a1d0f294  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThresholdTests.testTheConstantsAndTheCountsAreTheOnesTheCommittedTableGives#0
-e932d04cfa8deb32  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThresholdTests.testTheThresholdFollowsTheOfferedTools#0
+f0ed625b9f420843  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThresholdTests.testTheConstantsAndTheCountsAreTheOnesTheCommittedTableGives#0
+a955559476c03111  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThresholdTests.testTheThresholdFollowsTheOfferedTools#0
 95da87750063ee53  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThresholdTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>

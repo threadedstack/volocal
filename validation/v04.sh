@@ -40,7 +40,7 @@ c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
 $D deploy > "$EV/deploy.log" 2>&1 || die "deploy"
 c 00-ready wait_ready '{"timeout":240}' 260
 DEF="$(python3 -I -c "import json;d=json.load(open('Volocal/Resources/model-catalog.json'));print(d['defaultID'].split('/')[-1])")"
-c 00-model select_model "{\"id\":\"$DEF\"}" 240   # the decisions are calibrated for Volocal v3
+c 00-model select_model "{\"id\":\"$DEF\"}" 240   # the decisions are calibrated for Volocal v4
 c 00-ready2 wait_ready '{"timeout":240}' 260
 $D cmd set_setting '{"key":"debug.moodPrefill","value":true}' > /dev/null   # the production setting: p01 leaves it off in the persisted settings
 ck "$EV/00-ready.json" 'True' "app ready"

@@ -1,4 +1,4 @@
-6034d101c3d04043acadbc858b1d0ca49b08d9d464c284b84edaf145eb8fcecc
+60c7cb7b0620b2f43999d7c964b184977f2616691826991e1d3ad33125b79800
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -865,5 +865,5 @@ c97b9ebedfaa26a2  Volocal/Settings/VoiceSettingsView.swift :: VoiceSettingsView.
 85f41b2bed270a47  Volocal/Settings/VoiceSettingsView.swift :: VoiceSettingsView.store#0
 69713ecf095f8307  Volocal/Settings/VoiceSettingsView.swift :: VoiceSettingsView.voices#0
 e0bd52c64bb847af  Volocal/Settings/VoiceSettingsView.swift :: VoiceSettingsView[hdr]#0
-fbcd20e28ed0a151  scripts/mac-llm-server.sh :: <file>
+8a5cfc89b49c89a1  scripts/mac-llm-server.sh :: <file>
 dd0be15e2d3f8064  validation/s04.sh :: <file>

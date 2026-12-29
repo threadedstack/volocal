@@ -1,13 +1,13 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 808280486.32433295,
-  "id" : "c17985047544971",
-  "launch" : "20261228-173226-ce8a",
+  "endMs" : 822316523.98120797,
+  "id" : "c179851878726360",
+  "launch" : "20261228-212244-e578",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 555.60820840764791,
-    "history" : 10,
+    "firstTokenMs" : 1362.8728749463335,
+    "history" : 12,
     "recall" : {
       "block" : "",
       "ceiling" : 0,
@@ -27,7 +27,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 1712,
+      "seq" : 1518,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -43,14 +43,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "I don't know that at all, sorry.",
+    "reply" : "Green, and it suits a bright, lively day.",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "[2026-12-28, user] My favourite colour is green.\n[2026-12-28, assistant] Green, nice pickings. It suits a bright, lively day."
+      }
     ],
-    "totalMs" : 3032.007500063628
+    "totalMs" : 5800.1712916884571
   },
-  "startMs" : 808277453.94225001
+  "startMs" : 822310723.40070796
 }

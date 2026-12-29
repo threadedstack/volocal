@@ -1,0 +1,64 @@
+{
+  "cmd" : "timeline_turn",
+  "endMs" : 820340493.721416,
+  "id" : "c17985167202832",
+  "launch" : "20261228-203421-9a6d",
+  "ok" : true,
+  "result" : {
+    "backend" : "local",
+    "firstTokenMs" : 84829.485749942251,
+    "history" : 174,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 16541,
+      "total" : 16663
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 3.1549872653504707,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "Say one short sentence about the colour blue.",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 0,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 33.730666735209525,
+      "spread" : 0,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 33.733208430930972,
+      "undefined" : "fewer than two rows",
+      "used" : 0
+    },
+    "reply" : "Blue is one of the three primary colours in the RGB model, plus in the RYB one used by traditional colour theory. What makes your favourite piece of blue?",
+    "toolCalls" : [
+      "knowledge_search"
+    ],
+    "toolResults" : [
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Blue - Wikipedia\", \"text\": \"Blue is one of the three primary colours in the RGB (additive) colour model, as well as in the RYB colour model (traditional colour theory).\"}]}"
+      }
+    ],
+    "totalMs" : 97157.31095825322
+  },
+  "startMs" : 820243335.65920806
+}

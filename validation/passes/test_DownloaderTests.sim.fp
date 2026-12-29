@@ -1,4 +1,4 @@
-9c0553fbb0059db8a96e22c330dd9b3e6b65113c19fbac07512e2f9e253ecf65
+e6b6564a7aad39fe64b4e8ba64413dfef67f45cda13ff9558d9ce3b4de869b30
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -218,7 +218,7 @@ b5988b2adc35f2a1  VolocalTests/DownloaderTests.swift :: DownloaderTests.testARes
 20b51024d3d0bdd9  VolocalTests/DownloaderTests.swift :: DownloaderTests.testBitFlippedFileFailsSha256AndIsRemoved#0
 484550cad42cec1a  VolocalTests/DownloaderTests.swift :: DownloaderTests.testCancelRemovesPartUnlessKeepPartial#0
 57ef1112dedb5c83  VolocalTests/DownloaderTests.swift :: DownloaderTests.testHTMLBodyIsRejectedAndNothingInstalled#0
-17331d53099ff072  VolocalTests/DownloaderTests.swift :: DownloaderTests.testHuggingFaceTokenIsNotSentToGitHubOrItsRedirect#0
+f14849f48d3c44c6  VolocalTests/DownloaderTests.swift :: DownloaderTests.testHuggingFaceTokenIsNotSentToGitHubOrItsRedirect#0
 0558c20209e2d239  VolocalTests/DownloaderTests.swift :: DownloaderTests.testInactiveThenImmediatelyActiveStillFinishes#0
 cb08fccf5a36656b  VolocalTests/DownloaderTests.swift :: DownloaderTests.testInterruptedAt40PercentResumesWithRangeAndHashMatches#0
 096a16033852dbab  VolocalTests/DownloaderTests.swift :: DownloaderTests.testMigrationMovesLegacyDefaultAndLocateFindsIt#0

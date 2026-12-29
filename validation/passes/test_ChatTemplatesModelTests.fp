@@ -1,4 +1,4 @@
-81585ee63dbca1fa8d90a784ddbb5cc361553cd1161aa2735aeae0001c2cb330
+6fbda55ecae509315ba4edbfb403454a313e48434f008cf01998eba1ac79f809
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -363,7 +363,7 @@ cb3526d49f554df8  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType[
 094565b5e6538420  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#0
 a916254124264b5d  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#1
 3427deb3c0f96076  VolocalTests/ChatTemplatesTests.swift :: <rest>
-d5a57b58ec749e4a  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesModelTests.ctx#0
+a89fb9d80736eb21  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesModelTests.ctx#0
 f946888c74e060a9  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesModelTests.testRealMarkersAreSingleTokensAndInjectedOnesAreNot#0
 ef7b5d56d70acaa0  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesModelTests[hdr]#0
 e3cfc18b20c3e5b2  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesTests.conv#0

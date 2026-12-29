@@ -359,7 +359,7 @@ rebuild for it.
 - **A rebuild or a re-read of what stays (mechanism 2, a shared-cell build; mechanism 3, a second context; the remote
   request, whose prefix changes at a step and is read again by the server).** Every covered exchange leaves, and the tail is
   the raw turns no note covers yet (never less than the newest exchange). Everything a note covers is represented by its
-  note in the memory block. The default Volocal v3 is a hybrid model, cannot trim, and is on this path unless C01 proves
+  note in the memory block. The default Volocal v4 is a hybrid model, cannot trim, and is on this path unless C01 proves
   otherwise.
 
 *Why the full move on the rebuild path, with the numbers.* A minimal move there is worse. In shared cells a kept tail
@@ -1254,7 +1254,7 @@ over context steps. Whatever its outcome, the budget of 4.1 does not change.
   - a job on the second place, then a turn on sequence 0 with unchanged reuse; the swap ways of 4.4 with the time each
     takes; `seq_rm` back to the system boundary; repeated for a vision context, with image encode time;
   - prewarm: boundary found by the two-render method on each template, and first token with and without it.
-- **Scope (user decision 2026-12-25, docs/ai/gaps.md C01.2):** the keys that exist are `0-install` and the default model's (`volocal-v3-q4_k_s`: mech, `+full`, `+turns`, `+override`), listed in `validation/scope.json`; the other catalog models are measured later. The acceptance "for every catalog model" below holds for the default model until then.
+- **Scope (user decision 2026-12-25, docs/ai/gaps.md C01.2):** the keys that exist are `0-install` and the default model's (`volocal-v4-q4_k_s`: mech, `+full`, `+turns`, `+override`), listed in `validation/scope.json`; the other catalog models are measured later. The acceptance "for every catalog model" below holds for the default model until then.
 - **Scripts (one model per invocation):** `validation/c01.sh <model-key>` (estimated 8 minutes: the mechanism, swap, trim and prewarm
   probes run first at a small user-override size, which exists on main and fills in seconds, because they prove criteria of
   mechanism, not of size; then the reading speed, the baselines and the stop latency at the automatic size, on the same load of the
@@ -1520,7 +1520,7 @@ Runs after T05 and every item before it, because the defaults depend on the fini
    request whose prefix changes) every covered exchange leaves, because a minimal move there would hold raw history near
    `H/2` and rebuild about that much every few exchanges (45 s of reading against breaks of `v·b` = 3,200 tokens per
    exchange), while the full move carries somewhat less raw history on average (about 14,500 tokens against about 18,000 in the
-   example) for one rebuild of `B` (17 s) per window instead of one every few exchanges, the trade made against item 4; a covered exchange stays in the prompt as its note (item 4 of section 1). The default Volocal v3 is hybrid and
+   example) for one rebuild of `B` (17 s) per window instead of one every few exchanges, the trade made against item 4; a covered exchange stays in the prompt as its note (item 4 of section 1). The default Volocal v4 is hybrid and
    on the build path unless C01 proves otherwise. Without notes the physical bound of a shared-cell build applies (4.4).
 3. `e` is the mean size of the exchanges in the window, not the last exchange, so one long or short exchange does not
    move the trigger. The factor 2 in `free < B + 2·k·e` is the landing exchanges counted once in the live sequence and

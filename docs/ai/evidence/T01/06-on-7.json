@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 810567780.75512505,
-  "id" : "c179850703517715",
-  "launch" : "20261228-181346-518e",
+  "endMs" : 824140728.71145797,
+  "id" : "c179852060426809",
+  "launch" : "20261228-215941-f58f",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 6574.7104582842439,
-    "history" : 4,
+    "firstTokenMs" : 8785.6332500232384,
+    "history" : 2,
     "prefix" : {
-      "mode" : "checkpoint",
+      "mode" : "full",
       "recurrent" : true,
-      "reused" : 875,
-      "total" : 1061
+      "reused" : 0,
+      "total" : 1053
     },
     "recall" : {
       "block" : "",
@@ -20,7 +20,7 @@
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 0,
-      "gap" : 0.57200114242448008,
+      "gap" : 0.51444637654894965,
       "gapRows" : [
 
       ],
@@ -29,13 +29,13 @@
       "rows" : [
 
       ],
-      "rowsSearched" : 15,
+      "rowsSearched" : 21,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 30.591083341278136,
-      "seq" : 72,
-      "spread" : 0.17856643574894066,
+      "searchMs" : 31.347083277069032,
+      "seq" : 79,
+      "spread" : 0.19999073153054028,
       "termRows" : [
 
       ],
@@ -46,20 +46,17 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 30.593666713684797,
+      "totalMs" : 31.349541619420052,
       "used" : 0
     },
-    "reply" : "A good one is the oak.",
+    "reply" : "I don't know any trees. A name would be glad to hear.",
     "toolCalls" : [
-      "knowledge_search"
+
     ],
     "toolResults" : [
-      {
-        "name" : "knowledge_search",
-        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Tree Names: Common and Botanical List by Type and Zone\", \"text\": \"Tree names come in two forms: the common name you say out loud (oak, maple, pine) and the botanical name botanists and nurseries use (Quercus, Acer, Pinus).\"}, {\"title\": \"30 Common Tree Names with Photos & ID Tips\", \"text\": \"The scientific name for a tree follows binomial nomenclature — a two-part format: Genus species (for example, Quercus robur for English oak).\"}]}"
-      }
+
     ],
-    "totalMs" : 9345.7077082712203
+    "totalMs" : 13100.843708380125
   },
-  "startMs" : 810558434.51304102
+  "startMs" : 824127627.42829096
 }

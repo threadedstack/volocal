@@ -1,0 +1,142 @@
+{
+ "device": "iPhone 13 Pro Max, Perf build of lane v4, phone at thermal 'serious' for part of the runs",
+ "download": {
+  "attempts": 1,
+  "avgMBps": 31.500793332732783,
+  "bytes": 1246308928,
+  "cpuPercent": 63.630609034333766,
+  "elapsedMs": 37731.520041,
+  "etaSeconds": 0,
+  "file": "volocal-v4-Q4_K_S.gguf",
+  "id": "threadedstack/volocal/volocal-v4-Q4_K_S.gguf",
+  "path": "hf/threadedstack/volocal/volocal-v4-Q4_K_S.gguf",
+  "progress": 1,
+  "repo": "threadedstack/volocal",
+  "resumedFromBytes": 0,
+  "speedMBps": 0,
+  "state": "done",
+  "total": 1246308928,
+  "volumeFreeMB": 19921
+ },
+ "loadGrowthMBAtN_ctx36864ColdLaunch": {
+  "volocal-v4": [
+   549.9,
+   566.0,
+   552.4
+  ],
+  "estimate": 551.6,
+  "anchorMB": 124.5
+ },
+ "enginePerSecond": "tool_pass (no speech, same prompt, tools search_memory + knowledge_search), cached passes after the first token: Volocal v4 13.0 and 11.9 words/s, v3 12.2 and 11.5; first token with the prefix reused 264-303 ms (v4) and 295-303 ms (v3)",
+ "pipelineTurns": [
+  {
+   "run": "speed-memory-v4-vs-v3",
+   "model": "volocal-v4-Q4_K_S.gguf",
+   "selectMs": 1279,
+   "loadMs": 943,
+   "footprintMB": 1555.7,
+   "peakMB": 1555.7,
+   "pipelineTokensPerSecondTurns2to6Median": 16.21
+  },
+  {
+   "run": "speed-memory-v4-vs-v3",
+   "model": "volocal-v3-Q4_K_S.gguf",
+   "selectMs": 3284,
+   "loadMs": 2641,
+   "footprintMB": 1551.5,
+   "peakMB": 1551.5,
+   "pipelineTokensPerSecondTurns2to6Median": 16.41
+  },
+  {
+   "run": "speed-memory-v4-vs-v3",
+   "model": "volocal-v4-Q4_K_S.gguf",
+   "selectMs": 3131,
+   "loadMs": 2795,
+   "footprintMB": 1568.6,
+   "peakMB": 1568.6,
+   "pipelineTokensPerSecondTurns2to6Median": 4.73
+  },
+  {
+   "run": "speed-memory-v4-vs-v3",
+   "model": "volocal-v3-Q4_K_S.gguf",
+   "selectMs": 3476,
+   "loadMs": 2829,
+   "footprintMB": 1566.4,
+   "peakMB": 1566.4,
+   "pipelineTokensPerSecondTurns2to6Median": 16.33
+  },
+  {
+   "run": "speed-memory-extra",
+   "model": "volocal-v4-Q4_K_S.gguf",
+   "selectMs": 2718,
+   "loadMs": 2386,
+   "footprintMB": 1581.6,
+   "peakMB": 1584.1,
+   "pipelineTokensPerSecondTurns2to6Median": 5.4
+  },
+  {
+   "run": "speed-memory-extra",
+   "model": "volocal-v3-Q4_K_S.gguf",
+   "selectMs": 3049,
+   "loadMs": 2719,
+   "footprintMB": 1502.6,
+   "peakMB": 1502.6,
+   "pipelineTokensPerSecondTurns2to6Median": 16.38
+  },
+  {
+   "run": "speed-memory-extra",
+   "model": "volocal-v4-Q4_K_S.gguf",
+   "selectMs": 2726,
+   "loadMs": 2401,
+   "footprintMB": 1589.1,
+   "peakMB": 1591.3,
+   "pipelineTokensPerSecondTurns2to6Median": 7.67
+  },
+  {
+   "run": "speed-memory-extra",
+   "model": "volocal-v3-Q4_K_S.gguf",
+   "selectMs": 2965,
+   "loadMs": 2635,
+   "footprintMB": 1490.7,
+   "peakMB": 1490.7,
+   "pipelineTokensPerSecondTurns2to6Median": 15.54
+  },
+  {
+   "run": "speed-memory-same-calibration",
+   "model": "volocal-v4-Q4_K_S.gguf",
+   "selectMs": 1270,
+   "loadMs": 947,
+   "footprintMB": 1619.5,
+   "peakMB": 1619.5,
+   "pipelineTokensPerSecondTurns2to6Median": 5.86
+  },
+  {
+   "run": "speed-memory-same-calibration",
+   "model": "volocal-v3-Q4_K_S.gguf",
+   "selectMs": 2723,
+   "loadMs": 2389,
+   "footprintMB": 1617.4,
+   "peakMB": 1617.4,
+   "pipelineTokensPerSecondTurns2to6Median": 15.83
+  },
+  {
+   "run": "speed-memory-same-calibration",
+   "model": "volocal-v4-Q4_K_S.gguf",
+   "selectMs": 2737,
+   "loadMs": 2400,
+   "footprintMB": 1647.6,
+   "peakMB": 1647.6,
+   "pipelineTokensPerSecondTurns2to6Median": 4.7
+  },
+  {
+   "run": "speed-memory-same-calibration",
+   "model": "volocal-v3-Q4_K_S.gguf",
+   "selectMs": 2758,
+   "loadMs": 2414,
+   "footprintMB": 1499,
+   "peakMB": 1499,
+   "pipelineTokensPerSecondTurns2to6Median": 16.03
+  }
+ ],
+ "note": "pipelineTurns tokens/s is tokens over generation time including prefill, with speech synthesis running; it varied between runs for both models (a later log comparison of two turns each gave v3 4.2-7.6 and v4 0.7-4.2), so the engine row is the like-for-like speed."
+}

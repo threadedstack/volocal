@@ -1,4 +1,4 @@
-b8f25f9182e8b0a7e451a63b169a2f59a5b39ae78a4aae51c25a5f3b15a049f8
+72da2bd2aa5ed6ac31f405c4af00577c5b968bcc4a08a124469e08faca192598
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -93,7 +93,7 @@ c32af5c6784321d3  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entries#2
 4f0cdaf52eb069a0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#0
 dddf3140df2b213f  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#1
 d9c9f1d144a6971e  Volocal/Models/ModelCatalog.swift :: ModelCatalog.estimate#0
-afd18a925a68d207  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
+0c4c1b9d973c1bd2  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
 7aa0b0fa17869699  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fit#0
 177ddd2f74cf6294  Volocal/Models/ModelCatalog.swift :: ModelCatalog.loadBundled#0
 40901933b685c6d0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.merging#0
@@ -175,7 +175,7 @@ cb3526d49f554df8  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType[
 094565b5e6538420  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#0
 a916254124264b5d  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#1
 3427deb3c0f96076  VolocalTests/ModelCatalogTests.swift :: <rest>
-721a6a072f104d93  VolocalTests/ModelCatalogTests.swift :: ModelCatalogTests.testBundledCatalogDecodesWithUniqueIDsAndPlausibleSizes#0
+53eedcac7dc2a94b  VolocalTests/ModelCatalogTests.swift :: ModelCatalogTests.testBundledCatalogDecodesWithUniqueIDsAndPlausibleSizes#0
 dac64a6dfd284e67  VolocalTests/ModelCatalogTests.swift :: ModelCatalogTests.testClassifyIPhone13ProMaxIsMid#0
 1a0bf597fe03ceb3  VolocalTests/ModelCatalogTests.swift :: ModelCatalogTests.testClassifyTable#0
 2adc8e11123481c4  VolocalTests/ModelCatalogTests.swift :: ModelCatalogTests.testDownloadSpecUsesTheEntrysOwnURL#0

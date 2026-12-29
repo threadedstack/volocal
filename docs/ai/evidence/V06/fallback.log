@@ -1,106 +1,56 @@
-709682176.0 20261227-141355-d754 INFO [harness] [harness] cmd id=c17984061596394 cmd=inject_audio t=709682175.9
-709682179.4 20261227-141355-d754 INFO [idle] [idle] stop job=notes reason=input
-709682237.6 20261227-141355-d754 INFO [audio] [audio] voice processing AEC enabled=true
-709682244.2 20261227-141355-d754 INFO [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
-709682245.0 20261227-141355-d754 INFO [audio] [audio.out] tap installed rate=48000 hint=1600
-709682323.0 20261227-141355-d754 INFO [audio] [audio] AEC primed 600 ms
-709682323.1 20261227-141355-d754 INFO [audio] [audio] restart count=4 reason=begin-capture running=true aecActive=true inputRate=48000 ioBufferMs=10.0
-709682323.1 20261227-141355-d754 INFO [audio] [audio] input capture started aecActive=true
-709682323.4 20261227-141355-d754 INFO [stt] STT listening started
-709682323.5 20261227-141355-d754 INFO [face] [face] phase=idle->listening
-709682402.0 20261227-141355-d754 INFO [stt] [stt] reset applied lag_ms=4676.3
-709683667.1 20261227-141355-d754 INFO [idle] [idle] run job=notes
-709683709.4 20261227-141355-d754 INFO [stt] [stt] partial words=1 text=what
-709683709.5 20261227-141355-d754 INFO [idle] [idle] stop job=notes reason=speech
-709683709.6 20261227-141355-d754 INFO [pipeline] [barge] utterance start during=false tailOnly=false msSincePlaybackEnd=14551 phase=listening
-709683754.5 20261227-141355-d754 INFO [llm.remote] [llm.remote] prewarm ok=true ms=44
-709683754.5 20261227-141355-d754 INFO [route] [route] prewarm ok=true
-709683826.8 20261227-141355-d754 INFO [audio] [audio.in] interval_ms=10.0 p95=11.0 max=11.3 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
-709684045.0 20261227-141355-d754 INFO [stt] [stt] partial words=3 text=what color is
-709684360.9 20261227-141355-d754 INFO [stt] [stt] partial words=4 text=what color is the
-709684491.0 20261227-141355-d754 INFO [face] [face] blink dt=6.4s
-709684680.4 20261227-141355-d754 INFO [stt] [stt] partial words=6 text=what color is the thing i'm
-709684986.1 20261227-141355-d754 INFO [stt] [stt] partial words=7 text=what color is the thing i'm holding
-709685066.9 20261227-141355-d754 INFO [stt] [stt] eou text=what color is the thing i'm holding
-709685067.6 20261227-141355-d754 INFO [stt] [stt] reset applied lag_ms=0.0
-709685067.2 20261227-141355-d754 INFO [face] [face] reaction=nod
-709685068.0 20261227-141355-d754 INFO [face] [face] phase=listening->thinking
-709685068.0 20261227-141355-d754 INFO [pipeline] [turn] begin rev=7
-709685071.4 20261227-141355-d754 INFO [tool] [tool] format=qwen35 source=template arch=qwen35
-709685158.4 20261227-141355-d754 INFO [route] [route] mode=remotePreferred try=remote
-709685158.8 20261227-141355-d754 INFO [pipeline] [llm.route] to=remote
-709686176.0 20261227-141355-d754 INFO [route] [route] remote tool calls ms=1017
-709686239.0 20261227-141355-d754 INFO [llm.remote] [llm.remote] tool calls=1 names=look
-709686239.2 20261227-141355-d754 INFO [llm.remote] [llm.remote] connect ms=988 ttft_ms=1002 tokens=0 outcome=ok max_gap_ms=0
-709686239.5 20261227-141355-d754 INFO [pipeline] [tool] calls=look
-709686239.7 20261227-141355-d754 INFO [route] [route] done route=remote ms=1081
-709686292.5 20261227-141355-d754 INFO [tool] [tool] look source=fixture image=60FEDC22-2BC9-421C-B623-8FC3B04D861A size=512x512
-709686292.8 20261227-141355-d754 INFO [tool] [tool] look -> ok final=true chars=124 images=1
-709686294.7 20261227-141355-d754 INFO [route] [route] mode=remotePreferred try=remote
-709686295.2 20261227-141355-d754 INFO [pipeline] [llm.route] to=remote
-709686396.0 20261227-141355-d754 INFO [llm.remote] [llm.remote] connect ms=77 ttft_ms=0 tokens=0 outcome=http5xx max_gap_ms=0
-709686397.6 20261227-141355-d754 INFO [route] [route] fallback reason=http5xx after_ms=102 phase=first
-709686397.7 20261227-141355-d754 INFO [ui] [ui] route=fallback detail=http5xx
-709686398.0 20261227-141355-d754 INFO [pipeline] [llm.route] to=local
-709686402.2 20261227-141355-d754 INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
-709686429.8 20261227-141355-d754 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
-709686431.6 20261227-141355-d754 INFO [llm] [vision] prompt tokens=918+256 positions=934 images=1
-709686715.9 20261227-141355-d754 INFO [harness] [harness] done id=c17984061596394 cmd=inject_audio ok=true ms=4540.0
-709687968.1 20261227-141355-d754 INFO [harness] [harness] cmd id=c179840616422692 cmd=wait_turn t=709687967.9
-709689591.2 20261227-141355-d754 INFO [face] [face] blink dt=5.1s
-709693833.5 20261227-141355-d754 INFO [audio] [audio.in] interval_ms=10.0 p95=11.1 max=11.3 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
-709694446.6 20261227-141355-d754 INFO [llm] [llm.prefix] snapshot kind=system tokens=836 mb=29.1 ms=1011.6
-709695408.9 20261227-141355-d754 INFO [face] [face] blink dt=5.8s
-709697422.0 20261227-141355-d754 INFO [vision] [vision] encode ms=2972 tokens=256 pos=16 footprint_delta_mb=15.8 thermal=2 avail_mb=2353.0 phases tok_ms=0 gpu_ms=2971 copy_ms=0 gpu=true n_threads=2 qos=25
-709697423.1 20261227-141355-d754 WARN [llama] [llama] find_slot: non-consecutive token position 874 after 873 for sequence 0 with 128 new tokens
-709697423.3 20261227-141355-d754 WARN [llama] [llama] find_slot: non-consecutive token position 874 after 873 for sequence 0 with 128 new tokens
-709697427.7 20261227-141355-d754 WARN [llama] [llama] find_slot: non-consecutive token position 874 after 874 for sequence 0 with 128 new tokens
-709697428.0 20261227-141355-d754 WARN [llama] [llama] find_slot: non-consecutive token position 874 after 874 for sequence 0 with 128 new tokens
-709698605.8 20261227-141355-d754 WARN [llama] [llama] find_slot: non-consecutive token position 933 after 874 for sequence 0 with 44 new tokens
-709698606.0 20261227-141355-d754 WARN [llama] [llama] find_slot: non-consecutive token position 933 after 874 for sequence 0 with 44 new tokens
-709699342.0 20261227-141355-d754 INFO [face] [face] blink dt=3.9s
-709699834.9 20261227-141355-d754 INFO [llm] [llm.prefill] chunks=10 tokens=1174 ms=13402 max_chunk_ms=4155.3 n_ubatch=128 mode=full reused=0
-709700582.1 20261227-141355-d754 INFO [pipeline] [mood] event=thinking@2 seg=0
-709701829.5 20261227-141355-d754 INFO [face] [face] phase=thinking->speaking
-709701831.1 20261227-141355-d754 INFO [tts] [tts.in] raw="It's a deep crimson, bright all the way," normalized="It's a deep crimson, bright all the way,"
-709701833.0 20261227-141355-d754 INFO [tts] speak start: "It's a deep crimson, bright all the way,"
-709701835.0 20261227-141355-d754 INFO [tts] [tts.stage] setup_ms=2
-709702273.2 20261227-141355-d754 INFO [pipeline] [tts] start seg=0 begun=1
-709702910.2 20261227-141355-d754 INFO [pipeline] [mood] fire seg=0 mood=thinking@2 at_ms=709702910 reason=playback
-709703837.8 20261227-141355-d754 INFO [audio] [audio.in] interval_ms=10.0 p95=11.0 max=11.4 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
-709704389.3 20261227-141355-d754 INFO [tts] [tts.stage] chars=40 frames=33 prefill_ms=362 flowlm_ms=1605 flowdec_ms=583 mimi_ms=820 wall_ms=2554 llmBusy=true
-709704390.1 20261227-141355-d754 INFO [tts] [tts.rt] audioS=2.64 rate=1.03 llmBusy=true
-709704390.3 20261227-141355-d754 INFO [tts] speak generation done: 33 chunks
-709704390.4 20261227-141355-d754 INFO [tts] speak end
-709704655.4 20261227-141355-d754 INFO [tts] [tts.in] raw="a solid red circle." normalized="a solid red circle."
-709704658.7 20261227-141355-d754 INFO [tts] speak start: "a solid red circle."
-709704669.5 20261227-141355-d754 INFO [tts] [tts.stage] setup_ms=10
-709704976.1 20261227-141355-d754 INFO [face] [face] blink dt=5.6s
-709705074.1 20261227-141355-d754 INFO [pipeline] [tts] start seg=1 begun=2
-709708809.3 20261227-141355-d754 INFO [tts] [tts.stage] chars=19 frames=32 prefill_ms=121 flowlm_ms=2959 flowdec_ms=1059 mimi_ms=1443 wall_ms=4142 llmBusy=true
-709708810.9 20261227-141355-d754 INFO [tts] [tts.rt] audioS=2.56 rate=0.62 llmBusy=true
-709708811.1 20261227-141355-d754 INFO [tts] speak generation done: 32 chunks
-709708811.3 20261227-141355-d754 INFO [tts] speak end
-709709112.5 20261227-141355-d754 INFO [llm] [think] stripped chars=0 blocks=0
-709709113.4 20261227-141355-d754 INFO [llm] [llm.prefix] mode=full reused=0/1174 ttft_ms=14080 prefill_ms=13402 history=3
-709709113.7 20261227-141355-d754 INFO [llm] [llm.gen] done id=7 tokens=24 think_tokens=0 tps=1.06 reason=eog
-709709114.2 20261227-141355-d754 INFO [route] [route] done route=local ms=22819
-709709116.1 20261227-141355-d754 INFO [tts] [tts.in] raw="No other colors show through." normalized="No other colors show through."
-709709118.5 20261227-141355-d754 INFO [tts] speak start: "No other colors show through."
-709709121.6 20261227-141355-d754 INFO [tts] [tts.stage] setup_ms=3
-709709325.8 20261227-141355-d754 INFO [pipeline] [tts] start seg=2 begun=3
-709710052.1 20261227-141355-d754 INFO [llm] [mem] settled extra_mb=243.70578384399414 observed_mb=243.70578384399414 key=volocal-v3-Q4_K_S.gguf#1246308928|36864|proj
-709711323.8 20261227-141355-d754 INFO [tts] [tts.stage] chars=29 frames=22 prefill_ms=53 flowlm_ms=1537 flowdec_ms=608 mimi_ms=755 wall_ms=2202 llmBusy=false
-709711324.2 20261227-141355-d754 INFO [tts] [tts.rt] audioS=1.76 rate=0.80 llmBusy=false
-709711324.3 20261227-141355-d754 INFO [tts] speak generation done: 22 chunks
-709711324.4 20261227-141355-d754 INFO [tts] speak end
-709711597.5 20261227-141355-d754 INFO [idle] [idle] run job=notes
-709711970.4 20261227-141355-d754 INFO [face] [face] phase=speaking->listening
-709711970.7 20261227-141355-d754 INFO [pipeline] [turn] end reason=complete rev=7
-709712137.3 20261227-141355-d754 INFO [harness] [harness] done id=c179840616422692 cmd=wait_turn ok=true ms=24169.3
-709712759.4 20261227-141355-d754 INFO [face] [face] blink dt=7.8s
-709713685.0 20261227-141355-d754 INFO [harness] [harness] cmd id=c179840619016525 cmd=state t=709713685.0
-709713818.8 20261227-141355-d754 INFO [harness] [harness] done id=c179840619016525 cmd=state ok=true ms=133.8
-709713844.1 20261227-141355-d754 INFO [audio] [audio.in] interval_ms=10.0 p95=10.6 max=11.5 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
-709714520.4 20261227-141355-d754 INFO [harness] [harness] cmd id=c179840619112832 cmd=log_flush t=709714520.3
-709714520.5 20261227-141355-d754 INFO [harness] [harness] done id=c179840619112832 cmd=log_flush ok=true ms=0.2
+825789851.9 20261228-222912-1ed0 INFO [harness] [harness] cmd id=c1798522266108 cmd=inject_audio t=825789851.8
+825789853.8 20261228-222912-1ed0 INFO [idle] [idle] stop job=notes reason=input
+825789909.5 20261228-222912-1ed0 INFO [audio] [audio] voice processing AEC enabled=true
+825789913.8 20261228-222912-1ed0 INFO [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+825789915.0 20261228-222912-1ed0 INFO [audio] [audio.out] tap installed rate=48000 hint=1600
+825789982.3 20261228-222912-1ed0 INFO [audio] [audio] AEC primed 600 ms
+825789982.6 20261228-222912-1ed0 INFO [audio] [audio] restart count=4 reason=begin-capture running=true aecActive=true inputRate=48000 ioBufferMs=10.0
+825789982.6 20261228-222912-1ed0 INFO [audio] [audio] input capture started aecActive=true
+825789983.2 20261228-222912-1ed0 INFO [stt] STT listening started
+825789983.3 20261228-222912-1ed0 INFO [face] [face] phase=idle->listening
+825790335.6 20261228-222912-1ed0 INFO [idle] [idle] run job=notes
+825791375.8 20261228-222912-1ed0 INFO [stt] [stt] partial words=1 text=what
+825791375.9 20261228-222912-1ed0 INFO [idle] [idle] stop job=notes reason=speech
+825791375.9 20261228-222912-1ed0 INFO [pipeline] [barge] utterance start during=false tailOnly=false msSincePlaybackEnd=15172 phase=listening
+825791425.0 20261228-222912-1ed0 INFO [llm.remote] [llm.remote] prewarm ok=true ms=46
+825791425.0 20261228-222912-1ed0 INFO [route] [route] prewarm ok=true
+825791488.0 20261228-222912-1ed0 INFO [audio] [audio.in] interval_ms=10.1 p95=11.0 max=19.8 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+825791689.9 20261228-222912-1ed0 INFO [stt] [stt] partial words=3 text=what color is
+825792007.7 20261228-222912-1ed0 INFO [stt] [stt] partial words=5 text=what color is the th
+825792222.1 20261228-222912-1ed0 INFO [face] [face] blink dt=6.0s
+825792328.0 20261228-222912-1ed0 INFO [stt] [stt] partial words=6 text=what color is the thing i'm
+825792649.6 20261228-222912-1ed0 INFO [stt] [stt] partial words=7 text=what color is the thing i'm holding
+825792727.7 20261228-222912-1ed0 INFO [stt] [stt] eou text=what color is the thing i'm holding
+825792727.7 20261228-222912-1ed0 INFO [stt] [stt] reset applied lag_ms=0.0
+825792728.1 20261228-222912-1ed0 INFO [face] [face] reaction=nod
+825792728.1 20261228-222912-1ed0 INFO [face] [face] phase=listening->thinking
+825792728.1 20261228-222912-1ed0 INFO [pipeline] [turn] begin rev=7
+825792731.8 20261228-222912-1ed0 INFO [tool] [tool] format=qwen35 source=template arch=qwen35
+825792806.2 20261228-222912-1ed0 INFO [route] [route] mode=remotePreferred try=remote
+825792806.8 20261228-222912-1ed0 INFO [pipeline] [llm.route] to=remote
+825794324.4 20261228-222912-1ed0 INFO [route] [route] remote first content ms=1518
+825794380.2 20261228-222912-1ed0 INFO [harness] [harness] done id=c1798522266108 cmd=inject_audio ok=true ms=4528.4
+825794545.3 20261228-222912-1ed0 INFO [pipeline] [mood] event=attentive@2 seg=0
+825795059.6 20261228-222912-1ed0 INFO [harness] [harness] cmd id=c179852227230517 cmd=wait_turn t=825795059.6
+825795267.3 20261228-222912-1ed0 INFO [llm.remote] [llm.remote] connect ms=1480 ttft_ms=1494 tokens=19 outcome=ok max_gap_ms=650
+825795267.5 20261228-222912-1ed0 INFO [route] [route] done route=remote ms=2461
+825795268.0 20261228-222912-1ed0 INFO [face] [face] phase=thinking->speaking
+825795268.7 20261228-222912-1ed0 INFO [tts] [tts.in] raw="Deep red, with a matching red dot in the middle." normalized="Deep red, with a matching red dot in the middle."
+825795271.4 20261228-222912-1ed0 INFO [tts] speak start: "Deep red, with a matching red dot in the middle."
+825795274.5 20261228-222912-1ed0 INFO [tts] [tts.stage] setup_ms=3
+825796252.2 20261228-222912-1ed0 INFO [pipeline] [tts] start seg=0 begun=1
+825797174.9 20261228-222912-1ed0 INFO [pipeline] [mood] fire seg=0 mood=attentive@2 at_ms=825797174 reason=playback
+825798439.2 20261228-222912-1ed0 INFO [face] [face] blink dt=6.2s
+825799126.6 20261228-222912-1ed0 INFO [tts] [tts.stage] chars=48 frames=39 prefill_ms=741 flowlm_ms=2106 flowdec_ms=916 mimi_ms=1386 wall_ms=3852 llmBusy=false
+825799127.7 20261228-222912-1ed0 INFO [tts] [tts.rt] audioS=3.12 rate=0.81 llmBusy=false
+825799127.8 20261228-222912-1ed0 INFO [tts] speak generation done: 39 chunks
+825799127.9 20261228-222912-1ed0 INFO [tts] speak end
+825799330.2 20261228-222912-1ed0 INFO [idle] [idle] run job=notes
+825800022.6 20261228-222912-1ed0 INFO [face] [face] phase=speaking->listening
+825800022.8 20261228-222912-1ed0 INFO [pipeline] [turn] end reason=complete rev=7
+825800043.3 20261228-222912-1ed0 INFO [harness] [harness] done id=c179852227230517 cmd=wait_turn ok=true ms=4983.6
+825801489.1 20261228-222912-1ed0 INFO [audio] [audio.in] interval_ms=10.0 p95=10.5 max=11.3 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+825801525.5 20261228-222912-1ed0 INFO [harness] [harness] cmd id=c179852227812229 cmd=state t=825801525.3
+825801725.7 20261228-222912-1ed0 INFO [harness] [harness] done id=c179852227812229 cmd=state ok=true ms=200.3
+825802464.3 20261228-222912-1ed0 INFO [harness] [harness] cmd id=c179852227925375 cmd=log_flush t=825802464.2
+825802464.4 20261228-222912-1ed0 INFO [harness] [harness] done id=c179852227925375 cmd=log_flush ok=true ms=0.1

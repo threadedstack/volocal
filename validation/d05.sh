@@ -26,7 +26,7 @@ $D cmd wait_ready '{"timeout":150}' 170 > "$EV/00-ready.json"
 # --- idle report with STT + TTS + LLM loaded; the catalog is estimated without loading anything
 $D cmd memory '{"probe":"all-catalog"}' > "$EV/D05-memory-idle.json"
 expect "$EV/D05-memory-idle.json" 'r["entitled"] and r["ceilingMB"]>2600 and r["perComponent"]["stt"]>0 and r["perComponent"]["tts"]>0 and r["llm"]["loaded"]' "idle: entitled build, ceiling measured, STT+TTS+LLM resident"
-expect "$EV/D05-memory-idle.json" 'len(r["fit"])>=6 and set(r["fit"].values())<={"fits","tight","wontFit"} and r["fit"]["threadedstack/volocal/volocal-v3-Q4_K_S.gguf"] in ("fits","tight")' "fit class for every catalog model; the shipped default is loadable"
+expect "$EV/D05-memory-idle.json" 'len(r["fit"])>=6 and set(r["fit"].values())<={"fits","tight","wontFit"} and r["fit"]["threadedstack/volocal/volocal-v4-Q4_K_S.gguf"] in ("fits","tight")' "fit class for every catalog model; the shipped default is loadable"
 expect "$EV/D05-memory-idle.json" 'abs(r["llm"]["estimate"]["errorPercent"])<=15 and r["llm"]["estimate"]["source"]=="anchored"' "estimator within 15% of the measured llama_init_from_model growth"
 
 # --- 5 turns, then the footprint must still be under the ceiling

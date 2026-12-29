@@ -1,4 +1,4 @@
-4cfbeafa11575e4c389c47d4224740ab3b70ab915841f76d2654de43a7e648cc
+1445c9d3c150d66827111889d62d860e0c10246c73f9b266e7734958c4077acc
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -203,5 +203,5 @@ c773952117afc220  Volocal/LLM/RemoteOpenAIProvider.swift :: StallClock[hdr]#0
 55aac2c2aa641984  Volocal/LLM/SSEParser.swift :: <rest>
 b027fd0669d06c6f  Volocal/LLM/SSEParser.swift :: SSEEvent.data#0
 7d618e5c32943ad5  Volocal/LLM/SSEParser.swift :: SSEEvent[hdr]#0
-fbcd20e28ed0a151  scripts/mac-llm-server.sh :: <file>
+8a5cfc89b49c89a1  scripts/mac-llm-server.sh :: <file>
 cc23b1b7b1d436a7  validation/r01.sh :: <file>

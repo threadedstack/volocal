@@ -9,7 +9,7 @@ ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
 D=scripts/device.sh
 EV=docs/ai/evidence/P01; mkdir -p "$EV"
 GEMMA_FILE="gemma-3-1b-it-Q4_K_M.gguf"
-QWEN_FILE="volocal-v3-Q4_K_S.gguf"
+QWEN_FILE="volocal-v4-Q4_K_S.gguf"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 # c <outfile> <cmd> [json] [timeout]: run a harness command, keep the raw reply as evidence, exit non-zero if ok=false
 c() { local out="$EV/$1"; shift; $D cmd "$@" > "$out" || true; }

@@ -208,7 +208,7 @@ final class CameraService: ObservableObject {
     /// frames captured while the user speaks again). The conversion (scale, rotate, pack) is then not done, since it competes with
     /// the speech for the CPU.
     var wantsFrame: () -> Bool = { true }
-    /// A one-line state of the vision model ("Volocal v3 vision ready", "Projector downloading 40%"); nil hides the row
+    /// A one-line state of the vision model ("Volocal v4 vision ready", "Projector downloading 40%"); nil hides the row
     /// in Camera settings. Installed by the vision engine.
     var visionStatus: () -> String? = { nil }
     /// Why the active model cannot see (nil when it can or is unknown); disables the modes in Camera settings.

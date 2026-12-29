@@ -5,7 +5,7 @@ import XCTest
 @MainActor
 final class ContextJobTests: XCTestCase {
     private func modelPath() throws -> String {
-        try XCTUnwrap(ModelRegistry.llmModelPath, "Volocal v3 GGUF missing from the app container (run download_models)")
+        try XCTUnwrap(ModelRegistry.llmModelPath, "Volocal v4 GGUF missing from the app container (run download_models)")
     }
 
     private func make(_ mechanism: BuildMechanism, way: SwapWay = .seqCopy, seqs: Int = 1) throws -> LlamaContext {

@@ -184,7 +184,7 @@ $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
 # The window starts empty, so the tool is the only way to the fact.
 $D cmd reset_chat >/dev/null
 # The question is one of the memory tool's own phrasings (VolocalTests/Resources/memory-phrases.json: "Can you recall what I said about ..."): `tool_decide` with `search_memory` alone
-# gives it an opener probability of 0.9993 against the threshold 0.40 (NativeToolCalling.memoryOnlyThreshold).
+# gives it an opener probability of 0.9991 (Volocal v4) against the threshold 0.15 (NativeToolCalling.memoryOnlyThreshold).
 # The phrasing names the gym: the model's query then holds the name, which is what the gate's term rule accepts for a call without a limit (4.10, 4.11); asked about "my locker"
 # the model searched for "locker" alone and the gated path answered nothing found.
 turn ii1 "Can you recall what I said about the Quillfeather gym?"
