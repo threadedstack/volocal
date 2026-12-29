@@ -11,7 +11,7 @@ enum HarnessCommands {
     /// Turns begun and last history entry when the last `inject_transcript`/`inject_audio` started: `wait_turn` waits for
     /// a turn begun after it to end. Cleared by `wait_turn`, `reset_chat` and `seed_history`.
     static var harnessTurnMark: (turns: Int, lastID: UUID?)?
-    private static var savedSampling: (SamplingParams, Bool)?
+    static var savedSampling: (SamplingParams, Bool)?
 
     static func install(modelManager: UnifiedModelManager, pipeline: VoicePipeline, metrics: SystemMetrics) {
         guard !installed else { return }
@@ -34,6 +34,7 @@ enum HarnessCommands {
         HarnessCommandsRollup.install(pipeline: pipeline)
         HarnessCommandsPersona.install(pipeline: pipeline)
         HarnessCommandsRules.install(pipeline: pipeline)
+        HarnessCommandsReset.install(pipeline: pipeline)
         HarnessCommandsFace.install(pipeline: pipeline)
         HarnessCommandsMood.install(pipeline: pipeline)
         HarnessCommandsGallery.install()
