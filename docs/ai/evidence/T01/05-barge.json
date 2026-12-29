@@ -1,34 +1,41 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 844954268.842875,
-  "id" : "c179854142819732",
-  "launch" : "20261229-035006-fa6a",
+  "endMs" : 847922963.77625,
+  "id" : "c179854438811316",
+  "launch" : "20261229-043919-cdc3",
   "ok" : true,
   "result" : {
-    "backend" : "remote",
-    "firstTokenMs" : 452.29333336465061,
-    "history" : 4,
+    "backend" : "local",
+    "firstTokenMs" : 482.98174992669374,
+    "history" : 2,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 822,
+      "total" : 851
+    },
     "recall" : {
       "block" : "",
       "ceiling" : 0,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 0,
+      "gap" : 0.83315816358723838,
       "gapRows" : [
 
       ],
       "passed" : 0,
-      "query" : "Stop. Just say hello.",
+      "query" : "Tell me a long story about a lighthouse keeper. Stop. Just say hello.",
       "rows" : [
 
       ],
-      "rowsSearched" : 0,
+      "rowsSearched" : 8,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 21.021499997004867,
+      "searchMs" : 16.897541587240994,
       "seq" : 13,
-      "spread" : 0,
+      "spread" : 0.11985441938201494,
       "termRows" : [
 
       ],
@@ -39,18 +46,17 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 21.023041685111821,
-      "undefined" : "fewer than two rows",
+      "totalMs" : 16.902750008739531,
       "used" : 0
     },
-    "reply" : "Hello! I'm right here whenever you want one.",
+    "reply" : "I'm sorry, the whole story won't even begin. It's pitch black on my end, and only the very bottom corner is showing, so I can't get to the start.",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 3317.9647916695103
+    "totalMs" : 11383.550875005312
   },
-  "startMs" : 844950950.64383304
+  "startMs" : 847911579.41187501
 }

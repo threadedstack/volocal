@@ -522,6 +522,8 @@ final class VoicePipeline: ObservableObject {
         timeline?.recordReset()
         clearLiveWindow()
         idle.reset()
+        // The rolled state went with the conversation: rebuild it now from the frames the encoder already holds, not at the next camera frame.
+        rollTick()
     }
 
     /// Erase memory (Settings): stops the turn and empties the live window; the recorder deletes what was saved.

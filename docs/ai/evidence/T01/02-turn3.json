@@ -1,13 +1,19 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 844891305.85295796,
-  "id" : "c179854135820388",
-  "launch" : "20261229-034830-5484",
+  "endMs" : 847839630.64912498,
+  "id" : "c179854429318989",
+  "launch" : "20261229-043717-2c17",
   "ok" : true,
   "result" : {
-    "backend" : "remote",
-    "firstTokenMs" : 1997.8022916475311,
+    "backend" : "local",
+    "firstTokenMs" : 10220.774791669101,
     "history" : 8,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 968,
+      "total" : 1181
+    },
     "recall" : {
       "block" : "",
       "ceiling" : 0,
@@ -26,7 +32,7 @@
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 46.032625017687678,
+      "searchMs" : 34.063291735947132,
       "seq" : 5,
       "spread" : 0,
       "termRows" : [
@@ -39,21 +45,21 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 46.034625032916665,
+      "totalMs" : 34.071624977514148,
       "undefined" : "fewer than two rows",
       "used" : 0
     },
-    "reply" : "I don't have any of those, so I'll just give you one I know: the moon is about four times as far from the Earth as the sun is.",
+    "reply" : "The Moon is 3,474.8 kilometres wide, about a quarter of Earth in size. Imagine a planet that fits roughly 49 of them inside a single bowl!",
     "toolCalls" : [
       "knowledge_search"
     ],
     "toolResults" : [
       {
         "name" : "knowledge_search",
-        "text" : "{\"source\": \"web\", \"results\": []}"
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"How Big Is the Moon? Size Compared to Earth (Table)\", \"text\": \"The Moon is 3,474.8 km (2,159 mi) wide, about a quarter of Earth. Some 49 Moons fit inside Earth and it weighs 1\/81 as much.\"}, {\"title\": \"How Big Is the Moon? | Size, Diameter, Comparison to Earth, & Miles | Britannica\", \"text\": \"A label in the top left reads comparing the size of the Moon and Earth. Comparing the Size of the Moon and Earth Earth is about four times the size of the Moon (more)\"}]}"
       }
     ],
-    "totalMs" : 9706.9341250462458
+    "totalMs" : 23121.798958396539
   },
-  "startMs" : 844881598.64095795
+  "startMs" : 847816508.24929094
 }
