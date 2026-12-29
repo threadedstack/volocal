@@ -10,7 +10,10 @@ final class KnowledgeCallThresholdTests: XCTestCase {
     private struct Knowledge: Decodable {
         let model: String
         let twoToolThreshold: Value
+        let threeToolThreshold: Value
+        let debugOrderThreshold: Value
         let table: [String: [Row]]
+        let threeToolTable: [String: [Row]]
     }
     private struct Table: Decodable { let knowledge: Knowledge }
     private struct Phrase: Decodable { let text: String; let expect: String }
@@ -48,6 +51,7 @@ final class KnowledgeCallThresholdTests: XCTestCase {
         let t = try load()
         XCTAssertEqual(t.model, "volocal-v4")
         XCTAssertEqual(Set(t.table.keys), ["two-tools", "three-tools"])
+        XCTAssertEqual(Set(t.threeToolTable.keys), ["three-memory", "three-look", "debug-order", "debug-memory", "debug-look"])
         let file = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "knowledge-phrases", withExtension: "json"), "knowledge-phrases.json is missing from the test bundle")
         let phrases = try JSONDecoder().decode([String: [Phrase]].self, from: Data(contentsOf: file))
         XCTAssertEqual(phrases.mapValues(\.count), ["core": 12, "calibration": 42, "heldout": 36])
@@ -71,36 +75,36 @@ final class KnowledgeCallThresholdTests: XCTestCase {
         XCTAssertEqual(NativeToolCalling.knowledgeOfferThreshold, fitted(rows), "the rule's value on core and calibration")
         XCTAssertEqual(t.twoToolThreshold.value, NativeToolCalling.knowledgeOfferThreshold)
         XCTAssertEqual(NativeToolCalling.threshold(for: [memory, knowledge]), NativeToolCalling.knowledgeOfferThreshold)
-        // The training agent expected 0.40; the rule's value separates the phrases at least as well on core and calibration.
-        let fit = rows.filter { $0.group != "heldout" }
-        func gap(_ v: Double) -> Double { let s = shares(fit, at: v); return Double(s.calls) / Double(s.positives) - Double(s.falseCalls) / Double(s.nones) }
-        XCTAssertGreaterThanOrEqual(gap(NativeToolCalling.knowledgeOfferThreshold), gap(0.40))
         // The counts written in the doc comment of the constant.
         let s = shares(rows, at: NativeToolCalling.knowledgeOfferThreshold)
-        XCTAssertEqual(s.positives, 51); XCTAssertEqual(s.calls, 46); XCTAssertEqual(s.nones, 39); XCTAssertEqual(s.falseCalls, 2)
-        XCTAssertEqual(shares(rows, at: 0.40).calls, 45); XCTAssertEqual(shares(rows, at: 0.40).falseCalls, 2)
-        let f = shares(fit, at: NativeToolCalling.knowledgeOfferThreshold), f40 = shares(fit, at: 0.40)
-        XCTAssertEqual(f.calls, 28); XCTAssertEqual(f.positives, 31); XCTAssertEqual(f.falseCalls, 1); XCTAssertEqual(f.nones, 23)
-        XCTAssertEqual(f40.calls, 27); XCTAssertEqual(f40.falseCalls, 1)
+        XCTAssertEqual(s.positives, 51); XCTAssertEqual(s.calls, 50); XCTAssertEqual(s.nones, 39); XCTAssertEqual(s.falseCalls, 0)
+        let f = shares(rows.filter { $0.group != "heldout" }, at: NativeToolCalling.knowledgeOfferThreshold)
+        XCTAssertEqual(f.calls, 31); XCTAssertEqual(f.positives, 31); XCTAssertEqual(f.falseCalls, 0); XCTAssertEqual(f.nones, 23)
     }
 
-    func testTheThreeToolOfferKeepsItsValueWhenItsShareOfCallsIsNotLower() throws {
+    /// The union of the three phrase files at one offer: should-call rows are the look, memory and knowledge phrases, unrelated rows the `none` phrases.
+    func testTheThreeToolOffersHaveTheValueTheRuleGivesOnTheUnionOfTheThreeFiles() throws {
         let t = try load()
-        let two = try XCTUnwrap(t.table["two-tools"]), three = try XCTUnwrap(t.table["three-tools"])
-        let a = shares(two, at: NativeToolCalling.threshold(for: [memory, knowledge]))
-        let b = shares(three, at: NativeToolCalling.threshold(for: [look, memory, knowledge]))
-        XCTAssertGreaterThanOrEqual(Double(b.calls) / Double(b.positives), Double(a.calls) / Double(a.positives), "the share of knowledge and memory phrases that call with look on offer")
-        // The counts written in the doc comment of `threshold(for:)`: 48 of 51 calling and 6 of 39 unrelated phrases at `openerThreshold`.
-        let c = shares(three, at: NativeToolCalling.openerThreshold)
-        XCTAssertEqual(c.calls, 48); XCTAssertEqual(c.falseCalls, 6)
+        let three = try XCTUnwrap(t.table["three-tools"]) + XCTUnwrap(t.threeToolTable["three-memory"]) + XCTUnwrap(t.threeToolTable["three-look"])
+        let debug = try XCTUnwrap(t.threeToolTable["debug-order"]) + XCTUnwrap(t.threeToolTable["debug-memory"]) + XCTUnwrap(t.threeToolTable["debug-look"])
+        XCTAssertEqual(fitted(three), NativeToolCalling.threeToolOfferThreshold)
+        XCTAssertEqual(fitted(debug), NativeToolCalling.debugOrderOfferThreshold)
+        XCTAssertEqual(t.threeToolThreshold.value, NativeToolCalling.threeToolOfferThreshold)
+        XCTAssertEqual(t.debugOrderThreshold.value, NativeToolCalling.debugOrderOfferThreshold)
+        // The counts written in the doc comments, on core and calibration.
+        let a = shares(three.filter { $0.group != "heldout" }, at: NativeToolCalling.threeToolOfferThreshold)
+        XCTAssertEqual(a.calls, 77); XCTAssertEqual(a.positives, 79); XCTAssertEqual(a.falseCalls, 12); XCTAssertEqual(a.nones, 83)
+        let b = shares(debug.filter { $0.group != "heldout" }, at: NativeToolCalling.debugOrderOfferThreshold)
+        XCTAssertEqual(b.calls, 76); XCTAssertEqual(b.positives, 79); XCTAssertEqual(b.falseCalls, 11); XCTAssertEqual(b.nones, 83)
     }
 
     func testTheThresholdFollowsTheOfferedTools() {
         XCTAssertEqual(NativeToolCalling.threshold(for: [memory]), NativeToolCalling.memoryOnlyThreshold)
         XCTAssertEqual(NativeToolCalling.threshold(for: [look]), NativeToolCalling.openerThreshold)
         XCTAssertEqual(NativeToolCalling.threshold(for: [look, memory]), NativeToolCalling.openerThreshold)
-        XCTAssertEqual(NativeToolCalling.threshold(for: [look, memory, knowledge]), NativeToolCalling.openerThreshold)
-        XCTAssertEqual(NativeToolCalling.threshold(for: [memory, knowledge]), 0.25)
+        XCTAssertEqual(NativeToolCalling.threshold(for: [look, memory, knowledge]), 0.79)
+        XCTAssertEqual(NativeToolCalling.threshold(for: [memory, knowledge, look]), 0.72, "the Debug order has its own value")
+        XCTAssertEqual(NativeToolCalling.threshold(for: [memory, knowledge]), 0.78)
         XCTAssertEqual(NativeToolCalling.threshold(for: [knowledge, memory]), NativeToolCalling.openerThreshold, "only the exact offer has the value")
         XCTAssertEqual(NativeToolCalling.threshold(for: [knowledge]), NativeToolCalling.openerThreshold)
     }

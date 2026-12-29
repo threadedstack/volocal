@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# per-model: python3 scripts/c01-model.py --list
 # C04 lookup after compaction (context plan 4.4, 4.9, 4.11), local path, one model per invocation, two loads. At a small user-override `n` (which exists
 # on main and fills in seconds) the window is filled and a step is forced with the harness command `compact_now`, which writes the notes the step needs and
 # starts it; a fact said only in a moved-out exchange (the first one: its note is the oldest and its fact line the oldest fact) is asked about three ways:
@@ -184,7 +185,7 @@ $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
 # The window starts empty, so the tool is the only way to the fact.
 $D cmd reset_chat >/dev/null
 # The question is one of the memory tool's own phrasings (VolocalTests/Resources/memory-phrases.json: "Can you recall what I said about ..."): `tool_decide` with `search_memory` alone
-# gives it an opener probability of 0.9991 (Volocal v4) against the threshold 0.15 (NativeToolCalling.memoryOnlyThreshold).
+# gives it an opener probability of 0.9991 (Volocal v4, memory erased) against the threshold 0.94 (NativeToolCalling.memoryOnlyThreshold).
 # The phrasing names the gym: the model's query then holds the name, which is what the gate's term rule accepts for a call without a limit (4.10, 4.11); asked about "my locker"
 # the model searched for "locker" alone and the gated path answered nothing found.
 turn ii1 "Can you recall what I said about the Quillfeather gym?"

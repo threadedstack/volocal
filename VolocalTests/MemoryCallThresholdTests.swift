@@ -27,8 +27,8 @@ final class MemoryCallThresholdTests: XCTestCase {
         XCTAssertEqual(t.model, "volocal-v4")
         XCTAssertEqual(t.calibratedThreshold.value, NativeToolCalling.calibratedThreshold)
         XCTAssertEqual(t.memoryOnlyThreshold.value, NativeToolCalling.memoryOnlyThreshold)
-        XCTAssertEqual(NativeToolCalling.calibratedThreshold, 0.09)
-        XCTAssertEqual(NativeToolCalling.memoryOnlyThreshold, 0.15)
+        XCTAssertEqual(NativeToolCalling.calibratedThreshold, 0.78)
+        XCTAssertEqual(NativeToolCalling.memoryOnlyThreshold, 0.94)
         XCTAssertEqual(Set(t.table.keys), ["both-memory", "both-look", "memory", "camera"])
         for (name, rows) in t.table { XCTAssertTrue(rows.allSatisfy { $0.set == name }, name) }
         // The rule on the core and calibration phrases: the value (steps of 0.01) with the largest gap between the share of calling rows
@@ -48,12 +48,12 @@ final class MemoryCallThresholdTests: XCTestCase {
         XCTAssertEqual(try fitted(["both-memory", "both-look"]), NativeToolCalling.calibratedThreshold)
         XCTAssertEqual(try fitted(["memory"]), NativeToolCalling.memoryOnlyThreshold)
         // Rows that should call, and unrelated rows that call, per set and its threshold (counts written in the doc comments of the constants).
-        for (name, expect, th, calls) in [("both-memory", "memory", NativeToolCalling.calibratedThreshold, 41), ("both-look", "look", NativeToolCalling.calibratedThreshold, 42), ("memory", "memory", NativeToolCalling.memoryOnlyThreshold, 41)] {
+        for (name, expect, th, calls) in [("both-memory", "memory", NativeToolCalling.calibratedThreshold, 42), ("both-look", "look", NativeToolCalling.calibratedThreshold, 39), ("memory", "memory", NativeToolCalling.memoryOnlyThreshold, 42)] {
             let c = count(try XCTUnwrap(t.table[name]), expect, atOrAbove: th)
             XCTAssertEqual(c.n, 42, name)
             XCTAssertEqual(c.calls, calls, "\(name): \(expect) rows that call")
         }
-        for (name, th, calls) in [("both-memory", NativeToolCalling.calibratedThreshold, 1), ("both-look", NativeToolCalling.calibratedThreshold, 1), ("memory", NativeToolCalling.memoryOnlyThreshold, 2), ("camera", NativeToolCalling.memoryOnlyThreshold, 3)] {
+        for (name, th, calls) in [("both-memory", NativeToolCalling.calibratedThreshold, 0), ("both-look", NativeToolCalling.calibratedThreshold, 0), ("memory", NativeToolCalling.memoryOnlyThreshold, 0), ("camera", NativeToolCalling.memoryOnlyThreshold, 0)] {
             let c = count(try XCTUnwrap(t.table[name]), "none", atOrAbove: th)
             XCTAssertEqual(c.n, name == "camera" ? 4 : 48, name)
             XCTAssertEqual(c.calls, calls, "\(name): unrelated rows at or above \(th)")
@@ -66,12 +66,12 @@ final class MemoryCallThresholdTests: XCTestCase {
         let other = ToolSpec(name: "echo_args", description: "", schema: .none)
         XCTAssertEqual(NativeToolCalling.threshold(for: [memory]), NativeToolCalling.memoryOnlyThreshold)
         XCTAssertEqual(NativeToolCalling.threshold(for: [look]), NativeToolCalling.openerThreshold)
-        XCTAssertEqual(NativeToolCalling.threshold(for: [look, memory]), 0.09, "look and memory together")
-        XCTAssertEqual(NativeToolCalling.threshold(for: [memory, look]), 0.09)
-        XCTAssertEqual(NativeToolCalling.threshold(for: [memory, other]), 0.09, "a set that was not measured keeps the default value")
-        XCTAssertEqual(NativeToolCalling.threshold(for: []), 0.09)
-        XCTAssertTrue(NativeToolCalling.isCall(p: 0.15, piece: "<tool_call>", opener: "<tool_call>", stub: "[mood:", threshold: NativeToolCalling.threshold(for: [memory])))
-        XCTAssertFalse(NativeToolCalling.isCall(p: 0.1499, piece: "<tool_call>", opener: "<tool_call>", stub: "[mood:", threshold: NativeToolCalling.threshold(for: [memory])))
-        XCTAssertFalse(NativeToolCalling.isCall(p: 0.0899, piece: "<tool_call>", opener: "<tool_call>", stub: "[mood:"), "no threshold given: the default one")
+        XCTAssertEqual(NativeToolCalling.threshold(for: [look, memory]), 0.78, "look and memory together")
+        XCTAssertEqual(NativeToolCalling.threshold(for: [memory, look]), 0.78)
+        XCTAssertEqual(NativeToolCalling.threshold(for: [memory, other]), 0.78, "a set that was not measured keeps the default value")
+        XCTAssertEqual(NativeToolCalling.threshold(for: []), 0.78)
+        XCTAssertTrue(NativeToolCalling.isCall(p: 0.94, piece: "<tool_call>", opener: "<tool_call>", stub: "[mood:", threshold: NativeToolCalling.threshold(for: [memory])))
+        XCTAssertFalse(NativeToolCalling.isCall(p: 0.9399, piece: "<tool_call>", opener: "<tool_call>", stub: "[mood:", threshold: NativeToolCalling.threshold(for: [memory])))
+        XCTAssertFalse(NativeToolCalling.isCall(p: 0.7799, piece: "<tool_call>", opener: "<tool_call>", stub: "[mood:"), "no threshold given: the default one")
     }
 }

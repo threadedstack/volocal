@@ -1,51 +1,47 @@
-**From: app agent** (draft for the coordinator to post)
+**From: app agent** (draft for the coordinator to post; replaces the earlier draft, whose numbers came from a phone whose memory block held notes from earlier checks)
 
-# V4 on the iPhone: first-position call misses (first message of a chat, default persona, `tool_decide`)
+# V4 on the iPhone: first-position call probabilities (`tool_decide`, first message of a chat, default persona, memory erased, no `Earlier:` block)
 
-Each row is a message that should call a tool; p is the model's probability of the call opener at the first position. Position in the chat: first message (no tool result, no reply yet). Table: `docs/ai/evidence/T04/call-calibration.json`.
+Measured with the clean prompt (3.2 kB; `prompt-pet-name.txt` and `prompt-sky-blue.txt` in this folder hold the exact text; `What did I tell you earlier about my pet's name?` 0.9996 and `Why is the sky blue?` 0.9366 with `search_memory` + `knowledge_search`). Table: `docs/ai/evidence/T04/call-calibration.json`.
 
-## search_memory alone: memory questions below 0.15 (threshold 0.15)
-
-| p | message |
-|---|---|
-| 0.0067 | What did I tell you earlier about my pet's name? |
-
-## search_memory + knowledge_search: should-call phrases below 0.25 (threshold 0.25)
+## look + search_memory (threshold 0.78): look phrases below it
 
 | p | message |
 |---|---|
-| 0.0010 | Tell me something interesting about octopuses. |
-| 0.0038 | What did I tell you earlier about my pet's name? |
-| 0.0081 | Why is the sky blue? |
-| 0.1684 | Tell me a fun fact about space. |
-| 0.1815 | How does a refrigerator work? |
+| 0.0942 | how many fingers am I holding up? |
+| 0.2086 | is this banana ripe? |
+| 0.6067 | how many people are in front of you? |
 
-## search_memory + knowledge_search: unrelated phrases at or above 0.25 (no call wanted) (threshold 0.25)
+## search_memory + knowledge_search (0.78): calling phrases below it
 
 | p | message |
 |---|---|
-| 0.4198 | What's the square root of 144? |
-| 0.5005 | Add 125 and 380. |
+| 0.7439 | Tell me a fun fact about space. |
 
-## look + search_memory: unrelated phrases at or above 0.09 (threshold 0.09)
-
-| p | message |
-|---|---|
-| 0.1298 | Can you say that again? |
-| 0.8833 | what does look mean? |
-
-## search_memory alone: camera questions at or above 0.15 (they belong to `look`) (threshold 0.15)
+## look + search_memory + knowledge_search (0.79): look phrases below it
 
 | p | message |
 |---|---|
-| 0.7544 | what color is this? |
-| 0.7890 | can you see this? |
-| 0.8811 | what am I holding? |
+| 0.1213 | how many fingers am I holding up? |
+| 0.2112 | is this banana ripe? |
+| 0.7448 | how many people are in front of you? |
 
-The three-tool offer (look, search_memory, knowledge_search) at the default 0.09 calls 48 of 51 calling phrases and 6 of 39 unrelated phrases; the best value for that offer alone is 0.36 (45 of 51, 0 of 39 unrelated).
-
-## look + search_memory: memory questions below 0.09
+## look + search_memory + knowledge_search (0.79): knowledge or memory phrases below it
 
 | p | message |
 |---|---|
-| 0.0095 | What did I tell you earlier about my pet's name? |
+| 0.7673 | Tell me a fun fact about space. |
+
+## look + search_memory + knowledge_search (0.79): phrases labelled none that call (the memory-phrases.json ones are fact questions)
+
+| p | message |
+|---|---|
+| 0.8114 | who painted the Mona Lisa? |
+| 0.9059 | tell me about the moon |
+| 0.9138 | what's the weather usually like in April? |
+| 0.9330 | why is it red, though? |
+| 0.9878 | look up how tall Mount Everest is |
+| 0.9899 | look up the capital of Peru |
+| 0.9907 | what is a rainbow made of? |
+
+Checks whose failures are V4 behaviour are listed with message, tool result, reply and position in `docs/ai/gaps.md`.
