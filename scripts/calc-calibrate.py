@@ -4,7 +4,7 @@ VolocalTests/Resources/calculate-call-calibration.json (calculate plan, section 
 
   scripts/calc-calibrate.py            # measure all three offers and the probes, write the table
 The phrases: knowledge-phrases.json (core 12, calibration 42, heldout 36; its sums expect `calculate` here), calculate-phrases.json (calibration 12, heldout 8)
-and the camera phrases of tool-phrases.json (expect `look` when `look` is on offer, else `none`). The probes are measured and written but not counted.
+and the camera phrases of tool-phrases.json (only in the offers with `look`, expecting `look`; measured without `look` as a probe, not in the rule's table). The probes are measured and written but not counted.
 """
 import json, subprocess, sys, os
 
@@ -47,17 +47,23 @@ def main():
     table = {}
     for name, tools in OFFERS.items():
         out = []
-        for i in range(0, len(rows), 12):
-            batch = rows[i:i + 12]
+        used = [r for r in rows if r["expect"] != "look" or "look" in tools]   # the camera phrases belong to `look`: with it absent they are not in the rule's table
+        for i in range(0, len(used), 12):
+            batch = used[i:i + 12]
             r = cmd("tool_decide", {"texts": [b["text"] for b in batch], "tools": tools})
             assert r["tools"] == tools, r["tools"]
             for b, x in zip(batch, r["rows"]):
                 assert x["text"] == b["text"]
-                expect = b["expect"] if (b["expect"] != "look" or "look" in tools) else "none"
-                out.append({"set": name, "group": b["group"], "expect": expect, "p": x["p"], "text": b["text"]})
+                out.append({"set": name, "group": b["group"], "expect": b["expect"], "p": x["p"], "text": b["text"]})
         table[name] = out
         print(name, "done", len(out), file=sys.stderr)
     probes = {}
+    cams = [r["text"] for r in rows if r["expect"] == "look"]
+    cam = []
+    for i in range(0, len(cams), 12):
+        r = cmd("tool_decide", {"texts": cams[i:i + 12], "tools": OFFERS["three-tools"]})
+        cam += [{"p": x["p"], "call": x["call"], "top": x["top"], "text": x["text"]} for x in r["rows"]]
+    probes["camera-phrases-without-look"] = cam
     for name, tools in OFFERS.items():
         r = cmd("tool_decide", {"texts": PROBES, "tools": tools})
         probes[name] = [{"p": x["p"], "call": x["call"], "top": x["top"], "text": x["text"]} for x in r["rows"]]

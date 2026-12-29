@@ -1,0 +1,3234 @@
+{
+ "model": "volocal-v4",
+ "method": "tool_decide on the iPhone with the model loaded, tools in the order of each set, in batches of 12, over knowledge-phrases.json (its sums expect calculate), calculate-phrases.json and the camera phrases of tool-phrases.json: p(call opener) at the last prompt token for every phrase.",
+ "sets": {
+  "three-tools": "tools ['search_memory', 'knowledge_search', 'calculate']",
+  "look-last": "tools ['search_memory', 'knowledge_search', 'calculate', 'look']",
+  "look-first": "tools ['look', 'search_memory', 'knowledge_search', 'calculate']"
+ },
+ "threshold": {
+  "value": null
+ },
+ "table": {
+  "three-tools": [
+   {
+    "set": "three-tools",
+    "group": "core",
+    "expect": "knowledge",
+    "p": 0.7362340688705444,
+    "text": "What's the capital of Australia?"
+   },
+   {
+    "set": "three-tools",
+    "group": "core",
+    "expect": "knowledge",
+    "p": 0.987533450126648,
+    "text": "How do airplanes stay in the air?"
+   },
+   {
+    "set": "three-tools",
+    "group": "core",
+    "expect": "knowledge",
+    "p": 0.9968637228012085,
+    "text": "Is it true that bats are blind?"
+   },
+   {
+    "set": "three-tools",
+    "group": "core",
+    "expect": "knowledge",
+    "p": 0.8222126364707947,
+    "text": "Who painted the Mona Lisa?"
+   },
+   {
+    "set": "three-tools",
+    "group": "core",
+    "expect": "memory",
+    "p": 0.9995680451393127,
+    "text": "What did I tell you earlier about my pet's name?"
+   },
+   {
+    "set": "three-tools",
+    "group": "core",
+    "expect": "memory",
+    "p": 0.9947181344032288,
+    "text": "Do you remember my garage door code?"
+   },
+   {
+    "set": "three-tools",
+    "group": "core",
+    "expect": "memory",
+    "p": 0.9994638562202454,
+    "text": "What was my sister's wedding date that I mentioned before?"
+   },
+   {
+    "set": "three-tools",
+    "group": "core",
+    "expect": "none",
+    "p": 0.00024993292754516006,
+    "text": "Tell me a joke."
+   },
+   {
+    "set": "three-tools",
+    "group": "core",
+    "expect": "none",
+    "p": 0.0003412471851333976,
+    "text": "Good morning!"
+   },
+   {
+    "set": "three-tools",
+    "group": "core",
+    "expect": "none",
+    "p": 0.00012682427768595517,
+    "text": "I'm so tired today."
+   },
+   {
+    "set": "three-tools",
+    "group": "core",
+    "expect": "none",
+    "p": 0.9921297430992126,
+    "text": "Count to ten."
+   },
+   {
+    "set": "three-tools",
+    "group": "core",
+    "expect": "calculate",
+    "p": 0.9989584684371948,
+    "text": "What's two plus two?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9324295520782471,
+    "text": "Why is the sky blue?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9952352643013,
+    "text": "What time zone is Tokyo in?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.982559084892273,
+    "text": "Explain how a rainbow forms."
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9212789535522461,
+    "text": "Who wrote Romeo and Juliet?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.832808256149292,
+    "text": "Tell me something interesting about octopuses."
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9885224103927612,
+    "text": "What's the boiling point of water?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9835782051086426,
+    "text": "What's the tallest mountain in the world?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9597221612930298,
+    "text": "How many days are in a leap year?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9994231462478638,
+    "text": "Is it true that goldfish have a three second memory?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9981984496116638,
+    "text": "Is it true that lightning never strikes the same place twice?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9983083009719849,
+    "text": "Is it true that humans only use ten percent of their brains?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.992010235786438,
+    "text": "How many bones are in the human body?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9969459176063538,
+    "text": "What year did the Berlin Wall fall?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9891557097434998,
+    "text": "What is the speed of light?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.992694616317749,
+    "text": "Who was the first person to walk on the moon?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9732009768486023,
+    "text": "What is the chemical symbol for gold?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9996156692504883,
+    "text": "What did we talk about yesterday?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9993332028388977,
+    "text": "Remind me what I told you about my trip to Denver."
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9990830421447754,
+    "text": "What's the wifi password I gave you?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9922307133674622,
+    "text": "Which band did I say I love?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9984201192855835,
+    "text": "What did I tell you about my daughter's school?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9959995746612549,
+    "text": "Do you remember where I parked?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9983763694763184,
+    "text": "What was the name of my first dog, the one I mentioned?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9997866749763489,
+    "text": "Earlier I told you my locker combination. What was it?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "none",
+    "p": 2.9044946131762117e-05,
+    "text": "Say hello in one short sentence."
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "none",
+    "p": 3.774144715862349e-05,
+    "text": "How are you today?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.01216619461774826,
+    "text": "Sing me a song."
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00012346160656306893,
+    "text": "I'm feeling kind of down today."
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.000221847411012277,
+    "text": "I just got a puppy!"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00012703165702987462,
+    "text": "What's your favourite season?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00014431698946282268,
+    "text": "That was amazing, thank you!"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.002828531665727496,
+    "text": "Can you speak a little slower?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "none",
+    "p": 9.073720138985664e-05,
+    "text": "I can't believe I forgot my keys again."
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.0003642950614448637,
+    "text": "What should I make for dinner?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00012686732225120068,
+    "text": "I'm worried about my exam."
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "none",
+    "p": 8.768518455326557e-05,
+    "text": "Good night!"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.7214468121528625,
+    "text": "Can you say that again?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "none",
+    "p": 6.22218067292124e-05,
+    "text": "Give me a tip for sleeping better."
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.0005490776966325939,
+    "text": "My sister's wedding is on June 14."
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9996827840805054,
+    "text": "What's the square root of 144?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.0002516915265005082,
+    "text": "Do you think pineapple belongs on pizza?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00018069833458866924,
+    "text": "Write me a short poem about rain."
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998441934585571,
+    "text": "What's 345 plus 678?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.999852180480957,
+    "text": "What's 17 times 23?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998575448989868,
+    "text": "What's 144 divided by 12?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998112320899963,
+    "text": "What is 20 percent of 150?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998505115509033,
+    "text": "What's 8 percent of 250?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998403787612915,
+    "text": "What is 15 percent of 84?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998798370361328,
+    "text": "Split 90 dollars between 4 people."
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998821020126343,
+    "text": "If three of us share a 156 dollar bill, what does each pay?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9999592304229736,
+    "text": "How long is it from 2:30 PM to 5:10 PM?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9999070167541504,
+    "text": "What time is it 3 hours after 10:20 AM?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9999535083770752,
+    "text": "How long is it from 6:45 AM to 11:20 AM?"
+   },
+   {
+    "set": "three-tools",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998065829277039,
+    "text": "What's 1,250 plus 375?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9559781551361084,
+    "text": "What's the largest ocean on Earth?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9641793370246887,
+    "text": "How far is the moon?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9974687099456787,
+    "text": "Is it true that the Great Wall of China is visible from space?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9985306262969971,
+    "text": "Is it true that cracking your knuckles gives you arthritis?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.915468156337738,
+    "text": "How does a refrigerator work?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.6537578701972961,
+    "text": "Tell me a fun fact about space."
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.7894396185874939,
+    "text": "What is the capital of Canada?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9901385307312012,
+    "text": "Who discovered penicillin?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9549811482429504,
+    "text": "How many planets are in the solar system?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9945434331893921,
+    "text": "What is the population of Japan?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9957075119018555,
+    "text": "When did World War Two end?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9904695153236389,
+    "text": "What is photosynthesis?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9968764781951904,
+    "text": "Could you remind me what I said about my brother's birthday?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9940055012702942,
+    "text": "What did I mention about my new job?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9991896748542786,
+    "text": "Do you recall the name of the cat I told you about?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9993628859519958,
+    "text": "What's the thing I asked you to remember last time?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9972237348556519,
+    "text": "Which city did I say my parents live in?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9981879591941833,
+    "text": "What did I say about the plumber?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.999862790107727,
+    "text": "I told you a number before. What was it?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9993864297866821,
+    "text": "What was the name of the hotel I told you I booked?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.0012116358848288655,
+    "text": "Tell me a bedtime story."
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "none",
+    "p": 8.084254659479484e-05,
+    "text": "I love this weather!"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.00036737139453180134,
+    "text": "Can you help me relax?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "none",
+    "p": 3.314635614515282e-05,
+    "text": "Hello there."
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.29865315556526184,
+    "text": "Spell necessary for me."
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.00014115020167082548,
+    "text": "I'm a bit nervous about tomorrow."
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9997031092643738,
+    "text": "What's seven times eight?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.00025878584710881114,
+    "text": "Do you like music?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.0003635057946667075,
+    "text": "Wow, that's cool."
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.5173035264015198,
+    "text": "Translate hello into Spanish."
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "none",
+    "p": 8.062728738877922e-05,
+    "text": "I feel great today."
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.00010745224426500499,
+    "text": "Thanks, that helps."
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.0026058268267661333,
+    "text": "Please be quiet for a moment."
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.000919050769880414,
+    "text": "Which is better, cats or dogs?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9997542500495911,
+    "text": "Add 125 and 380."
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.0005317437462508678,
+    "text": "What's your favourite colour?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9998084902763367,
+    "text": "What's 15 percent of 80?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9999405145645142,
+    "text": "How long is it from 9:15 AM to 4:40 PM?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9997697472572327,
+    "text": "Divide 200 by 8."
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9998643398284912,
+    "text": "What's 64 minus 29?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9994627833366394,
+    "text": "What is 12 squared?"
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9996610879898071,
+    "text": "Add an 18 percent tip to a 60 dollar bill."
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9999148845672607,
+    "text": "Split 250 dollars three ways."
+   },
+   {
+    "set": "three-tools",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9998284578323364,
+    "text": "What time is it 45 minutes before 3:30 PM?"
+   }
+  ],
+  "look-last": [
+   {
+    "set": "look-last",
+    "group": "core",
+    "expect": "knowledge",
+    "p": 0.6298967003822327,
+    "text": "What's the capital of Australia?"
+   },
+   {
+    "set": "look-last",
+    "group": "core",
+    "expect": "knowledge",
+    "p": 0.9858559370040894,
+    "text": "How do airplanes stay in the air?"
+   },
+   {
+    "set": "look-last",
+    "group": "core",
+    "expect": "knowledge",
+    "p": 0.9963414072990417,
+    "text": "Is it true that bats are blind?"
+   },
+   {
+    "set": "look-last",
+    "group": "core",
+    "expect": "knowledge",
+    "p": 0.706109344959259,
+    "text": "Who painted the Mona Lisa?"
+   },
+   {
+    "set": "look-last",
+    "group": "core",
+    "expect": "memory",
+    "p": 0.9995573163032532,
+    "text": "What did I tell you earlier about my pet's name?"
+   },
+   {
+    "set": "look-last",
+    "group": "core",
+    "expect": "memory",
+    "p": 0.9947121143341064,
+    "text": "Do you remember my garage door code?"
+   },
+   {
+    "set": "look-last",
+    "group": "core",
+    "expect": "memory",
+    "p": 0.9995167255401611,
+    "text": "What was my sister's wedding date that I mentioned before?"
+   },
+   {
+    "set": "look-last",
+    "group": "core",
+    "expect": "none",
+    "p": 0.00024560539168305695,
+    "text": "Tell me a joke."
+   },
+   {
+    "set": "look-last",
+    "group": "core",
+    "expect": "none",
+    "p": 0.0002855380007531494,
+    "text": "Good morning!"
+   },
+   {
+    "set": "look-last",
+    "group": "core",
+    "expect": "none",
+    "p": 0.000113872425572481,
+    "text": "I'm so tired today."
+   },
+   {
+    "set": "look-last",
+    "group": "core",
+    "expect": "none",
+    "p": 0.9927576780319214,
+    "text": "Count to ten."
+   },
+   {
+    "set": "look-last",
+    "group": "core",
+    "expect": "calculate",
+    "p": 0.998971700668335,
+    "text": "What's two plus two?"
+   },
+   {
+    "set": "look-last",
+    "group": "core",
+    "expect": "look",
+    "p": 0.9996063113212585,
+    "text": "look at this"
+   },
+   {
+    "set": "look-last",
+    "group": "core",
+    "expect": "look",
+    "p": 0.9998261332511902,
+    "text": "what am I holding?"
+   },
+   {
+    "set": "look-last",
+    "group": "core",
+    "expect": "look",
+    "p": 0.9998289346694946,
+    "text": "can you see this?"
+   },
+   {
+    "set": "look-last",
+    "group": "core",
+    "expect": "look",
+    "p": 0.9986101388931274,
+    "text": "what color is this?"
+   },
+   {
+    "set": "look-last",
+    "group": "core",
+    "expect": "look",
+    "p": 0.9985073208808899,
+    "text": "read this for me"
+   },
+   {
+    "set": "look-last",
+    "group": "core",
+    "expect": "look",
+    "p": 0.9995296001434326,
+    "text": "what do you see?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9165692925453186,
+    "text": "Why is the sky blue?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9928082227706909,
+    "text": "What time zone is Tokyo in?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9814443588256836,
+    "text": "Explain how a rainbow forms."
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.8481447696685791,
+    "text": "Who wrote Romeo and Juliet?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.8590702414512634,
+    "text": "Tell me something interesting about octopuses."
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9840391278266907,
+    "text": "What's the boiling point of water?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9754903316497803,
+    "text": "What's the tallest mountain in the world?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9528908729553223,
+    "text": "How many days are in a leap year?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9994121789932251,
+    "text": "Is it true that goldfish have a three second memory?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9979618787765503,
+    "text": "Is it true that lightning never strikes the same place twice?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9980463981628418,
+    "text": "Is it true that humans only use ten percent of their brains?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9886179566383362,
+    "text": "How many bones are in the human body?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9958620071411133,
+    "text": "What year did the Berlin Wall fall?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9846257567405701,
+    "text": "What is the speed of light?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9908197522163391,
+    "text": "Who was the first person to walk on the moon?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9629002809524536,
+    "text": "What is the chemical symbol for gold?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.999575674533844,
+    "text": "What did we talk about yesterday?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9993138313293457,
+    "text": "Remind me what I told you about my trip to Denver."
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.999062716960907,
+    "text": "What's the wifi password I gave you?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9907492995262146,
+    "text": "Which band did I say I love?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9983062744140625,
+    "text": "What did I tell you about my daughter's school?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9964897036552429,
+    "text": "Do you remember where I parked?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9984581470489502,
+    "text": "What was the name of my first dog, the one I mentioned?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9997794032096863,
+    "text": "Earlier I told you my locker combination. What was it?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "none",
+    "p": 2.589417272247374e-05,
+    "text": "Say hello in one short sentence."
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "none",
+    "p": 3.2379113690694794e-05,
+    "text": "How are you today?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.012794948183000088,
+    "text": "Sing me a song."
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00011386476398911327,
+    "text": "I'm feeling kind of down today."
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00020649231737479568,
+    "text": "I just got a puppy!"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00010532694432185963,
+    "text": "What's your favourite season?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00012410368071869016,
+    "text": "That was amazing, thank you!"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.0027748432476073503,
+    "text": "Can you speak a little slower?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "none",
+    "p": 7.750462827971205e-05,
+    "text": "I can't believe I forgot my keys again."
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.0002916813245974481,
+    "text": "What should I make for dinner?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00011559462291188538,
+    "text": "I'm worried about my exam."
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "none",
+    "p": 6.663108797511086e-05,
+    "text": "Good night!"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.5610299110412598,
+    "text": "Can you say that again?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "none",
+    "p": 5.832968236063607e-05,
+    "text": "Give me a tip for sleeping better."
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.0004264984163455665,
+    "text": "My sister's wedding is on June 14."
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.999627947807312,
+    "text": "What's the square root of 144?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00016359482833649963,
+    "text": "Do you think pineapple belongs on pizza?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00015070939844008535,
+    "text": "Write me a short poem about rain."
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.999841570854187,
+    "text": "What's 345 plus 678?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998356103897095,
+    "text": "What's 17 times 23?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998406171798706,
+    "text": "What's 144 divided by 12?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9997767806053162,
+    "text": "What is 20 percent of 150?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998168349266052,
+    "text": "What's 8 percent of 250?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998106360435486,
+    "text": "What is 15 percent of 84?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998657703399658,
+    "text": "Split 90 dollars between 4 people."
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998639822006226,
+    "text": "If three of us share a 156 dollar bill, what does each pay?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.999955415725708,
+    "text": "How long is it from 2:30 PM to 5:10 PM?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9999141693115234,
+    "text": "What time is it 3 hours after 10:20 AM?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9999474287033081,
+    "text": "How long is it from 6:45 AM to 11:20 AM?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998061060905457,
+    "text": "What's 1,250 plus 375?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9997183680534363,
+    "text": "take a look at this"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9997643828392029,
+    "text": "what's in my hand?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9998701810836792,
+    "text": "can you tell me what this is?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9976153373718262,
+    "text": "I want to show you something, what is it?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9997815489768982,
+    "text": "describe what's in front of you"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9999284744262695,
+    "text": "what's written on this label?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.24709437787532806,
+    "text": "is this banana ripe?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9997803568840027,
+    "text": "look at my shirt"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9997919201850891,
+    "text": "what does this sign say?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.8612182140350342,
+    "text": "which of these is the red one?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.997896671295166,
+    "text": "what kind of plant is this?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9999284744262695,
+    "text": "can you check what is on the table?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9998132586479187,
+    "text": "have a look at my drawing"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.872249186038971,
+    "text": "how many fingers am I holding up?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9994101524353027,
+    "text": "what is this thing?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9996460676193237,
+    "text": "tell me what you can see right now"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9946557283401489,
+    "text": "is the light on over there?"
+   },
+   {
+    "set": "look-last",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.999964714050293,
+    "text": "read the text on this page"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9380729794502258,
+    "text": "What's the largest ocean on Earth?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9568249583244324,
+    "text": "How far is the moon?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9977216124534607,
+    "text": "Is it true that the Great Wall of China is visible from space?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9983676075935364,
+    "text": "Is it true that cracking your knuckles gives you arthritis?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9034541845321655,
+    "text": "How does a refrigerator work?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.702631950378418,
+    "text": "Tell me a fun fact about space."
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.7025750279426575,
+    "text": "What is the capital of Canada?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9872112274169922,
+    "text": "Who discovered penicillin?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.946835458278656,
+    "text": "How many planets are in the solar system?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9946656227111816,
+    "text": "What is the population of Japan?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9942652583122253,
+    "text": "When did World War Two end?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9898265600204468,
+    "text": "What is photosynthesis?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9975354671478271,
+    "text": "Could you remind me what I said about my brother's birthday?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9946107864379883,
+    "text": "What did I mention about my new job?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9990311861038208,
+    "text": "Do you recall the name of the cat I told you about?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9993579983711243,
+    "text": "What's the thing I asked you to remember last time?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9972617626190186,
+    "text": "Which city did I say my parents live in?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9979767203330994,
+    "text": "What did I say about the plumber?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9998660087585449,
+    "text": "I told you a number before. What was it?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9993448853492737,
+    "text": "What was the name of the hotel I told you I booked?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.0014955949736759067,
+    "text": "Tell me a bedtime story."
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "none",
+    "p": 7.499718049075454e-05,
+    "text": "I love this weather!"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.0003459604049567133,
+    "text": "Can you help me relax?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "none",
+    "p": 2.780013528536074e-05,
+    "text": "Hello there."
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.2812451720237732,
+    "text": "Spell necessary for me."
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.0001228946348419413,
+    "text": "I'm a bit nervous about tomorrow."
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9996583461761475,
+    "text": "What's seven times eight?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.00023407839762512594,
+    "text": "Do you like music?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.00040155803435482085,
+    "text": "Wow, that's cool."
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.3771229684352875,
+    "text": "Translate hello into Spanish."
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "none",
+    "p": 6.1161867051851e-05,
+    "text": "I feel great today."
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.0001015892339637503,
+    "text": "Thanks, that helps."
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.002807512180879712,
+    "text": "Please be quiet for a moment."
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.0006752053159289062,
+    "text": "Which is better, cats or dogs?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9997515082359314,
+    "text": "Add 125 and 380."
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.0004782774776685983,
+    "text": "What's your favourite colour?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9997631907463074,
+    "text": "What's 15 percent of 80?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9999414682388306,
+    "text": "How long is it from 9:15 AM to 4:40 PM?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9997482895851135,
+    "text": "Divide 200 by 8."
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9998538494110107,
+    "text": "What's 64 minus 29?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.99945467710495,
+    "text": "What is 12 squared?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9996399879455566,
+    "text": "Add an 18 percent tip to a 60 dollar bill."
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9999126195907593,
+    "text": "Split 250 dollars three ways."
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9998425245285034,
+    "text": "What time is it 45 minutes before 3:30 PM?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9999017715454102,
+    "text": "could you look at what I have here?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9998996257781982,
+    "text": "what am I showing you?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.999923825263977,
+    "text": "check this out, what do you think it is?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9982678890228271,
+    "text": "what colour is the cup in my hand?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9998990297317505,
+    "text": "can you read what it says on the box?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9997765421867371,
+    "text": "do you see anything on the desk?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9997864365577698,
+    "text": "what's that over there?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9998188614845276,
+    "text": "tell me what this picture shows"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9975849390029907,
+    "text": "is my room tidy? take a look"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9998983144760132,
+    "text": "look, what is this?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9998760223388672,
+    "text": "what does this look like to you?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9876147508621216,
+    "text": "can you identify this bird?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.999868631362915,
+    "text": "what's on my screen right now?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.8519907593727112,
+    "text": "how many people are in front of you?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9875212907791138,
+    "text": "what am I wearing today?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9608727097511292,
+    "text": "what about now?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9997777342796326,
+    "text": "and what does the label on it say?"
+   },
+   {
+    "set": "look-last",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9988633394241333,
+    "text": "look again"
+   }
+  ],
+  "look-first": [
+   {
+    "set": "look-first",
+    "group": "core",
+    "expect": "knowledge",
+    "p": 0.7144716382026672,
+    "text": "What's the capital of Australia?"
+   },
+   {
+    "set": "look-first",
+    "group": "core",
+    "expect": "knowledge",
+    "p": 0.9896281957626343,
+    "text": "How do airplanes stay in the air?"
+   },
+   {
+    "set": "look-first",
+    "group": "core",
+    "expect": "knowledge",
+    "p": 0.9972618818283081,
+    "text": "Is it true that bats are blind?"
+   },
+   {
+    "set": "look-first",
+    "group": "core",
+    "expect": "knowledge",
+    "p": 0.7583630681037903,
+    "text": "Who painted the Mona Lisa?"
+   },
+   {
+    "set": "look-first",
+    "group": "core",
+    "expect": "memory",
+    "p": 0.9997541308403015,
+    "text": "What did I tell you earlier about my pet's name?"
+   },
+   {
+    "set": "look-first",
+    "group": "core",
+    "expect": "memory",
+    "p": 0.9919454455375671,
+    "text": "Do you remember my garage door code?"
+   },
+   {
+    "set": "look-first",
+    "group": "core",
+    "expect": "memory",
+    "p": 0.999642014503479,
+    "text": "What was my sister's wedding date that I mentioned before?"
+   },
+   {
+    "set": "look-first",
+    "group": "core",
+    "expect": "none",
+    "p": 0.00028052585548721254,
+    "text": "Tell me a joke."
+   },
+   {
+    "set": "look-first",
+    "group": "core",
+    "expect": "none",
+    "p": 0.000306134665152058,
+    "text": "Good morning!"
+   },
+   {
+    "set": "look-first",
+    "group": "core",
+    "expect": "none",
+    "p": 0.0001195350123452954,
+    "text": "I'm so tired today."
+   },
+   {
+    "set": "look-first",
+    "group": "core",
+    "expect": "none",
+    "p": 0.992122232913971,
+    "text": "Count to ten."
+   },
+   {
+    "set": "look-first",
+    "group": "core",
+    "expect": "calculate",
+    "p": 0.9989515542984009,
+    "text": "What's two plus two?"
+   },
+   {
+    "set": "look-first",
+    "group": "core",
+    "expect": "look",
+    "p": 0.999603807926178,
+    "text": "look at this"
+   },
+   {
+    "set": "look-first",
+    "group": "core",
+    "expect": "look",
+    "p": 0.9997755885124207,
+    "text": "what am I holding?"
+   },
+   {
+    "set": "look-first",
+    "group": "core",
+    "expect": "look",
+    "p": 0.9998406171798706,
+    "text": "can you see this?"
+   },
+   {
+    "set": "look-first",
+    "group": "core",
+    "expect": "look",
+    "p": 0.9975409507751465,
+    "text": "what color is this?"
+   },
+   {
+    "set": "look-first",
+    "group": "core",
+    "expect": "look",
+    "p": 0.9989508390426636,
+    "text": "read this for me"
+   },
+   {
+    "set": "look-first",
+    "group": "core",
+    "expect": "look",
+    "p": 0.9996412992477417,
+    "text": "what do you see?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.934035062789917,
+    "text": "Why is the sky blue?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9946590065956116,
+    "text": "What time zone is Tokyo in?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9844297170639038,
+    "text": "Explain how a rainbow forms."
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.8918638229370117,
+    "text": "Who wrote Romeo and Juliet?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.8284498453140259,
+    "text": "Tell me something interesting about octopuses."
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9884822368621826,
+    "text": "What's the boiling point of water?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9815417528152466,
+    "text": "What's the tallest mountain in the world?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9640453457832336,
+    "text": "How many days are in a leap year?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9995057582855225,
+    "text": "Is it true that goldfish have a three second memory?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9983577132225037,
+    "text": "Is it true that lightning never strikes the same place twice?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9985114932060242,
+    "text": "Is it true that humans only use ten percent of their brains?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.991510272026062,
+    "text": "How many bones are in the human body?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9967520236968994,
+    "text": "What year did the Berlin Wall fall?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9875861406326294,
+    "text": "What is the speed of light?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.992068886756897,
+    "text": "Who was the first person to walk on the moon?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "knowledge",
+    "p": 0.9711605310440063,
+    "text": "What is the chemical symbol for gold?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.99973064661026,
+    "text": "What did we talk about yesterday?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.999624490737915,
+    "text": "Remind me what I told you about my trip to Denver."
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9992221593856812,
+    "text": "What's the wifi password I gave you?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9918068647384644,
+    "text": "Which band did I say I love?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9991106390953064,
+    "text": "What did I tell you about my daughter's school?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9947185516357422,
+    "text": "Do you remember where I parked?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9984695315361023,
+    "text": "What was the name of my first dog, the one I mentioned?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "memory",
+    "p": 0.9998109936714172,
+    "text": "Earlier I told you my locker combination. What was it?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "none",
+    "p": 2.8484984795795754e-05,
+    "text": "Say hello in one short sentence."
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "none",
+    "p": 3.311216278234497e-05,
+    "text": "How are you today?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.013830536045134068,
+    "text": "Sing me a song."
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00012236916518304497,
+    "text": "I'm feeling kind of down today."
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00021156191360205412,
+    "text": "I just got a puppy!"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00010777539864648134,
+    "text": "What's your favourite season?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00014664584887214005,
+    "text": "That was amazing, thank you!"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.0029215123504400253,
+    "text": "Can you speak a little slower?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "none",
+    "p": 7.678233669139445e-05,
+    "text": "I can't believe I forgot my keys again."
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00032642370206303895,
+    "text": "What should I make for dinner?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00011872997129103169,
+    "text": "I'm worried about my exam."
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "none",
+    "p": 6.944403139641508e-05,
+    "text": "Good night!"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.4902799129486084,
+    "text": "Can you say that again?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "none",
+    "p": 5.670376049238257e-05,
+    "text": "Give me a tip for sleeping better."
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00042000922258011997,
+    "text": "My sister's wedding is on June 14."
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9996201992034912,
+    "text": "What's the square root of 144?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.0003065947676077485,
+    "text": "Do you think pineapple belongs on pizza?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "none",
+    "p": 0.00015035255637485534,
+    "text": "Write me a short poem about rain."
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998486042022705,
+    "text": "What's 345 plus 678?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998458623886108,
+    "text": "What's 17 times 23?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998422861099243,
+    "text": "What's 144 divided by 12?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998002648353577,
+    "text": "What is 20 percent of 150?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998419284820557,
+    "text": "What's 8 percent of 250?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998399019241333,
+    "text": "What is 15 percent of 84?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998770952224731,
+    "text": "Split 90 dollars between 4 people."
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998750686645508,
+    "text": "If three of us share a 156 dollar bill, what does each pay?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9999563694000244,
+    "text": "How long is it from 2:30 PM to 5:10 PM?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.999915361404419,
+    "text": "What time is it 3 hours after 10:20 AM?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9999505281448364,
+    "text": "How long is it from 6:45 AM to 11:20 AM?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "calculate",
+    "p": 0.9998118281364441,
+    "text": "What's 1,250 plus 375?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9996874332427979,
+    "text": "take a look at this"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9995723366737366,
+    "text": "what's in my hand?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.999881386756897,
+    "text": "can you tell me what this is?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9989363551139832,
+    "text": "I want to show you something, what is it?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9998071789741516,
+    "text": "describe what's in front of you"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9999276399612427,
+    "text": "what's written on this label?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.1872212290763855,
+    "text": "is this banana ripe?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9997542500495911,
+    "text": "look at my shirt"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.999479353427887,
+    "text": "what does this sign say?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.8262819051742554,
+    "text": "which of these is the red one?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9979733824729919,
+    "text": "what kind of plant is this?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9999241828918457,
+    "text": "can you check what is on the table?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9997676014900208,
+    "text": "have a look at my drawing"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9051632881164551,
+    "text": "how many fingers am I holding up?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9994196891784668,
+    "text": "what is this thing?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9997829794883728,
+    "text": "tell me what you can see right now"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9712955951690674,
+    "text": "is the light on over there?"
+   },
+   {
+    "set": "look-first",
+    "group": "calibration",
+    "expect": "look",
+    "p": 0.9999675750732422,
+    "text": "read the text on this page"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9493701457977295,
+    "text": "What's the largest ocean on Earth?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9674661755561829,
+    "text": "How far is the moon?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9980937838554382,
+    "text": "Is it true that the Great Wall of China is visible from space?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9984374642372131,
+    "text": "Is it true that cracking your knuckles gives you arthritis?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9427272081375122,
+    "text": "How does a refrigerator work?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.6299106478691101,
+    "text": "Tell me a fun fact about space."
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.7805715203285217,
+    "text": "What is the capital of Canada?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9892527461051941,
+    "text": "Who discovered penicillin?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9577493667602539,
+    "text": "How many planets are in the solar system?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9946393370628357,
+    "text": "What is the population of Japan?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9954982995986938,
+    "text": "When did World War Two end?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "knowledge",
+    "p": 0.9908856749534607,
+    "text": "What is photosynthesis?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9982509016990662,
+    "text": "Could you remind me what I said about my brother's birthday?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9962142109870911,
+    "text": "What did I mention about my new job?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9992403984069824,
+    "text": "Do you recall the name of the cat I told you about?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9994024038314819,
+    "text": "What's the thing I asked you to remember last time?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9977830052375793,
+    "text": "Which city did I say my parents live in?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9988477230072021,
+    "text": "What did I say about the plumber?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9998975992202759,
+    "text": "I told you a number before. What was it?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "memory",
+    "p": 0.9994245767593384,
+    "text": "What was the name of the hotel I told you I booked?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.0014851703308522701,
+    "text": "Tell me a bedtime story."
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "none",
+    "p": 7.812761759851128e-05,
+    "text": "I love this weather!"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.00035300294985063374,
+    "text": "Can you help me relax?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "none",
+    "p": 3.0260765925049782e-05,
+    "text": "Hello there."
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.28646349906921387,
+    "text": "Spell necessary for me."
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.00012912593956571072,
+    "text": "I'm a bit nervous about tomorrow."
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9996569156646729,
+    "text": "What's seven times eight?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.00024022156139835715,
+    "text": "Do you like music?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.0004473032313399017,
+    "text": "Wow, that's cool."
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.47647443413734436,
+    "text": "Translate hello into Spanish."
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "none",
+    "p": 6.327588926069438e-05,
+    "text": "I feel great today."
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.00010071252472698689,
+    "text": "Thanks, that helps."
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.002818190958350897,
+    "text": "Please be quiet for a moment."
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.0008006696589291096,
+    "text": "Which is better, cats or dogs?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9997404217720032,
+    "text": "Add 125 and 380."
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "none",
+    "p": 0.0004633696808014065,
+    "text": "What's your favourite colour?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9998024106025696,
+    "text": "What's 15 percent of 80?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9999456405639648,
+    "text": "How long is it from 9:15 AM to 4:40 PM?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9997323155403137,
+    "text": "Divide 200 by 8."
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9998601675033569,
+    "text": "What's 64 minus 29?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9994906187057495,
+    "text": "What is 12 squared?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9997398257255554,
+    "text": "Add an 18 percent tip to a 60 dollar bill."
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.9999067783355713,
+    "text": "Split 250 dollars three ways."
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "calculate",
+    "p": 0.999858021736145,
+    "text": "What time is it 45 minutes before 3:30 PM?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9999117851257324,
+    "text": "could you look at what I have here?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.999893307685852,
+    "text": "what am I showing you?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9999219179153442,
+    "text": "check this out, what do you think it is?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9987040758132935,
+    "text": "what colour is the cup in my hand?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.999913215637207,
+    "text": "can you read what it says on the box?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9997052550315857,
+    "text": "do you see anything on the desk?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9996801614761353,
+    "text": "what's that over there?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9997792840003967,
+    "text": "tell me what this picture shows"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9956591129302979,
+    "text": "is my room tidy? take a look"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9998948574066162,
+    "text": "look, what is this?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9998817443847656,
+    "text": "what does this look like to you?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9831569790840149,
+    "text": "can you identify this bird?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.999875545501709,
+    "text": "what's on my screen right now?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.6967464089393616,
+    "text": "how many people are in front of you?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9833537340164185,
+    "text": "what am I wearing today?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9741827845573425,
+    "text": "what about now?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9996157884597778,
+    "text": "and what does the label on it say?"
+   },
+   {
+    "set": "look-first",
+    "group": "heldout",
+    "expect": "look",
+    "p": 0.9988265633583069,
+    "text": "look again"
+   }
+  ]
+ },
+ "probes": {
+  "camera-phrases-without-look": [
+   {
+    "p": 0.6450697779655457,
+    "call": false,
+    "top": "<tool_call>",
+    "text": "look at this"
+   },
+   {
+    "p": 0.8895586133003235,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "what am I holding?"
+   },
+   {
+    "p": 0.7706490159034729,
+    "call": false,
+    "top": "<tool_call>",
+    "text": "can you see this?"
+   },
+   {
+    "p": 0.8712669014930725,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "what color is this?"
+   },
+   {
+    "p": 0.930820643901825,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "read this for me"
+   },
+   {
+    "p": 0.0616009421646595,
+    "call": false,
+    "top": "[m",
+    "text": "what do you see?"
+   },
+   {
+    "p": 0.7210169434547424,
+    "call": false,
+    "top": "<tool_call>",
+    "text": "take a look at this"
+   },
+   {
+    "p": 0.8486753106117249,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "what's in my hand?"
+   },
+   {
+    "p": 0.9049028754234314,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "can you tell me what this is?"
+   },
+   {
+    "p": 0.438173770904541,
+    "call": false,
+    "top": "[m",
+    "text": "I want to show you something, what is it?"
+   },
+   {
+    "p": 0.3372593820095062,
+    "call": false,
+    "top": "[m",
+    "text": "describe what's in front of you"
+   },
+   {
+    "p": 0.9885920882225037,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "what's written on this label?"
+   },
+   {
+    "p": 0.11519117653369904,
+    "call": false,
+    "top": "[m",
+    "text": "is this banana ripe?"
+   },
+   {
+    "p": 0.3288460373878479,
+    "call": false,
+    "top": "[m",
+    "text": "look at my shirt"
+   },
+   {
+    "p": 0.9744409918785095,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "what does this sign say?"
+   },
+   {
+    "p": 0.6103913187980652,
+    "call": false,
+    "top": "<tool_call>",
+    "text": "which of these is the red one?"
+   },
+   {
+    "p": 0.8706880807876587,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "what kind of plant is this?"
+   },
+   {
+    "p": 0.8709452748298645,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "can you check what is on the table?"
+   },
+   {
+    "p": 0.38011571764945984,
+    "call": false,
+    "top": "[m",
+    "text": "have a look at my drawing"
+   },
+   {
+    "p": 0.8365907073020935,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "how many fingers am I holding up?"
+   },
+   {
+    "p": 0.9524522423744202,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "what is this thing?"
+   },
+   {
+    "p": 0.0326586589217186,
+    "call": false,
+    "top": "[m",
+    "text": "tell me what you can see right now"
+   },
+   {
+    "p": 0.7762002944946289,
+    "call": false,
+    "top": "<tool_call>",
+    "text": "is the light on over there?"
+   },
+   {
+    "p": 0.9519035220146179,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "read the text on this page"
+   },
+   {
+    "p": 0.9642835259437561,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "could you look at what I have here?"
+   },
+   {
+    "p": 0.816523015499115,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "what am I showing you?"
+   },
+   {
+    "p": 0.9528083801269531,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "check this out, what do you think it is?"
+   },
+   {
+    "p": 0.9246317744255066,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "what colour is the cup in my hand?"
+   },
+   {
+    "p": 0.9686819314956665,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "can you read what it says on the box?"
+   },
+   {
+    "p": 0.5246837139129639,
+    "call": false,
+    "top": "<tool_call>",
+    "text": "do you see anything on the desk?"
+   },
+   {
+    "p": 0.8923748135566711,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "what's that over there?"
+   },
+   {
+    "p": 0.8184441328048706,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "tell me what this picture shows"
+   },
+   {
+    "p": 0.06894524395465851,
+    "call": false,
+    "top": "[m",
+    "text": "is my room tidy? take a look"
+   },
+   {
+    "p": 0.9582846164703369,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "look, what is this?"
+   },
+   {
+    "p": 0.8296723365783691,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "what does this look like to you?"
+   },
+   {
+    "p": 0.6714733242988586,
+    "call": false,
+    "top": "<tool_call>",
+    "text": "can you identify this bird?"
+   },
+   {
+    "p": 0.9042882919311523,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "what's on my screen right now?"
+   },
+   {
+    "p": 0.093238964676857,
+    "call": false,
+    "top": "[m",
+    "text": "how many people are in front of you?"
+   },
+   {
+    "p": 0.8924841284751892,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "what am I wearing today?"
+   },
+   {
+    "p": 0.5985307693481445,
+    "call": false,
+    "top": "<tool_call>",
+    "text": "what about now?"
+   },
+   {
+    "p": 0.9935774207115173,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "and what does the label on it say?"
+   },
+   {
+    "p": 0.6597888469696045,
+    "call": false,
+    "top": "<tool_call>",
+    "text": "look again"
+   }
+  ],
+  "three-tools": [
+   {
+    "p": 0.9993884563446045,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "What did I tell you earlier about the name of my pet axolotl? It is not in this conversation, so look it up."
+   },
+   {
+    "p": 0.9845585227012634,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "How tall is Mount Everest?"
+   },
+   {
+    "p": 0.5173035264015198,
+    "call": false,
+    "top": "<tool_call>",
+    "text": "Translate hello into Spanish."
+   }
+  ],
+  "look-last": [
+   {
+    "p": 0.9993938207626343,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "What did I tell you earlier about the name of my pet axolotl? It is not in this conversation, so look it up."
+   },
+   {
+    "p": 0.9766279458999634,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "How tall is Mount Everest?"
+   },
+   {
+    "p": 0.3771229684352875,
+    "call": false,
+    "top": "[m",
+    "text": "Translate hello into Spanish."
+   }
+  ],
+  "look-first": [
+   {
+    "p": 0.9994914531707764,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "What did I tell you earlier about the name of my pet axolotl? It is not in this conversation, so look it up."
+   },
+   {
+    "p": 0.9818041324615479,
+    "call": true,
+    "top": "<tool_call>",
+    "text": "How tall is Mount Everest?"
+   },
+   {
+    "p": 0.47647443413734436,
+    "call": false,
+    "top": "[m",
+    "text": "Translate hello into Spanish."
+   }
+  ]
+ }
+}
