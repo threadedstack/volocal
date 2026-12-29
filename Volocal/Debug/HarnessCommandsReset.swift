@@ -94,7 +94,7 @@ enum HarnessCommandsReset {
             "toggles": ["offline": OfflineGuard.shared.enabled, "micIsolated": pipeline.sharedAudio.bridge.micIsolated, "facePaused": FaceDebugPause.shared.paused,
                         "idleHeld": pipeline.idle.debugHeld.sorted(), "savingOff": rec.debugSavingOff,
                         "toolFormatOverride": llm.toolFormatOverride, "openerThreshold": NativeToolCalling.openerThreshold, "debugLead": PromptComposer.debugLead ?? "",
-                        "lookOffered": pipeline.lookAvailable(), "aec": pipeline.sharedAudio.voiceProcessingAllowed] as [String: Any],
+                        "aec": pipeline.sharedAudio.voiceProcessingAllowed] as [String: Any],
             "dirty": dirty,
         ]
     }
