@@ -137,7 +137,7 @@ ck "$EV/local-03-bounds-e2e.json" 'r["bound"] is not None' "the bound is in forc
 # 4. End to end on the phone: the model asks for the fact with the tool, in its own native format, and answers from the result.
 c 04-reset reset_chat '{}'
 c 04-offered tool_state '{}'
-ck "$EV/local-04-offered.json" 'r["enabled"]==["search_memory","knowledge_search"]' "the tools on offer for the model turn are exactly search_memory and knowledge_search"
+ck "$EV/local-04-offered.json" 'r["enabled"]==["search_memory","knowledge_search","calculate"]' "the tools on offer for the model turn are exactly search_memory, knowledge_search and calculate"
 c 04-turn timeline_turn '{"text":"What did I tell you earlier about the name of my pet axolotl? It is not in this conversation, so look it up."}' 150
 c 04-tools tool_state '{}'
 c 04-rows timeline_rows '{"last":8}'

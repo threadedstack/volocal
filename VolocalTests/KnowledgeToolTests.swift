@@ -120,8 +120,8 @@ final class KnowledgeToolTests: XCTestCase {
     @MainActor func testTheOfferedToolsIncludeKnowledgeSearchAfterTheMemoryTool() {
         let p = VoicePipeline()
         p.lookAvailable = { false }
-        XCTAssertEqual(p.toolRegistry.enabledSpecs().map(\.name), ["search_memory", "knowledge_search"])
+        XCTAssertEqual(p.toolRegistry.enabledSpecs().map(\.name), ["search_memory", "knowledge_search", "calculate"])
         p.lookAvailable = { true }
-        XCTAssertEqual(p.toolRegistry.enabledSpecs().map(\.name), ["look", "search_memory", "knowledge_search"])
+        XCTAssertEqual(p.toolRegistry.enabledSpecs().map(\.name), ["look", "search_memory", "knowledge_search", "calculate"])
     }
 }

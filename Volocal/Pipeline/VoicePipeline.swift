@@ -155,6 +155,7 @@ final class VoicePipeline: ObservableObject {
         toolRegistry.register(lookTool)
         toolRegistry.register(memoryTool)
         toolRegistry.register(knowledgeTool)
+        toolRegistry.register(calculateTool)
         llmManager.local.toolSource = { [unowned self] in self.toolRegistry.enabledSpecs() }
         lookTool.enabledProvider = { [weak self] in self?.lookAvailable() ?? false }
         if !Harness.isTestHost {
@@ -977,6 +978,8 @@ final class VoicePipeline: ObservableObject {
         webReady: KnowledgeTool.liveWebReady,
         web: KnowledgeTool.liveWeb(embedding: .live),
         offline: { try await KnowledgeLive.offline($0) }))
+    /// `calculate`: exact arithmetic on the phone (always offered, registered after `knowledge_search`).
+    let calculateTool = CalculateTool()
     private(set) lazy var toolLoop = ToolLoop(registry: toolRegistry)
     /// Wires the camera mode, the LLM mode and the projector (the vision gate, `look`'s `enabled`, the projector load).
     private(set) lazy var vision = VisionCoordinator(llm: llmManager)

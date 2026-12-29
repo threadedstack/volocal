@@ -373,6 +373,20 @@ final class ToolLoopTests: XCTestCase {
         XCTAssertEqual(second.conversationHistory.chatMessages.map(\.role), p.conversationHistory.chatMessages.map(\.role))
     }
 
+    /// `calculate` through the app: one call, its line is what the next pass reads, the reply is spoken and the call is not.
+    func testACalculateCallGivesTheResultLineToTheNextPassAndTheReplyIsSpoken() async throws {
+        let c = ToolCall(id: "c1", name: "calculate", args: [ToolArg(key: "expression", value: .string("15% * 84"))])
+        let backend = MockToolBackend(passes: [[.calls([c])], [.tok("[mood:happy:2]That is twelve point six.")]])
+        let speaker = FakeSpeaker()
+        let p = pipeline(backend, speaker: speaker)
+        p.debugInjectUtterance("What's 15 percent of 84?")
+        try await finish(p) { p.conversationHistory.last?.role == .assistant && p.conversationHistory.count >= 4 }
+        XCTAssertEqual(p.conversationHistory.map(\.role), [.user, .assistant, .tool, .assistant])
+        XCTAssertEqual(backend.received[1][2].content, #"{"result": "12.6"}"#)
+        XCTAssertEqual(p.toolSteps.map { $0.calls.map(\.name) }, [["calculate"]])
+        XCTAssertEqual(speaker.scheduledTexts, ["That is twelve point six."])
+    }
+
     func testPipelineRunsTheStepThenContinuesTheReplyAndNothingOfItIsSpoken() async throws {
         let c = ToolCall(id: "k1", name: "echo", args: [ToolArg(key: "text", value: .string("SECRET-ARG"))])
         let backend = MockToolBackend(passes: [[.tok("[mood:curious:2]Let me check. "), .calls([c])], [.tok("[mood:happy:2]It says hello there.")]])
@@ -393,7 +407,7 @@ final class ToolLoopTests: XCTestCase {
         XCTAssertEqual(backend.received[1][2].content, "SECRET-RESULT")
         XCTAssertEqual(backend.received[1][1].toolCallText, "<tool_call>echo SECRET-ARG</tool_call>", "the generated call text travels apart from the spoken text")
         XCTAssertEqual(backend.received[1][1].content, "[mood:curious:2]Let me check. ")
-        XCTAssertEqual(backend.toolsOffered[0], ["search_memory", "knowledge_search", "echo"], "look is not offered while the camera path cannot see; the memory tool and knowledge_search always are")
+        XCTAssertEqual(backend.toolsOffered[0], ["search_memory", "knowledge_search", "calculate", "echo"], "look is not offered while the camera path cannot see; the memory tool, knowledge_search and calculate always are")
         XCTAssertEqual(p.toolSteps.count, 1)
         XCTAssertEqual(p.conversationHistory.transcriptEntries.map(\.text), ["check it", "Let me check.", "echo text=SECRET-ARG -> ok: SECRET-RESULT", "It says hello there."])
     }
@@ -474,9 +488,9 @@ final class ToolLoopTests: XCTestCase {
         p.debugInjectUtterance("How long do these live?")
         try await finish(p) { p.conversationHistory.count >= 6 }
         XCTAssertEqual(backend.toolsOffered.count, 3)
-        XCTAssertEqual(backend.toolsOffered[0], ["look", "search_memory", "knowledge_search"])
-        XCTAssertEqual(backend.toolsOffered[1], ["look", "search_memory", "knowledge_search"], "after the picture the tools are offered again")
-        XCTAssertEqual(backend.toolsOffered[2], ["look", "search_memory", "knowledge_search"])
+        XCTAssertEqual(backend.toolsOffered[0], ["look", "search_memory", "knowledge_search", "calculate"])
+        XCTAssertEqual(backend.toolsOffered[1], ["look", "search_memory", "knowledge_search", "calculate"], "after the picture the tools are offered again")
+        XCTAssertEqual(backend.toolsOffered[2], ["look", "search_memory", "knowledge_search", "calculate"])
         XCTAssertEqual(p.toolSteps.map { $0.calls.map(\.name) }, [["look"], ["knowledge_search"]])
     }
 

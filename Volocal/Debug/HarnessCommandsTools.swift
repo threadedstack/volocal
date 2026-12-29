@@ -49,7 +49,7 @@ enum HarnessCommandsTools {
                 "format": pipeline.llmManager.local.isModelLoaded ? pipeline.llmManager.local.toolFormat().id : NSNull(),
                 "lastPass": passJSON(pipeline.llmManager.local.lastToolPass),
                 "lastCallText": pipeline.llmManager.local.lastToolCallText ?? NSNull(),
-                "lastSteps": pipeline.toolSteps.map { ["calls": $0.calls.map(\.name), "results": $0.results.map(json)] as [String: Any] },
+                "lastSteps": pipeline.toolSteps.map { ["calls": $0.calls.map(\.name), "callArgs": $0.calls.map { c in c.args.map { ["key": $0.key, "value": ToolJSON.dumps($0.value)] } }, "results": $0.results.map(json)] as [String: Any] },
                 "history": pipeline.conversationHistory.map { m -> [String: Any] in
                     ["role": "\(m.role)", "text": m.text, "calls": m.toolCalls.map(\.name), "result": m.toolResult.map(json) ?? NSNull()] }]
     }
@@ -149,6 +149,13 @@ enum HarnessCommandsTools {
                 }
             }
             return ["text": out, "calls": calls.map(callJSON)]
+        }
+
+        // calculate_run {expression}: the line the `calculate` tool returns for the expression, and the result's kind.
+        h.register("calculate_run") { args in
+            guard let e = args["expression"] as? String else { throw HarnessError("missing expression") }
+            let r = await pipeline.calculateTool.run(ToolCall(name: "calculate", args: [ToolArg(key: "expression", value: .string(e))]), context: ToolContext())
+            return ["line": r.text ?? "", "kind": r.kind.rawValue]
         }
 
         // set_tool_format {id?}: override the tool format of the loaded model (nil/empty = from its template).
