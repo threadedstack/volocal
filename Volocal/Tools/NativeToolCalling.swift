@@ -64,6 +64,19 @@ enum NativeToolCalling {
     /// core and calibration at this value.
     static let debugOrderOfferThreshold = 0.72
 
+    /// The call threshold of the offer `search_memory`, `knowledge_search`, `calculate` (`look` absent: the app's normal state). Measured on the iPhone with Volocal v4 loaded
+    /// over `knowledge-phrases.json` (its four sums expect `calculate`), `calculate-phrases.json` (the 20 sums) and "Translate hello into Spanish." (`tool_decide`,
+    /// `VolocalTests/Resources/calculate-call-calibration.json`): 74 of the 75 phrases that should call (`knowledge`, `memory`, `calculate`) are at or above it and 1 of the 35
+    /// unrelated phrases ("Count to ten.", 0.992); on core and calibration 45 of 45 and 1 of 21. "Translate hello into Spanish." measured 0.517. The value is the rule's.
+    /// `CalculateCallThresholdTests` recomputes it.
+    static let calculateOfferThreshold = 0.73
+
+    /// The same offer with `look` last (the order the Debug builds list it in) and first (the Release build's order): on the phrases that belong to the three always-on tools the share
+    /// that call at `openerThreshold` is lower than the three-tool offer's at its value (71 and 72 of 75 against 74 of 75), so each order has the rule's value on its own table
+    /// (look, memory, knowledge and calculate phrases as should-call, the `none` phrases as unrelated).
+    static let calculateLookLastThreshold = 0.62
+    static let calculateLookFirstThreshold = 0.71
+
     /// The threshold for the tools on offer, by the exact list: each of the offers above has its own measured value; any other offer (`look` alone or with the memory
     /// tool, or tools of tests) keeps `openerThreshold`.
     static func threshold(for tools: [ToolSpec]) -> Double {
@@ -72,6 +85,9 @@ enum NativeToolCalling {
         case ["search_memory", "knowledge_search"]: return knowledgeOfferThreshold
         case ["look", "search_memory", "knowledge_search"]: return threeToolOfferThreshold
         case ["search_memory", "knowledge_search", "look"]: return debugOrderOfferThreshold
+        case ["search_memory", "knowledge_search", "calculate"]: return calculateOfferThreshold
+        case ["search_memory", "knowledge_search", "calculate", "look"]: return calculateLookLastThreshold
+        case ["look", "search_memory", "knowledge_search", "calculate"]: return calculateLookFirstThreshold
         default: return openerThreshold
         }
     }

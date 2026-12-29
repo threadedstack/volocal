@@ -42,6 +42,20 @@ def phrases():
     return rows
 
 
+def fitted(rows):
+    """The rule: on core and calibration, the value (steps of 0.01) with the largest gap between the share of should-call phrases that call and the share of `none` phrases that call; ties to the higher."""
+    fit = [r for r in rows if r["group"] != "heldout"]
+    pos = [r for r in fit if r["expect"] != "none"]
+    neg = [r for r in fit if r["expect"] == "none"]
+    best = (-9.0, 0.0)
+    for i in range(1, 100):
+        v = i / 100
+        gap = sum(r["p"] >= v for r in pos) / len(pos) - sum(r["p"] >= v for r in neg) / len(neg)
+        if gap >= best[0] - 1e-12:
+            best = (gap, v)
+    return best[1]
+
+
 def main():
     rows = phrases()
     table = {}
@@ -68,7 +82,7 @@ def main():
         r = cmd("tool_decide", {"texts": PROBES, "tools": tools})
         probes[name] = [{"p": x["p"], "call": x["call"], "top": x["top"], "text": x["text"]} for x in r["rows"]]
     json.dump({"model": os.environ.get("CALC_MODEL", "volocal-v4"), "method": "tool_decide on the iPhone with the model loaded, tools in the order of each set, in batches of 12, over knowledge-phrases.json (its sums expect calculate), calculate-phrases.json and the camera phrases of tool-phrases.json: p(call opener) at the last prompt token for every phrase.",
-               "sets": {k: "tools " + str(v) for k, v in OFFERS.items()}, "threshold": {"value": None}, "table": table, "probes": probes},
+               "sets": {k: "tools " + str(v) for k, v in OFFERS.items()}, "threshold": {"value": fitted(table["three-tools"])}, "lookLastThreshold": {"value": fitted(table["look-last"])}, "lookFirstThreshold": {"value": fitted(table["look-first"])}, "table": table, "probes": probes},
               open(R + "calculate-call-calibration.json", "w"), indent=1, ensure_ascii=False)
 
 

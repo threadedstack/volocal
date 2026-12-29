@@ -150,8 +150,8 @@ hashes "$HASHFILE" || { echo "FAIL could not read the prompts"; exit 1; }
 c 01-set ui_set_text '{"id":"brain.nctx.value","text":"1024"}'
 c 01-apply ui_action '{"id":"brain.nctx.apply"}' 200
 loaded 01-wait 1024
-# 142 = 250 less the 108 tokens `knowledge_search`'s definition adds to the tool section (counted with the model's tokenizer), so the turns keep the room they had.
-c 01-llm llm_config '{"maxTokens":142}'
+# 31 = 250 less the 108 tokens `knowledge_search`'s definition and the 111 tokens `calculate`'s definition add to the tool section (the tool terms of `budget_state` with the camera off, 531 before and 642 now, counted with the model's tokenizer), so the turns keep the room they had.
+c 01-llm llm_config '{"maxTokens":31}'
 # The turn whose prompt is checked is ONE pass: the camera is off, so `look` is not on offer, and the tool section (the memory tool, `knowledge_search` and `calculate`) is the only one in the prompt.
 c 01-camoff set_setting '{"key":"camera.mode","value":"off"}'; CAMCHANGED=1
 c ov-seed seed_history "$SEED"

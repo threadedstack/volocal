@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# covers: docs/ai/evidence/T04/call-calibration.json Volocal/Tools/NativeToolCalling.swift Volocal/Tools/Formats Volocal/Tools/MemoryTool.swift Volocal/Tools/ToolLoop.swift Volocal/Tools/ToolTypes.swift Volocal/Pipeline/VoicePipeline+MemoryTool.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Debug/HarnessCommandsSearch.swift Volocal/Debug/HarnessCommandsTimeline.swift
+# covers: docs/ai/evidence/T04/call-calibration.json VolocalTests/Resources/calculate-call-calibration.json Volocal/Tools/NativeToolCalling.swift Volocal/Tools/Formats Volocal/Tools/MemoryTool.swift Volocal/Tools/ToolLoop.swift Volocal/Tools/ToolTypes.swift Volocal/Pipeline/VoicePipeline+MemoryTool.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Debug/HarnessCommandsSearch.swift Volocal/Debug/HarnessCommandsTimeline.swift
 # serial-audio
 # T04 on-device validation (the memory tool, local model): turns planted days ago and left outside the live window
 # (`timeline_seed` ends with Reset chat) are found by `memory_tool_run` (dated lines, no cut; date arguments; a bad
@@ -179,14 +179,14 @@ ok=same and order and any(m["role"]=="tool" for m in b)
 print(("PASS " if ok else "FAIL ")+"the restored window holds the tool step: same ids for the user, result and reply entries, the step by its text and calls, results in call order"); sys.exit(0 if ok else 1)
 PY
 
-# 6. A false call costs a turn but not its answer: the unrelated phrase of the `two-tools` set (search_memory + knowledge_search, the offer this turn has) of the
-# committed calibration table (`knowledge` part, K05) with the highest p (whether or not it reaches that offer's threshold), asked as a real turn against a memory that holds nothing relevant. The reply must be there and say nothing of an empty or
+# 6. A false call costs a turn but not its answer: the unrelated phrase of the offer this turn has (search_memory + knowledge_search + calculate) of the committed
+# calibration table of `calculate` (`three-tools` set) with the highest p (whether or not it reaches that offer's threshold), asked as a real turn against a memory that holds nothing relevant. The reply must be there and say nothing of an empty or
 # failed search; the first-word delay and whether the tool was called are recorded (recorded, not bounded).
 PHRASE=$(python3 -I - <<'PY'
 import json
-d=json.load(open("docs/ai/evidence/T04/call-calibration.json"))
-import sys; sys.stderr.write("threshold of the offer search_memory + knowledge_search %s\n" % d["knowledge"]["twoToolThreshold"]["value"])
-rows=[r for r in d["knowledge"]["table"]["two-tools"] if r["expect"]=="none"]
+d=json.load(open("VolocalTests/Resources/calculate-call-calibration.json"))
+import sys; sys.stderr.write("threshold of the offer search_memory + knowledge_search + calculate %s\n" % d["threshold"]["value"])
+rows=[r for r in d["table"]["three-tools"] if r["expect"]=="none"]
 print(max(rows,key=lambda r:r["p"])["text"])
 PY
 )
