@@ -12,13 +12,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     var isReady: Bool { llamaContext != nil && !isInactive }
 
     @Published var response: String = ""
-    /// Every way a turn ends (completed, cancelled, warm-up, stopped) passes through here, so a warning deferred behind it is decided then.
-    @Published var isGenerating: Bool = false { didSet { if oldValue && !isGenerating { runDeferredWarning() } } }
+    @Published var isGenerating: Bool = false
     @Published var error: String?
     @Published var tokensPerSecond: Double = 0
 
-    /// A warning deferred behind a turn of another context is not this context's.
-    private(set) var llamaContext: LlamaContext? { didSet { if oldValue !== llamaContext { warningDeferred = false; settleTurn = nil } } }
+    private(set) var llamaContext: LlamaContext?
     private var generationTask: Task<Void, Never>?
     /// Monotonic id of the newest `generate` call. Everything a task publishes is gated on it, so a
     /// superseded task can never touch `response`/`isGenerating` or yield into the new stream.
@@ -889,21 +887,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// Decided when the context is free (behind a turn in flight), from the distance then.
     func handleMemoryWarning() {
         guard let ctx = beginWarning() else { return }
-        // A warning while a turn runs, or in the seconds after it while its buffers are let go, is judged on the footprint the turn settles to
-        // (the state `SettledExtra` records), not on the turn's peak: read at the peak, the buffers alone look like excess and the system
-        // checkpoint is dropped. The settle reading that records the extra is the one that triggers the shed (`runDeferredWarning`).
-        if isGenerating || settlePending { warningDeferred = true; return }
-        trackContextWork(Task { @MainActor in await shedForWarning(ctx) })
-    }
-
-    /// A warning that arrived while a turn was running or settling, decided once that turn has settled (or ended without a settle reading).
-    private var warningDeferred = false
-    private var settleTurn: UInt64?
-    private var settlePending: Bool { settleTurn == turnSeq }
-    private func runDeferredWarning() {
-        guard warningDeferred, !isGenerating, !settlePending else { return }
-        warningDeferred = false
-        guard let ctx = llamaContext else { return }
         trackContextWork(Task { @MainActor in await shedForWarning(ctx) })
     }
 
@@ -962,20 +945,12 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private func recordSettledExtraAfterSettle(_ ctx: LlamaContext, turn: UInt64) {
         // The context is held weakly: this task outlives the turn by the settle wait, and a swap or unload in that time must free the old context
         // before the new one is created, not when the wait ends.
-        settleTurn = turn
         Task { @MainActor [weak self, weak ctx] in
             let settled = await MemoryBudget.settledFootprintIfStable()   // nil: it never settled, so there is no settled state to record
-            defer { if let self { self.settlePendingEnded(turn: turn) } }
             guard let settled, let self, let ctx, !self.isGenerating, self.turnSeq == turn, self.llamaContext === ctx, self.plannedFootprintBytes > 0, let key = self.settledExtraKey else { return }
             let ck = UInt64(await ctx.checkpointBytes)
             self.applySettledReading(settled, checkpoints: ck, key: key)
         }
-    }
-
-    /// The settle reading of `turn` is over (recorded or dropped); a newer turn makes `settlePending` false by itself (`turnSeq` moved on).
-    private func settlePendingEnded(turn: UInt64) {
-        if settleTurn == turn { settleTurn = nil }
-        runDeferredWarning()
     }
 
     /// What the settle task does with its reading: nothing when it never stabilised; otherwise the extra it shows is kept for `key`.
@@ -1588,12 +1563,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         logger.info("[llm.gen] done id=\(seq) tokens=\(tokenCount) think_tokens=\(thinkTokensUsed) tps=\(String(format: "%.2f", tps)) reason=\(reason.rawValue)")
         if tokenCount > 0 { SettingsStore.shared.endOverrideLoad() }   // the model ran at its context size and answered
         if seq == turnSeq {
-            // The settle reading is registered before the turn is marked over, so a deferred warning waits for it.
-            if reason != .cancel && reason != .error && llamaContext === live { recordSettledExtraAfterSettle(live, turn: seq) }
             isGenerating = false
             lastReason = reason.rawValue
             lastTokenCount = tokenCount
             lastTurnID = seq
+            if reason != .cancel && reason != .error && llamaContext === live { recordSettledExtraAfterSettle(live, turn: seq) }
         }
     }
 
