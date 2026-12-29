@@ -1,50 +1,50 @@
 {
   "cmd" : "frame_stats",
-  "endMs" : 825406434.30854106,
-  "id" : "c17985218823230",
-  "launch" : "20261228-222314-e1e7",
+  "endMs" : 833374923.78974998,
+  "id" : "c179852985123152",
+  "launch" : "20261229-003620-20e4",
   "ok" : true,
   "result" : {
     "active" : true,
     "captured" : 10,
     "capturedPerSec" : 10,
-    "checkpointMB" : 64.599999999999994,
+    "checkpointMB" : 63.200000000000003,
     "contextTokens" : 36864,
-    "dropped" : 8,
-    "droppedPerSec" : 8,
+    "dropped" : 7,
+    "droppedPerSec" : 7,
     "embedCache" : {
-      "count" : 6,
-      "mb" : 2.25
+      "count" : 11,
+      "mb" : 4.125
     },
-    "encoded" : 1,
-    "encodedPerSec" : 1,
-    "encodeMsMean" : 354.69198226928711,
-    "encodeMsP50" : 354.69198226928711,
-    "encodeMsP95" : 354.69198226928711,
+    "encoded" : 3,
+    "encodedPerSec" : 3,
+    "encodeMsMean" : 237.25032806396484,
+    "encodeMsP50" : 231.64105415344238,
+    "encodeMsP95" : 270.3700065612793,
     "failed" : 0,
-    "footprintMB" : 1607.5,
+    "footprintMB" : 1569,
     "intervalMs" : 100,
     "lastTurnFrames" : 3,
     "lastTurnPinMode" : "newestSwapped",
-    "lastTurnPrefillTokens" : 1230,
-    "lastTurnPrefixMode" : "full",
-    "lastTurnReused" : 0,
+    "lastTurnPrefillTokens" : 1207,
+    "lastTurnPrefixMode" : "checkpoint",
+    "lastTurnReused" : 1125,
     "lastTurnTokens" : 150,
-    "lastTurnTtftMs" : 9910.7400178909302,
+    "lastTurnTtftMs" : 504.20904159545898,
     "llmMode" : "localOnly",
     "perSecond" : [
       {
         "captured" : 10,
-        "dropped" : 8,
-        "encoded" : 1
+        "dropped" : 7,
+        "encoded" : 3
       }
     ],
-    "preDecodeCount" : 5,
+    "preDecodeCount" : 4,
     "seconds" : 1,
-    "sensorFps" : 7.9978535757636777,
+    "sensorFps" : 9.9974006758172109,
     "source" : "sensor",
     "tokensPerFrame" : 50,
-    "windowFrames" : 4
+    "windowFrames" : 8
   },
-  "startMs" : 825405426.55375004
+  "startMs" : 833373919.39916599
 }

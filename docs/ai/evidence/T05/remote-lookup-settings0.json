@@ -1,8 +1,8 @@
 {
   "cmd" : "get_settings",
-  "endMs" : 824586355.33333302,
-  "id" : "c179852106314369",
-  "launch" : "20261228-221036-9443",
+  "endMs" : 836647096.78508306,
+  "id" : "c17985331246336",
+  "launch" : "20261229-013052-6634",
   "ok" : true,
   "result" : {
     "activeModelID" : "volocal-v4-Q4_K_S.gguf",
@@ -29,53 +29,10 @@
     },
     "catalogRefresh" : false,
     "ctxByModelID" : {
-      "Llama-3.2-1B-Instruct-Q4_K_M.gguf" : {
-        "cacheTypeK" : "f16",
-        "cacheTypeV" : "f16",
-        "flashAttn" : "auto",
-        "kvUnified" : false,
-        "nBatch" : 512,
-        "nCtx" : 1024,
-        "nGpuLayers" : 99,
-        "nSeqMax" : 1,
-        "useMmap" : true
-      },
-      "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : {
-        "cacheTypeK" : "f16",
-        "cacheTypeV" : "f16",
-        "flashAttn" : "auto",
-        "kvUnified" : false,
-        "nBatch" : 512,
-        "nCtx" : 0,
-        "nGpuLayers" : 99,
-        "nSeqMax" : 1,
-        "useMmap" : true
-      },
-      "volocal-v3-Q4_K_S.gguf" : {
-        "cacheTypeK" : "f16",
-        "cacheTypeV" : "f16",
-        "flashAttn" : "auto",
-        "kvUnified" : false,
-        "nBatch" : 512,
-        "nCtx" : 0,
-        "nGpuLayers" : 99,
-        "nSeqMax" : 1,
-        "useMmap" : true
-      },
-      "volocal-v4-Q4_K_S.gguf" : {
-        "cacheTypeK" : "f16",
-        "cacheTypeV" : "f16",
-        "flashAttn" : "auto",
-        "kvUnified" : false,
-        "nBatch" : 512,
-        "nCtx" : 0,
-        "nGpuLayers" : 99,
-        "nSeqMax" : 1,
-        "useMmap" : true
-      }
+
     },
     "debug" : {
-      "moodPrefill" : false,
+      "moodPrefill" : true,
       "sleepScale" : 1
     },
     "face" : {
@@ -126,6 +83,7 @@
     "loadingOverride" : null,
     "memory" : {
       "autoRecall" : true,
+      "longestWaitSeconds" : 60,
       "summariseEvery" : "2weeks"
     },
     "migratedFrom" : null,
@@ -135,7 +93,7 @@
     "samplingByModelID" : {
 
     },
-    "saveCount" : 8,
+    "saveCount" : 15,
     "schemaVersion" : 4,
     "staleSentinelAtLaunch" : null,
     "templateOverrideID" : "",
@@ -145,5 +103,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 824586348.54075003
+  "startMs" : 836647095.56704104
 }

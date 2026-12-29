@@ -1,4 +1,4 @@
-f716d2729764bf3c6471c4d0f28e0e726017532f6d98a607b7517b5e8ab82778
+e22b85de88f080f9573ea3ed4874b01cc6fb21b777c2a694dd2a8d2d07bcfe17
 v2
 6e6828d696424e58  Volocal/App/DrawerOverlay.swift :: <rest>
 85c5655c006b5776  Volocal/App/DrawerOverlay.swift :: DrawerOverlay.body#0
@@ -220,6 +220,15 @@ d2566ed512b0c28c  Volocal/Debug/HarnessCommandsDownload.swift :: HarnessCommands
 e8c6f6dbff001bb4  Volocal/Debug/HarnessCommandsDownload.swift :: HarnessCommandsDownload.writeFillerMarker#0
 14a4b390e9732db6  Volocal/Debug/HarnessCommandsDownload.swift :: HarnessCommandsDownload[hdr]#0
 1be9f18857988791  Volocal/Debug/HarnessCommandsDownload.swift :: logger#0
+74e72df7fc0a78c6  Volocal/Debug/HarnessCommandsTimeline.swift :: <rest>
+1c378ab6cc5c0ed0  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.cmd:timeline_erase#0
+8b9fe989f16ef097  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.cmd:timeline_rows#0
+209e629621c45ddd  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.install#0
+50cac79bd936e7a1  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.local:h#0
+de3207e5061261db  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.local:rec#0
+caf42d441c4c794d  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.local:rowJSON#0
+94ff00c847aeb365  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.state:timeline#0
+e22eec3cdac5214d  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline[hdr]#0
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
 9b76acef22b7f653  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.denied#0
@@ -281,6 +290,12 @@ cfaf92fb61d36a85  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ttsComplet
 094565b5e6538420  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#0
 a916254124264b5d  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#1
 6e6828d696424e58  Volocal/Models/OnboardingView.swift :: <rest>
+085a671c961f7f49  Volocal/Models/OnboardingView.swift :: KnowledgeOfferRow.body#0
+2767e4db3e40a4ee  Volocal/Models/OnboardingView.swift :: KnowledgeOfferRow.general#0
+19612b0227649542  Volocal/Models/OnboardingView.swift :: KnowledgeOfferRow.isOn#0
+35a6efa26f853b7f  Volocal/Models/OnboardingView.swift :: KnowledgeOfferRow.packs#0
+c66fcfd612035c84  Volocal/Models/OnboardingView.swift :: KnowledgeOfferRow.settings#0
+255571295156f210  Volocal/Models/OnboardingView.swift :: KnowledgeOfferRow[hdr]#0
 dda43b870dfca150  Volocal/Models/OnboardingView.swift :: ModelStatusCard.body#0
 51005745ce65a45b  Volocal/Models/OnboardingView.swift :: ModelStatusCard.onRetry#0
 3b0be06f67cdd5f9  Volocal/Models/OnboardingView.swift :: ModelStatusCard.state#0
@@ -290,13 +305,17 @@ b86e22647006f62a  Volocal/Models/OnboardingView.swift :: ModelStatusCard[hdr]#0
 3566991efa343486  Volocal/Models/OnboardingView.swift :: OnboardingScroll.shared#0
 5eecdaef03822683  Volocal/Models/OnboardingView.swift :: OnboardingScroll.target#0
 03ae3dfc6ebead0a  Volocal/Models/OnboardingView.swift :: OnboardingScroll[hdr]#0
-ee09924e64ccb39c  Volocal/Models/OnboardingView.swift :: OnboardingView.body#0
-610b34dfc3f4fee8  Volocal/Models/OnboardingView.swift :: OnboardingView.content#0
+252d1d7910b0ed76  Volocal/Models/OnboardingView.swift :: OnboardingView.body#0
+ece52e4051e8f595  Volocal/Models/OnboardingView.swift :: OnboardingView.content#0
+7ac715aa8acead39  Volocal/Models/OnboardingView.swift :: OnboardingView.init#0
 7d67fdbf608dc195  Volocal/Models/OnboardingView.swift :: OnboardingView.isDownloading#0
 19f0a9baf6b44482  Volocal/Models/OnboardingView.swift :: OnboardingView.modelManager#0
+48b5ce1f95d06a45  Volocal/Models/OnboardingView.swift :: OnboardingView.offerGeneral#0
+135946896f29f86a  Volocal/Models/OnboardingView.swift :: OnboardingView.packs#0
 1504c9df09a62668  Volocal/Models/OnboardingView.swift :: OnboardingView.scroll#0
+2b04a3e5c2bad31f  Volocal/Models/OnboardingView.swift :: OnboardingView.settings#0
 1c3eaab82d64e545  Volocal/Models/OnboardingView.swift :: OnboardingView[hdr]#0
-7d74c54890af5a95  Volocal/Models/UnifiedModelManager.swift :: <rest>
+fbf72079bca3e5a4  Volocal/Models/UnifiedModelManager.swift :: <rest>
 88fb5ead14e3dcdc  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.ModelState.isReady#0
 6a5b100aa31e5421  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.ModelState.progress#0
 f9c2f26bf979afc8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.ModelState[hdr]#0
@@ -309,10 +328,11 @@ aa9a7be7920e3f7d  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManage
 8f947e48ce659de7  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.downloadTTS#0
 81b9e9ef3811b0d4  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.error#0
 0088add8fe7ec60e  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.gateDownloads#0
-d4c485d5538b1f06  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.init#0
+781ead81e0d67e4c  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.init#0
 10f88264f82887d8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.llmModelPath#0
 774cbd412b1af09d  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.missingNotice#0
 6ed6255e0b9efce8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.modelStates#0
+42c34f5cf186e572  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.offerBag#0
 7559b2ee63e08829  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.retryModel#0
 6d0f66ac110ac1d5  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager[hdr]#0
 e4eaa09ef16eb559  Volocal/Models/UnifiedModelManager.swift :: logger#0
@@ -363,4 +383,4 @@ e3787169d2e38a2f  Volocal/TTS/TTSManager.swift :: TTSManager[hdr]#0
 6e9c0381c77149c4  Volocal/TTS/TTSManager.swift :: logger#0
 29c4d75fb982fb0a  scripts/make-utterance.sh :: <file>
 37c9573c01b73c64  scripts/offline-capture.sh :: <file>
-84064118260bd0bb  validation/x01.sh :: <file>
+26fffc88f04018c1  validation/x01.sh :: <file>

@@ -1,0 +1,84 @@
+{
+  "cmd" : "timeline_rows",
+  "endMs" : 836105074.521541,
+  "id" : "c179853258219278",
+  "launch" : "20261229-005458-4c49",
+  "ok" : true,
+  "result" : {
+    "count" : 8,
+    "rows" : [
+      {
+        "id" : "FA3FD781-DD1B-4211-AED6-A38CF3D1B3C3",
+        "role" : "user",
+        "seq" : 225,
+        "text" : "What is my locker number at the Quillfeather gym?",
+        "ts" : 1798532542.79544
+      },
+      {
+        "id" : "027D6A92-BEAD-46AB-BADE-0203D153C1EE",
+        "model" : "volocal-v4-Q4_K_S.gguf",
+        "mood" : "neutral:2",
+        "raw" : "[mood:neutral] That's 4417.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 226,
+        "text" : "That's 4417.",
+        "ts" : 1798532543.7666988
+      },
+      {
+        "id" : "A9685AD9-5AA4-4B95-8DBF-ADAB9B53A5B0",
+        "role" : "user",
+        "seq" : 227,
+        "text" : "What is my locker number at the Quillfeather gym?",
+        "ts" : 1798532557.3874769
+      },
+      {
+        "id" : "45042D08-E787-4DD3-BE04-DA1F58EA328A",
+        "model" : "volocal-v4-Q4_K_S.gguf",
+        "mood" : "neutral:2",
+        "raw" : "[mood:neutral] 4417. It's locked in.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 228,
+        "text" : "4417. It's locked in.",
+        "ts" : 1798532562.1629629
+      },
+      {
+        "id" : "9599A76D-264A-45AE-964B-FFB2AB791F06",
+        "role" : "reset",
+        "seq" : 229,
+        "text" : "",
+        "ts" : 1798532567.337954
+      },
+      {
+        "id" : "A7596D72-A4B7-4993-A958-08D997AA552A",
+        "role" : "user",
+        "seq" : 230,
+        "text" : "Can you recall what I said about the Quillfeather gym?",
+        "ts" : 1798532568.403743
+      },
+      {
+        "id" : "5DC9ACAC-B321-4D30-90B5-CB90B98C21D9",
+        "role" : "tool",
+        "seq" : 231,
+        "text" : "[2026-12-29, user] What is my locker number at the Quillfeather gym?\n[2026-12-29, assistant] 4417. It's locked in.\n[2026-12-29, user] What is my locker number at the Quillfeather gym?\n[2026-12-29, assistant] That's 4417.\n[2026-12-29, user] My locker number at the Quillfeather gym is 4417, please remember it.\n[2026-12-29, assistant] Locked in, it's 4417.",
+        "tool" : "search_memory",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798532570.943815
+      },
+      {
+        "id" : "D5242170-1C9E-4B99-ADD5-7858B1DAE9B8",
+        "model" : "volocal-v4-Q4_K_S.gguf",
+        "mood" : "neutral:2",
+        "raw" : "[mood:neutral] It's 4417, and it's locked in.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 232,
+        "text" : "It's 4417, and it's locked in.",
+        "ts" : 1798532576.5464358
+      }
+    ]
+  },
+  "startMs" : 836105071.51600003
+}

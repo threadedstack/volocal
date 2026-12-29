@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_wait",
-  "endMs" : 824647824.40762496,
-  "id" : "c17985211247663",
-  "launch" : "20261228-221036-9443",
+  "endMs" : 836758460.25708306,
+  "id" : "c179853316031102",
+  "launch" : "20261229-013052-6634",
   "ok" : true,
   "result" : {
     "background" : {
@@ -24,8 +24,8 @@
     "idle" : {
       "blocker" : null,
       "break" : true,
-      "breakSamples" : 1,
-      "breakSeconds" : 25.322513166465797,
+      "breakSamples" : 0,
+      "breakSeconds" : null,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -41,25 +41,25 @@
       "running" : null,
       "runs" : {
         "embedding" : 8,
-        "notes" : 5,
-        "prewarm" : 6,
-        "rollup" : 6
+        "notes" : 7,
+        "prewarm" : 5,
+        "rollup" : 1
       },
       "stops" : {
-        "configuration" : 2,
+        "configuration" : 4,
         "turn" : 2
       },
       "stopStates" : {
         "configuration" : {
-          "job" : "rollup"
+          "job" : "notes"
         },
         "turn" : {
-          "job" : "rollup"
+          "job" : "embedding"
         }
       }
     },
     "reached" : true,
-    "waitedMs" : 0.066041946411132812
+    "waitedMs" : 75266.589045524597
   },
-  "startMs" : 824647823.98412502
+  "startMs" : 836683193.48279095
 }
