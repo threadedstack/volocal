@@ -1,8 +1,8 @@
 {
   "cmd" : "set_setting",
-  "endMs" : 832386129.05850005,
-  "id" : "c179852886321139",
-  "launch" : "20261229-002045-0e2d",
+  "endMs" : 839201298.95029104,
+  "id" : "c179853567827521",
+  "launch" : "20261229-021416-391e",
   "ok" : true,
   "result" : {
     "activeModelID" : "volocal-v4-Q4_K_S.gguf",
@@ -24,44 +24,12 @@
     },
     "camera" : {
       "intervalMs" : 1000,
-      "mode" : "off",
+      "mode" : "onRequest",
       "position" : "front"
     },
     "catalogRefresh" : false,
     "ctxByModelID" : {
-      "Llama-3.2-1B-Instruct-Q4_K_M.gguf" : {
-        "cacheTypeK" : "f16",
-        "cacheTypeV" : "f16",
-        "flashAttn" : "auto",
-        "kvUnified" : false,
-        "nBatch" : 512,
-        "nCtx" : 1024,
-        "nGpuLayers" : 99,
-        "nSeqMax" : 1,
-        "useMmap" : true
-      },
-      "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : {
-        "cacheTypeK" : "f16",
-        "cacheTypeV" : "f16",
-        "flashAttn" : "auto",
-        "kvUnified" : false,
-        "nBatch" : 512,
-        "nCtx" : 0,
-        "nGpuLayers" : 99,
-        "nSeqMax" : 1,
-        "useMmap" : true
-      },
-      "volocal-v3-Q4_K_S.gguf" : {
-        "cacheTypeK" : "f16",
-        "cacheTypeV" : "f16",
-        "flashAttn" : "auto",
-        "kvUnified" : false,
-        "nBatch" : 512,
-        "nCtx" : 0,
-        "nGpuLayers" : 99,
-        "nSeqMax" : 1,
-        "useMmap" : true
-      }
+
     },
     "debug" : {
       "moodPrefill" : true,
@@ -115,6 +83,7 @@
     "loadingOverride" : null,
     "memory" : {
       "autoRecall" : false,
+      "longestWaitSeconds" : 60,
       "summariseEvery" : "2weeks"
     },
     "migratedFrom" : null,
@@ -134,5 +103,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 832386121.519333
+  "startMs" : 839201291.96154106
 }

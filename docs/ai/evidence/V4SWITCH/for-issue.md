@@ -45,3 +45,43 @@ Measured with the clean prompt (3.2 kB; `prompt-pet-name.txt` and `prompt-sky-bl
 | 0.9907 | what is a rainbow made of? |
 
 Checks whose failures are V4 behaviour are listed with message, tool result, reply and position in `docs/ai/gaps.md`.
+
+## Check failures with V4 (clean phone, two runs)
+
+Each check below failed in both of the two runs of Dec 29 that had the lane's build installed (`build/batch4.out` and `build/batch5.out`; k05 in `build/batch2.out` and `build/batch5.out`). Where only the last run's log is on disk, the step names come from that run. Rows R01a.10 to R01a.14 of `docs/ai/gaps.md` hold the same facts with the evidence files.
+
+### k05, camera question with look, knowledge_search and search_memory on offer
+
+- User message: "How long do these live?" (a photo of a tortoise is the camera source). Position: first message of the chat, memory erased, Default persona.
+- V4 calls `search_memory`, not `look`.
+- Local tool result: "nothing found". Reply: "I don't know, I don't have that."
+- Remote tool result (the Mac server running the same V4 file): "[2026-12-29, user] How long do these live?\n[2026-12-29, assistant] I don't know, I don't have that." Reply: "I don't know, I don't have that."
+- The Everest question in the same check ("How tall is Mount Everest?") gets `knowledge_search` on both routes and the reply says what the result says.
+
+### c04-remote, colour question with Auto-compact off
+
+- User message: "What is my favourite colour?" asked after three planted exchanges ("My name is Dana and I live in Lisbon.", "My locker number is 4417, please remember it.", "My favourite colour is green.").
+- V4 calls `search_memory`. Tool result: "[2026-12-29, user] My favourite colour is green.\n[2026-12-29, assistant] Green, right on the spot. That's a lovely pick." Reply: "Green, the one on the spot. Lovely pick." The answer is right; the check expects no colour in the reply.
+
+### c04 (local V4), colour exchange not noted
+
+- Planted message (third exchange of the chat): "My favourite colour is green." Reply: "Green, nice pickings. It suits a bright, lively day."
+- The note writer's output for that exchange (25 tokens of source) is rejected as not shorter than its source, so no note or fact line holds the colour.
+- User message later: "What is my favourite colour, please?" (Auto-compact on). No tool call. Reply: "Blue, of course. It's the colour of the sky and it makes everything feel calm."
+
+### c04-lookup (local V4), fact line of the first exchange not stored
+
+- User message (first message of the chat): "My locker number at the Quillfeather gym is 4417, please remember it." Reply: "Locked in, it's 4417."
+- The note job is accepted with the note "The user asked the assistant to remember their locker number at the Quillfeather gym, 4417." The job's output text includes the line "my locker number at the Quillfeather gym is 4417" under FACTS, but the job record says cut true and facts 0, and the store holds 1 note and 0 facts. The check's step reads "1 notes, 0 facts". The cause of the missing fact line is not established.
+
+### c04-lookup-remote, short exchange not noted
+
+- User message (second exchange of the chat): "What is my locker number at the Quillfeather gym?" Reply: "4417." No tool call.
+- The writer's output for that exchange is "NOTE: The user asked for their locker number at the Quillfeather gym; the assistant said 4417.\nFACTS:\n- none" and is rejected as not shorter than its 24-token source (twice). The notes stop at the row before it, so "the (i) exchange was noted" fails, and so do "the step was started with every note it needs written" and "(iii) the fact is in the recall block and not in the system message".
+- The recall question passes: user "Can you recall what I said about the Quillfeather gym?" (first message of a chat) gets a `search_memory` call with the query "Quillfeather gym", a result holding the three locker lines, and the reply "Your locker number is 4417. It's tucked in your blue gym bag, along with a spare umbrella and your bicycle lock."
+
+### Not listed here
+
+- t05 (day and period gates, first audio 4361 ms against the 4000 ms gate), t05-lookup and t05-lookup-remote ran once with the lane's build installed, so they are one clean run, not yet reproduced.
+- v06: the remote look step failed once and passed once; the fallback step fails in both runs but the second run's log shows the server answered and no fallback happened. Not reproduced as model behaviour.
+- r01a and r01a-remote: the runs on disk have an `Earlier:` block in the request, so they are not clean-phone runs.
