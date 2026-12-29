@@ -1,4 +1,4 @@
-7a6376a4a2979a700ae1402d4170ab9c9208feeadcb070f5621aa210f9ced3ab
+34e8b32b8324f9d43ad4038fa5501586bdeb153fba41c0d0e6fcad95ca40dbf7
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -346,7 +346,7 @@ e71032d26deb6489  Volocal/Debug/HarnessCommandsPersona.swift :: HarnessCommandsP
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsReset.swift :: <rest>
 8706a50ac8c46c1f  Volocal/Debug/HarnessCommandsReset.swift :: HarnessCommandsReset.cmd:phone_reset#0
 209e629621c45ddd  Volocal/Debug/HarnessCommandsReset.swift :: HarnessCommandsReset.install#0
-20769bf31d7f949e  Volocal/Debug/HarnessCommandsReset.swift :: HarnessCommandsReset.reset#0
+531cc2eea3983c26  Volocal/Debug/HarnessCommandsReset.swift :: HarnessCommandsReset.reset#0
 ba08d9c2c0c2a310  Volocal/Debug/HarnessCommandsReset.swift :: HarnessCommandsReset[hdr]#0
 12f6d749d3a34ade  Volocal/Debug/HarnessCommandsReset.swift :: logger#0
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsRules.swift :: <rest>
@@ -392,7 +392,7 @@ efa013a75cbe1938  Volocal/Debug/HarnessCommandsTools.swift :: HarnessCommandsToo
 c5c64bf4ac9e90c2  Volocal/Debug/HarnessCommandsTools.swift :: HarnessCommandsTools.local:tools#0
 96843329c97b29f1  Volocal/Debug/HarnessCommandsTools.swift :: HarnessCommandsTools.passJSON#0
 6569d53455c88c3b  Volocal/Debug/HarnessCommandsTools.swift :: HarnessCommandsTools.specs#0
-6b1a7e3accb3942b  Volocal/Debug/HarnessCommandsTools.swift :: HarnessCommandsTools.state#0
+9cffa4385d1a7e93  Volocal/Debug/HarnessCommandsTools.swift :: HarnessCommandsTools.state#0
 5debc033ff5dc514  Volocal/Debug/HarnessCommandsTools.swift :: HarnessCommandsTools[hdr]#0
 77a637ac9fb3fc28  scripts/device-lock.sh :: <file>
-3e4d71bcfdc27510  validation/reset.sh :: <file>
+b4cd141278f2eabc  validation/reset.sh :: <file>
