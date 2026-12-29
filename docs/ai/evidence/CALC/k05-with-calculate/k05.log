@@ -1,0 +1,32 @@
+PASS set_setting {"key":"memory.autoRecall","value":false}
+PASS the pack knowledge-fixture is installed
+PASS the pack knowledge-fixture-b is installed
+PASS the key is set and the address is Brave's
+PASS the phone runs its local model (Volocal v4)
+PASS a fact question the packs cover returns web, online
+PASS the same question with the network cut returns offline results from the pack
+PASS a question no installed pack covers returns an empty offline list with the network cut
+PASS with the network cut the tools on offer still include knowledge_search
+PASS set_setting {"key":"camera.mode","value":"off"}
+OBSERVED 02-local: calls=[['knowledge_search']] reply='It stands 8,848.86 metres tall, which is 29,031.7 feet. Some geologists believe the 2015 earthquake may have changed it by nearly a metre.'
+PASS the turn ran on the local path
+PASS the model called knowledge_search
+PASS the result reached the model with passages in it
+PASS there is a spoken reply
+PASS the reply says what the result says (numbers of the result ['0.86', '2015', '2020', '29031', '29031.7', '8848'], of the reply ['2015', '29031', '29031.7', '8848', '8848.86'])
+OBSERVED 02-remote: calls=[['knowledge_search']] reply="It's 0.86 metres higher than the number previously officially calculated, according to Nepal and China. Some geologists believe the 2015 earthquake may have cha"
+PASS the turn ran on the remote path
+PASS the model called knowledge_search
+PASS the result reached the model with passages in it
+PASS there is a spoken reply
+PASS the reply says what the result says (numbers of the result ['0.86', '2015'], of the reply ['0.86', '2015'])
+PASS the camera session runs (on request)
+OBSERVED 03-local: calls=[['look'], ['knowledge_search']] reply="That's a tortoise, and the average lives between 50 and 150 years, depending on the species. Some can live for more than 200."
+PASS the turn ran on the local path
+PASS look, then knowledge_search, then one spoken reply (calls ['look', 'knowledge_search'], rows ['user', 'tool', 'tool', 'assistant'])
+PASS the knowledge_search result reached the model
+OBSERVED 03-remote: calls=[['look']] reply="That's a large tortoise with a deep, patterned shell and scaly front legs, strolling sandy ground with little green patches. Is it a visitor or a local?"
+PASS the turn ran on the remote path
+FAIL look, then knowledge_search, then one spoken reply (calls ['look'], rows ['user', 'tool', 'assistant'])
+FAIL the knowledge_search result reached the model
+K05 on-device validation: FAILED
