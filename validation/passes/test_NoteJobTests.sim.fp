@@ -1,4 +1,4 @@
-a950f2e9b58ce1bc30d61453cf40ca0be3fd92ec24a488e50a1c266dbcf8db1a
+7507b8c0724c83b7f5061120df1c6e267de4021444d4c508e22b1120214bd5ab
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -171,7 +171,7 @@ b9a0c2fe4ce1dc8e  Volocal/App/SettingsStore.swift :: SettingsStore.setSampling#0
 73ab420de0de1c78  Volocal/App/SettingsStore.swift :: SettingsStore.staleSentinelAtLaunch#0
 dedc45a85dd151c9  Volocal/App/SettingsStore.swift :: SettingsStore.templateOverrideID#0
 fcf18a91d56e5e7f  Volocal/App/SettingsStore.swift :: SettingsStore.voice#0
-c857a95e4cb45cc9  Volocal/App/SettingsStore.swift :: SettingsStore[hdr]#0
+ddfa840aebb79223  Volocal/App/SettingsStore.swift :: SettingsStore[hdr]#0
 825f8d320a1fbc7e  Volocal/App/SettingsStore.swift :: VoiceSettings.CodingKeys[hdr]#0
 f9011a92556f01d3  Volocal/App/SettingsStore.swift :: VoiceSettings.eouDebounceMs#0
 e035aee08b7a1c26  Volocal/App/SettingsStore.swift :: VoiceSettings.eouRange#0

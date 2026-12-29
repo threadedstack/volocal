@@ -10,6 +10,10 @@
 # goes to the longest waiter instead of whoever polls first.
 # The holder's heartbeat is refreshed every 60 s by a background process started with the lock and ended by release, a change of owner, or the max hold,
 # so a check that runs a long command without calling device.sh keeps the lock (the stale rule itself is unchanged: a holder that is gone still lapses).
+# Taking the lock resets the phone: once it is granted, `acquire` runs the harness command `phone_reset` (settings, chat, saved memory, rules, persona and
+# debug toggles back to a fresh install's; models, knowledge packs, dev models and the keys stay) and prints `PHONE RESET: ...`, or `PHONE NOT RESET: <reason>`
+# and exits 2 with the lock still held (release it, or fix the cause and run `scripts/device.sh cmd phone_reset`). No app installed yet: the line is printed and
+# acquire exits 0. `release` runs the same reset first, best effort, so what a cut run left behind does not wait for the next acquire. Simulator runs skip it.
 set -euo pipefail
 MAIN="$(git -C "$(dirname "$0")" worktree list --porcelain | awk '/^worktree /{print $2; exit}')"
 LOCK="$MAIN/build/device.lock"
@@ -36,6 +40,38 @@ refresher() { local me="$1"
   echo $! > "$LOCK/refresher"; disown 2>/dev/null || true; }
 age() { echo $(( $(date +%s) - $(stat -f %m "$LOCK/owner" 2>/dev/null || date +%s) )); }
 
+# The phone reset (harness `phone_reset`), run under the owner's lock. Prints one line; returns 2 when the phone could not be reset.
+phone_reset() { local me="$1" dev="${VOLOCAL_DEVICE:-3D3E58F9-30DF-581B-8251-D89C9A52B24B}" bundle="com.threadedstack.volocal" sh out apps rc n
+  [ "${VOLOCAL_TARGET:-device}" = "sim" ] && return 0
+  sh="$(dirname "$0")/device.sh"
+  apps="$(xcrun devicectl device info apps --device "$dev" --bundle-id "$bundle" 2>&1)" && rc=0 || rc=$?
+  if [ "$rc" -ne 0 ]; then echo "PHONE NOT RESET: devicectl could not list the apps ($(printf '%s' "$apps" | tr '\n' ' ' | cut -c1-160))"; return 2; fi
+  case "$apps" in *"$bundle"*) ;; *) echo "PHONE NOT RESET: $bundle is not installed on the phone (nothing to reset)"; return 0 ;; esac
+  for n in 1 2; do
+    if ! SKIP_LOCK_CHECK=1 VOLOCAL_LOCK_OWNER="$me" "$sh" running >/dev/null 2>&1; then
+      SKIP_LOCK_CHECK=1 VOLOCAL_LOCK_OWNER="$me" "$sh" launch >/dev/null 2>&1 || true
+      SKIP_LOCK_CHECK=1 VOLOCAL_LOCK_OWNER="$me" "$sh" cmd wait_ready '{"timeout":240}' 260 >/dev/null 2>&1 || true   # the reset runs on a booted app
+    fi
+    out="$(SKIP_LOCK_CHECK=1 VOLOCAL_LOCK_OWNER="$me" "$sh" cmd phone_reset '{}' 60 2>&1)" && rc=0 || rc=$?
+    [ "$rc" -eq 0 ] && break
+  done
+  printf '%s' "$out" | python3 -I -c '
+import json,sys
+raw=sys.stdin.read()
+try:
+    env=json.loads(raw[raw.index("{"):raw.rindex("}")+1])
+except Exception:
+    print("PHONE NOT RESET: " + " ".join(raw.split())[:300]); sys.exit(2)
+d=env.get("result") if isinstance(env.get("result"),dict) else env
+if "unknown command" in str(env.get("error","")):
+    print("PHONE NOT RESET: the installed build has no phone_reset (deploy this build first, then run scripts/device.sh cmd phone_reset)"); sys.exit(0)
+if d.get("dirty") or not d.get("ok", False) or not env.get("ok", True):
+    print("PHONE NOT RESET: " + (json.dumps(d.get("dirty")) if d.get("dirty") else str(env.get("error") or d.get("error") or " ".join(raw.split())[:300]))); sys.exit(2)
+print("PHONE RESET: memory %s, turns %s, persona %s, mode %s, camera %s, autoRecall %s, maxTokens %s, rules %s" % (
+    d.get("memoryRows"), d.get("turns"), str(d.get("personaName","")).lower(), d.get("llmMode"), d.get("cameraMode"),
+    str(d.get("autoRecall")).lower(), d.get("maxTokens"), d.get("rules")))'
+}
+
 case "${1:-}" in
   acquire)
     me="${2:?owner}"; wait="${3:-7200}"; deadline=$((SECONDS + wait))
@@ -48,7 +84,7 @@ case "${1:-}" in
     while :; do
       head="$(qhead)"
       if { [ -z "$head" ] || [ "$head" = "$me" ]; } && mkdir "$LOCK" 2>/dev/null; then
-        echo "$me" > "$LOCK/owner"; date +%s > "$LOCK/since"; refresher "$me"; echo "LOCKED by $me"; exit 0
+        echo "$me" > "$LOCK/owner"; date +%s > "$LOCK/since"; refresher "$me"; echo "LOCKED by $me"; phone_reset "$me" && exit 0 || exit 2
       fi
       cur="$(owner_of)"
       if [ "$(age)" -gt "$STALE" ]; then echo "breaking stale lock held by '$cur'" >&2; rm -rf "$LOCK"; continue; fi
@@ -58,7 +94,9 @@ case "${1:-}" in
       sleep 3
     done ;;
   release)
-    me="${2:?owner}"; [ "$(owner_of)" = "$me" ] && { kill "$(cat "$LOCK/refresher" 2>/dev/null)" 2>/dev/null; rm -rf "$LOCK"; } && echo "RELEASED by $me" || echo "not held by $me (holder: '$(owner_of)')" ;;
+    me="${2:?owner}"
+    [ "$(owner_of)" = "$me" ] && { phone_reset "$me" >&2 || true; }   # best effort: what a cut run left behind goes before the next owner starts
+    [ "$(owner_of)" = "$me" ] && { kill "$(cat "$LOCK/refresher" 2>/dev/null)" 2>/dev/null; rm -rf "$LOCK"; } && echo "RELEASED by $me" || echo "not held by $me (holder: '$(owner_of)')" ;;
   status) [ -d "$LOCK" ] && echo "held by '$(owner_of)' for $(age)s" || echo "free"
     [ -s "$QUEUE" ] && { echo "queue:"; sed 's/^/  /' "$QUEUE"; } ; true ;;
   check)

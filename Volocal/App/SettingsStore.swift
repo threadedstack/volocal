@@ -637,6 +637,36 @@ final class SettingsStore: ObservableObject {
         }
     }
 
+    #if DEBUG
+    /// Harness `phone_reset`: every setting back to the default of a fresh install, in one assignment of the default document.
+    /// Covers llm.mode, llm.sampling, llm.thinking, llm.remote.* (base URL, model name, timeout, server type, context window), voice.*, face.*
+    /// (accent, transcript, metrics overlay, sleep, idle motion, orientation), camera.* (mode, position, interval), audio.* (the barge gate and the
+    /// IO buffer), debug.moodPrefill, debug.sleepScale, memory.* (autoRecall, longestWaitSeconds, summariseEvery), templateOverrideID, catalogRefresh,
+    /// and the per-model sampling, context-size (n_ctx override) and auto-compact tables.
+    /// Kept, because they are what the phone is installed with and not a setting a check changes: the selected model (`activeModelID`,
+    /// `llm.localModelID`, `lastGoodModelID`), the remote API key (Keychain), the knowledge offer state, the persona choice (`activePersonaID`,
+    /// reset by the persona store) and the load markers of the crash-loop guard.
+    func resetToDefaults() {
+        let d = SettingsDocument()
+        var l = d.llm
+        l.localModelID = activeModelID
+        l.remote.apiKey = llm.remote.apiKey
+        llm = l
+        voice = d.voice
+        face = d.face
+        camera = d.camera
+        audio = d.audio
+        debug = d.debug
+        memory = d.memory
+        templateOverrideID = d.templateOverrideID
+        catalogRefresh = d.catalogRefresh
+        samplingByModelID = d.samplingByModelID
+        ctxByModelID = d.ctxByModelID
+        autoCompactOffByModelID = d.autoCompactOffByModelID
+        save()
+    }
+    #endif
+
     // MARK: Per-model parameters
 
     func sampling(forModelID id: String) -> SamplingParams? { samplingByModelID[id] }
