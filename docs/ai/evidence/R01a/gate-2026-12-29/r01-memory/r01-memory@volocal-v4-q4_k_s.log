@@ -1,0 +1,19 @@
+PASS the Rules tab made one memory-writing rule: not an always-rule, no topic
+PASS the rule is in no turn's system prompt
+PASS a note was written by the local model and passed the checks of 4.3
+PASS the rule text is in the note job's prompt, after the fixed prompt
+PASS the note keeps what the rule asks for: it begins with the word
+FAIL the note and the facts leave out what the rule excludes: the colour
+PASS the note still keeps the name or the number
+PASS the rule is still in no turn's system prompt
+PASS rule off: the note job's prompt is the fixed prompt, byte for byte (the pinned compaction-prompt.txt)
+PASS rule off: the note does not begin with the word
+FAIL rule off: the colour is kept (the rule was what left it out)
+PASS a day summary and a period summary were written by the local model and passed the checks
+PASS the rule text is in the prompt of every day and period summary job, after the fixed prompt
+PASS deleting it in the tab leaves no memory-writing rule
+PASS rules_state lists the rule too large for the writer as left out, and the fitting rule as in the prompt
+PASS the note request carries the fitting rule and not the one left out
+PASS a note was still written
+PASS the Rules tab marks the left-out rule, and only it, as not in use (rule.notInUse.<id>)
+R01c-local FAIL
