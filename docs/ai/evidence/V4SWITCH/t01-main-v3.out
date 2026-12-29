@@ -1,0 +1,21 @@
+PASS store open, FTS5 present, empty after erase (sqlite_version and fts5 in 01-state.json)
+PASS the file is protected until first unlock and included in the backup
+PASS six rows in order: (user, assistant) x 3
+PASS reply rows carry route and model; the utterance text is saved
+PASS live messages carry the id and seq of their rows
+PASS after a relaunch the live history equals the saved turns
+FAIL the fact planted before the relaunch is answered from the restored conversation
+PASS Reset chat empties the live window
+PASS Reset chat writes a marker and deletes nothing
+PASS after a relaunch the window is still empty
+PASS the eight turns from before the reset are still saved
+PASS no write failed
+PASS the cut reply is saved with the part generated so far, flagged interrupted
+PASS the interrupted reply is not in the live window; the merged utterance keeps its first row
+PASS a remote reply is saved with route remote and the remote model name
+PASS first token median: saving on 564 ms <= saving off 948 ms + 50 ms
+PASS the Memory tab shows what is saved and Erase memory
+PASS Erase memory asks for confirmation
+PASS Erase memory leaves every table empty
+PASS Erase memory empties the conversation
+T01 FAIL
