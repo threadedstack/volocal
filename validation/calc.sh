@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# covers: Volocal/Tools/CalculateTool.swift Volocal/Tools/Calculator Volocal/Tools/NativeToolCalling.swift Volocal/Tools/ToolLoop.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Debug/HarnessCommandsTools.swift validation/calc-lib.sh VolocalTests/Resources/calculate-call-calibration.json
+# covers: Volocal/Tools/CalculateTool.swift Volocal/Tools/Calculator Volocal/Tools/NativeToolCalling.swift Volocal/Tools/ToolLoop.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Debug/HarnessCommandsTools.swift scripts/calc-lib.sh VolocalTests/Resources/calculate-call-calibration.json
 # serial-audio
 # `calculate` on the phone (task part 2, step 6), the model on the phone: "What's seven times eight?", "What's 15 percent of 80?" and "How long is it from
 # 9:15 AM to 4:40 PM?" each make one `calculate` call and are answered with 56, 12 and 7 hours 25 minutes; the same three with the network cut
@@ -10,5 +10,5 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 WHERE=local
 EV="$ROOT/docs/ai/evidence/CALC/$WHERE"; mkdir -p "$EV" "$ROOT/build/evidence"; rm -f "${EV:?}"/*.json
-source validation/calc-lib.sh
+source scripts/calc-lib.sh
 run_all
