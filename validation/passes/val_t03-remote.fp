@@ -1,4 +1,4 @@
-152fb08eae853445baa30ad345e839add58117e8e3843658fda80196c1950cab
+9af3dea6ca6ca8afb976d7e5f384acab49341fa4b411ef728220ceed7bfd8b63
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -354,7 +354,7 @@ fd726838319763fe  Volocal/Debug/HarnessCommandsSearch.swift :: SeededGenerator.n
 8b9fe989f16ef097  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.cmd:timeline_rows#0
 c3fa9d90c184ea7e  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.cmd:timeline_seed#0
 b87b22c3818d9ea2  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.cmd:timeline_state#0
-e66ba616daff1020  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.cmd:timeline_turn#0
+ef450548a8eafd27  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.cmd:timeline_turn#0
 209e629621c45ddd  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.install#0
 50cac79bd936e7a1  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.local:h#0
 de3207e5061261db  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.local:rec#0
@@ -800,7 +800,8 @@ f93af89278957e65  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollKey#
 76190aa028b9a630  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollTick#0
 4b372b38790d339d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollupNow#0
 70b8b5eb0dbde4ee  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.routeLog#0
-dfd7b3f15d3a8384  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
+16a8d4fe7b47d14e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
+1790c358ecd661f8  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runningToolStep#0
 8ead27be5210c134  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#0
 83b48a5c84de1faf  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#1
 337f203a08ae779e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentBegan#0

@@ -1,13 +1,19 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 714182513.50358295,
-  "id" : "c179841065531526",
-  "launch" : "20261227-152914-cfab",
+  "endMs" : 806220318.22662497,
+  "id" : "c179850268830567",
+  "launch" : "20261228-163405-4e32",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 350.48637504223734,
-    "history" : 36,
+    "firstTokenMs" : 1969.0593749983236,
+    "history" : 42,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 17337,
+      "total" : 17357
+    },
     "recall" : {
       "block" : "",
       "ceiling" : 0,
@@ -26,8 +32,8 @@
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 45.722375041805208,
-      "seq" : 136,
+      "searchMs" : 50.242791650816798,
+      "seq" : 90,
       "spread" : 0,
       "termRows" : [
 
@@ -39,18 +45,21 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 45.724041643552482,
+      "totalMs" : 50.24441669229418,
       "undefined" : "fewer than two rows",
       "used" : 0
     },
-    "reply" : "The second entry is the garden near the wooden shed.",
+    "reply" : "The number 2 symbolizes many of the basic dualities, such as me and you, or yes and no.",
     "toolCalls" : [
-
+      "knowledge_search"
     ],
     "toolResults" : [
-
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"The number two | number | Britannica\", \"text\": \"Other articles where the number two is discussed: number symbolism: 2: The number 2 symbolizes many of the basic dualities: me\/you, male\/female, yes\/no, alive\/dead, left\/right, yin\/yang, and so on.\"}]}"
+      }
     ],
-    "totalMs" : 4047.1532500814646
+    "totalMs" : 8520.3094166936353
   },
-  "startMs" : 714178465.92412496
+  "startMs" : 806211797.35183299
 }

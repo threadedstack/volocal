@@ -1,4 +1,4 @@
-83a7147d989690595200c8b3e5f5780ba5ffbf0a1a8cff77de6bf4395f6fa1f1
+1026c9070019ce64b70891b75840bdc284d0eb6a8e38715706003d9fad9b1f01
 v2
 a88ebdbb70c9c54f  Volocal/Debug/HarnessCommandsContext.swift :: <rest>
 e49082a8ae0a3b26  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.ProbeText.adjectives#0
@@ -72,6 +72,8 @@ dabf48067259cd2d  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.stops#0
 43d1c504465d42ee  Volocal/LLM/ChatTemplates.swift :: ChatTemplate[hdr]#0
 55906102f5e25dee  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.all#0
 d6c9d3a87b4ac7df  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.chatml#0
+1676f06bfd35d678  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.frameHint#0
+c028ef31a23faf24  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.frameHintText#0
 1f7a9b90943456d8  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.gemma#0
 f13d8e8f68039e3f  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.literalMarkers#0
 0f899623ad091269  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.llama3#0
@@ -82,7 +84,7 @@ e43555b0e44740ef  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.phi3#0
 1cff8373db4e53b8  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.preset#0
 46218e148cbe6ab5  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.qwen3#0
 e8e70b45d5fcac98  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.renderContinuation#0
-220fec9b5ef60f21  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.renderable#0
+9bf1f5dfee5a0e99  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.renderable#0
 e3a265250ae333d8  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.sanitize#0
 d437a5ead7753c03  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.sanitized#0
 b623c7372d3a08ad  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.smollm#0
@@ -255,7 +257,7 @@ d94a36847dac4652  Volocal/LLM/ContextProbe.swift :: SwapWay.choose#0
 c90fd3b9b5301888  Volocal/LLM/ContextProbe.swift :: SwapWay[hdr]#1
 3427deb3c0f96076  VolocalTests/ContextProbeTests.swift :: <rest>
 be08bd11b3cfbf9d  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testBoundaryMovesBackWhenTheLastPrefixTokenFusesWithTheUserText#0
-5db2c183a3f22325  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testCalibrationEntriesAsTheMergeScriptWritesThem#0
+9f8951a2e30f6165  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testCalibrationEntriesAsTheMergeScriptWritesThem#0
 635523f959366b23  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testCalibrationRoundTripAndMerge#0
 ef41f140ad2a5ee8  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testCommonPrefixOfTextAndTokens#0
 ebb666a29f67cdf6  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testEveryTemplateSharesTheConversationBeforeTheUserText#0
@@ -273,16 +275,21 @@ ec231d2070abbae4  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.test
 f62a050d745b73c1  VolocalTests/ContextProbeTests.swift :: ContextProbeTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
+8065176c2b791bd6  VolocalTests/Resources/knowledge-fixture-b.vkp :: <file>
+e2573b56346d54ab  VolocalTests/Resources/knowledge-fixture.vkp :: <file>
+e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
+2646583a3c8704a1  VolocalTests/Resources/knowledge-tool-section.txt :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
-e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
+9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
 4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
@@ -295,4 +302,5 @@ aac78ff1dfa96685  VolocalTests/Resources/tool-phrases.json :: <file>
 ae287d09a8a66328  VolocalTests/Resources/vision/blue-square.png :: <file>
 3445ac41065fb5dc  VolocalTests/Resources/vision/red-circle.png :: <file>
 63335940356b934d  VolocalTests/Resources/vision/stop-text.png :: <file>
+1f285f40a3d258ba  VolocalTests/Resources/vision/tortoise.png :: <file>
 3d345ad326ef8ef8  VolocalTests/Resources/x05-templates.json :: <file>

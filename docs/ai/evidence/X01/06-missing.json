@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 759403229.48000002,
-  "id" : "c179845587721976",
-  "launch" : "20261228-040429-5bf8",
+  "endMs" : 813073546.72266603,
+  "id" : "c179850955025907",
+  "launch" : "20261228-185902-9a92",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -56,18 +56,14 @@
       "blocker" : null,
       "deliveringFrames" : false,
       "forced" : false,
-      "framesPerSec" : 10,
+      "framesPerSec" : 0,
       "framesProduced" : 0,
-      "intervalMs" : 500,
-      "mode" : "onRequest",
+      "intervalMs" : 1000,
+      "mode" : "off",
       "permission" : "authorized",
       "position" : "front",
-      "running" : true,
-      "sensorSize" : [
-        640,
-        480
-      ],
-      "shouldRun" : true,
+      "running" : false,
+      "shouldRun" : false,
       "source" : "sensor"
     },
     "device" : {
@@ -122,8 +118,8 @@
         "zzz" : 0
       },
       "drift" : {
-        "x" : -0.0068754605017602444,
-        "y" : 0.021066682413220406
+        "x" : 0.043387990444898605,
+        "y" : 0.033863808959722519
       },
       "extras" : {
         "angerMark" : 0,
@@ -203,8 +199,8 @@
         "eyeH" : 1,
         "eyeSpacing" : 1,
         "eyeW" : 1,
-        "gazeX" : 0.023200968280434608,
-        "gazeY" : 0.11054869741201401,
+        "gazeX" : 0.073464423418045044,
+        "gazeY" : 0.12334582209587097,
         "glow" : 0.60000002384185791,
         "hearts" : 0,
         "lidTilt" : 0,
@@ -215,7 +211,7 @@
         "pupil" : 1,
         "question" : 0,
         "sparkles" : 0,
-        "squash" : 0.0029635138344019651,
+        "squash" : 0.0099856732413172722,
         "sweat" : 0,
         "tears" : 0,
         "tintB" : 1,
@@ -234,7 +230,7 @@
         "x" : 0.03007642924785614,
         "y" : 0.089482016861438751
       },
-      "secondsToSleep" : 112.42088401317596,
+      "secondsToSleep" : 112.54995107650757,
       "settleMs" : 250,
       "sleepAfter" : 120,
       "target" : {
@@ -302,7 +298,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 1928,
+        "launches" : 2108,
         "pending" : {
 
         },
@@ -338,8 +334,8 @@
       }
     },
     "launch" : {
-      "config" : "Debug",
-      "id" : "20261228-040429-5bf8",
+      "config" : "Perf",
+      "id" : "20261228-185902-9a92",
       "inflight" : [
         "state"
       ],
@@ -347,7 +343,7 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261228-040429-5bf8.log",
+        "file" : "20261228-185902-9a92.log",
         "linesWritten" : 16,
         "pending" : 0
       },
@@ -358,9 +354,9 @@
         "duplicates" : 0,
         "jobsHeld" : 0,
         "jobsRunning" : 0,
-        "mainBlocked" : true,
-        "mainTickAgeMs" : 2831.8732919692993,
-        "monoMs" : 759403229.005458,
+        "mainBlocked" : false,
+        "mainTickAgeMs" : 189.18729197978973,
+        "monoMs" : 813073546.35308301,
         "queued" : [
 
         ],
@@ -422,12 +418,12 @@
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=24576|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=25088|ub=128|k=f16|v=f16|fa=false" : 639.10000000000002,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=25344|ub=128|k=f16|v=f16|fa=false" : 0,
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 836,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 846.79999999999995,
         "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 0,
         "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 24.199999999999999,
         "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 12.699999999999999,
         "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 26.199999999999999,
-        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=128000|ub=256|k=f16|v=f16|fa=false" : 773.39999999999998,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=128000|ub=256|k=f16|v=f16|fa=false" : 1501.8,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 32,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 73,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 0.10000000000000001,
@@ -543,27 +539,27 @@
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 10,
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=4096|k=f16|v=f16|fa=false" : 23.100000000000001,
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 9.0999999999999996,
-        "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 833.89999999999998,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 51,
+        "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 1.5,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 23.399999999999999,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 50.799999999999997,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=1280|ub=128|k=f16|v=f16|fa=false" : 15,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=1536|ub=128|k=f16|v=f16|fa=false" : 38.5,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=1792|ub=128|k=f16|v=f16|fa=false" : 64.200000000000003,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 43.200000000000003,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=1536|ub=128|k=f16|v=f16|fa=false" : 57,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=1792|ub=128|k=f16|v=f16|fa=false" : 76.799999999999997,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 24,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=4096|ub=128|k=f16|v=f16|fa=false" : 86.700000000000003,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=4096|ub=128|k=f16|v=f16|fa=false" : 89.200000000000003,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 45.399999999999999,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=8192|ub=128|k=f16|v=f16|fa=false" : 96.099999999999994,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=8192|ub=128|k=f16|v=f16|fa=false" : 116.59999999999999,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=36352|ub=128|k=f16|v=f16|fa=false" : 448.80000000000001,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=36864|ub=128|k=f16|v=f16|fa=false" : 472.5,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=36864|ub=128|k=f16|v=f16|fa=false" : 473.30000000000001,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=88832|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=88832|ub=128|k=f16|v=f16|fa=true" : 0,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=115968|ub=128|k=f16|v=f16|fa=false" : 1368.5,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=115968|ub=128|k=f16|v=f16|fa=false" : 0.59999999999999998,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=115968|ub=128|k=f16|v=q8_0|fa=false" : 4.2000000000000002,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=115968|ub=128|k=f16|v=q8_0|fa=true" : 0,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=115968|ub=128|k=q8_0|v=f16|fa=false" : 1065.0999999999999,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=115968|ub=128|k=q8_0|v=f16|fa=true" : 1041.3,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=167168|ub=128|k=f16|v=f16|fa=false" : 1982.0999999999999,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=115968|ub=128|k=q8_0|v=f16|fa=false" : 0,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=115968|ub=128|k=q8_0|v=f16|fa=true" : 0,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=167168|ub=128|k=f16|v=f16|fa=false" : 1964.3,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=167168|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=167168|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
         "models\/local\/stories260K.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 0.10000000000000001,
@@ -635,7 +631,7 @@
       "tokensPerSecond" : 0
     },
     "localModels" : {
-      "freeBytes" : 46599020549,
+      "freeBytes" : 25416832993,
       "importing" : false,
       "models" : [
         {
@@ -662,7 +658,7 @@
           "visionCapable" : false
         },
         {
-          "addedAt" : 1798441326.9334431,
+          "addedAt" : 1798466857.7305419,
           "displayName" : "Gemma 3 1B",
           "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
           "meta" : {
@@ -857,7 +853,7 @@
       "totalBytes" : 10646811232
     },
     "memory" : {
-      "availableMB" : 4074.9000000000001,
+      "availableMB" : 4078.9000000000001,
       "bootCeilingMB" : 0,
       "bootOrder" : [
 
@@ -871,7 +867,7 @@
       },
       "coreMLFirst" : false,
       "entitled" : true,
-      "footprintMB" : 21.100000000000001,
+      "footprintMB" : 17.100000000000001,
       "llmCheckpointMB" : 0,
       "llmModelSizeMB" : 0,
       "noLLMCeilingMB" : 0,
@@ -881,9 +877,9 @@
       "components" : {
 
       },
-      "cpuPercent" : 4.0999999999999996,
+      "cpuPercent" : 2.9000000000000004,
       "gpuMemoryMB" : 0.0625,
-      "memoryMB" : 21.251754760742188,
+      "memoryMB" : 17.032958984375,
       "thermal" : "Serious"
     },
     "model" : {
@@ -905,7 +901,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 1928,
+        "launches" : 2108,
         "pending" : {
 
         },
@@ -1013,19 +1009,11 @@
       "history" : [
         {
           "role" : "user",
-          "text" : "Call slow_echo."
+          "text" : "what changed in front of you name the colors"
         },
         {
           "role" : "assistant",
-          "text" : ""
-        },
-        {
-          "role" : "tool",
-          "text" : "slow_echo -> timeout: timed out after 1.5 s"
-        },
-        {
-          "role" : "assistant",
-          "text" : "The timer ran out before my voice could finish, so I timed out after 1.5 seconds. Give me another go and I'll try again."
+          "text" : "The first shape was a plain blue square, then two red ones. What's going on, is that a pattern you're showing me?"
         },
         {
           "role" : "user",
@@ -1033,20 +1021,28 @@
         },
         {
           "role" : "assistant",
-          "text" : "Paris, and I won't let you get away with that one."
+          "text" : ""
         },
         {
-          "role" : "user",
-          "text" : "a short joke"
+          "role" : "tool",
+          "text" : "knowledge_search query=France capital city -> error: {\"error\": \"no connection, no offline knowledge installed\"}"
         },
         {
           "role" : "assistant",
-          "text" : "Here's one for you. A mouse asked a cat why it was so fast, and the cat answered, not knowing what a mouse was, because it was a mouse."
+          "text" : "No connection, and I don't have my offline knowledge either, so I don't know. I could look it up again with different words if you like."
+        },
+        {
+          "role" : "user",
+          "text" : "tell me a short joke"
+        },
+        {
+          "role" : "assistant",
+          "text" : "A mouse asked a hamster for a cookie. The hamster handed it one and said, you know, I'm the real deal."
         }
       ],
       "isReady" : false,
-      "lastAssistant" : "Here's one for you. A mouse asked a cat why it was so fast, and the cat answered, not knowing what a mouse was, because it was a mouse.",
-      "lastAssistantRaw" : "[mood:happy] Here's one for you. A mouse asked a cat why it was so fast, and the cat answered, not knowing what a mouse was, because it was a mouse.",
+      "lastAssistant" : "A mouse asked a hamster for a cookie. The hamster handed it one and said, you know, I'm the real deal.",
+      "lastAssistantRaw" : "[mood:playful:3] A mouse asked a hamster for a cookie. The hamster handed it one and said, you know, I'm the real deal.",
       "lastRawStream" : "",
       "lastTTSInput" : "",
       "loadingStatus" : "",
@@ -1132,8 +1128,8 @@
 
       },
       "camera" : {
-        "intervalMs" : 500,
-        "mode" : "onRequest",
+        "intervalMs" : 1000,
+        "mode" : "off",
         "position" : "front"
       },
       "catalogRefresh" : false,
@@ -1185,6 +1181,7 @@
         "transcript" : false
       },
       "file" : "settings.json",
+      "knowledgeOffer" : "notShown",
       "lastGoodModelID" : "volocal-v3-Q4_K_S.gguf",
       "lastSaveError" : null,
       "llm" : {
@@ -1249,20 +1246,21 @@
     },
     "timeline" : {
       "autoRecall" : true,
-      "nextSeq" : 23,
+      "nextSeq" : 53,
       "open" : true,
       "recall" : {
 
       },
       "saving" : true,
-      "turns" : 19,
+      "turns" : 41,
       "writeErrors" : 0
     },
     "tools" : {
       "blocker" : null,
       "calls" : 0,
       "enabled" : [
-        "search_memory"
+        "search_memory",
+        "knowledge_search"
       ],
       "format" : null,
       "history" : [
@@ -1272,30 +1270,7 @@
           ],
           "result" : null,
           "role" : "user",
-          "text" : "Call slow_echo."
-        },
-        {
-          "calls" : [
-            "slow_echo"
-          ],
-          "result" : null,
-          "role" : "assistant",
-          "text" : ""
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : {
-            "callID" : "call_54f5d206",
-            "final" : false,
-            "images" : 0,
-            "kind" : "timeout",
-            "name" : "slow_echo",
-            "text" : "timed out after 1.5 s"
-          },
-          "role" : "tool",
-          "text" : "slow_echo -> timeout: timed out after 1.5 s"
+          "text" : "what changed in front of you name the colors"
         },
         {
           "calls" : [
@@ -1303,7 +1278,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "The timer ran out before my voice could finish, so I timed out after 1.5 seconds. Give me another go and I'll try again."
+          "text" : "The first shape was a plain blue square, then two red ones. What's going on, is that a pattern you're showing me?"
         },
         {
           "calls" : [
@@ -1315,11 +1290,34 @@
         },
         {
           "calls" : [
+            "knowledge_search"
+          ],
+          "result" : null,
+          "role" : "assistant",
+          "text" : ""
+        },
+        {
+          "calls" : [
+
+          ],
+          "result" : {
+            "callID" : "call_d7df059a",
+            "final" : false,
+            "images" : 0,
+            "kind" : "error",
+            "name" : "knowledge_search",
+            "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+          },
+          "role" : "tool",
+          "text" : "knowledge_search query=France capital city -> error: {\"error\": \"no connection, no offline knowledge installed\"}"
+        },
+        {
+          "calls" : [
 
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "Paris, and I won't let you get away with that one."
+          "text" : "No connection, and I don't have my offline knowledge either, so I don't know. I could look it up again with different words if you like."
         },
         {
           "calls" : [
@@ -1327,7 +1325,7 @@
           ],
           "result" : null,
           "role" : "user",
-          "text" : "a short joke"
+          "text" : "tell me a short joke"
         },
         {
           "calls" : [
@@ -1335,7 +1333,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "Here's one for you. A mouse asked a cat why it was so fast, and the cat answered, not knowing what a mouse was, because it was a mouse."
+          "text" : "A mouse asked a hamster for a cookie. The hamster handed it one and said, you know, I'm the real deal."
         }
       ],
       "lastCallText" : null,
@@ -1346,6 +1344,7 @@
       "lookActive" : false,
       "registered" : [
         "search_memory",
+        "knowledge_search",
         "echo_args",
         "slow_echo",
         "par_a",
@@ -1369,7 +1368,7 @@
       "suppressedCount" : 0
     },
     "ui" : {
-      "backgroundCount" : 127,
+      "backgroundCount" : 134,
       "brain" : {
         "activeModel" : "volocal-v3-Q4_K_S.gguf",
         "autoCompact" : true,
@@ -1379,7 +1378,7 @@
 
         ],
         "fit" : {
-          "headroomMB" : 4074.6999999999998,
+          "headroomMB" : 4078.5999999999999,
           "needMB" : 1740.0999999999999,
           "verdict" : "fits"
         },
@@ -1498,7 +1497,7 @@
           "typicalP" : 1
         },
         "storage" : {
-          "free" : 46599016453,
+          "free" : 25416832993,
           "models" : 10646811232,
           "partial" : 0
         },
@@ -1514,7 +1513,7 @@
         34.240000000000009,
         393.75999999999999
       ],
-      "foregroundCount" : 124,
+      "foregroundCount" : 131,
       "idleTimerDisabled" : true,
       "metricsVisible" : false,
       "orientation" : "portrait",
@@ -1554,13 +1553,13 @@
       ],
       "transcriptVisible" : false
     },
-    "uptime" : 8.2398370504379272,
+    "uptime" : 7.7171089649200439,
     "vision" : {
       "droppedByWarning" : false,
       "encoderBufferBytesConstant" : 16777216,
-      "footprintMB" : 21.100000000000001,
+      "footprintMB" : 17.100000000000001,
       "loaded" : false,
-      "marker" : "<__media_9cfab77890df4d3c__>",
+      "marker" : "<__media_a1cae9678a4f8c1b__>",
       "nCtx" : 0,
       "path" : null,
       "pendingImages" : 0
@@ -1580,5 +1579,5 @@
       "speed" : 1
     }
   },
-  "startMs" : 759400432.54045796
+  "startMs" : 813073412.56799996
 }

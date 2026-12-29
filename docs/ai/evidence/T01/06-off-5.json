@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 772833937.22845805,
-  "id" : "c179846929115308",
-  "launch" : "20261228-074442-71f9",
+  "endMs" : 810501328.59758306,
+  "id" : "c179850696826164",
+  "launch" : "20261228-181346-518e",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 12344.926583347842,
+    "firstTokenMs" : 5949.4810833130032,
     "history" : 4,
     "prefix" : {
-      "mode" : "full",
+      "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 0,
-      "total" : 944
+      "reused" : 875,
+      "total" : 943
     },
     "recall" : {
       "block" : "",
@@ -20,7 +20,7 @@
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 0,
-      "gap" : 1.4805558256825686,
+      "gap" : 1.5093334679556625,
       "gapRows" : [
 
       ],
@@ -33,8 +33,8 @@
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 12.41837500128895,
-      "spread" : 0.15564429000264834,
+      "searchMs" : 26.91104169934988,
+      "spread" : 0.15381593267429511,
       "termRows" : [
 
       ],
@@ -45,20 +45,20 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 12.423291685990989,
+      "totalMs" : 26.915166643448174,
       "used" : 0
     },
-    "reply" : "I couldn't look that up, so I don't know. Give me a different word and I'll try again.",
+    "reply" : "I couldn't find one, so I don't know.",
     "toolCalls" : [
       "knowledge_search"
     ],
     "toolResults" : [
       {
         "name" : "knowledge_search",
-        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+        "text" : "{\"source\": \"web\", \"results\": []}"
       }
     ],
-    "totalMs" : 19236.492833355442
+    "totalMs" : 9877.655666670762
   },
-  "startMs" : 772814700.57420802
+  "startMs" : 810491450.49450004
 }

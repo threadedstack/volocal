@@ -1,4 +1,4 @@
-bef58d5d8cb31eb5a2767d278a50d7152f7617818d6e828674d563ce028631aa
+d5624536e50848aaa4ae6ec3c180790c360d65593bc0892be1896eab737d755e
 v2
 3af21863cee00159  Volocal/Debug/HarnessCommandsMemory.swift :: <rest>
 50cac79bd936e7a1  Volocal/Debug/HarnessCommandsMemory.swift :: HarnessCommandsMemory.local:h#0
@@ -107,6 +107,7 @@ afa1bebfac9f2d6c  Volocal/Models/MemoryEstimator.swift :: ModelFit[hdr]#0
 55aac2c2aa641984  Volocal/Models/ModelCatalog.swift :: <rest>
 4b3619722e2d06a2  Volocal/Models/ModelCatalog.swift :: CatalogEntry.chatTemplateHint#0
 233e71d068c663cb  Volocal/Models/ModelCatalog.swift :: CatalogEntry.displayName#0
+896f08f7c8e881ce  Volocal/Models/ModelCatalog.swift :: CatalogEntry.download#0
 a22dd14e45751d61  Volocal/Models/ModelCatalog.swift :: CatalogEntry.geometry#0
 35fbbd53b30ae191  Volocal/Models/ModelCatalog.swift :: CatalogEntry.hfFilename#0
 beeba51e56978cfe  Volocal/Models/ModelCatalog.swift :: CatalogEntry.hfRepo#0
@@ -152,7 +153,7 @@ c32af5c6784321d3  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entries#2
 4f0cdaf52eb069a0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#0
 dddf3140df2b213f  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#1
 d9c9f1d144a6971e  Volocal/Models/ModelCatalog.swift :: ModelCatalog.estimate#0
-41a2e0e4c11c7401  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
+afd18a925a68d207  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
 7aa0b0fa17869699  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fit#0
 177ddd2f74cf6294  Volocal/Models/ModelCatalog.swift :: ModelCatalog.loadBundled#0
 d5c2ab085b835700  Volocal/Models/ModelCatalog.swift :: ModelCatalog.needBytes#0
@@ -182,8 +183,8 @@ cd6cd50401b80dc3  Volocal/Models/ModelGeometry.swift :: ModelGeometry.recurrentB
 fa8064f22b29fa2c  Volocal/Models/ModelGeometry.swift :: ModelGeometry.valueLength#0
 45d0d1eb045049fc  Volocal/Models/ModelGeometry.swift :: ModelGeometry[hdr]#0
 55aac2c2aa641984  Volocal/Models/ModelResolver.swift :: <rest>
-4260c7f4858a350e  Volocal/Models/ModelResolver.swift :: ModelFit.classify#0
-cb43b2f909ed3194  Volocal/Models/ModelResolver.swift :: ModelFit.contextPlan#0
+c0863cc3c04d2e01  Volocal/Models/ModelResolver.swift :: ModelFit.classify#0
+23ff16cadb9d7188  Volocal/Models/ModelResolver.swift :: ModelFit.contextPlan#0
 4b6801042b120553  Volocal/Models/ModelResolver.swift :: ModelFit.othersBytes#0
 c4b634ed9fbb677f  Volocal/Models/ModelResolver.swift :: ModelFit[hdr]#0
 0051c4a5c9673c4f  Volocal/Models/ModelResolver.swift :: ModelResolution.entry#0
@@ -199,13 +200,13 @@ dad657b47e08d245  Volocal/Models/ModelResolver.swift :: UInt64[hdr]#0
 a26c1f8b22d5fb94  Volocal/Models/ModelResolver.swift :: logger#0
 3427deb3c0f96076  VolocalTests/MemoryEstimatorTests.swift :: <rest>
 8fe01eba2d594b8a  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.mb#0
-10810eac6d4a7e7b  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.qwen35#0
+92005481270b181b  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.qwen35#0
 a5db23e8e786bac4  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testAnchorPinsTheDefaultConfigAndFormulaMovesOthers#0
 e563478c3bc381fe  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testBigModelsDoNotFitTheColdCeilingWithOthersResident#0
 6425c3d57b9c31ef  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testClassifyBoundaries#0
 bb76bc73e4950bcd  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testErrorPercent#0
 e3106bedb673ef98  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testEstimateGrowsWithContextAndUBatch#0
-09299f7956e8fb92  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testFirstMetalUserPaysTheRuntimeInit#0
+006197ac6a2c6a58  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testFirstMetalUserPaysTheRuntimeInit#0
 65e06f09fc63bfdc  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testGeometryOfAHeaderIsReadFromGGUF#0
 96709a306e80f914  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testMeasuredResidentOnlyRaisesTheEstimate#0
 6edf224bac5f06e6  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testNoGeometryFallsBackToCoarseAllowance#0
@@ -213,16 +214,21 @@ e3106bedb673ef98  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTest
 f87cf6b26251a746  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
+8065176c2b791bd6  VolocalTests/Resources/knowledge-fixture-b.vkp :: <file>
+e2573b56346d54ab  VolocalTests/Resources/knowledge-fixture.vkp :: <file>
+e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
+2646583a3c8704a1  VolocalTests/Resources/knowledge-tool-section.txt :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
-e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
+9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
 4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
@@ -235,4 +241,5 @@ aac78ff1dfa96685  VolocalTests/Resources/tool-phrases.json :: <file>
 ae287d09a8a66328  VolocalTests/Resources/vision/blue-square.png :: <file>
 3445ac41065fb5dc  VolocalTests/Resources/vision/red-circle.png :: <file>
 63335940356b934d  VolocalTests/Resources/vision/stop-text.png :: <file>
+1f285f40a3d258ba  VolocalTests/Resources/vision/tortoise.png :: <file>
 3d345ad326ef8ef8  VolocalTests/Resources/x05-templates.json :: <file>

@@ -1,4 +1,4 @@
-4595caa737cb17ab99b8808b733609867fbecde639cd4e9501c859bd764f0e9e
+7285176827aeb1d3c931e7470eefac625b20fdd752ac6c591a077428eaa016f0
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -92,9 +92,11 @@ e0a61abb1d80804c  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.Style[hdr]#0
 eca90b1efdfdb6e9  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.defaultSystemPrompt#0
 e21fd089fc5f3247  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.displayName#0
 5be900b52e3a16d4  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.eos#0
+11d62702f6fd6124  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.fitInput#0
 c97a9c0bac2a5271  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.foldSystem#0
 c9015bd512f3f600  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.frame#0
 1a05cef699a77834  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.gguf#0
+88b0b4885031a5fa  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.ggufFrames#0
 e3e5c35f7f3f343d  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.id#0
 7969af827ad2c9b2  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.llama32Preamble#0
 574f43c49a3926e8  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.render#0
@@ -103,9 +105,13 @@ b54a5930224f7805  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.stopWords#0
 dabf48067259cd2d  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.stops#0
 5132c8f484ff78c3  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.style#0
 305f5645e26336de  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.thinkingPolicy#0
+db658e9c92513091  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.toolFrames#0
 43d1c504465d42ee  Volocal/LLM/ChatTemplates.swift :: ChatTemplate[hdr]#0
 55906102f5e25dee  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.all#0
 d6c9d3a87b4ac7df  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.chatml#0
+1676f06bfd35d678  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.frameHint#0
+c028ef31a23faf24  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.frameHintText#0
+690c874b326d919d  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.frameHintTokens#0
 1f7a9b90943456d8  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.gemma#0
 f13d8e8f68039e3f  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.literalMarkers#0
 0f899623ad091269  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.llama3#0
@@ -116,7 +122,7 @@ e43555b0e44740ef  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.phi3#0
 1cff8373db4e53b8  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.preset#0
 46218e148cbe6ab5  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.qwen3#0
 e8e70b45d5fcac98  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.renderContinuation#0
-220fec9b5ef60f21  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.renderable#0
+9bf1f5dfee5a0e99  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.renderable#0
 81cd037673f342d6  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.resolve#0
 e3a265250ae333d8  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.sanitize#0
 d437a5ead7753c03  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.sanitized#0
@@ -328,6 +334,7 @@ a30b3ef1cb08c31a  Volocal/LLM/LlamaContext.swift :: LlamaContext.nDecode#0
 c10191aca1acffe5  Volocal/LLM/LlamaContext.swift :: LlamaContext.prefixValid#0
 fdbfb69705bdd9c9  Volocal/LLM/LlamaContext.swift :: LlamaContext.readModelMeta#0
 e69054a67013ff5c  Volocal/LLM/LlamaContext.swift :: LlamaContext.releaseBackend#0
+c64f5e5a62a45616  Volocal/LLM/LlamaContext.swift :: LlamaContext.releaseDeadContext#0
 d52a67a523687747  Volocal/LLM/LlamaContext.swift :: LlamaContext.retainBackend#0
 5034542c8e4cd41f  Volocal/LLM/LlamaContext.swift :: LlamaContext.rollingCheckpoint#0
 7891358dcb56dc60  Volocal/LLM/LlamaContext.swift :: LlamaContext.sampling#0
@@ -390,9 +397,15 @@ eef9411895af0074  Volocal/LLM/LlamaContext.swift :: StateCheckpoint.hash#0
 bc188c26e4499dd0  Volocal/LLM/LlamaContext.swift :: TrimState.lock#0
 4930250aeb0d86d2  Volocal/LLM/LlamaContext.swift :: TrimState.refuse#0
 8b6928dada9aaa11  Volocal/LLM/LlamaContext.swift :: TrimState[hdr]#0
+b9c8c5f26dfbf011  Volocal/LLM/LlamaContext.swift :: WorkProgress.lock#0
+c6f5024d516a33b0  Volocal/LLM/LlamaContext.swift :: WorkProgress.ticks#0
+46f197b8a3889828  Volocal/LLM/LlamaContext.swift :: WorkProgress.value#0
+7544a153b182073e  Volocal/LLM/LlamaContext.swift :: WorkProgress[hdr]#0
 c53f2f6281522d61  Volocal/LLM/LlamaContext.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/LocalLlamaProvider+Memory.swift :: <rest>
 94f2e1e1b63f6de6  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider[hdr]#0
+55aac2c2aa641984  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: <rest>
+94f2e1e1b63f6de6  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: LocalLlamaProvider[hdr]#0
 332e947ab5935d49  Volocal/LLM/LocalLlamaProvider.swift :: <rest>
 902d82b55f12ab00  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.BudgetCapture.extraTexts#0
 1cb35e4fa1191663  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.BudgetCapture.imageTokens#0
@@ -493,13 +506,13 @@ aba6796e44e37e26  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.onT
 cae4eda23e8f3c3a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.parkForBackground#0
 eeb5d6dca2ba7494  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.parkedForBackground#0
 226b836a50ab5f46  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.pendingReturnBytes#0
-a5364458142fc993  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
+c44bd249c5f708dd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
 1efcfbc4926ef916  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.persona#0
 2ae5cdb8c489c0dc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.plannedFootprintBytes#0
-a0e7b22e7d72f730  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixHints#0
+b624cff2d76bf7ef  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixHints#0
 0a28dba5886c21b1  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixTurns#0
 169ded662ae75d9d  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.protectedSuffix#0
-5067f7570755f217  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.rebuildContextIfFailed#0
+e51340d15e1032d3  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.rebuildContextIfFailed#0
 f39fc0ad88fccfbc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.rebuildCount#0
 4611c523c52cf995  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.rebuildTask#0
 67c841097edf10f9  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.recordEstimate#0
@@ -810,16 +823,21 @@ fe6bc2385b5564a9  Volocal/Vision/VisionImage.swift :: VisionImage.load#0
 be1fbb498ea54e0f  Volocal/Vision/VisionImage.swift :: VisionImage[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
+8065176c2b791bd6  VolocalTests/Resources/knowledge-fixture-b.vkp :: <file>
+e2573b56346d54ab  VolocalTests/Resources/knowledge-fixture.vkp :: <file>
+e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
+2646583a3c8704a1  VolocalTests/Resources/knowledge-tool-section.txt :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
-e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
+9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
 4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
@@ -832,6 +850,7 @@ aac78ff1dfa96685  VolocalTests/Resources/tool-phrases.json :: <file>
 ae287d09a8a66328  VolocalTests/Resources/vision/blue-square.png :: <file>
 3445ac41065fb5dc  VolocalTests/Resources/vision/red-circle.png :: <file>
 63335940356b934d  VolocalTests/Resources/vision/stop-text.png :: <file>
+1f285f40a3d258ba  VolocalTests/Resources/vision/tortoise.png :: <file>
 3d345ad326ef8ef8  VolocalTests/Resources/x05-templates.json :: <file>
 3427deb3c0f96076  VolocalTests/VisionEngineTests.swift :: <rest>
 f5d3af10ea943a04  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.fit#0
@@ -841,7 +860,8 @@ bdaa5ae666fb01ae  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.img#
 a570b608cb3fb382  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testCollapsedTurnHasNoMarker#0
 0f2fd822c1126904  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testDivergenceBeforeAtAndAfterAnImage#0
 7f2a6b666168a8d4  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testEveryPresetRendersOneMarkerPerImageAndNeverFromText#0
-19fcfcd1f6f3153c  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testFramesRenderAsPlainImageMarkersWithNoAddedText#0
+2986aee9bcda4323  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testFitterCountsTheFrameText#0
+68bf01713a477293  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testFramesAreIntroducedByTheFrameText#0
 d98de483f9b6ab23  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testHashKeepsTextHashesAndSeparatesImages#0
 cc09f00b168fc1bf  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testHistoryWindowNeverStartsAfterTheNewestImageTurn#0
 3d4c2f87ef2a6cd1  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testImageTokensAreCounted#0
@@ -857,6 +877,7 @@ d777507b8cd0deb6  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.test
 b6fa00657a992e71  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testPositionsAndCellsDiffer#0
 9b7ea646f5552a9b  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testQwen35JinjaTemplateRendersImageMarkersAndNeutralisesText#0
 8e4f062b682dcc44  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testSystemCheckpointHintStopsBeforeTheFirstImage#0
+4751409b209a829c  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testSystemCheckpointStopsBeforeTheFrameText#0
 fb7aaf81b5efd755  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testTextOnlyFittingIsUnchanged#0
 e1fe5c9970e75a8c  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.turn#0
 1336291993a6675c  VolocalTests/VisionEngineTests.swift :: VisionEngineTests[hdr]#0

@@ -1,12 +1,12 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 769826240.77333295,
-  "id" : "c179846629627171",
-  "launch" : "20261228-065159-0111",
+  "endMs" : 808273357.58099997,
+  "id" : "c179850474531822",
+  "launch" : "20261228-173226-ce8a",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 1337.6110416138545,
+    "firstTokenMs" : 2651.0602083289996,
     "history" : 8,
     "recall" : {
       "block" : "",
@@ -27,7 +27,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 1700,
+      "seq" : 1709,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -43,17 +43,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "I couldn't look it up, so I don't know. Say the number again and I'll try again.",
+    "reply" : "I don't know that one, so I can't say.",
     "toolCalls" : [
       "knowledge_search"
     ],
     "toolResults" : [
       {
         "name" : "knowledge_search",
-        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"5 (number) - Simple English Wikipedia, the free encyclopedia\", \"text\": \"This article is about the number five. For the year, see 5. Pronunciation of the number 5 ← 4 5 6 →\"}]}"
       }
     ],
-    "totalMs" : 6285.6312083313242
+    "totalMs" : 5117.8121248958632
   },
-  "startMs" : 769819954.74112499
+  "startMs" : 808268239.29104102
 }

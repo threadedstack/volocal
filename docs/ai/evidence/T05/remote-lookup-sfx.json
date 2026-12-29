@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 753168736.03654099,
-  "id" : "c17984496373234",
-  "launch" : "20261228-021233-2179",
+  "endMs" : 811740920.96833301,
+  "id" : "c179850821215913",
+  "launch" : "20261228-183357-edfc",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 1595.2404165873304,
+    "firstTokenMs" : 1451.3878750149161,
     "history" : 4,
     "prefix" : {
-      "mode" : "checkpoint",
+      "mode" : "full",
       "recurrent" : true,
-      "reused" : 780,
-      "total" : 799
+      "reused" : 0,
+      "total" : 1545
     },
     "recall" : {
       "block" : "",
@@ -32,8 +32,8 @@
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 52.500416641123593,
-      "seq" : 35,
+      "searchMs" : 60.78879174310714,
+      "seq" : 170,
       "spread" : 0,
       "termRows" : [
 
@@ -45,21 +45,21 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 52.502249949611723,
+      "totalMs" : 60.790458344854414,
       "undefined" : "fewer than two rows",
       "used" : 0
     },
-    "reply" : "Found it, Dana walked 40 minutes today and asked for a short hello. I'll say hello to you from here.",
+    "reply" : "Found it, I'm Dana, and I'm glad to chat with you.",
     "toolCalls" : [
       "search_memory"
     ],
     "toolResults" : [
       {
         "name" : "search_memory",
-        "text" : "[2026-12-28, note] The user, Dana, walked 40 minutes today and asked for a short hello. I'll say hello to you from here."
+        "text" : "[2026-12-28, user] Say hello in one short sentence.\n[2026-12-28, assistant] Hello, I'm Dana, and I'm glad to chat with you."
       }
     ],
-    "totalMs" : 8098.7511249259114
+    "totalMs" : 5781.9283333374187
   },
-  "startMs" : 753160636.94449997
+  "startMs" : 811735138.67508304
 }

@@ -1,4 +1,4 @@
-0776b9e67c9e022d639b1c4e149e90d2a72b6783ac8543fc458fcf8ec6e7fa98
+308826fe0f7c238daf7f482f6da6b13ab3201d028fb0e35bb7aa60ef39f17a0b
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -173,7 +173,7 @@ d6c813f0642ab002  Volocal/LLM/LlamaContext+Jobs.swift :: LlamaContext.discardJob
 27c1273d937fdd32  Volocal/LLM/LlamaContext+Jobs.swift :: LlamaContext.freeSecondContext#0
 919856a2ce41df67  Volocal/LLM/LlamaContext+Jobs.swift :: LlamaContext.hasCheckpoint#0
 b65ae43dda528ffd  Volocal/LLM/LlamaContext+Jobs.swift :: LlamaContext.invalidateAfterJob#0
-38ca5ab430083768  Volocal/LLM/LlamaContext+Jobs.swift :: LlamaContext.jobAdvance#0
+1df46022f619924b  Volocal/LLM/LlamaContext+Jobs.swift :: LlamaContext.jobAdvance#0
 240fdd5551ad3c5b  Volocal/LLM/LlamaContext+Jobs.swift :: LlamaContext.jobEnsureSecondContext#0
 d3c6cb076014d37b  Volocal/LLM/LlamaContext+Jobs.swift :: LlamaContext.jobHasSecondContext#0
 baec18f953357ab6  Volocal/LLM/LlamaContext+Jobs.swift :: LlamaContext.jobResident#0
@@ -195,7 +195,7 @@ ec1e862a3fd437a3  Volocal/LLM/LlamaContext+Jobs.swift :: ResolvedTarget.key#0
 c53f2f6281522d61  Volocal/LLM/LlamaContext+Jobs.swift :: logger#0
 eff5ebf84f551b71  Volocal/LLM/LlamaContext+Notes.swift :: <rest>
 e322355b2f932668  Volocal/LLM/LlamaContext+Notes.swift :: LlamaContext.dropNote#0
-3ff856efb83424ad  Volocal/LLM/LlamaContext+Notes.swift :: LlamaContext.jobWriteStep#0
+3407f6173d5de026  Volocal/LLM/LlamaContext+Notes.swift :: LlamaContext.jobWriteStep#0
 1ad5acd7624b9130  Volocal/LLM/LlamaContext+Notes.swift :: LlamaContext.keepLogits#0
 acf918d7dca4e59c  Volocal/LLM/LlamaContext+Notes.swift :: LlamaContext.liveCells#0
 a5c497fe1499940c  Volocal/LLM/LlamaContext+Notes.swift :: LlamaContext.notePlace#0
@@ -251,6 +251,7 @@ b3ea89ae29d23bf3  Volocal/LLM/LlamaContext.swift :: LlamaCancelState.cancelAt#0
 07f27fbe7bccde65  Volocal/LLM/LlamaContext.swift :: LlamaCancelState.enterDecode#0
 eac0200d85cb45cc  Volocal/LLM/LlamaContext.swift :: LlamaCancelState.exitDecode#0
 e9fcac41a0846b35  Volocal/LLM/LlamaContext.swift :: LlamaCancelState.failed#0
+b1adf3e6d142eb9a  Volocal/LLM/LlamaContext.swift :: LlamaCancelState.hasFailed#0
 2dae155eadb4871e  Volocal/LLM/LlamaContext.swift :: LlamaCancelState.inFlight#0
 65ce17de44ef5ca1  Volocal/LLM/LlamaContext.swift :: LlamaCancelState.isAborted#0
 8f538ee653806e83  Volocal/LLM/LlamaContext.swift :: LlamaCancelState.isSuspended#0
@@ -356,6 +357,8 @@ bc156ddaebfdf5ac  Volocal/LLM/LlamaContext.swift :: PrefillStats[hdr]#0
 ae1c7e8b5c851e3c  Volocal/LLM/LlamaContext.swift :: PrefixHints.userEndText#0
 48e341d0301c4aab  Volocal/LLM/LlamaContext.swift :: PrefixHints[hdr]#0
 e5b625daa6f42388  Volocal/LLM/LlamaContext.swift :: PrefixMode[hdr]#0
+826b4ac244f52031  Volocal/LLM/LlamaContext.swift :: RecoveredRead.run#0
+9421d844124ce7dc  Volocal/LLM/LlamaContext.swift :: RecoveredRead[hdr]#0
 6e902e2dbd8967f5  Volocal/LLM/LlamaContext.swift :: StateCheckpoint.copyMs#0
 cdca5ed4261cdf5b  Volocal/LLM/LlamaContext.swift :: StateCheckpoint.data#0
 eef9411895af0074  Volocal/LLM/LlamaContext.swift :: StateCheckpoint.hash#0
@@ -368,6 +371,11 @@ bc188c26e4499dd0  Volocal/LLM/LlamaContext.swift :: TrimState.lock#0
 4930250aeb0d86d2  Volocal/LLM/LlamaContext.swift :: TrimState.refuse#0
 8c6e5d67fbbbcd6c  Volocal/LLM/LlamaContext.swift :: TrimState.refused#0
 8b6928dada9aaa11  Volocal/LLM/LlamaContext.swift :: TrimState[hdr]#0
+b9c8c5f26dfbf011  Volocal/LLM/LlamaContext.swift :: WorkProgress.lock#0
+5acb7656b09bcf52  Volocal/LLM/LlamaContext.swift :: WorkProgress.tick#0
+c6f5024d516a33b0  Volocal/LLM/LlamaContext.swift :: WorkProgress.ticks#0
+46f197b8a3889828  Volocal/LLM/LlamaContext.swift :: WorkProgress.value#0
+7544a153b182073e  Volocal/LLM/LlamaContext.swift :: WorkProgress[hdr]#0
 c53f2f6281522d61  Volocal/LLM/LlamaContext.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/SamplingParams.swift :: <rest>
 bb8a01c9ec142902  Volocal/LLM/SamplingParams.swift :: ParamRange.max#0

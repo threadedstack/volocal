@@ -1,4 +1,4 @@
-3d5cf95ad06330a877643b22c71762037a3f5d50f9adcd7fa16bff619e75d5fa
+fb4bfe134a6c1e302570aadac8ca7bac6842576540abb72fba487ce9115f7d9a
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -506,7 +506,7 @@ c44bd249c5f708dd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.per
 dcb4f4c9d6db8c13  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.promptTerms#0
 0727cd65a9881b7a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.promptTools#0
 169ded662ae75d9d  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.protectedSuffix#0
-5067f7570755f217  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.rebuildContextIfFailed#0
+e51340d15e1032d3  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.rebuildContextIfFailed#0
 f39fc0ad88fccfbc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.rebuildCount#0
 4611c523c52cf995  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.rebuildTask#0
 67c841097edf10f9  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.recordEstimate#0

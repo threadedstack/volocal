@@ -1,25 +1,25 @@
 {
   "cmd" : "memory",
-  "endMs" : 745055793.04695797,
-  "id" : "c17984415322073",
-  "launch" : "20261228-000250-aa7e",
+  "endMs" : 808764234.65870798,
+  "id" : "c17985052418474",
+  "launch" : "20261228-174414-d29c",
   "ok" : true,
   "result" : {
-    "availableMB" : 3314.0999999999999,
+    "availableMB" : 2537.5,
     "bootCeilingMB" : 4096,
     "bootOrder" : [
       "stt",
       "tts",
       "llm"
     ],
-    "bootPeakMB" : 795.39999999999998,
+    "bootPeakMB" : 1517.5999999999999,
     "bootPeakPass" : true,
-    "bootPeakPctOfCeiling" : 19.399999999999999,
+    "bootPeakPctOfCeiling" : 37.100000000000001,
     "ceilingMB" : 4096,
     "components" : {
-      "llm" : 542,
-      "stt" : 110.59999999999999,
-      "tts" : 66.200000000000003
+      "llm" : 549.20000000000005,
+      "stt" : 98.400000000000006,
+      "tts" : 58.5
     },
     "coreMLFirst" : true,
     "entitled" : true,
@@ -31,45 +31,45 @@
       "threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf" : "fits",
       "unsloth\/Qwen3-1.7B-GGUF\/Qwen3-1.7B-Q4_K_M.gguf" : "fits"
     },
-    "footprintMB" : 781.89999999999998,
+    "footprintMB" : 1558.5,
     "lifecycle" : {
       "backgroundUnloads" : 2,
       "isInactive" : false,
       "lastParkFreedMB" : 1178.0999999999999,
-      "lastReloadMs" : 1154.6130180358887,
+      "lastReloadMs" : 2297.760009765625,
       "lastWarningDetail" : {
-        "availableMB" : 3201.6999999999998,
-        "checkpointMB" : 115.8,
+        "availableMB" : 2494.9000000000001,
+        "checkpointMB" : 121.7,
         "checkpoints" : [
           {
             "kind" : "system",
-            "mb" : 57.100000000000001,
-            "tokens" : 3220
+            "mb" : 56.899999999999999,
+            "tokens" : 3207
           },
           {
             "kind" : "rolling",
-            "mb" : 58.700000000000003,
-            "tokens" : 3362
+            "mb" : 64.799999999999997,
+            "tokens" : 3877
           }
         ],
-        "excessMB" : 5.7999999999999998,
-        "footprintMB" : 894.29999999999995,
+        "excessMB" : 5.9000000000000004,
+        "footprintMB" : 1601.0999999999999,
         "limitMB" : 4096,
         "pendingReturnMB" : 0,
-        "plannedAvailableMB" : 3207.4000000000001,
+        "plannedAvailableMB" : 2500.8000000000002,
         "plannedFootprintMB" : 1465.8,
-        "projectorMB" : 0,
-        "projectorRebuildSeconds" : 0,
-        "readTokensPerSecond" : 160,
+        "projectorMB" : 713.70000000000005,
+        "projectorRebuildSeconds" : 1.05,
+        "readTokensPerSecond" : 121,
         "rebuildSeconds" : 0,
-        "settledExtraMB" : -692.97988128662109,
+        "settledExtraMB" : 7.7688827514648438,
         "settledExtraRecorded" : true,
         "shed" : [
           "system"
         ],
-        "shedMB" : 57.100000000000001
+        "shedMB" : 56.899999999999999
       },
-      "lastWarningDroppedMB" : 57.100000000000001,
+      "lastWarningDroppedMB" : 56.899999999999999,
       "lastWarningShed" : [
         "system"
       ],
@@ -81,28 +81,28 @@
     },
     "llm" : {
       "estimate" : {
-        "actualMB" : 542.79999999999995,
+        "actualMB" : 561.79999999999995,
         "arch" : "qwen35",
-        "errorPercent" : 1.6000000000000001,
+        "errorPercent" : -1.8,
         "estMB" : 551.60000000000002,
         "source" : "anchored"
       },
       "loaded" : true,
-      "measuredResidentMB" : 0,
+      "measuredResidentMB" : 432.30000000000001,
       "nCtx" : 36864,
       "parkedForBackground" : false
     },
     "llmCheckpointMB" : 0,
     "llmModelSizeMB" : 1178.0999999999999,
     "noLLMCeilingMB" : 4096,
-    "othersMB" : 239.80000000000001,
+    "othersMB" : 304.80000000000001,
     "perComponent" : {
-      "llm" : 542,
+      "llm" : 549.20000000000005,
       "llmCheckpoint" : 0,
-      "stt" : 110.59999999999999,
-      "tts" : 66.200000000000003
+      "stt" : 98.400000000000006,
+      "tts" : 58.5
     },
     "physicalMemoryMB" : 5639.8999999999996
   },
-  "startMs" : 745055791.82408297
+  "startMs" : 808764233.99987495
 }

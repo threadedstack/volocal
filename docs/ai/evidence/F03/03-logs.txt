@@ -1,57 +1,86 @@
-2026-12-28T22:49:55.027Z [net] [net] path=satisfied interface=Wi-Fi expensive=false
-2026-12-28T22:49:55.045Z [settings] [settings] loaded v=4 migratedFrom=none path=settings.json apiKeySet=false
-2026-12-28T22:49:55.076Z [camera] [camera] runtime error: The operation could not be completed
-2026-12-28T22:49:55.077Z [camera] [camera] restart attempt=1 in 1.0s
-2026-12-28T22:49:55.119Z [prompt] [prompt] composed persona=Default chars=803
-2026-12-28T22:49:55.196Z [ui] [ui] scene inactive
-2026-12-28T22:49:55.198Z [tts] [tts] become_active
-2026-12-28T22:49:55.293Z [persona] [persona] loaded count=1 active=Default
-2026-12-28T22:49:55.294Z [rules] [rules] loaded count=0
-2026-12-28T22:49:55.295Z [harness] [harness] started launch=20261228-154955-f255 root=/Users/lancetipton/Library/Developer/CoreSimulator/Devices/8F0E7C7E-2612-4468-B9AD-ED7FBBF319EE/data/Containers/Data/Application/0C5434E5-1F93-4C63-8706-55CEA633DD18/Documents/harness
-2026-12-28T22:49:55.349Z [timeline] [timeline] open version=1 sqlite=3.54.0 turns=0
-2026-12-28T22:49:55.358Z [timeline] [timeline] open version=2 sqlite=3.54.0 turns=15
-2026-12-28T22:49:55.359Z [ui] [ui] scene active backgroundCount=0 foregroundCount=0
-2026-12-28T22:49:55.361Z [tts] [tts] become_active
-2026-12-28T22:49:55.379Z [timeline] [timeline] restored messages=1 rows=1 tokens=0
-2026-12-28T22:49:55.819Z [harness] [harness] cmd id=c179849819514331 cmd=face_state t=167347361.6
-2026-12-28T22:49:55.823Z [harness] [harness] done id=c179849819514331 cmd=face_state ok=true ms=4.4
-2026-12-28T22:49:56.357Z [camera] [camera] stop position=front mode=onRequest foreground=true permission=notDetermined
-2026-12-28T22:49:56.766Z [harness] [harness] cmd id=c17984981964897 cmd=set_setting t=167348309.4
-2026-12-28T22:49:56.774Z [settings] [settings] set key=face.sleepAfterSec saves=1
-2026-12-28T22:49:56.775Z [harness] [harness] done id=c17984981964897 cmd=set_setting ok=true ms=8.8
-2026-12-28T22:49:57.817Z [harness] [harness] cmd id=c179849819730048 cmd=set_mood t=167349359.9
-2026-12-28T22:49:57.817Z [harness] [harness] done id=c179849819730048 cmd=set_mood ok=true ms=0.4
-2026-12-28T22:50:00.332Z [harness] [harness] cmd id=c17984982005671 cmd=set_mood t=167351874.6
-2026-12-28T22:50:00.332Z [harness] [harness] done id=c17984982005671 cmd=set_mood ok=true ms=0.4
-2026-12-28T22:50:00.958Z [face] [face] blink dt=5.6s
-2026-12-28T22:50:02.419Z [harness] [harness] cmd id=c179849820224173 cmd=face_state t=167353962.4
-2026-12-28T22:50:02.420Z [harness] [harness] done id=c179849820224173 cmd=face_state ok=true ms=0.9
-2026-12-28T22:50:03.474Z [harness] [harness] cmd id=c17984982038379 cmd=set_mood t=167355016.6
-2026-12-28T22:50:03.474Z [harness] [harness] done id=c17984982038379 cmd=set_mood ok=true ms=0.4
-2026-12-28T22:50:04.415Z [harness] [harness] cmd id=c17984982042154 cmd=set_phase t=167355957.9
-2026-12-28T22:50:04.415Z [harness] [harness] done id=c17984982042154 cmd=set_phase ok=true ms=0.4
-2026-12-28T22:50:06.395Z [harness] [harness] cmd id=c179849820622531 cmd=face_state t=167357937.8
-2026-12-28T22:50:06.396Z [harness] [harness] done id=c179849820622531 cmd=face_state ok=true ms=1.3
-2026-12-28T22:50:07.343Z [harness] [harness] cmd id=c17984982073102 cmd=set_phase t=167358886.2
-2026-12-28T22:50:07.343Z [face] [face] phase=idle->listening
-2026-12-28T22:50:07.343Z [harness] [harness] done id=c17984982073102 cmd=set_phase ok=true ms=0.2
-2026-12-28T22:50:09.528Z [harness] [harness] cmd id=c179849820922512 cmd=face_state t=167361071.2
-2026-12-28T22:50:09.529Z [harness] [harness] done id=c179849820922512 cmd=face_state ok=true ms=0.9
-2026-12-28T22:50:10.468Z [harness] [harness] cmd id=c179849821019922 cmd=set_phase t=167362011.5
-2026-12-28T22:50:10.469Z [face] [face] phase=listening->thinking
-2026-12-28T22:50:10.469Z [harness] [harness] done id=c179849821019922 cmd=set_phase ok=true ms=0.3
-2026-12-28T22:50:12.659Z [harness] [harness] cmd id=c179849821211590 cmd=face_state t=167364202.0
-2026-12-28T22:50:12.660Z [harness] [harness] done id=c179849821211590 cmd=face_state ok=true ms=0.9
-2026-12-28T22:50:13.699Z [harness] [harness] cmd id=c179849821324930 cmd=set_phase t=167365241.8
-2026-12-28T22:50:13.699Z [face] [face] phase=thinking->speaking
-2026-12-28T22:50:13.699Z [harness] [harness] done id=c179849821324930 cmd=set_phase ok=true ms=0.4
-2026-12-28T22:50:15.805Z [harness] [harness] cmd id=c17984982155211 cmd=face_state t=167367347.8
-2026-12-28T22:50:15.806Z [harness] [harness] done id=c17984982155211 cmd=face_state ok=true ms=0.8
-2026-12-28T22:50:16.764Z [harness] [harness] cmd id=c179849821619460 cmd=set_phase t=167368306.7
-2026-12-28T22:50:16.764Z [face] [face] phase=speaking->interrupted
-2026-12-28T22:50:16.826Z [harness] [harness] done id=c179849821619460 cmd=set_phase ok=true ms=62.5
-2026-12-28T22:50:16.990Z [face] [face] interrupted->listening ms=226
-2026-12-28T22:50:16.990Z [face] [face] phase=interrupted->listening
-2026-12-28T22:50:18.219Z [harness] [harness] cmd id=c179849821723597 cmd=face_state t=167369761.7
-2026-12-28T22:50:18.220Z [harness] [harness] done id=c179849821723597 cmd=face_state ok=true ms=1.0
-2026-12-28T22:50:19.165Z [harness] [harness] cmd id=c17984982184169 cmd=logs t=167370707.9
+2026-12-28T23:29:05.850Z [net] [net] path=satisfied interface=Wi-Fi expensive=false
+2026-12-28T23:29:05.864Z [settings] [settings] loaded v=4 migratedFrom=none path=settings.json apiKeySet=false
+2026-12-28T23:29:05.910Z [prompt] [prompt] composed persona=Default chars=803
+2026-12-28T23:29:05.933Z [ui] [ui] scene inactive
+2026-12-28T23:29:05.934Z [tts] [tts] become_active
+2026-12-28T23:29:05.946Z [persona] [persona] loaded count=1 active=Default
+2026-12-28T23:29:05.946Z [rules] [rules] loaded count=0
+2026-12-28T23:29:05.947Z [harness] [harness] started launch=20261228-162905-7933 root=/var/mobile/Containers/Data/Application/2A9161C9-2B2C-465D-98E5-DE3DD56F26FF/Documents/harness
+2026-12-28T23:29:05.950Z [sentinel] [sentinel] clean launch=2059
+2026-12-28T23:29:06.453Z [model] [model] fit id=volocal-v3-Q4_K_S.gguf n_ctx=36864 chosen=36864 auto=36864 trained=262144 need_mb=1740.1 vision=false others_mb=11.5 ceiling_mb=4096.0 src=anchored fit=fits
+2026-12-28T23:29:06.453Z [model] [model] boot file=volocal-v3-Q4_K_S.gguf persisted=volocal-v3-Q4_K_S.gguf trusted=true badMarked=- notice=-
+2026-12-28T23:29:06.456Z [settings] [settings] applied model=volocal-v3-Q4_K_S.gguf ctx=true sampling=false voice=alba
+2026-12-28T23:29:06.457Z [prompt] [prompt] composed persona=Default chars=803
+2026-12-28T23:29:06.457Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.7 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
+2026-12-28T23:29:06.457Z [persona] [persona] applied name=Default tokens=73 truncated=false overrides=false model=none
+2026-12-28T23:29:06.466Z [camera] [camera] start position=front mode=onRequest foreground=true permission=authorized
+2026-12-28T23:29:06.469Z [harness] [harness] cmd id=c179850054518760 cmd=list_models t=804069112.2
+2026-12-28T23:29:06.472Z [timeline] [timeline] open version=1 sqlite=3.54.0 turns=0
+2026-12-28T23:29:06.487Z [timeline] [timeline] open version=2 sqlite=3.54.0 turns=0
+2026-12-28T23:29:06.516Z [harness] [harness] done id=c179850054518760 cmd=list_models ok=true ms=47.1
+2026-12-28T23:29:06.518Z [stt] [stt] eou debounce=300ms
+2026-12-28T23:29:06.522Z [ui] [ui] scene active backgroundCount=131 foregroundCount=128
+2026-12-28T23:29:06.522Z [tts] [tts] become_active
+2026-12-28T23:29:06.523Z [harness] [harness] cmd id=c17985005469501 cmd=face_state t=804069166.3
+2026-12-28T23:29:06.524Z [harness] [harness] done id=c17985005469501 cmd=face_state ok=true ms=0.4
+2026-12-28T23:29:06.537Z [timeline] [timeline] restored messages=0 rows=0 tokens=36864
+2026-12-28T23:29:06.592Z [llama] [llama] load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+2026-12-28T23:29:06.647Z [mem] [mem] component=embedder delta_mb=20.4 footprint_mb=77.7
+2026-12-28T23:29:06.647Z [embed] [embed] loaded dims=384 n_ctx=512 threads=2 load_ms=109 resident_mb=20.4
+2026-12-28T23:29:06.650Z [audio] [audio] mic permission=granted
+2026-12-28T23:29:06.654Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-28T23:29:06.677Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-28T23:29:06.677Z [audio] [audio.out] tap installed rate=44100 hint=1470
+2026-12-28T23:29:06.747Z [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
+2026-12-28T23:29:06.747Z [audio] [audio] SharedAudioEngine started (TTS ready)
+2026-12-28T23:29:06.747Z [metrics] [STT (Parakeet EOU)] loading... snapshot: 79.6 MB
+2026-12-28T23:29:06.750Z [audio] [audio] route notification reason=3 (no recovery needed)
+2026-12-28T23:29:06.764Z [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/2A9161C9-2B2C-465D-98E5-DE3DD56F26FF/Documents/models/parakeet-eou-streaming/320ms...
+2026-12-28T23:29:07.094Z [harness] [harness] cmd id=c179850054620230 cmd=wait_ready t=804069737.4
+2026-12-28T23:29:07.503Z [harness] [harness] cmd id=c17985005479211 cmd=set_setting t=804070146.4
+2026-12-28T23:29:07.505Z [settings] [settings] set key=face.sleepAfterSec saves=1
+2026-12-28T23:29:07.505Z [harness] [harness] done id=c17985005479211 cmd=set_setting ok=true ms=1.5
+2026-12-28T23:29:07.914Z [harness] [harness] cmd id=c179850054711337 cmd=download_model t=804070557.1
+2026-12-28T23:29:08.121Z [hf] GET /api/models/bartowski/Qwen_Qwen3.5-2B-GGUF/tree/main?recursive=true 200 197 ms bytes=8663
+2026-12-28T23:29:08.152Z [dl] queued id=bartowski/Qwen_Qwen3.5-2B-GGUF/mmproj-Qwen_Qwen3.5-2B-f16.gguf size=668227136 part=0
+2026-12-28T23:29:08.153Z [harness] [harness] done id=c179850054711337 cmd=download_model ok=true ms=238.6
+2026-12-28T23:29:08.154Z [camera] [camera] stop position=front mode=onRequest foreground=true permission=authorized
+2026-12-28T23:29:08.182Z [dl] preflight id=bartowski/Qwen_Qwen3.5-2B-GGUF/mmproj-Qwen_Qwen3.5-2B-f16.gguf need_mb=900 free_mb=46845 part=0 ok
+2026-12-28T23:29:08.529Z [dl] start bytes=668227136
+2026-12-28T23:29:08.629Z [harness] [harness] cmd id=c179850054816615 cmd=set_mood t=804071272.2
+2026-12-28T23:29:08.629Z [harness] [harness] done id=c179850054816615 cmd=set_mood ok=true ms=0.1
+2026-12-28T23:29:08.832Z [harness] [harness] cmd id=c179850054823768 cmd=wait_download t=804071475.4
+2026-12-28T23:29:11.106Z [harness] [harness] cmd id=c17985005501382 cmd=set_mood t=804073749.2
+2026-12-28T23:29:11.106Z [harness] [harness] done id=c17985005501382 cmd=set_mood ok=true ms=0.1
+2026-12-28T23:29:12.130Z [face] [face] blink dt=5.7s
+2026-12-28T23:29:13.261Z [harness] [harness] cmd id=c179850055215824 cmd=face_state t=804075903.5
+2026-12-28T23:29:13.261Z [harness] [harness] done id=c179850055215824 cmd=face_state ok=true ms=0.4
+2026-12-28T23:29:14.289Z [harness] [harness] cmd id=c179850055330555 cmd=set_mood t=804076931.8
+2026-12-28T23:29:14.289Z [harness] [harness] done id=c179850055330555 cmd=set_mood ok=true ms=0.1
+2026-12-28T23:29:15.212Z [harness] [harness] cmd id=c179850055424814 cmd=set_phase t=804077855.3
+2026-12-28T23:29:15.212Z [harness] [harness] done id=c179850055424814 cmd=set_phase ok=true ms=0.1
+2026-12-28T23:29:17.075Z [harness] [harness] cmd id=c1798500556185 cmd=face_state t=804079718.0
+2026-12-28T23:29:17.075Z [harness] [harness] done id=c1798500556185 cmd=face_state ok=true ms=0.4
+2026-12-28T23:29:17.994Z [harness] [harness] cmd id=c17985005573105 cmd=set_phase t=804080637.1
+2026-12-28T23:29:17.994Z [face] [face] phase=idle->listening
+2026-12-28T23:29:17.994Z [harness] [harness] done id=c17985005573105 cmd=set_phase ok=true ms=0.1
+2026-12-28T23:29:20.340Z [harness] [harness] cmd id=c179850055915729 cmd=face_state t=804082982.9
+2026-12-28T23:29:20.340Z [harness] [harness] done id=c179850055915729 cmd=face_state ok=true ms=0.3
+2026-12-28T23:29:21.273Z [harness] [harness] cmd id=c17985005604053 cmd=set_phase t=804083916.3
+2026-12-28T23:29:21.273Z [face] [face] phase=listening->thinking
+2026-12-28T23:29:21.273Z [harness] [harness] done id=c17985005604053 cmd=set_phase ok=true ms=0.1
+2026-12-28T23:29:23.530Z [harness] [harness] cmd id=c179850056324855 cmd=face_state t=804086172.9
+2026-12-28T23:29:23.530Z [harness] [harness] done id=c179850056324855 cmd=face_state ok=true ms=0.3
+2026-12-28T23:29:24.653Z [harness] [harness] cmd id=c17985005649544 cmd=set_phase t=804087296.1
+2026-12-28T23:29:24.653Z [face] [face] phase=thinking->speaking
+2026-12-28T23:29:24.653Z [harness] [harness] done id=c17985005649544 cmd=set_phase ok=true ms=0.1
+2026-12-28T23:29:26.799Z [harness] [harness] cmd id=c179850056624411 cmd=face_state t=804089441.9
+2026-12-28T23:29:26.799Z [harness] [harness] done id=c179850056624411 cmd=face_state ok=true ms=0.3
+2026-12-28T23:29:27.833Z [harness] [harness] cmd id=c179850056720487 cmd=set_phase t=804090476.2
+2026-12-28T23:29:27.833Z [face] [face] phase=speaking->interrupted
+2026-12-28T23:29:27.898Z [harness] [harness] done id=c179850056720487 cmd=set_phase ok=true ms=64.5
+2026-12-28T23:29:28.014Z [face] [face] interrupted->listening ms=180
+2026-12-28T23:29:28.015Z [face] [face] phase=interrupted->listening
+2026-12-28T23:29:29.262Z [harness] [harness] cmd id=c179850056829650 cmd=face_state t=804091905.1
+2026-12-28T23:29:29.262Z [harness] [harness] done id=c179850056829650 cmd=face_state ok=true ms=0.3
+2026-12-28T23:29:30.393Z [harness] [harness] cmd id=c179850057014340 cmd=logs t=804093036.1

@@ -1,29 +1,29 @@
 {
   "cmd" : "idle_state",
-  "endMs" : 773330781.21875,
-  "id" : "c179846980723151",
-  "launch" : "20261228-075147-7c44",
+  "endMs" : 810959414.48054099,
+  "id" : "c179850743524404",
+  "launch" : "20261228-181846-5f15",
   "ok" : true,
   "result" : {
-    "backlog" : 19172,
-    "ceilingMB" : 4096,
+    "backlog" : 19269,
+    "ceilingMB" : 4095.9000000000001,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 10.650992393493652,
+      "lastEmbedMs" : 34.608006477355957,
       "loaded" : true,
-      "loadMs" : 159.70993041992188,
+      "loadMs" : 185.85407733917236,
       "maxTokens" : 512,
-      "meanEmbedMs" : 20.577936877357974,
-      "residentMB" : 20.300000000000001,
-      "texts" : 7279,
+      "meanEmbedMs" : 22.743497635270916,
+      "residentMB" : 20,
+      "texts" : 7187,
       "threads" : 2
     },
-    "footprintMB" : 1695.2,
+    "footprintMB" : 1728.9000000000001,
     "idle" : {
       "blocker" : null,
       "break" : true,
       "breakSamples" : 2,
-      "breakSeconds" : 98.974930124939419,
+      "breakSeconds" : 96.294651416654233,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -36,10 +36,10 @@
       "maxConcurrent" : 1,
       "paused" : false,
       "pending" : true,
-      "running" : "embedding",
+      "running" : null,
       "runs" : {
-        "embedding" : 22,
-        "prewarm" : 8
+        "embedding" : 21,
+        "prewarm" : 7
       },
       "stops" : {
         "barge-in" : 1,
@@ -67,11 +67,11 @@
       }
     },
     "job" : {
-      "cursor" : 57263,
-      "embedded" : 7252,
+      "cursor" : 57168,
+      "embedded" : 7157,
       "embeddedEntries" : 0,
       "failed" : 0,
-      "stoppedMidText" : 9
+      "stoppedMidText" : 12
     },
     "model" : {
       "file" : "bge-small-en-v1.5-q8_0.gguf",
@@ -86,7 +86,7 @@
       "lowPower" : false,
       "system" : false
     },
-    "vectors" : 57255
+    "vectors" : 57159
   },
-  "startMs" : 773330251.87433302
+  "startMs" : 810958725.07045805
 }

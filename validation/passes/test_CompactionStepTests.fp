@@ -1,4 +1,4 @@
-2f515ee09c1572a852c6c17f4baf11e73a1c3ecf116adfdcd08ff496afb599ff
+b217907329bc4c94e7e8cec4592bbad92da4de5acb14e21f47a31d9d7aaa58ef
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/LLM/ContextBudget.swift :: <rest>
@@ -45,6 +45,8 @@ c66fc915e7a224ab  Volocal/LLM/ContextBudget.swift :: StepPath[hdr]#0
 08129a589427c1ef  Volocal/LLM/WarningShedding.swift :: PendingReturn.bytes#0
 1f0426e2025c23c1  Volocal/LLM/WarningShedding.swift :: PendingReturn.footprintAtShed#0
 63fbcddee03a5730  Volocal/LLM/WarningShedding.swift :: PendingReturn[hdr]#0
+4196b05deb0ac5c3  Volocal/LLM/WarningShedding.swift :: SettledExtra.key#0
+d8fb3a61f8d55958  Volocal/LLM/WarningShedding.swift :: SettledExtra[hdr]#0
 08129a589427c1ef  Volocal/LLM/WarningShedding.swift :: WarningShedding.Checkpoint.bytes#0
 665ccc8d409d913a  Volocal/LLM/WarningShedding.swift :: WarningShedding.Checkpoint.kind#0
 62ccf80365aa5f2a  Volocal/LLM/WarningShedding.swift :: WarningShedding.Checkpoint.tokens#0
@@ -73,6 +75,7 @@ bfb952dd174101fd  Volocal/Memory/RollupJob.swift :: RollupJob.due#0
 a868efd71bbe9372  Volocal/Memory/RollupJob.swift :: RollupJob.failures#0
 97729755225dcff6  Volocal/Memory/RollupJob.swift :: RollupJob.init#0
 d2899e462707fa78  Volocal/Memory/RollupJob.swift :: RollupJob.limit#0
+24b3683f327105a8  Volocal/Memory/RollupJob.swift :: RollupJob.noteKey#0
 abfc7b71927fdaa0  Volocal/Memory/RollupJob.swift :: RollupJob.now#0
 acf7f8f2bca2e71e  Volocal/Memory/RollupJob.swift :: RollupJob.onRulesUsed#0
 07d7c90105ee4d6d  Volocal/Memory/RollupJob.swift :: RollupJob.onWritten#0
@@ -80,8 +83,10 @@ e0c1aeeff41237cc  Volocal/Memory/RollupJob.swift :: RollupJob.overflow#0
 84b352c9e60fead2  Volocal/Memory/RollupJob.swift :: RollupJob.period#0
 75d9b6b20e6aafe4  Volocal/Memory/RollupJob.swift :: RollupJob.plannedDues#0
 6943ac3481fa7d59  Volocal/Memory/RollupJob.swift :: RollupJob.rawSource#0
-a5dbcbc32edc7b88  Volocal/Memory/RollupJob.swift :: RollupJob.resolve#0
+8977c512bcf39e9c  Volocal/Memory/RollupJob.swift :: RollupJob.resolve#0
 246a36fac1ffc989  Volocal/Memory/RollupJob.swift :: RollupJob.rules#0
+f2fda523464a8c85  Volocal/Memory/RollupJob.swift :: RollupJob.splitLimit#0
+23cee1d39fe67337  Volocal/Memory/RollupJob.swift :: RollupJob.standing#0
 bae5c5b6d211766b  Volocal/Memory/RollupJob.swift :: RollupJob.stepPending#0
 7573ef3b5bf284e5  Volocal/Memory/RollupJob.swift :: RollupJob.store#0
 6ca73a2664bf3470  Volocal/Memory/RollupJob.swift :: RollupJob.writers#0
@@ -90,6 +95,7 @@ bae5c5b6d211766b  Volocal/Memory/RollupJob.swift :: RollupJob.stepPending#0
 55aac2c2aa641984  Volocal/Pipeline/NoteJob.swift :: <rest>
 e0de6504f6bc49eb  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.available#0
 079503363c62bf89  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.chunk#0
+e52059ba1272df21  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.closed#0
 7eba5f8bd0c6580c  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.source#0
 75a437bacbea0218  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.sourceTokens#0
 c0dbdc4ca591c818  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan[hdr]#0
@@ -110,6 +116,7 @@ c09131bce1f783f0  Volocal/Pipeline/NoteJob.swift :: NoteJob[hdr]#0
 e29dae25f09be5eb  Volocal/Pipeline/NoteJob.swift :: NoteOutput.text#0
 4ed1df286956a3d8  Volocal/Pipeline/NoteJob.swift :: NoteOutput.tokens#0
 b5481c40d163eacc  Volocal/Pipeline/NoteJob.swift :: NoteOutput[hdr]#0
+373e1dbdbbabc44c  Volocal/Pipeline/NoteJob.swift :: NoteRequest.facts#0
 2938947d09ba60e2  Volocal/Pipeline/NoteJob.swift :: NoteRequest.maxTokens#0
 9e2ad0a3b565e867  Volocal/Pipeline/NoteJob.swift :: NoteRequest.system#0
 87680bd062001300  Volocal/Pipeline/NoteJob.swift :: NoteRequest.user#0
@@ -126,7 +133,7 @@ fb5842744b937e5e  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Attempt.stoppedB
 54a241dba3c2fe65  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Attempt.unavailable#0
 bb7199fbfe2e2968  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Attempt[hdr]#0
 883e57eeb7e0e8f3  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Result[hdr]#0
-f6dab434b25c7545  Volocal/Pipeline/NoteJob.swift :: NoteWriting.build#0
+63dcbc21c4bbbbef  Volocal/Pipeline/NoteJob.swift :: NoteWriting.build#0
 1941b8322e3dd9ca  Volocal/Pipeline/NoteJob.swift :: NoteWriting[hdr]#0
 3427deb3c0f96076  VolocalTests/CompactionStepTests.swift :: <rest>
 5eb06121d6ca190a  VolocalTests/CompactionStepTests.swift :: CompactionStepTests.m#0
@@ -145,16 +152,21 @@ b93a4a3fb5899626  VolocalTests/CompactionStepTests.swift :: CompactionStepTests.
 f8ff1945d3b0b716  VolocalTests/CompactionStepTests.swift :: CompactionStepTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
+8065176c2b791bd6  VolocalTests/Resources/knowledge-fixture-b.vkp :: <file>
+e2573b56346d54ab  VolocalTests/Resources/knowledge-fixture.vkp :: <file>
+e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
+2646583a3c8704a1  VolocalTests/Resources/knowledge-tool-section.txt :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
-e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
+9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
 4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
@@ -167,4 +179,5 @@ aac78ff1dfa96685  VolocalTests/Resources/tool-phrases.json :: <file>
 ae287d09a8a66328  VolocalTests/Resources/vision/blue-square.png :: <file>
 3445ac41065fb5dc  VolocalTests/Resources/vision/red-circle.png :: <file>
 63335940356b934d  VolocalTests/Resources/vision/stop-text.png :: <file>
+1f285f40a3d258ba  VolocalTests/Resources/vision/tortoise.png :: <file>
 3d345ad326ef8ef8  VolocalTests/Resources/x05-templates.json :: <file>

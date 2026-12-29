@@ -1,4 +1,4 @@
-99328a762028a3da1e7b1beac8f128ea333dbebceae11a4d04f40a474bd80cab
+183140f35184792cdfaab956b3f0c256e37389aedfde503f8ccfdb27b0b24428
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -266,6 +266,9 @@ ee25182f6b542fca  Volocal/LLM/LLMManager.swift :: LLMManager.trackedLoad#0
 49a6d556275302da  Volocal/LLM/LLMManager.swift :: LLMManager.unloadModel#0
 4b87aaadec974bd6  Volocal/LLM/LLMManager.swift :: LLMManager[hdr]#0
 c53f2f6281522d61  Volocal/LLM/LLMManager.swift :: logger#0
+55aac2c2aa641984  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: <rest>
+ea54d881ffe2387b  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: LLMManager[hdr]#0
+94f2e1e1b63f6de6  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: LocalLlamaProvider[hdr]#0
 55aac2c2aa641984  Volocal/LLM/RecallBudgetReader.swift :: <rest>
 ea54d881ffe2387b  Volocal/LLM/RecallBudgetReader.swift :: LLMManager[hdr]#0
 55aac2c2aa641984  Volocal/LLM/RemoteHistoryCut.swift :: <rest>

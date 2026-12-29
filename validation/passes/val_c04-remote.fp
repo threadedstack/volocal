@@ -1,4 +1,4 @@
-eb3864b230051b52068d384e8042df0b38a7cd4486d25b56de23869d3bc18eeb
+30c80f6c4573103b048fabd977340eb7740cb9b425de18cb59e41f5306fae037
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -90,7 +90,7 @@ c23157c90d9e32bc  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.install
 b3578e64edb8f298  Volocal/Debug/HarnessCommands.swift :: HarnessCommands[hdr]#0
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsBackground.swift :: <rest>
 09bd113f2ed87716  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.cmd:bg_seed#0
-05e3636396eafe9d  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.cmd:bg_wait#0
+1265879fde6f1175  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.cmd:bg_wait#0
 209e629621c45ddd  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.install#0
 50cac79bd936e7a1  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.local:h#0
 0d753fc17d3ce7b5  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.local:jobs#0
@@ -211,7 +211,7 @@ c23157c90d9e32bc  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore
 1c378ab6cc5c0ed0  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.cmd:timeline_erase#0
 8b9fe989f16ef097  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.cmd:timeline_rows#0
 b87b22c3818d9ea2  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.cmd:timeline_state#0
-e66ba616daff1020  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.cmd:timeline_turn#0
+ef450548a8eafd27  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.cmd:timeline_turn#0
 209e629621c45ddd  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.install#0
 50cac79bd936e7a1  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.local:h#0
 de3207e5061261db  Volocal/Debug/HarnessCommandsTimeline.swift :: HarnessCommandsTimeline.local:rec#0
@@ -611,8 +611,10 @@ bb7199fbfe2e2968  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Attempt[hdr]#0
 0673c13ef477edd4  Volocal/Pipeline/NoteJob.swift :: logger#0
 55aac2c2aa641984  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: <rest>
 7d718fc398aa4136  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline.memoryToolSearch#0
-704ce7303b0d394b  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline.memoryToolSources#0
+2219563aac064a90  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline.memoryToolSources#0
+719d5e5e6b3d009e  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline.runningStepCells#0
 e5c0d813567d18b4  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline[hdr]#0
+c0765959b4ffd08f  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: logger#0
 baca626eb337095a  Volocal/Pipeline/VoicePipeline.swift :: <rest>
 d59920f58dc2e13c  Volocal/Pipeline/VoicePipeline.swift :: RecallPipelineCounters.blocksBuilt#0
 1ff77af35df0c745  Volocal/Pipeline/VoicePipeline.swift :: RecallPipelineCounters[hdr]#0
@@ -683,13 +685,14 @@ af9cc47ddb1950c2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleSe
 2e7a8915a52e10a4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.historyRevision#0
 713b4e941eb5a311  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idle#0
 930fd10a2ffbb4f5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
-4445a67c9472d167  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
+d1d7aee4ce7ba1ba  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
 dd5fd5f4229309bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interrupt#0
 fd65d3e00f44bfc6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interruptEvents#0
 e5d0516641c86a58  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isReady#0
 712e8f2c2667b4bd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isReasoning#0
 287512f6c1cdd275  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isRetryingLLM#0
 04bfc72d21aec940  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.keepCounts#0
+dcbf1042fe485c7c  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.knowledgeTool#0
 f9ff84eb0afa5c5b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastBargeLatencyMs#0
 53e64d4f77d70a80  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastGateInput#0
 c359e5d0604c28fd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastGateOutput#0
@@ -764,7 +767,8 @@ f93af89278957e65  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollKey#
 76190aa028b9a630  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollTick#0
 4b372b38790d339d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollupNow#0
 70b8b5eb0dbde4ee  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.routeLog#0
-dfd7b3f15d3a8384  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
+16a8d4fe7b47d14e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
+1790c358ecd661f8  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runningToolStep#0
 8ead27be5210c134  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#0
 83b48a5c84de1faf  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#1
 337f203a08ae779e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentBegan#0

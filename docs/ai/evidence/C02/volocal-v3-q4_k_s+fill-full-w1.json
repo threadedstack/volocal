@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_wait",
-  "endMs" : 788752721.33620799,
-  "id" : "c17984851398191",
-  "launch" : "20261228-120833-4ac9",
+  "endMs" : 805930402.13245797,
+  "id" : "c17985023359274",
+  "launch" : "20261228-163405-4e32",
   "ok" : true,
   "result" : {
     "background" : {
@@ -14,32 +14,32 @@
       "forced" : null,
       "inPlaceRewrites" : 0,
       "lastBuild" : {
-        "buildTokens" : 13524,
-        "cellsRead" : 14134,
-        "footprintMB" : 1507.9000000000001,
+        "buildTokens" : 10461,
+        "cellsRead" : 10194,
+        "footprintMB" : 1435.7,
         "forced" : false,
-        "k" : 19,
-        "leaving" : 17,
-        "readMs" : 86612.837828000003
+        "k" : 27,
+        "leaving" : 33,
+        "readMs" : 71138.420543
       },
       "lastSwap" : {
-        "entries" : 13385,
-        "ms" : 1.1914169999999999,
-        "positions" : 13385,
+        "entries" : 10194,
+        "ms" : 2.4751249999999998,
+        "positions" : 10194,
         "way" : 1
       },
       "mechanism" : 2,
       "mechanismLabel" : "second sequence in shared cells",
       "plan" : {
-        "build" : 13524,
+        "build" : 10461,
         "due" : false,
-        "k" : 20,
+        "k" : 27,
         "leaving" : 0,
         "path" : "sharedCells",
-        "threshold" : 20635.764705882353
+        "threshold" : 20027.470588235294
       },
-      "readCells" : 30665,
-      "readTokensPerSecond" : 169.17400307785351,
+      "readCells" : 26553,
+      "readTokensPerSecond" : 140.60112495704783,
       "stepInProgress" : false,
       "swaps" : 1,
       "swapWay" : 1
@@ -48,7 +48,7 @@
       "blocker" : null,
       "break" : true,
       "breakSamples" : 2,
-      "breakSeconds" : 5.1943792916717939,
+      "breakSeconds" : 4.1079542083898559,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -57,24 +57,33 @@
         "embedding",
         "rollup"
       ],
-      "lastStop" : "configuration",
+      "lastStop" : "reset",
       "maxConcurrent" : 1,
       "paused" : false,
       "pending" : true,
       "running" : null,
       "runs" : {
-        "build-read" : 1,
-        "prewarm" : 4
+        "build-read" : 4,
+        "prewarm" : 9
       },
       "stops" : {
-        "configuration" : 1
+        "configuration" : 5,
+        "reset" : 3,
+        "speech" : 2
       },
       "stopStates" : {
-
+        "reset" : {
+          "job" : "build-read"
+        },
+        "speech" : {
+          "done" : 512,
+          "job" : "build-read",
+          "total" : 1056
+        }
       }
     },
     "reached" : true,
-    "waitedMs" : 89776.180982589722
+    "waitedMs" : 72239.974975585938
   },
-  "startMs" : 788662944.47749996
+  "startMs" : 805858161.66758299
 }

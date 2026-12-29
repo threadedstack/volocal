@@ -1,28 +1,27 @@
 {
   "cmd" : "select_model",
-  "endMs" : 770687663.0345,
-  "id" : "c17984671614221",
-  "launch" : "20261228-070957-e03b",
+  "endMs" : 808925932.43499994,
+  "id" : "c179850540113635",
+  "launch" : "20261228-174723-ded0",
   "ok" : true,
   "result" : {
-    "loaded" : "volocal-v3-Q4_K_S.gguf",
-    "loadState" : "ready:volocal-v3-Q4_K_S.gguf",
+    "loaded" : "gemma-3-1b-it-Q4_K_M.gguf",
+    "loadState" : "ready:gemma-3-1b-it-Q4_K_M.gguf",
     "outcomes" : [
       {
         "id" : "volocal-v3-Q4_K_S.gguf",
-        "ms" : 2779,
-        "ok" : true,
-        "outcome" : "selected"
+        "ok" : false,
+        "outcome" : "superseded"
       },
       {
-        "error" : "wontFit",
         "id" : "gemma-3-1b-it-Q4_K_M.gguf",
-        "ok" : false,
-        "outcome" : "rejected"
+        "ms" : 1060,
+        "ok" : true,
+        "outcome" : "selected"
       }
     ],
     "peakResidentCount" : 1,
-    "supersededCount" : 0
+    "supersededCount" : 1
   },
-  "startMs" : 770684841.34666598
+  "startMs" : 808924786.91024995
 }

@@ -1,4 +1,4 @@
-4f9c47b7ae33c448104c9dec26f80dee12b0130ec057407dbe9024b5bfbd3cb4
+835be18b6612e321ca7b913f004fff2767470814dc45c28a0c81578a94578c0b
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -41,19 +41,24 @@ ebfeb8de460a086e  Volocal/Settings/SettingsTab.swift :: SettingsSheetState.close
 4c841dadb933b6b1  Volocal/Settings/SettingsTab.swift :: SettingsSheetState[hdr]#0
 f53728ec3a21f88e  Volocal/Settings/SettingsTab.swift :: SettingsTab.id#0
 89a785a46c509dc9  Volocal/Settings/SettingsTab.swift :: SettingsTab.init#0
-09a4d4a62903f175  Volocal/Settings/SettingsTab.swift :: SettingsTab[hdr]#0
+4c2460dcc650e6c2  Volocal/Settings/SettingsTab.swift :: SettingsTab[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
+8065176c2b791bd6  VolocalTests/Resources/knowledge-fixture-b.vkp :: <file>
+e2573b56346d54ab  VolocalTests/Resources/knowledge-fixture.vkp :: <file>
+e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
+2646583a3c8704a1  VolocalTests/Resources/knowledge-tool-section.txt :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
-e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
+9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
 4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
@@ -66,10 +71,11 @@ aac78ff1dfa96685  VolocalTests/Resources/tool-phrases.json :: <file>
 ae287d09a8a66328  VolocalTests/Resources/vision/blue-square.png :: <file>
 3445ac41065fb5dc  VolocalTests/Resources/vision/red-circle.png :: <file>
 63335940356b934d  VolocalTests/Resources/vision/stop-text.png :: <file>
+1f285f40a3d258ba  VolocalTests/Resources/vision/tortoise.png :: <file>
 3d345ad326ef8ef8  VolocalTests/Resources/x05-templates.json :: <file>
 3427deb3c0f96076  VolocalTests/SettingsShellTests.swift :: <rest>
 953ce50acf035895  VolocalTests/SettingsShellTests.swift :: SettingsShellTests.testClosingTheDrawerLeavesThePersonaEditor#0
 74395ac50396aee9  VolocalTests/SettingsShellTests.swift :: SettingsShellTests.testDrawerSettingsControlOpensTheShell#0
 f72c5843335f6c56  VolocalTests/SettingsShellTests.swift :: SettingsShellTests.testOpenSelectsTabAndCloseDismisses#0
-da67ffa44224ca40  VolocalTests/SettingsShellTests.swift :: SettingsShellTests.testTabsAreTheSettingsTabsInOrder#0
+257946236e8785fd  VolocalTests/SettingsShellTests.swift :: SettingsShellTests.testTabsAreTheSettingsTabsInOrder#0
 a67cb8f78ef54753  VolocalTests/SettingsShellTests.swift :: SettingsShellTests[hdr]#0

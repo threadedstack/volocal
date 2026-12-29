@@ -1,25 +1,25 @@
 {
   "cmd" : "budget_state",
-  "endMs" : 768622543.04279101,
-  "id" : "c179846509918178",
-  "launch" : "20261228-063624-05c2",
+  "endMs" : 806945318.61837494,
+  "id" : "c179850342126494",
+  "launch" : "20261228-171458-63d0",
   "ok" : true,
   "result" : {
     "fits" : true,
-    "free" : 35519,
-    "h" : 234,
-    "H" : 35753,
+    "free" : 35323,
+    "h" : 388,
+    "H" : 35711,
     "history" : {
-      "counted" : 8,
+      "counted" : 10,
       "imageTokens" : 0,
-      "messages" : 8,
-      "tokens" : 266
+      "messages" : 10,
+      "tokens" : 422
     },
     "lastTurn" : {
-      "cached" : 5,
+      "cached" : 7,
       "tokenized" : 2
     },
-    "line" : "n 36864, sys 223, rules 0, tools 644, mem 0, rec 0, R 160, T 84: H 35753, h 234, free 35519",
+    "line" : "n 36864, sys 223, rules 0, tools 644, mem 0, rec 0, R 160, T 126: H 35711, h 388, free 35323",
     "localN" : 36864,
     "measured" : true,
     "mem" : 0,
@@ -33,12 +33,6 @@
       "thinking" : "off"
     },
     "rows" : [
-      {
-        "role" : "user",
-        "seq" : 274,
-        "tokenizer" : "volocal-v3-Q4_K_S.gguf",
-        "tokens" : 24
-      },
       {
         "role" : "assistant",
         "seq" : 275,
@@ -73,7 +67,7 @@
         "role" : "assistant",
         "seq" : 280,
         "tokenizer" : "volocal-v3-Q4_K_S.gguf",
-        "tokens" : 13
+        "tokens" : 7
       },
       {
         "role" : "user",
@@ -82,39 +76,45 @@
         "tokens" : 11
       },
       {
-        "role" : "assistant",
+        "role" : "tool",
         "seq" : 282,
         "tokenizer" : "volocal-v3-Q4_K_S.gguf",
-        "tokens" : 45
+        "tokens" : 254
+      },
+      {
+        "role" : "assistant",
+        "seq" : 283,
+        "tokenizer" : "volocal-v3-Q4_K_S.gguf",
+        "tokens" : 31
       },
       {
         "role" : "user",
-        "seq" : 283,
+        "seq" : 284,
         "tokenizer" : "volocal-v3-Q4_K_S.gguf",
         "tokens" : 9
       },
       {
         "role" : "tool",
-        "seq" : 284,
+        "seq" : 285,
         "tokenizer" : "volocal-v3-Q4_K_S.gguf",
-        "tokens" : 12
+        "tokens" : 69
       },
       {
         "role" : "assistant",
-        "seq" : 285,
+        "seq" : 286,
         "tokenizer" : "volocal-v3-Q4_K_S.gguf",
-        "tokens" : 32
+        "tokens" : 34
       }
     ],
     "rul" : 0,
     "rulesTotal" : 0,
     "rulesUsed" : 0,
     "sys" : 223,
-    "T" : 84,
+    "T" : 126,
     "tokenizer" : "volocal-v3-Q4_K_S.gguf",
     "tools" : 644,
     "u" : 0,
     "windowSource" : "local"
   },
-  "startMs" : 768622520.72979105
+  "startMs" : 806944951.91204095
 }

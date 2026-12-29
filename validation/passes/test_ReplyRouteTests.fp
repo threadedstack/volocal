@@ -1,4 +1,4 @@
-4c87b06bdb11afe472602b0af268b0f95e334f0c7475e598ff4b03188429afc6
+ba28748bc4e79d8f942ab438c453bb027657d1c6186a29d1fcd073d49f339c86
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -43,6 +43,9 @@ e001cc31ba9d2e84  Volocal/LLM/LLMManager.swift :: LLMManager.remoteWindowTokens#
 eb38d0d30f0c217d  Volocal/LLM/LLMManager.swift :: LLMManager.router#0
 921a118364c4b9d6  Volocal/LLM/LLMManager.swift :: LLMManager.systemPrompt#0
 4b87aaadec974bd6  Volocal/LLM/LLMManager.swift :: LLMManager[hdr]#0
+55aac2c2aa641984  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: <rest>
+ea54d881ffe2387b  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: LLMManager[hdr]#0
+94f2e1e1b63f6de6  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: LocalLlamaProvider[hdr]#0
 55aac2c2aa641984  Volocal/LLM/RecallBudgetReader.swift :: <rest>
 ea54d881ffe2387b  Volocal/LLM/RecallBudgetReader.swift :: LLMManager[hdr]#0
 55aac2c2aa641984  Volocal/LLM/RemoteHistoryCut.swift :: <rest>

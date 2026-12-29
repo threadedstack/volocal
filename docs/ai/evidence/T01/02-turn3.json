@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 772553714.38950002,
-  "id" : "c179846901828466",
-  "launch" : "20261228-074301-deac",
+  "endMs" : 810297944.81733298,
+  "id" : "c179850676425884",
+  "launch" : "20261228-181155-d7de",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 4022.8048332501203,
+    "firstTokenMs" : 7782.0852500153705,
     "history" : 10,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 1021,
-      "total" : 1095
+      "reused" : 1265,
+      "total" : 1338
     },
     "recall" : {
       "block" : "",
@@ -32,8 +32,8 @@
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 15.560374944470823,
-      "seq" : 46,
+      "searchMs" : 36.945958388969302,
+      "seq" : 35,
       "spread" : 0,
       "termRows" : [
 
@@ -45,21 +45,21 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 15.567374997772276,
+      "totalMs" : 36.948666675016284,
       "undefined" : "fewer than two rows",
       "used" : 0
     },
-    "reply" : "No connection again, and I don't know a moon fact. I could try a different search with those words, if you like.",
+    "reply" : "I don't know that one, sorry.",
     "toolCalls" : [
       "knowledge_search"
     ],
     "toolResults" : [
       {
         "name" : "knowledge_search",
-        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+        "text" : "{\"source\": \"web\", \"results\": []}"
       }
     ],
-    "totalMs" : 11943.208833341487
+    "totalMs" : 10346.781791653484
   },
-  "startMs" : 772541770.69908297
+  "startMs" : 810287597.30808306
 }

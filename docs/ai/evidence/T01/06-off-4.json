@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 772790130.097458,
-  "id" : "c17984692491920",
-  "launch" : "20261228-074442-71f9",
+  "endMs" : 810475443.57491601,
+  "id" : "c179850694214308",
+  "launch" : "20261228-181346-518e",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 11326.929083443247,
+    "firstTokenMs" : 6470.5501666758209,
     "history" : 4,
     "prefix" : {
-      "mode" : "full",
+      "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 0,
-      "total" : 944
+      "reused" : 875,
+      "total" : 943
     },
     "recall" : {
       "block" : "",
@@ -20,7 +20,7 @@
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 0,
-      "gap" : 0.56149339707857227,
+      "gap" : 0.59702102153750647,
       "gapRows" : [
 
       ],
@@ -33,8 +33,8 @@
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 34.030874958261847,
-      "spread" : 0.21262481838499023,
+      "searchMs" : 26.746749994345009,
+      "spread" : 0.20292424234424258,
       "termRows" : [
 
       ],
@@ -45,20 +45,20 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 34.039624966681004,
+      "totalMs" : 26.748999953269958,
       "used" : 0
     },
-    "reply" : "No connection, and no offline knowledge either, so I can't name a planet for you.",
+    "reply" : "I couldn't find that one, so I don't know.",
     "toolCalls" : [
       "knowledge_search"
     ],
     "toolResults" : [
       {
         "name" : "knowledge_search",
-        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+        "text" : "{\"source\": \"web\", \"results\": []}"
       }
     ],
-    "totalMs" : 17606.443833443336
+    "totalMs" : 9975.1167084323242
   },
-  "startMs" : 772772523.28708303
+  "startMs" : 810465467.90283298
 }

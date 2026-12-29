@@ -1,12 +1,12 @@
 {
   "cmd" : "set_setting",
-  "endMs" : 167348318.15858299,
-  "id" : "c17984981964897",
-  "launch" : "20261228-154955-f255",
+  "endMs" : 804070147.88366604,
+  "id" : "c17985005479211",
+  "launch" : "20261228-162905-7933",
   "ok" : true,
   "result" : {
-    "activeModelID" : "",
-    "activePersonaID" : "",
+    "activeModelID" : "volocal-v3-Q4_K_S.gguf",
+    "activePersonaID" : "00000000-0000-0000-0000-00000000D0F1",
     "apiKeyError" : null,
     "apiKeySet" : false,
     "audio" : {
@@ -23,13 +23,45 @@
 
     },
     "camera" : {
-      "intervalMs" : 1000,
+      "intervalMs" : 500,
       "mode" : "onRequest",
       "position" : "front"
     },
     "catalogRefresh" : false,
     "ctxByModelID" : {
-
+      "Llama-3.2-1B-Instruct-Q4_K_M.gguf" : {
+        "cacheTypeK" : "f16",
+        "cacheTypeV" : "f16",
+        "flashAttn" : "auto",
+        "kvUnified" : false,
+        "nBatch" : 512,
+        "nCtx" : 1024,
+        "nGpuLayers" : 99,
+        "nSeqMax" : 1,
+        "useMmap" : true
+      },
+      "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : {
+        "cacheTypeK" : "f16",
+        "cacheTypeV" : "f16",
+        "flashAttn" : "auto",
+        "kvUnified" : false,
+        "nBatch" : 512,
+        "nCtx" : 0,
+        "nGpuLayers" : 99,
+        "nSeqMax" : 1,
+        "useMmap" : true
+      },
+      "volocal-v3-Q4_K_S.gguf" : {
+        "cacheTypeK" : "f16",
+        "cacheTypeV" : "f16",
+        "flashAttn" : "auto",
+        "kvUnified" : false,
+        "nBatch" : 512,
+        "nCtx" : 0,
+        "nGpuLayers" : 99,
+        "nSeqMax" : 1,
+        "useMmap" : true
+      }
     },
     "debug" : {
       "moodPrefill" : true,
@@ -44,11 +76,11 @@
       "transcript" : false
     },
     "file" : "settings.json",
-    "knowledgeOffer" : "on",
-    "lastGoodModelID" : "",
+    "knowledgeOffer" : "notShown",
+    "lastGoodModelID" : "volocal-v3-Q4_K_S.gguf",
     "lastSaveError" : null,
     "llm" : {
-      "localModelID" : "",
+      "localModelID" : "volocal-v3-Q4_K_S.gguf",
       "mode" : "localOnly",
       "remote" : {
         "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
@@ -102,5 +134,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 167348309.40262499
+  "startMs" : 804070146.40795803
 }

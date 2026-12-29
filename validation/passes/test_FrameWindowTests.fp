@@ -1,4 +1,4 @@
-8c0524d489a8af4703324587f7eac96cb036116741c331b1700ab171094d84c5
+f336024a42aa10f84098c8180bd2c23b7608e028f994ce068e89f72476d07424
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/Vision/FrameWindow.swift :: <rest>
@@ -28,7 +28,7 @@ ac40ffd2170e3f38  Volocal/Vision/FrameWindow.swift :: FrameWindow.images#0
 e565762f5ea07107  Volocal/Vision/FrameWindow.swift :: FrameWindow.isEncoded#0
 c39f6cedae671ac7  Volocal/Vision/FrameWindow.swift :: FrameWindow.markEncoded#0
 fb107121113c1f64  Volocal/Vision/FrameWindow.swift :: FrameWindow.maxFrames#0
-075d3599f5b976c7  Volocal/Vision/FrameWindow.swift :: FrameWindow.maxFramesPerTurn#0
+2ceb90e65872c393  Volocal/Vision/FrameWindow.swift :: FrameWindow.maxFramesPerTurn#0
 4f513ad0ecfe5981  Volocal/Vision/FrameWindow.swift :: FrameWindow.pick#0
 583ec552f250c005  Volocal/Vision/FrameWindow.swift :: FrameWindow.prune#0
 a1e9ae01b1ad5005  Volocal/Vision/FrameWindow.swift :: FrameWindow.select#0
@@ -65,10 +65,9 @@ aa698da40623048f  Volocal/Vision/VisionImage.swift :: VisionImage.init#1
 be1fbb498ea54e0f  Volocal/Vision/VisionImage.swift :: VisionImage[hdr]#0
 3427deb3c0f96076  VolocalTests/FrameWindowTests.swift :: <rest>
 b41b6efaeb8fbd1c  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.img#0
-0fc438ed7e723074  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testAtMostSixteenFramesAt64Tokens#0
+d739ef7e94334b92  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testATurnCarriesOneToThreeFramesEvenlySpacedNewestIncluded#0
 3e0ce37d6c12cb18  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testBudgetCapEvenlySpacedWithNewestIncluded#0
 5881fc02e52ecf1f  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testBudgetOfOneKeepsOnlyTheNewest#0
-17e85d6935e8a8fc  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testBudgetOverTokensPerFrameFramesEvenlySpacedNewestIncluded#0
 b8da606ed09c579e  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testEncodedStateAndPercentile#0
 e7a0c9892e28f6fb  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testManyFramesUnderBudgetAllKeptInOrder#0
 600ef4c3785e87c4  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testMemoryIsBounded#0
@@ -80,16 +79,21 @@ f1b3a09a6195b125  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.window
 2b43ce162ce18f39  VolocalTests/FrameWindowTests.swift :: FrameWindowTests[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
+8065176c2b791bd6  VolocalTests/Resources/knowledge-fixture-b.vkp :: <file>
+e2573b56346d54ab  VolocalTests/Resources/knowledge-fixture.vkp :: <file>
+e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
+2646583a3c8704a1  VolocalTests/Resources/knowledge-tool-section.txt :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
-e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
+9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
 4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
@@ -102,4 +106,5 @@ aac78ff1dfa96685  VolocalTests/Resources/tool-phrases.json :: <file>
 ae287d09a8a66328  VolocalTests/Resources/vision/blue-square.png :: <file>
 3445ac41065fb5dc  VolocalTests/Resources/vision/red-circle.png :: <file>
 63335940356b934d  VolocalTests/Resources/vision/stop-text.png :: <file>
+1f285f40a3d258ba  VolocalTests/Resources/vision/tortoise.png :: <file>
 3d345ad326ef8ef8  VolocalTests/Resources/x05-templates.json :: <file>

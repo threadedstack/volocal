@@ -1,4 +1,4 @@
-a2c241ce73bbaed03aa906a9383a970912b5a72b37c055d292ff8d3161034af1
+ee6ebcd13c267a45fdd0028741a9aed7bfb6664a69dd689945f2399c8b608066
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -54,6 +54,7 @@ f17fb68f4e85fa1c  Volocal/App/SettingsStore.swift :: KeyedDecodingContainer.leni
 cdb072e386f96979  Volocal/App/SettingsStore.swift :: KeyedDecodingContainer.lenientDict#0
 d1e47f2a7db67f12  Volocal/App/SettingsStore.swift :: KeyedDecodingContainer[hdr]#0
 d1e47f2a7db67f12  Volocal/App/SettingsStore.swift :: KeyedDecodingContainer[hdr]#1
+321703e51d6eba99  Volocal/App/SettingsStore.swift :: KnowledgeOffer[hdr]#0
 d9f594f267250091  Volocal/App/SettingsStore.swift :: LLMConfig.CodingKeys[hdr]#0
 03b89b2f9e0c7a5d  Volocal/App/SettingsStore.swift :: LLMConfig.init#0
 41a8a58528a54588  Volocal/App/SettingsStore.swift :: LLMConfig.init#1
@@ -97,7 +98,7 @@ e9f6e83d62376c6d  Volocal/App/SettingsStore.swift :: RemoteServerConfig.serverTy
 3332fd5f9f612f06  Volocal/App/SettingsStore.swift :: RemoteServerConfig.timeoutSeconds#0
 543c54115136217d  Volocal/App/SettingsStore.swift :: RemoteServerConfig[hdr]#0
 26350f54ba831544  Volocal/App/SettingsStore.swift :: RemoteServerType[hdr]#0
-75e5a1cf4474dcf9  Volocal/App/SettingsStore.swift :: SettingsDocument.CodingKeys[hdr]#0
+a9aa06c4c76dbf3f  Volocal/App/SettingsStore.swift :: SettingsDocument.CodingKeys[hdr]#0
 50bb97beb0ca1e62  Volocal/App/SettingsStore.swift :: SettingsDocument.activeModelID#0
 0cfd86e8323918ca  Volocal/App/SettingsStore.swift :: SettingsDocument.activePersonaID#0
 9e67a2f5713afa17  Volocal/App/SettingsStore.swift :: SettingsDocument.audio#0
@@ -109,7 +110,8 @@ ed220b614a10f115  Volocal/App/SettingsStore.swift :: SettingsDocument.ctxByModel
 f9e92e498b01e987  Volocal/App/SettingsStore.swift :: SettingsDocument.debug#0
 56aeb8ef5e9f4908  Volocal/App/SettingsStore.swift :: SettingsDocument.face#0
 03b89b2f9e0c7a5d  Volocal/App/SettingsStore.swift :: SettingsDocument.init#0
-32707c6a055218a6  Volocal/App/SettingsStore.swift :: SettingsDocument.init#1
+6476dc2e671e0b87  Volocal/App/SettingsStore.swift :: SettingsDocument.init#1
+7b8fddf9c9b87402  Volocal/App/SettingsStore.swift :: SettingsDocument.knowledgeOffer#0
 215eeead50433c90  Volocal/App/SettingsStore.swift :: SettingsDocument.lastGoodModelID#0
 99171ed420504b47  Volocal/App/SettingsStore.swift :: SettingsDocument.llm#0
 781fee105ec71e24  Volocal/App/SettingsStore.swift :: SettingsDocument.loadingModelSentinel#0
@@ -140,18 +142,19 @@ f55c8af14046d90c  Volocal/App/SettingsStore.swift :: SettingsStore.contextParams
 82ab5768a4fd0bf4  Volocal/App/SettingsStore.swift :: SettingsStore.ctxByModelID#0
 21ff32a83ae63a1a  Volocal/App/SettingsStore.swift :: SettingsStore.debug#0
 7afb6d4211c751a2  Volocal/App/SettingsStore.swift :: SettingsStore.defaultFileURL#0
-730cd551d6696f8d  Volocal/App/SettingsStore.swift :: SettingsStore.document#0
+86d918e0e73a578f  Volocal/App/SettingsStore.swift :: SettingsStore.document#0
 c8d7597bd84feb16  Volocal/App/SettingsStore.swift :: SettingsStore.eouObserver#0
 87392a9b211b4b8c  Volocal/App/SettingsStore.swift :: SettingsStore.face#0
 4d3137e7ab01f91b  Volocal/App/SettingsStore.swift :: SettingsStore.fileURL#0
 196c367a3606c494  Volocal/App/SettingsStore.swift :: SettingsStore.futureBackupDone#0
-d350c2e53244277f  Volocal/App/SettingsStore.swift :: SettingsStore.init#0
+72528b535c5238b7  Volocal/App/SettingsStore.swift :: SettingsStore.init#0
 e9791ef9c2f19ad0  Volocal/App/SettingsStore.swift :: SettingsStore.isValidHex#0
 eab74b1d6d15ab3f  Volocal/App/SettingsStore.swift :: SettingsStore.json#0
 2c1a40fc915018b2  Volocal/App/SettingsStore.swift :: SettingsStore.keychain#0
 d8d07d558005b035  Volocal/App/SettingsStore.swift :: SettingsStore.keychainCache#0
 bdaffdf638a96bbc  Volocal/App/SettingsStore.swift :: SettingsStore.keychainReadError#0
 25ca84966d5b176c  Volocal/App/SettingsStore.swift :: SettingsStore.keys#0
+cccdbc5a5d0efa17  Volocal/App/SettingsStore.swift :: SettingsStore.knowledgeOffer#0
 a040271efe135baa  Volocal/App/SettingsStore.swift :: SettingsStore.lastGoodModelID#0
 6c049a37165c8dfd  Volocal/App/SettingsStore.swift :: SettingsStore.lastSaveError#0
 11288a364110863c  Volocal/App/SettingsStore.swift :: SettingsStore.llm#0
@@ -381,7 +384,7 @@ df3ae25b17e72b10  Volocal/Models/LocalModelStore.swift :: LocalModelStore.record
 6cb6d3f59fa1c4f0  Volocal/Models/LocalModelStore.swift :: LocalModelStore.recordTemplateVerdict#0
 9a66290320087788  Volocal/Models/LocalModelStore.swift :: LocalModelStore.records#0
 7d5e522c1d18cbea  Volocal/Models/LocalModelStore.swift :: LocalModelStore.refresh#0
-db9d4a571283fa2d  Volocal/Models/LocalModelStore.swift :: LocalModelStore.removeUnusedProjector#0
+ac20fb00c6f10bc1  Volocal/Models/LocalModelStore.swift :: LocalModelStore.removeUnusedProjector#0
 18d6e6699aecc6bf  Volocal/Models/LocalModelStore.swift :: LocalModelStore.safeURL#0
 7b3e8dc0758cbc32  Volocal/Models/LocalModelStore.swift :: LocalModelStore.seedForTests#0
 6dc18447c8a81df7  Volocal/Models/LocalModelStore.swift :: LocalModelStore.shared#0
@@ -431,6 +434,7 @@ afa1bebfac9f2d6c  Volocal/Models/MemoryEstimator.swift :: ModelFit[hdr]#0
 55aac2c2aa641984  Volocal/Models/ModelCatalog.swift :: <rest>
 4b3619722e2d06a2  Volocal/Models/ModelCatalog.swift :: CatalogEntry.chatTemplateHint#0
 233e71d068c663cb  Volocal/Models/ModelCatalog.swift :: CatalogEntry.displayName#0
+896f08f7c8e881ce  Volocal/Models/ModelCatalog.swift :: CatalogEntry.download#0
 a22dd14e45751d61  Volocal/Models/ModelCatalog.swift :: CatalogEntry.geometry#0
 35fbbd53b30ae191  Volocal/Models/ModelCatalog.swift :: CatalogEntry.hfFilename#0
 beeba51e56978cfe  Volocal/Models/ModelCatalog.swift :: CatalogEntry.hfRepo#0
@@ -477,7 +481,7 @@ c32af5c6784321d3  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entries#2
 4f0cdaf52eb069a0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#0
 dddf3140df2b213f  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#1
 d9c9f1d144a6971e  Volocal/Models/ModelCatalog.swift :: ModelCatalog.estimate#0
-41a2e0e4c11c7401  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
+afd18a925a68d207  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
 7aa0b0fa17869699  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fit#0
 177ddd2f74cf6294  Volocal/Models/ModelCatalog.swift :: ModelCatalog.loadBundled#0
 40901933b685c6d0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.merging#0
@@ -507,6 +511,7 @@ ebeada8e549ae3ce  Volocal/Models/ModelFileStore.swift :: ModelFileStore.Entry.re
 eab87de62bfbb188  Volocal/Models/ModelFileStore.swift :: ModelFileStore.freeForImportantUsage#0
 df6b3fe105c6cdea  Volocal/Models/ModelFileStore.swift :: ModelFileStore.init#0
 6279b8c1331ee5e9  Volocal/Models/ModelFileStore.swift :: ModelFileStore.relativePath#0
+698c1a70ad5fcb64  Volocal/Models/ModelFileStore.swift :: ModelFileStore.relativePath#1
 7c9fd5c567b0c0b0  Volocal/Models/ModelFileStore.swift :: ModelFileStore.root#0
 db946778affbd5d2  Volocal/Models/ModelFileStore.swift :: ModelFileStore.scan#0
 247caa3cc9d8382c  Volocal/Models/ModelFileStore.swift :: ModelFileStore.shared#0
@@ -539,8 +544,8 @@ aa4de3096335e667  Volocal/Models/ModelRecord.swift :: ModelRecord.templateVerdic
 1d9625e0c35b26b5  Volocal/Models/ModelRecord.swift :: ModelRecord.visionCapable#0
 48026f2430e614e9  Volocal/Models/ModelRecord.swift :: ModelRecord[hdr]#0
 55aac2c2aa641984  Volocal/Models/ModelResolver.swift :: <rest>
-4260c7f4858a350e  Volocal/Models/ModelResolver.swift :: ModelFit.classify#0
-cb43b2f909ed3194  Volocal/Models/ModelResolver.swift :: ModelFit.contextPlan#0
+c0863cc3c04d2e01  Volocal/Models/ModelResolver.swift :: ModelFit.classify#0
+23ff16cadb9d7188  Volocal/Models/ModelResolver.swift :: ModelFit.contextPlan#0
 4b6801042b120553  Volocal/Models/ModelResolver.swift :: ModelFit.othersBytes#0
 c4b634ed9fbb677f  Volocal/Models/ModelResolver.swift :: ModelFit[hdr]#0
 e391d8a90304909f  Volocal/Models/ModelResolver.swift :: ModelLoadState.label#0
@@ -659,16 +664,21 @@ bca157fb05c8ab05  VolocalTests/ModelSwapTests.swift :: SwapHost.untrustedLoads#0
 576a2ccb98e20205  VolocalTests/ModelSwapTests.swift :: SwapHost[hdr]#0
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
+ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
+8065176c2b791bd6  VolocalTests/Resources/knowledge-fixture-b.vkp :: <file>
+e2573b56346d54ab  VolocalTests/Resources/knowledge-fixture.vkp :: <file>
+e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
+2646583a3c8704a1  VolocalTests/Resources/knowledge-tool-section.txt :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
-e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
+9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
 4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
@@ -681,4 +691,5 @@ aac78ff1dfa96685  VolocalTests/Resources/tool-phrases.json :: <file>
 ae287d09a8a66328  VolocalTests/Resources/vision/blue-square.png :: <file>
 3445ac41065fb5dc  VolocalTests/Resources/vision/red-circle.png :: <file>
 63335940356b934d  VolocalTests/Resources/vision/stop-text.png :: <file>
+1f285f40a3d258ba  VolocalTests/Resources/vision/tortoise.png :: <file>
 3d345ad326ef8ef8  VolocalTests/Resources/x05-templates.json :: <file>

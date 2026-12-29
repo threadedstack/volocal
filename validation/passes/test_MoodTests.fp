@@ -1,4 +1,4 @@
-310bb4b4792c6f65455ad8324799ecdecc9f5e3c8f7f93c826605ddee37d82dd
+979601b87f0b5c12b58306778932c74e86ada50328a5b08a472163c91681556b
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -295,7 +295,14 @@ eef9411895af0074  Volocal/LLM/LlamaContext.swift :: StateCheckpoint.hash#0
 bc188c26e4499dd0  Volocal/LLM/LlamaContext.swift :: TrimState.lock#0
 8c6e5d67fbbbcd6c  Volocal/LLM/LlamaContext.swift :: TrimState.refused#0
 8b6928dada9aaa11  Volocal/LLM/LlamaContext.swift :: TrimState[hdr]#0
+b9c8c5f26dfbf011  Volocal/LLM/LlamaContext.swift :: WorkProgress.lock#0
+c6f5024d516a33b0  Volocal/LLM/LlamaContext.swift :: WorkProgress.ticks#0
+46f197b8a3889828  Volocal/LLM/LlamaContext.swift :: WorkProgress.value#0
+7544a153b182073e  Volocal/LLM/LlamaContext.swift :: WorkProgress[hdr]#0
 c53f2f6281522d61  Volocal/LLM/LlamaContext.swift :: logger#0
+55aac2c2aa641984  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: <rest>
+ea54d881ffe2387b  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: LLMManager[hdr]#0
+94f2e1e1b63f6de6  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: LocalLlamaProvider[hdr]#0
 55aac2c2aa641984  Volocal/LLM/PromptFitter.swift :: <rest>
 bd34927f8fc0be55  Volocal/LLM/PromptFitter.swift :: PromptFitter.Input.generationPrefix#0
 cc6cb034c3de8033  Volocal/LLM/PromptFitter.swift :: PromptFitter.Input.memory#0
