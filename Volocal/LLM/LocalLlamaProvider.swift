@@ -1383,7 +1383,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let addSpecial = template.addSpecial(forRendered: prompt)
         lastPrompt = prompt
         if !prefillOnly { lastBudgetCapture?.prompt = prompt }
-        let hints = ctx.trimsInPlace || !prefixReuseEnabled ? PrefixHints() : Self.prefixHints(template: template, rendered: rendered, thinking: thinking, tooling: tooling)
+        let hints = ctx.trimsInPlace ? PrefixHints() : Self.prefixHints(template: template, rendered: rendered, thinking: thinking, tooling: tooling)
         if fit.droppedTurns > 0 || fit.personaTruncated || fit.newestTurnTruncated || fit.suffixTruncated {
             logger.warning("[llm.prefill] truncated dropped_turns=\(fit.droppedTurns) persona_truncated=\(fit.personaTruncated) newest_truncated=\(fit.newestTurnTruncated) suffix_truncated=\(fit.suffixTruncated) tokens=\(fit.tokens) n_ctx=\(ctx.contextSize)")
         }

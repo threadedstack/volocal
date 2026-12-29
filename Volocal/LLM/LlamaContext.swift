@@ -843,8 +843,10 @@ actor LlamaContext {
 
         // Boundaries (entry indices, always chunk boundaries) to snapshot while prefilling (recurrent models
         // only: elsewhere `seq_rm` serves). Each hint is re-split into entries and must be a prefix of the prompt.
+        // The boundaries also split the prefill when `reuse` is off, so the chunks (and with them the numbers the GPU computes) are the same
+        // with and without reuse; only the snapshot itself needs `reuse`.
         var marks: [(entry: Int, kind: CheckpointKind)] = []
-        if reuse, !trimsInPlace {
+        if !trimsInPlace {
             func boundary(_ t: String?) -> Int? {
                 guard let t, !t.isEmpty else { return nil }
                 let p: [KVEntry]
@@ -944,7 +946,7 @@ actor LlamaContext {
                 logger.error("[llm.prefill] decode_failed rc=\(rc) chunk=\(chunks) tokens=\(total) footprint_mb=\(MemoryBudget.mb(MemoryBudget.footprint())) available_mb=\(MemoryBudget.mb(MemoryBudget.available()))")
                 throw LlamaContextError.decodeFailed
             }
-            if let m = marks.first(where: { $0.entry == e }) { snapshot(context, entries: entries, count: e, positions: nPast, kind: m.kind) }
+            if reuse, let m = marks.first(where: { $0.entry == e }) { snapshot(context, entries: entries, count: e, positions: nPast, kind: m.kind) }
         }
 
         nCur = Int32(nPast)
