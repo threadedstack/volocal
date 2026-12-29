@@ -221,7 +221,7 @@ run_all() {
   run_sums "$WHERE"
   if [ "$WHERE" = local ]; then
     c net-cut set_network '{"offline":true}'
-    c net-state get_settings '{}'
+    ck "$EV/net-cut.json" 'r["offline"] is True' "the network is cut (airplane mode) for the sums that follow"
     run_sums "$WHERE-airplane"
     c net-back set_network '{"offline":false}'
   fi
