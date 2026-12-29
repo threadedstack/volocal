@@ -92,6 +92,12 @@ struct BrainSettingsView: View {
             BrainSection("Context size", anchor: "context") {
                 ContextSizeControls(model: model)
             }
+            BrainSection("Auto-compact", anchor: "autocompact") {
+                Toggle("Auto-compact", isOn: Binding(get: { model.autoCompact }, set: { model.setAutoCompact($0) }))
+                    .harnessControl(id: "brain.autocompact") { model.setAutoCompact(!model.autoCompact) }
+                Text("On: the prompt carries notes of the older conversation and the window moves in steps. Off: no notes in the prompt; the oldest exchanges simply leave the window. Notes are still saved.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
             SamplingSettingsView(model: model)
             TemplatePickerView(model: model)
         }

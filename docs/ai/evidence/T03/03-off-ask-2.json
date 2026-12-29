@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 530029905.54191601,
-  "id" : "c179822284126185",
-  "launch" : "20261225-111725-282d",
+  "endMs" : 811241684.73645794,
+  "id" : "c17985077054481",
+  "launch" : "20261228-182502-fbca",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 913.26841665431857,
-    "history" : 12,
+    "firstTokenMs" : 5720.4387916717678,
+    "history" : 20,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 982,
-      "total" : 1068
+      "reused" : 1561,
+      "total" : 1720
     },
     "recall" : {
       "block" : "",
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 135,
+      "seq" : 127,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,8 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "I don't know when Dana is getting married, but I can tell you a story about a couple who waited a long time for their big day.",
-    "totalMs" : 8742.9401249391958
+    "reply" : "June 14, 2026, and I'll keep it safe.",
+    "toolCalls" : [
+      "search_memory"
+    ],
+    "toolResults" : [
+      {
+        "name" : "search_memory",
+        "text" : "[2026-12-28, user] When is Dana getting married?\n[2026-12-28, assistant] June 14, 2026. I'll keep it safe.\n[2026-12-08, user] My sister Dana's wedding is on June 14.\n[2026-12-08, assistant] I'll remember that."
+      }
+    ],
+    "totalMs" : 12938.843125011772
   },
-  "startMs" : 530021162.09104103
+  "startMs" : 811228745.53295803
 }

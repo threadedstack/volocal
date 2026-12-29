@@ -3,7 +3,7 @@ import XCTest
 
 /// P01 (hostile persona acceptance): the mood parser is in the live pipeline path. Tags never reach the visible
 /// reply, the spoken sentences or the TTS input; a missing/garbled tag falls back to neutral so the face keeps a
-/// mood; the prompt history keeps the canonical tag so compliance does not decay.
+/// mood; the prompt history keeps the reply as the model wrote it, tags included.
 @MainActor
 final class MoodWiringTests: XCTestCase {
     private func run(_ script: [String]) async throws -> (pipeline: VoicePipeline, spoken: [String]) {
@@ -26,11 +26,17 @@ final class MoodWiringTests: XCTestCase {
         XCTAssertEqual(p.conversationHistory.last?.text, "Great news. Oh no.")
         XCTAssertEqual(p.moodLog, ["happy@3 seg=0", "sad@2 seg=1"])
         XCTAssertEqual(p.currentMood?.mood, .sad)
-        XCTAssertEqual(p.conversationHistory.last?.rawText, "[mood:happy:3]Great news.[mood:sad:2] Oh no.")
-        // The model is re-shown the canonical tags, the UI never sees them.
+        XCTAssertEqual(p.conversationHistory.last?.rawText, "[mood:happy:3]Great news. [mood:sad]Oh no.")
+        // The model is shown its own reply as it wrote it, tags included; the UI never sees them.
         let sent = p.conversationHistory.chatMessages.last
         XCTAssertTrue(sent?.content.hasPrefix("[mood:happy:3]") ?? false)
         XCTAssertFalse(spoken.joined().contains("["))
+    }
+
+    func testReplyIsKeptAsWrittenForThePrompt() async throws {
+        let (p, _) = try await run(["tok:[mood:proud] ", "tok:I did it. ", "tok:[mood:happy:1] ", "tok:Yes."])
+        XCTAssertEqual(p.conversationHistory.last?.rawText, "[mood:proud] I did it. [mood:happy:1] Yes.")
+        XCTAssertEqual(p.conversationHistory.chatMessages.last?.content, "[mood:proud] I did it. [mood:happy:1] Yes.")
     }
 
     func testRealModelStyleLeadingBracketsAreMoodTags() async throws {

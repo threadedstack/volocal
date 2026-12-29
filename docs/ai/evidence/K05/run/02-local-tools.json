@@ -1,0 +1,97 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 813466473.60920799,
+  "id" : "c17985099433578",
+  "launch" : "20261228-190446-c6be",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 1,
+    "enabled" : [
+      "search_memory",
+      "knowledge_search"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "How tall is Mount Everest?"
+      },
+      {
+        "calls" : [
+          "knowledge_search"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_a0aaa65c",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "knowledge_search",
+          "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Mt Everest grows by nearly a metre to new height\", \"text\": \"Some geologists believe the 2015 earthquake may have changed Everest's height The world's highest mountain Mount Everest is 0.86m higher than had been previously officially calculated, Nepal and China have jointly announced.\"}, {\"title\": \"Mount Everest - Wikipedia\", \"text\": \"Kanchanjanghā, Khangchendzonga) Kangchenjunga (Kanchenjunga, Kanchanjanghā, Khangchendzonga) Mount Everest 1 Mount Everest Mount Everest The major peaks (not mountains) above 7,500 m (24,600 ft) height in Himalayas, rank identified in Himalayas alone (not the world).\"}, {\"title\": \"Mount Everest - Himalayas, Summit, Peak | Britannica\", \"text\": \"Mount Everest Mount Everest - Himalayas, Summit, Peak: Controversy over the exact elevation of the summit developed because of variations in snow level, gravity deviation, and light refraction.\"}]}"
+        },
+        "role" : "tool",
+        "text" : "knowledge_search query=Mount Everest height -> ok: {\"source\": \"web\", \"results\": [{\"title\": \"Mt Everest grows by nearly a metre to n"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "It's 0.86 metres higher than previously officially calculated, and some geologists believe a recent earthquake may have changed it."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "[m",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false,
+      "pOpener" : 0.0039441590197384357
+    },
+    "lastSteps" : [
+      {
+        "calls" : [
+          "knowledge_search"
+        ],
+        "results" : [
+          {
+            "callID" : "call_a0aaa65c",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "knowledge_search",
+            "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Mt Everest grows by nearly a metre to new height\", \"text\": \"Some geologists believe the 2015 earthquake may have changed Everest's height The world's highest mountain Mount Everest is 0.86m higher than had been previously officially calculated, Nepal and China have jointly announced.\"}, {\"title\": \"Mount Everest - Wikipedia\", \"text\": \"Kanchanjanghā, Khangchendzonga) Kangchenjunga (Kanchenjunga, Kanchanjanghā, Khangchendzonga) Mount Everest 1 Mount Everest Mount Everest The major peaks (not mountains) above 7,500 m (24,600 ft) height in Himalayas, rank identified in Himalayas alone (not the world).\"}, {\"title\": \"Mount Everest - Himalayas, Summit, Peak | Britannica\", \"text\": \"Mount Everest Mount Everest - Himalayas, Summit, Peak: Controversy over the exact elevation of the summit developed because of variations in snow level, gravity deviation, and light refraction.\"}]}"
+          }
+        ]
+      }
+    ],
+    "lookActive" : false,
+    "registered" : [
+      "search_memory",
+      "knowledge_search",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 1,
+    "toolTurns" : 1
+  },
+  "startMs" : 813466468.60729098
+}

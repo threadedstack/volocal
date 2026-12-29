@@ -36,6 +36,9 @@ enum PromptFitter {
         /// The always-rules the prompt carries, in list order, as `RulesBlock.select` chose them for this window. The fitter puts them in
         /// whole after the persona; the persona is cut exactly as it is without rules, and the instruction is never cut because of them.
         var ruleTexts: [String] = []
+        /// The memory block with its separator (`MemoryBlock.part`), or "" with none: after the rules, before the instruction. The assembler
+        /// has sized it to the window already; the fitter cuts it (oldest lines first) only before it cuts the persona or the newest turn.
+        var memory: String = ""
         var protectedSuffix: String
         var systemTail: String
         var turns: [Turn]            // oldest ... newest
@@ -60,6 +63,8 @@ enum PromptFitter {
         /// The always-rules in the prompt (with their separator, or "") and how many of the input's rules that is.
         var rules = ""
         var rulesUsed = 0
+        /// The memory block in the prompt (with its separator, or "") after any cut.
+        var memory = ""
         var turns: [Turn] = []
     }
 
@@ -80,8 +85,9 @@ enum PromptFitter {
         var suffix = input.protectedSuffix
         var suffixTruncated = false
         var rulesPart = ""
+        var memoryPart = ""
         func system(_ persona: String) -> String {
-            input.systemHead + persona + rulesPart + suffix + input.systemTail
+            input.systemHead + persona + rulesPart + memoryPart + suffix + input.systemTail
         }
         var turns = input.turns
         var newestTruncated = false
@@ -109,8 +115,9 @@ enum PromptFitter {
             suffix = String(chars[(chars.count - lo)...])
         }
         rulesPart = RulesBlock.part(input.ruleTexts)
-        let systemText = system(persona)
-        let systemTokens = count(systemText)
+        memoryPart = input.memory
+        var systemText = system(persona)
+        var systemTokens = count(systemText)
 
         // Drop oldest turns until everything fits; keep at least the newest.
         var tokens = turns.map(cost)
@@ -136,6 +143,14 @@ enum PromptFitter {
             }
         }
         dropOldest(upTo: input.protectedFrom ?? Int.max)
+        // Still over with only the newest group: the memory block gives up its oldest lines (summaries and notes, then facts) before anything else.
+        func cutMemory() {
+            while total() > budget, let shorter = MemoryBlock.droppingOldestLine(of: memoryPart) {
+                memoryPart = shorter
+                systemText = system(persona); systemTokens = count(systemText)
+            }
+        }
+        cutMemory()
         var imagesCollapsed = false
         if total() > budget, turns.contains(where: { $0.imageTokens > 0 }) {
             // Only the protected image turn (and newer) is left and still too big: its images become text.
@@ -146,6 +161,7 @@ enum PromptFitter {
             }
             imagesCollapsed = true
             dropOldest(upTo: Int.max)
+            cutMemory()
         }
 
         // Newest turn still too big: keep the tail of its body.
@@ -166,6 +182,6 @@ enum PromptFitter {
         let prompt = systemText + turns.map(\.text).joined() + input.generationPrefix
         return Output(prompt: prompt, tokens: total(), droppedTurns: dropped,
                       personaTruncated: personaTruncated, newestTurnTruncated: newestTruncated,
-                      suffixTruncated: suffixTruncated, imagesCollapsed: imagesCollapsed, persona: persona, suffix: suffix, rules: rulesPart, rulesUsed: input.ruleTexts.count, turns: turns)
+                      suffixTruncated: suffixTruncated, imagesCollapsed: imagesCollapsed, persona: persona, suffix: suffix, rules: rulesPart, rulesUsed: input.ruleTexts.count, memory: memoryPart, turns: turns)
     }
 }

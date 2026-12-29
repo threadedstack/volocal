@@ -1,12 +1,12 @@
 import XCTest
 @testable import Volocal
 
-/// A01: LlamaContext correctness. These run ON the iPhone against the real Qwen3.5-2B GGUF that the app
+/// A01: LlamaContext correctness. These run ON the iPhone against the real Volocal v3 GGUF that the app
 /// already downloaded into its container (hosted tests share the app container).
 @MainActor
 final class LlamaContextTests: XCTestCase {
     private func modelPath() throws -> String {
-        try XCTUnwrap(ModelRegistry.llmModelPath, "Qwen3.5-2B GGUF missing from the app container (run download_models)")
+        try XCTUnwrap(ModelRegistry.llmModelPath, "Volocal v3 GGUF missing from the app container (run download_models)")
     }
 
     private func makeContext(contextSize: UInt32 = 2048, seed: UInt32? = nil) throws -> LlamaContext {
@@ -279,7 +279,7 @@ final class LlamaContextTests: XCTestCase {
                 systemTail: "<|im_end|>\n",
                 turns: [.init(head: "<|im_start|>user\n", body: "Hello there!", tail: "<|im_end|>\n")],
                 generationPrefix: "<|im_start|>assistant\n<think>\n</think>\n"),
-            maxTokens: 160)
+            reserve: 160)
         XCTAssertTrue(fit.personaTruncated)
         XCTAssertLessThanOrEqual(fit.tokens, 1024 - 160)
         XCTAssertTrue(fit.prompt.contains(instruction), "mood instruction kept")
@@ -387,10 +387,12 @@ final class LlamaContextTests: XCTestCase {
         g1log("[g1-10] vocab tokens=\(s.tokens) maxPieceBytes=\(s.maxLen) over128=\(s.over128) mismatches=\(s.mismatches)")
     }
 
-    /// The live model is made to reply with multi-byte text through the real sampling loop.
+    /// The live model continues a repeated line of multi-byte text through the real sampling loop (a raw continuation, so the
+    /// model's reply format does not decide whether multi-byte text comes out).
     func testModelReplyWithEmojiAndCJKHasNoReplacementChars() async throws {
         let ctx = try makeContext(seed: 1)
-        let prompt = chatML("Reply with exactly this text and nothing else: 😀 café 你好 🧑🏽‍🚀")
+        let line = "😀 café 你好 🧑🏽‍🚀"
+        let prompt = "\(line)\n\(line)\n\(line)\n\(line)\n😀"
         let stats = try await ctx.completionInit(text: prompt, maxTokens: 48)
         var dec = Utf8StreamDecoder()
         var out = ""

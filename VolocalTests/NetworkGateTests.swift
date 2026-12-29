@@ -4,7 +4,7 @@ import XCTest
 // target: sim
 final class NetworkGateTests: XCTestCase {
     func testDecisionTable() {
-        for kind in [NetworkKind.download, .remote] {
+        for kind in [NetworkKind.download, .remote, .search] {
             XCTAssertNil(NetworkGate.decide(kind, path: .satisfied, mode: nil))
             XCTAssertNil(NetworkGate.decide(kind, path: .unknown, mode: nil), "an unreported path must not refuse")
             XCTAssertEqual(NetworkGate.decide(kind, path: .unsatisfied, mode: nil), .offline(kind))

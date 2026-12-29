@@ -30,6 +30,19 @@ enum RulesBlock {
         rules.isEmpty ? "" : lead + separator + rules.joined(separator: separator)
     }
 
+    // MARK: Memory-writing rules (context plan 4.13)
+
+    /// The line in front of the memory-writing rules in a note prompt (the note job and, with the same prompt shape, the day and period
+    /// summary jobs). The rules that go in are the first, whole, in list order, that fit (`CompactionJob.fittingRules`). New prompt text, written here and nowhere else; pinned by `VolocalTests/Resources/rules-memory-block.txt`. The rules
+    /// are the user's text, as for the other kinds.
+    static let memoryLead = "The user has set these rules for what to keep in notes and what to leave out. Follow them when you write the note:"
+
+    /// The block for the memory-writing rules in list order, or "" when there are none (the note prompt is then byte-identical to the one
+    /// without rules).
+    static func renderMemory(_ rules: [String]) -> String {
+        rules.isEmpty ? "" : memoryLead + separator + rules.joined(separator: separator)
+    }
+
     // MARK: Topic rules (context plan 4.13)
 
     /// The frame of the topic rules a turn carries, in front of the user's words (with the recall block, in the same carrier). New prompt

@@ -1,0 +1,152 @@
+{
+  "cmd" : "ctx_matrix",
+  "endMs" : 805678355.55541599,
+  "id" : "c1798501600939",
+  "launch" : "20261228-163405-4e32",
+  "ok" : true,
+  "result" : {
+    "arch" : "qwen35",
+    "availableMB" : 2347.0999999999999,
+    "build" : "Perf",
+    "camera" : "onRequest",
+    "checkpointMB" : 29.536811828613281,
+    "footprintMB" : 1748.9000000000001,
+    "lastWarning" : {
+      "availableMB" : 1811.2,
+      "detail" : {
+        "availableMB" : 1815.0999999999999,
+        "checkpointMB" : 433.60000000000002,
+        "checkpoints" : [
+          {
+            "kind" : "system",
+            "mb" : 29.5,
+            "tokens" : 875
+          },
+          {
+            "kind" : "rolling",
+            "mb" : 404.10000000000002,
+            "tokens" : 32785
+          }
+        ],
+        "excessMB" : 183.30000000000001,
+        "footprintMB" : 2280.9000000000001,
+        "limitMB" : 4096,
+        "pendingReturnMB" : 0,
+        "plannedAvailableMB" : 1998.4000000000001,
+        "plannedFootprintMB" : 1465.8,
+        "projectorMB" : 58.600000000000001,
+        "projectorRebuildSeconds" : 1.3899999999999999,
+        "readTokensPerSecond" : 10685,
+        "rebuildSeconds" : 3,
+        "settledExtraMB" : 198.1518669128418,
+        "settledExtraRecorded" : true,
+        "shed" : [
+          "rolling"
+        ],
+        "shedMB" : 404.10000000000002
+      },
+      "droppedCheckpointMB" : 404.10000000000002,
+      "footprintMB" : 2284.8000000000002,
+      "history" : [
+        {
+          "availableMB" : 1815.0999999999999,
+          "checkpointMB" : 433.60000000000002,
+          "checkpoints" : [
+            {
+              "kind" : "system",
+              "mb" : 29.5,
+              "tokens" : 875
+            },
+            {
+              "kind" : "rolling",
+              "mb" : 404.10000000000002,
+              "tokens" : 32785
+            }
+          ],
+          "excessMB" : 183.30000000000001,
+          "footprintMB" : 2280.9000000000001,
+          "limitMB" : 4096,
+          "pendingReturnMB" : 0,
+          "plannedAvailableMB" : 1998.4000000000001,
+          "plannedFootprintMB" : 1465.8,
+          "projectorMB" : 58.600000000000001,
+          "projectorRebuildSeconds" : 1.3899999999999999,
+          "readTokensPerSecond" : 10685,
+          "rebuildSeconds" : 3,
+          "settledExtraMB" : 198.1518669128418,
+          "settledExtraRecorded" : true,
+          "shed" : [
+            "rolling"
+          ],
+          "shedMB" : 404.10000000000002
+        }
+      ],
+      "projectorLoaded" : true,
+      "shed" : [
+        "rolling"
+      ]
+    },
+    "liveCheckpoints" : [
+
+    ],
+    "memoryWarningsDuringTurns" : 1,
+    "model" : "volocal-v3-Q4_K_S.gguf",
+    "nCtx" : 36864,
+    "phase" : "all",
+    "projectorLoadedAtStart" : true,
+    "recurrent" : true,
+    "reuseNotRun" : "the rolling checkpoint was dropped (memory warning) after the turn that read the window: the next turn would re-read the whole window",
+    "rollingCheckpointKeptAfterFullRead" : false,
+    "seededExchanges" : 165,
+    "seededTokens" : 30590,
+    "seedPlan" : {
+      "room" : 35055,
+      "systemAndQuestionTokens" : 253,
+      "tokensPerExchange" : 212,
+      "toolTokens" : 548
+    },
+    "turns" : {
+      "turnAfterFullRead" : {
+
+      },
+      "turnFullRead" : {
+        "availableMB" : 2347.0999999999999,
+        "firstAudioMs" : -1,
+        "firstTokenMs" : -1,
+        "footprintMB" : 1748.9000000000001,
+        "heard" : "what did we talk about most recently and answer in one short sentence",
+        "historyKept" : 333,
+        "memoryWarningsSoFar" : 1,
+        "mode" : "checkpoint",
+        "prefillMs" : 2.1000000000000001,
+        "projectorLoaded" : true,
+        "promptTokens" : 32807,
+        "readTokensPerSecond" : 10684.799999999999,
+        "reason" : "eog",
+        "reused" : 32785,
+        "utteranceEndToSpeechStartMs" : 4574.1999999999998,
+        "wallS" : 546.5
+      },
+      "turnLostState" : {
+        "sameMeasurementAs" : "turnFullRead",
+        "why" : "on this build a lost sequence 0 is re-read as the whole window; the step-form prompt of 4.4 does not exist yet"
+      },
+      "turnReuse" : [
+
+      ],
+      "turnReuseSummary" : {
+        "firstAudioMs" : {
+          "n" : 0
+        },
+        "firstTokenMs" : {
+          "n" : 0
+        }
+      }
+    },
+    "warmup" : {
+      "firstAudioMs" : 3933.6999999999998,
+      "heard" : "say hello in one short sentence"
+    }
+  },
+  "startMs" : 805123298.570333
+}

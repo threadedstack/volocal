@@ -1,13 +1,15 @@
 {
   "cmd" : "tool_state",
-  "endMs" : 479274196.79029101,
-  "id" : "c17981720935790",
-  "launch" : "20261224-211115-6ba5",
+  "endMs" : 812452800.99904096,
+  "id" : "c179850892916903",
+  "launch" : "20261228-184432-7200",
   "ok" : true,
   "result" : {
     "blocker" : null,
     "calls" : 4,
     "enabled" : [
+      "search_memory",
+      "knowledge_search",
       "par_a",
       "par_b",
       "look"
@@ -36,7 +38,7 @@
 
         ],
         "result" : {
-          "callID" : "call_f7f4bfd4",
+          "callID" : "call_e952de02",
           "final" : false,
           "images" : 0,
           "kind" : "ok",
@@ -51,7 +53,7 @@
 
         ],
         "result" : {
-          "callID" : "call_b86ca33d",
+          "callID" : "call_40df1c37",
           "final" : false,
           "images" : 0,
           "kind" : "ok",
@@ -67,18 +69,18 @@
         ],
         "result" : null,
         "role" : "assistant",
-        "text" : "I ran par_a and par_b for you, both of which finished quickly. It sounds like you'd like me to keep things going?"
+        "text" : "Both are finished, nice and quick."
       }
     ],
     "lastCallText" : null,
     "lastPass" : {
       "calls" : 0,
-      "firstTop" : "I",
+      "firstTop" : "[m",
       "firstWasCall" : false,
       "format" : "qwen35",
       "grammarArmed" : true,
       "grammarTriggered" : false,
-      "pOpener" : 0.00052071799291297793
+      "pOpener" : 0.0051579293794929981
     },
     "lastSteps" : [
       {
@@ -88,7 +90,7 @@
         ],
         "results" : [
           {
-            "callID" : "call_f7f4bfd4",
+            "callID" : "call_e952de02",
             "final" : false,
             "images" : 0,
             "kind" : "ok",
@@ -96,7 +98,7 @@
             "text" : "par_a done"
           },
           {
-            "callID" : "call_b86ca33d",
+            "callID" : "call_40df1c37",
             "final" : false,
             "images" : 0,
             "kind" : "ok",
@@ -108,6 +110,8 @@
     ],
     "lookActive" : true,
     "registered" : [
+      "search_memory",
+      "knowledge_search",
       "echo_args",
       "slow_echo",
       "par_a",
@@ -117,5 +121,5 @@
     "steps" : 3,
     "toolTurns" : 3
   },
-  "startMs" : 479274185.80358303
+  "startMs" : 812452789.07008302
 }

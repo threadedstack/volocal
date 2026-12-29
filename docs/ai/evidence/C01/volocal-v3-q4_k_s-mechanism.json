@@ -1,0 +1,189 @@
+{
+ "arch": "qwen35",
+ "build": "Perf",
+ "contextParams": {
+  "cacheTypeK": "f16",
+  "cacheTypeV": "f16",
+  "flashAttn": "auto",
+  "kvUnified": false,
+  "nBatch": 512,
+  "nCtx": 0,
+  "nGpuLayers": 99,
+  "nSeqMax": 1,
+  "nThreads": null,
+  "nThreadsBatch": null,
+  "nUBatch": null,
+  "swaFull": null,
+  "useMmap": true
+ },
+ "findings": {
+  "inPlaceWorks": false,
+  "secondContextWorks": true,
+  "sharedCellsWorks": true,
+  "swapWaysVerified": [
+   1,
+   2,
+   3
+  ]
+ },
+ "inPlace": {
+  "canShift": false,
+  "removeAccepted": true,
+  "replyIdentical": false,
+  "shiftAccepted": false
+ },
+ "model": "volocal-v3-Q4_K_S.gguf",
+ "nCtx": 2048,
+ "prewarm": {
+  "firstTokenWithoutPrewarmMs": {
+   "max": 1342.7,
+   "mean": 1317.7,
+   "min": 1300.5,
+   "n": 3,
+   "p50": 1309.9,
+   "p95": 1342.7
+  },
+  "firstTokenWithPrewarmMs": {
+   "max": 261,
+   "mean": 256.4,
+   "min": 253.4,
+   "n": 3,
+   "p50": 254.8,
+   "p95": 261
+  },
+  "gainMs": 1055.2,
+  "newestExchangeTokens": 166,
+  "questionTokens": 25,
+  "sameFirstToken": true
+ },
+ "prewarmBoundary": {
+  "boundaryTokens": 27,
+  "commonTokens": 27,
+  "exact": true,
+  "prefixChars": 135,
+  "prefixTokens": 27,
+  "tail": "_end|>\n<|im_start|>user\n"
+ },
+ "recurrent": true,
+ "secondContext": {
+  "commonTokens": 24,
+  "createdMB": 23.4,
+  "footprintAfterCreateMB": 977.2,
+  "footprintGrowthMB": 57.4,
+  "nCtx": 1024,
+  "readMs": 5487,
+  "readTokensPerSecond": 144.3,
+  "replyIdentical": true,
+  "stateGetMs": 15.6,
+  "stateMB": 28.6,
+  "stateSetMs": 7.1,
+  "swapTotalMs": 22.7,
+  "turnBlockMs": 7.1
+ },
+ "segments": {
+  "covered": 332,
+  "kept": 498,
+  "last": 166,
+  "mem": 36,
+  "notes": 73,
+  "original": 1051,
+  "query": 25,
+  "rebuilt": 792,
+  "sys": 19
+ },
+ "sharedCells": {
+  "buildMs": 5486,
+  "buildTokens": 792,
+  "buildTokensPerSecond": 144.4,
+  "checkpointGetMs": 17.2,
+  "checkpointMB": 31.6,
+  "createdMB": 39.4,
+  "firstTokenUnifiedMs": 2.5,
+  "mainPositionMax": 1050,
+  "nCtx": 2048,
+  "nSeqMax": 2,
+  "replyTokensPerSecondSingle": 17.4,
+  "replyTokensPerSecondUnified": 14.4,
+  "sidePositionMax": 791,
+  "swaFull": false,
+  "swaps": [
+   {
+    "getMs": 14.2,
+    "label": "llama_state_seq_get_data / set_data",
+    "setMs": 3.8,
+    "stateMB": 28.6,
+    "totalMs": 18.1,
+    "turnBlockMs": 18.1,
+    "verified": true,
+    "way": 2
+   },
+   {
+    "commonTokens": 24,
+    "label": "llama_memory_seq_cp",
+    "totalMs": 0.3,
+    "turnBlockMs": 0.3,
+    "verified": true,
+    "way": 1
+   }
+  ],
+  "turnMsWithJobResident": 1939.5,
+  "turnReuseKept": true,
+  "turnTokensRead": 25,
+  "unified": true
+ },
+ "single": {
+  "canShift": false,
+  "chunk": 128,
+  "createdMB": 43.6,
+  "firstTokenMs": 3.6,
+  "nCtx": 2048,
+  "readMs": 2402.8,
+  "readTokens": 792,
+  "readTokensPerSecond": 329.6,
+  "referenceTokens": 24,
+  "replyTokensPerSecond": 17.4
+ },
+ "swaWindow": 0,
+ "systemTrim": {
+  "accepted": false
+ },
+ "template": "gguf",
+ "verdict": {
+  "mechanism": 2,
+  "mechanismLabel": "second sequence in shared cells",
+  "proven": true,
+  "swapLabel": "llama_memory_seq_cp",
+  "swapWay": 1,
+  "systemTrimAccepted": false,
+  "trimAccepted": false
+ },
+ "vision": {
+  "image": "512x512",
+  "imageCachedDecodeMs": 1683.9,
+  "imageEncodeMs": 2110,
+  "imageFirstDecodeMs": 3793.9,
+  "imageTokens": 256,
+  "promptMs": 9850.1,
+  "promptMsCached": 7722.4,
+  "sideBuildMs": 7857.2,
+  "sideImageDecodeMs": 1745.3,
+  "status": "measured",
+  "swaps": [
+   {
+    "commonTokens": 24,
+    "totalMs": 0.3,
+    "verified": true,
+    "way": 1
+   },
+   {
+    "stateMB": 31.6,
+    "totalMs": 22.5,
+    "verified": true,
+    "way": 2
+   }
+  ],
+  "textTokens": 793,
+  "turnReuseKept": true
+ },
+ "weightsMB": 1178.1
+}

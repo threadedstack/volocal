@@ -13,6 +13,8 @@ final class LLMManager: ObservableObject {
     var backendOverride: LLMBackend?
     /// The OpenAI-compatible remote backend (R01). Built on first use, so `.localOnly` never constructs it.
     private(set) var remoteIfBuilt: RemoteOpenAIProvider?
+    /// Where the remote request's window began and what the last request measured (`cutForRemote`).
+    let remoteCut = RemoteHistoryCut()
     var remote: RemoteOpenAIProvider {
         if let r = remoteIfBuilt { return r }
         let r = RemoteOpenAIProvider(
@@ -20,6 +22,7 @@ final class LLMManager: ObservableObject {
             systemPrompt: { [unowned self] in self.systemPrompt },
             systemParts: { [unowned self] in (self.composed.persona, RulesBlock.render(Array(self.alwaysRules.prefix(self.remoteRuleCount()))), self.composed.suffix) },
             thinkingOff: { [unowned self] in self.local.thinking == .off })
+        r.cutHistory = { [unowned self] in await self.cutForRemote($0) }
         remoteIfBuilt = r
         return r
     }
@@ -45,6 +48,10 @@ final class LLMManager: ObservableObject {
         case .remotePreferredWithLocalFallback: return "router"
         }
     }
+    /// The route a reply takes when the backend alone decides it (local only, remote only); nil when the router decides per reply and says so with
+    /// `.routeChanged`. The pipeline records the route of every reply from this, so a reply never keeps the route of an earlier one.
+    static func route(ofBackend id: String) -> String? { id == "local" || id == "remote" ? id : nil }
+    var fixedRoute: String? { Self.route(ofBackend: effectiveBackendID) }
     /// First STT partial of an utterance: wakes the remote path ahead of the final transcript.
     func prewarmRemote() {
         guard backendOverride == nil, SettingsStore.shared.llm.mode != .localOnly else { return }
@@ -93,6 +100,20 @@ final class LLMManager: ObservableObject {
         local.protectedSuffix = c.suffix
     }
 
+    /// What search leaves out because the prompts show it (4.9): the rows of the memory block the path that answers carries. A remote conversation
+    /// carries the remote request's block, the others the local prompt's.
+    func shownMemory() -> MemoryShown {
+        MemoryShown(parts: [SettingsStore.shared.llm.mode == .localOnly ? local.memoryPart : remoteCut.memory].compactMap { $0 })
+    }
+
+    /// The row of the first verbatim exchange of the prompt in use when its memory block had to cut entries for room, else nil: the notes are
+    /// leaving the next exchange without room, so the current day's oldest notes are folded early (4.3).
+    func overflowFirstVerbatimSeq() -> Int64? {
+        let part = SettingsStore.shared.llm.mode == .localOnly ? local.memoryPart : remoteCut.memory
+        guard let part, part.block.cutEntries > 0 else { return nil }
+        return part.firstVerbatimSeq
+    }
+
     /// The user's always-rules that are on, in list order (R01a); they sit after the persona in the prompt of both paths.
     private(set) var alwaysRules: [String] = []
 
@@ -100,10 +121,14 @@ final class LLMManager: ObservableObject {
     /// window (what the server reports, else the user's value, else the local `n`).
     func remoteRuleCount(settings: SettingsStore = .shared) -> Int {
         guard !alwaysRules.isEmpty else { return 0 }
+        return local.ruleSelection(window: remoteWindowTokens(settings: settings))
+    }
+
+    /// The remote window in force: what the server reported, else the user's setting, else the local window.
+    func remoteWindowTokens(settings: SettingsStore = .shared) -> Int {
         let cfg = settings.llm.remote
         let loaded = local.context != nil, n = local.contextTokens
-        let window = RemoteWindow.resolve(reported: RemoteWindowLookup.cached(cfg), user: cfg.contextWindow, local: loaded ? n : nil, planned: n).tokens
-        return local.ruleSelection(window: window)
+        return RemoteWindow.resolve(reported: RemoteWindowLookup.cached(cfg), user: cfg.contextWindow, local: loaded ? n : nil, planned: n).tokens
     }
 
     /// Installs the always-rules on the composed prompt in force (`RuleStore` calls it after every change).
@@ -193,6 +218,8 @@ final class LLMManager: ObservableObject {
     /// `tools` are the tools this pass may call; `renderTools` are the definitions the on-device prompt always carries.
     func streamResponse(messages: [ChatMessage], tools: [ToolSpec] = [], renderTools: [ToolSpec] = []) -> AsyncThrowingStream<LLMEvent, Error> {
         local.promptTools = renderTools
+        // Each pass starts with no window recorded: the providers that run it set theirs (`retainedID`).
+        local.clearRetained(); remoteCut.retainedID = nil
         if SettingsStore.shared.llm.mode != .localOnly { remote.promptTools = renderTools }
         if backendOverride == nil, SettingsStore.shared.llm.mode == .localOnly { RouteStatus.shared.set(.ok) }
         return backend.streamResponse(messages: messages, params: local.sampling, tools: tools)

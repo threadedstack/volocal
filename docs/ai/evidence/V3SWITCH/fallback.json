@@ -1,0 +1,44 @@
+{
+ "originalMode": "localOnly",
+ "originalRemote": {
+  "baseURL": "http://100.119.72.125:8080/v1",
+  "contextWindow": 0,
+  "modelName": "local",
+  "serverType": "llamaCpp",
+  "timeoutSeconds": 2.5
+ },
+ "settings": {
+  "mode": "remotePreferredWithLocalFallback",
+  "remote": {
+   "baseURL": "http://100.119.72.125:8080/v1",
+   "contextWindow": 0,
+   "modelName": "local",
+   "serverType": "llamaCpp",
+   "timeoutSeconds": 2.5
+  }
+ },
+ "serverUp": {
+  "label": "server-up",
+  "question": "Say hello in one short sentence.",
+  "reply": "Hello there, I'm so glad to hear your voice!",
+  "route": "remote",
+  "model": "local",
+  "lastRoute": "remote",
+  "activeRoute": "remote",
+  "loadedModel": "volocal-v3-Q4_K_S.gguf",
+  "error": null
+ },
+ "serverStatusAfterStop": "{\"ok\":false,\"error\":\"no response from http://100.119.72.125:8080/v1/models\"}",
+ "serverStopped": {
+  "label": "server-stopped",
+  "question": "Name one color in one short sentence.",
+  "reply": "Blue, the one color that never has a break.",
+  "route": "local",
+  "model": "volocal-v3-Q4_K_S.gguf",
+  "lastRoute": "local(fallback)",
+  "activeRoute": "local",
+  "loadedModel": "volocal-v3-Q4_K_S.gguf",
+  "error": null
+ },
+ "restored": "localOnly"
+}

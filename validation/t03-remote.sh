@@ -7,7 +7,7 @@
 # reply holds the fact; with recall off the request carries
 # none and the reply does not; before a remote turn is measured only the free cells bound the block and after it the endpoint's
 # read speed is measured; every reply carries a mood; the privacy policy says recalled lines go to a configured remote server.
-# The name asked alone, the unrelated turns and the wait follow the local check. The search model is downloaded only when it is not on the phone.
+# The name asked alone, the unrelated turns and the wait follow the local check.
 # The remote request has no `[mood:` prefill (the spec leaves it to the local backend); the block's "Answer the question below from these facts" line is what
 # makes the served model use it (docs/ai/evidence/T03/remote-phrasing.json, wording-results.json).
 # Evidence -> docs/ai/evidence/T03/ (files named 04-*).
@@ -38,12 +38,14 @@ c r00-isolate mic_isolate '{"on":true}'
 c r00-settings get_settings '{}'
 MODE=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["result"]["llm"]["mode"])' "$EV/r00-settings.json")
 c r00-llm-before llm_config '{}'
+RECALL0=$(python3 -I -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))["result"]["memory"]["autoRecall"]))' "$EV/r00-settings.json")   # put back after the check
 BEFORE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]; print([r["maxTokens"], r["temperature"], r["userSet"]])' "$EV/r00-llm-before.json")
 REMOTE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]["llm"]["remote"]; print(json.dumps({"baseURL": r["baseURL"], "modelName": r["modelName"]}))' "$EV/r00-settings.json")
 restore() {
+  c r99-hold idle_hold '{"jobs":[]}'
   c r99-isolate mic_isolate '{"on":false}'
   c r99-wait set_setting '{"key":"memory.longestWaitSeconds","value":"auto"}'
-  c r99-recall set_setting '{"key":"memory.autoRecall","value":true}'
+  c r99-recall set_setting "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}"
   c r99-mode set_llm_mode "{\"mode\":\"$MODE\"}"
   c r99-remote set_remote "$REMOTE"
   c r99-llm llm_config '{"greedy":false}'
@@ -53,12 +55,9 @@ trap restore EXIT
 # Replies are read for a saved fact, so sampling is taken out of them: the same prompt gives the same reply.
 c r00-llm llm_config '{"maxTokens":48,"greedy":true}'
 c r00-on set_setting '{"key":"memory.autoRecall","value":true}'
-c r00-model embed_model '{"action":"state"}'
-if ! python3 -I -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))["result"]["model"]["state"]=="ready" else 1)' "$EV/r00-model.json"; then
-  c r00-download embed_model '{"action":"download"}' 200
-fi
-c r00-loaded embed_model '{"action":"load"}' 60
-ck "$EV/r00-loaded.json" 'r["model"]["state"]=="ready"' "the search model is on the phone"
+c r00-loaded embed_model '{"action":"state"}'   # a required model: on the phone with the others and loaded before the conversation opens
+ck "$EV/r00-loaded.json" 'r["model"]["state"]=="ready" and r["embedder"]["loaded"]' "the search model is on the phone and loaded"
+c 00-hold idle_hold '{"jobs":["notes"]}'   # the saved turns stay the only memory for the whole run
 c 04-erase timeline_erase '{}'
 c 04-seed timeline_seed "$(python3 -I $F seed)" 60
 c 04-embedded embed_backlog '{"wait":true,"timeout":120}' 150

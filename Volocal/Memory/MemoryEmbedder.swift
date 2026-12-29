@@ -4,13 +4,6 @@ import LlamaSwift
 
 private let logger = VLog.logger("embed")
 
-/// Lock-protected boolean readable from any thread.
-final class AtomicFlag: @unchecked Sendable {
-    private let lock = OSAllocatedUnfairLock(initialState: false)
-    func set(_ v: Bool) { lock.withLock { $0 = v } }
-    var value: Bool { lock.withLock { $0 } }
-}
-
 struct EmbedderError: Error, CustomStringConvertible {
     let description: String
     init(_ d: String) { description = d }
@@ -20,7 +13,7 @@ struct EmbedderError: Error, CustomStringConvertible {
 
 /// Stop request for backlog work, read by llama.cpp's abort callback between graph nodes. A query is never aborted.
 /// `requested` belongs to one run of the embedding job (a stop of idle work) and ends with that run;
-/// queries that want the model now are counted from their request until they reach the model, loaded or not. So a
+/// queries that want the model now are counted from their request until they reach the model. So a
 /// stored text embedded outside the job (the newest user turn at query time) is refused by neither once they are over.
 final class EmbedAbort: @unchecked Sendable {
     private let lock = OSAllocatedUnfairLock(initialState: (requested: false, honoured: false, queries: 0, run: 0, inRun: false))
@@ -36,7 +29,7 @@ final class EmbedAbort: @unchecked Sendable {
     func endRun(_ run: Int) {
         lock.withLock { if $0.run == run { $0.run += 1; $0.requested = false; $0.inRun = false } }
     }
-    /// The model is being freed: the run in progress, if any, stops at once.
+    /// The run in progress, if any, stops at once.
     func stopRun() {
         lock.withLock { if $0.inRun { $0.requested = true } }
     }
@@ -45,7 +38,7 @@ final class EmbedAbort: @unchecked Sendable {
     func queryRequested() {
         lock.withLock { $0.queries += 1 }
     }
-    /// That query has reached the model (or found it freed).
+    /// That query has reached the model.
     func queryArrived() {
         lock.withLock { $0.queries = max(0, $0.queries - 1) }
     }
@@ -64,11 +57,7 @@ actor MemoryEmbedder: QueryEmbedding {
     static let shared = MemoryEmbedder()
 
     nonisolated let modelID = EmbedderModel.modelID
-    /// True while the model is loaded; read without waiting for the actor, so a search never waits for a load.
-    nonisolated let loadedFlag = AtomicFlag()
     nonisolated let abort = EmbedAbort()
-    /// A search found the model not loaded: it is loaded in the next break.
-    nonisolated let wanted = AtomicFlag()
 
     private var model: OpaquePointer?
     private var context: OpaquePointer?
@@ -129,21 +118,7 @@ actor MemoryEmbedder: QueryEmbedding {
         let after = MemoryBudget.footprint()
         residentBytes = after > before ? after - before : 0
         MemoryBudget.recordDelta("embedder", before: before, after: after)
-        loadedFlag.set(true)
         logger.info("[embed] loaded dims=\(self.dims) n_ctx=\(nCtx) threads=\(EmbedderModel.threads) load_ms=\(Int(self.loadMs)) resident_mb=\(MemoryBudget.mb(self.residentBytes))")
-    }
-
-    /// Frees the model (memory warning, background, model removed). Vectors already written stay in the store.
-    func free() {
-        guard let context, let model else { return }
-        loadedFlag.set(false)
-        llama_set_abort_callback(context, nil, nil)
-        if let batch { llama_batch_free(batch) }
-        llama_free(context)
-        llama_model_free(model)
-        LlamaContext.releaseBackend()
-        self.context = nil; self.model = nil; batch = nil; vocab = nil
-        logger.info("[embed] freed texts=\(self.textsEmbedded)")
     }
 
     /// A query counted by `queryRequested()`: it stops counting as waiting once it is here, whatever happens next.
@@ -152,24 +127,30 @@ actor MemoryEmbedder: QueryEmbedding {
         return try embed(text, query: true)
     }
 
-    nonisolated func embedQuery(_ text: String) async -> [Float]? {
-        guard loadedFlag.value else {
-            if !wanted.value {
-                wanted.set(true)
-                NotificationCenter.default.post(name: .searchModelWanted, object: nil)
-            }
-            return nil
-        }
+    nonisolated func embedQuery(_ text: String) async throws -> [Float] {
         abort.queryRequested()   // a backlog text gives way to the query; the embedding job takes it up again
-        return try? await embedRequestedQuery(text)
+        return try await embedRequestedQuery(text)
+    }
+
+    /// A passage counted by `queryRequested()`, as `embedRequestedQuery`: embedded as stored text, with a query's priority.
+    private func embedRequestedPassage(_ text: String) throws -> [Float] {
+        abort.queryArrived()
+        return try embed(text, query: false, priority: true)
+    }
+
+    /// The vector of `text` as stored text (no query prefix) that is never refused for idle work being stopped or a query waiting
+    /// (`embed(_:query:)` refuses a stored text then). A backlog text gives way to it, as to a query.
+    nonisolated func embedPassage(_ text: String) async throws -> [Float] {
+        abort.queryRequested()
+        return try await embedRequestedPassage(text)
     }
 
     /// The L2-normalised vector of `text`. A query gets the model's search prefix; stored texts are embedded as they
     /// are. Text beyond the model's input size is cut. A stored text stops with `EmbedderError.stopped` when
     /// idle work was stopped or a query waits for the model.
-    func embed(_ text: String, query: Bool) throws -> [Float] {
+    func embed(_ text: String, query: Bool, priority: Bool = false) throws -> [Float] {
         guard let context, let vocab, let batch else { throw EmbedderError("the embedding model is not loaded") }
-        if !query, abort.stored { throw EmbedderError.stopped }
+        if !query, !priority, abort.stored { throw EmbedderError.stopped }
         let t0 = CFAbsoluteTimeGetCurrent()
         var tokens = Self.tokenize(vocab, query ? EmbedderModel.queryPrefix + text : text)
         guard !tokens.isEmpty else { throw EmbedderError("nothing to embed") }
@@ -185,7 +166,7 @@ actor MemoryEmbedder: QueryEmbedding {
         }
         var b = batch
         b.n_tokens = Int32(tokens.count)
-        abort.honoured = !query
+        abort.honoured = !query && !priority
         let rc: Int32
         if let memory = llama_get_memory(context) {
             llama_memory_clear(memory, true)
@@ -195,7 +176,7 @@ actor MemoryEmbedder: QueryEmbedding {
         }
         abort.honoured = false
         guard rc == 0 else {
-            if !query, abort.stored { throw EmbedderError.stopped }
+            if !query, !priority, abort.stored { throw EmbedderError.stopped }
             throw EmbedderError("embedding failed rc=\(rc)")
         }
         guard let out = llama_get_embeddings_seq(context, 0) else { throw EmbedderError("no embedding returned") }
@@ -207,10 +188,10 @@ actor MemoryEmbedder: QueryEmbedding {
         return v
     }
 
-    /// How many word pieces the model's tokenizer splits each word into, special tokens left out; nil while the model is not loaded.
-    /// `async` like the protocol requirement: a sync method here would lose, in an async caller, to the protocol's default (which answers nil).
-    func wordPieces(_ words: [String]) async -> [Int]? {
-        guard let vocab else { return nil }
+    /// How many word pieces the model's tokenizer splits each word into, special tokens left out.
+    /// `async` like the protocol requirement.
+    func wordPieces(_ words: [String]) async -> [Int] {
+        guard let vocab else { return [] }
         return words.map { word in
             let utf8 = Array(word.utf8CString.dropLast())
             guard !utf8.isEmpty else { return 0 }
@@ -243,9 +224,4 @@ actor MemoryEmbedder: QueryEmbedding {
         let n = llama_tokenize(vocab, utf8, Int32(utf8.count), &tokens, need, true, false)
         return n > 0 ? Array(tokens.prefix(Int(n))) : []
     }
-}
-
-extension Notification.Name {
-    /// A search found the embedding model not loaded: idle work loads it in the next break.
-    static let searchModelWanted = Notification.Name("volocal.searchModelWanted")
 }

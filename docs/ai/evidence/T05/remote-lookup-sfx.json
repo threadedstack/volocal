@@ -1,0 +1,65 @@
+{
+  "cmd" : "timeline_turn",
+  "endMs" : 811740920.96833301,
+  "id" : "c179850821215913",
+  "launch" : "20261228-183357-edfc",
+  "ok" : true,
+  "result" : {
+    "backend" : "remote",
+    "firstTokenMs" : 1451.3878750149161,
+    "history" : 4,
+    "prefix" : {
+      "mode" : "full",
+      "recurrent" : true,
+      "reused" : 0,
+      "total" : 1545
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 3.1549872653504707,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "Look it up in your memory.",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 0,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 60.78879174310714,
+      "seq" : 170,
+      "spread" : 0,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 60.790458344854414,
+      "undefined" : "fewer than two rows",
+      "used" : 0
+    },
+    "reply" : "Found it, I'm Dana, and I'm glad to chat with you.",
+    "toolCalls" : [
+      "search_memory"
+    ],
+    "toolResults" : [
+      {
+        "name" : "search_memory",
+        "text" : "[2026-12-28, user] Say hello in one short sentence.\n[2026-12-28, assistant] Hello, I'm Dana, and I'm glad to chat with you."
+      }
+    ],
+    "totalMs" : 5781.9283333374187
+  },
+  "startMs" : 811735138.67508304
+}

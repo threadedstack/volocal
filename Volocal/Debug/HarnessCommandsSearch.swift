@@ -90,15 +90,9 @@ enum HarnessCommandsSearch {
                     "bound": await pipeline.memoryTool.bound().map { $0 as Any } ?? NSNull()] as [String: Any]
         }
 
-        // embed_probe {texts?: [String], query?: Bool, load?: Bool}: embeds the texts now (loading the model when it
-        // is on the device and fits) and reports time per text, the vector size and length, and the cosine of each
-        // text with the first one.
+        // embed_probe {texts?: [String], query?: Bool}: embeds the texts now and reports time per text, the vector size
+        // and length, and the cosine of each text with the first one.
         h.register("embed_probe") { args in
-            if (args["load"] as? Bool) != false, !(await model.loadIfPossible()) {
-                var d = await stateJSON()
-                d["error"] = "the search model is not loaded"
-                return d
-            }
             let texts = (args["texts"] as? [String]) ?? ["The quick brown fox jumps over the lazy dog."]
             let asQuery = (args["query"] as? Bool) == true
             var ms: [Double] = [], norms: [Double] = [], cosines: [Double] = []
@@ -187,14 +181,10 @@ enum HarnessCommandsSearch {
             return d
         }
 
-        // embed_model {action: state|download|remove|release|load|start|memoryWarning}: `memoryWarning` posts the system
-        // notification, so the app's own observers run.
+        // embed_model {action: state|start|memoryWarning}: `memoryWarning` posts the system notification, so the app's own
+        // observers run.
         h.register("embed_model") { args in
             switch (args["action"] as? String) ?? "state" {
-            case "download": await model.download()
-            case "remove": await model.remove()
-            case "release": model.release(reason: "harness")
-            case "load": await model.loadIfPossible()
             case "start": pipeline.startMemorySearch()   // the Simulator has no chat model, so boot never gets there
             case "memoryWarning":
                 NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification, object: UIApplication.shared)
@@ -212,6 +202,30 @@ enum HarnessCommandsSearch {
         }
 
         h.register("idle_state") { _ in await stateJSON() }
+
+        // inject_audio_during_job {path, timeout?}: waits until a reply is playing while an idle job runs, takes the state at that moment (`atInject`, the shape of
+        // `idle_state`) and injects the audio, so a speech that starts under playback is a barge-in of that playback.
+        h.register("inject_audio_during_job") { args in
+            guard let rel = args["path"] as? String else { throw HarnessError("missing path") }
+            guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
+            let timeout = (args["timeout"] as? Double) ?? Double((args["timeout"] as? Int) ?? 60)
+            let t0 = Date()
+            while !(pipeline.sharedAudio.isSpeaking && pipeline.idle.runningJob != nil) {
+                guard Date().timeIntervalSince(t0) < timeout else { throw HarnessError("no job ran while a reply was playing within \(timeout) s") }
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            let at = await stateJSON()
+            var out = try await HarnessCommands.injectAudio(pipeline: pipeline, rel: rel)
+            out["atInject"] = at
+            return out
+        }
+
+        // idle_hold {jobs: [name]}: the idle runner skips the named jobs until the list is changed; an empty list (or none) releases them all.
+        h.register("idle_hold") { args in
+            pipeline.idle.debugHeld = Set((args["jobs"] as? [String]) ?? [])
+            pipeline.idle.poke()
+            return ["held": pipeline.idle.debugHeld.sorted()]
+        }
 
         h.registerState("idle") { pipeline.idle.json }
         // recall_probe {text | texts: [String], survey?: 10}: what automatic recall would add for each text as the next utterance
@@ -285,7 +299,6 @@ enum HarnessCommandsSearch {
         // search prefix), the input of `scripts/fixtures/recall-rules3.py` (env RECALL_PHONE_DUMP) that fits the cut on the phone's vectors.
         h.register("embed_dump") { args in
             guard let rows = args["rows"] as? [String], let queries = args["queries"] as? [String] else { throw HarnessError("embed_dump needs rows and queries") }
-            guard embedder.loadedFlag.value else { throw HarnessError("the search model is not loaded") }
             var out: [String: [String: [Float]]] = ["rows": [:], "queries": [:]]
             for t in rows { out["rows"]![t] = try await embedder.embed(t, query: false) }
             for q in queries { out["queries"]![q] = try await embedder.embed(q, query: true) }

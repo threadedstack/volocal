@@ -42,6 +42,16 @@ targets:
         buildPhase: resources
       - path: docs/ai/evidence/T03/calibration.json   # the committed recall calibration (context plan 4.10): the app reads its cut from here
         buildPhase: resources
+      - path: docs/ai/evidence/K01/calibration.json   # the committed web cut of knowledge_search (plan section 3), bundled under K01/ beside the recall file
+        buildPhase:
+          copyFiles:
+            destination: resources
+            subpath: K01
+      - path: docs/ai/evidence/K02/calibration.json   # the committed pack cut of knowledge_search (plan section 6), bundled under K02/ beside the recall file
+        buildPhase:
+          copyFiles:
+            destination: resources
+            subpath: K02
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.threadedstack.volocal
@@ -96,6 +106,15 @@ targets:
       - path: VolocalTests
       - path: validation/golden/x05-render.json
         buildPhase: resources
+      - path: docs/privacy-policy.html
+        buildPhase: resources
+      - path: docs/ai/evidence/T04/call-calibration.json
+        buildPhase: resources
+      - path: Volocal                      # the app sources, read by tests that pin their wording (bundled flat by file name)
+        includes: ["**/*.swift"]
+        buildPhase:
+          copyFiles:
+            destination: resources
     dependencies:
       - target: Volocal
     settings:

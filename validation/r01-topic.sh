@@ -10,6 +10,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 EV="$ROOT/docs/ai/evidence/R01"; mkdir -p "$EV"
 fail=0
+t0=$SECONDS   # the start of the run: `say` shadows it with its own for the steps it times
 ck() { python3 -I - "$1" "$2" "$3" <<'PY' || fail=1
 import json,sys
 d=json.load(open(sys.argv[1])); r=d.get("result",d) if isinstance(d,dict) else d
@@ -42,6 +43,7 @@ ORIGRECALL=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1])); r=r
 [ -n "$ORIGMODE" ] && [ -n "$ORIGRECALL" ] || { echo FAIL "could not read the settings this check changes"; exit 1; }
 ORIGMIC=false   # the app was just deployed: it starts with the microphone not isolated
 restore() {
+  scripts/device.sh cmd idle_hold '{"jobs":[]}' > "$EV/exit-hold.json" 2>&1
   scripts/device.sh cmd rules_state '{"op":"clear"}' > "$EV/exit-clear.json" 2>&1
   python3 -I - "$EV/00-orig-rules.json" <<'PY' | while IFS= read -r line; do scripts/device.sh cmd rules_state "$line" >> "$EV/exit-rules.json" 2>&1; done
 import json,sys
@@ -59,12 +61,9 @@ c 00-isolate mic_isolate '{"on":true}'
 c 00-mode set_llm_mode '{"mode":"localOnly"}'
 # The rule rides with the gate, not with the Memory tab's recall switch: recall is off for this check.
 c 00-recall-off set_setting '{"key":"memory.autoRecall","value":false}'
-c 00-model embed_model '{"action":"state"}'
-if ! python3 -I -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))["result"]["model"]["state"]=="ready" else 1)' "$EV/00-model.json"; then
-  c 00-download embed_model '{"action":"download"}' 200
-fi
-c 00-loaded embed_model '{"action":"load"}' 60
-ck "$EV/00-loaded.json" 'r["model"]["state"]=="ready"' "the search model is on the phone"
+c 00-hold idle_hold '{"jobs":["notes"]}'   # the notes job would run ahead of the embedding of the seeded turns and the phrases: no note is written during the run
+c 00-loaded embed_model '{"action":"state"}'   # a required model: on the phone with the others and loaded before the conversation opens
+ck "$EV/00-loaded.json" 'r["model"]["state"]=="ready" and r["embedder"]["loaded"]' "the search model is on the phone and loaded"
 c 00-reset reset_chat '{}'
 c 00-clear rules_state '{"op":"clear"}'
 
@@ -105,7 +104,7 @@ ck "$EV/04-count.json" 'r["n"]==1' "once per window: still one block in the requ
 # (`fill_window` appends plain exchanges until no message the window keeps carries the block; its bound is the window arithmetic, so it
 # does not depend on how large the window is), then one real turn on the topic must carry the rule again.
 c 05-fill fill_window '{}' 20
-ck "$EV/05-fill.json" 'r["carriedInWindow"]==0 and r["added"]<=r["bound"] and r["start"]>0' "the carrying message is before the window start (window: maxTurns, maxTokens, H as reported; added within the bound)"
+ck "$EV/05-fill.json" 'r["carriedInWindow"]==0 and r["added"]<=r["bound"] and r["start"]>0' "the carrying message is before the window start (the window is H as reported; added within the bound)"
 say 05 "$ON"
 ck "$EV/05-count.json" 'r["n"]==1' "after its message left the window: the rule block is injected again (the only one in the request)"
 ck "$EV/05.json" 'r["reply"].upper().find("KUMQUAT")>=0' "after its message left the window: the reply follows the rule"

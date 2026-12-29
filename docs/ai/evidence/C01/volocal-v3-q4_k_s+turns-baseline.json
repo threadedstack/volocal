@@ -1,0 +1,140 @@
+{
+ "turns": {
+  "arch": "qwen35",
+  "availableMB": 2347.1,
+  "build": "Perf",
+  "camera": "onRequest",
+  "checkpointMB": 29.53681182861328,
+  "footprintMB": 1748.9,
+  "lastWarning": {
+   "availableMB": 1811.2,
+   "detail": {
+    "availableMB": 1815.1,
+    "checkpointMB": 433.6,
+    "checkpoints": [
+     {
+      "kind": "system",
+      "mb": 29.5,
+      "tokens": 875
+     },
+     {
+      "kind": "rolling",
+      "mb": 404.1,
+      "tokens": 32785
+     }
+    ],
+    "excessMB": 183.3,
+    "footprintMB": 2280.9,
+    "limitMB": 4096,
+    "pendingReturnMB": 0,
+    "plannedAvailableMB": 1998.4,
+    "plannedFootprintMB": 1465.8,
+    "projectorMB": 58.6,
+    "projectorRebuildSeconds": 1.39,
+    "readTokensPerSecond": 10685,
+    "rebuildSeconds": 3,
+    "settledExtraMB": 198.1518669128418,
+    "settledExtraRecorded": true,
+    "shed": [
+     "rolling"
+    ],
+    "shedMB": 404.1
+   },
+   "droppedCheckpointMB": 404.1,
+   "footprintMB": 2284.8,
+   "history": [
+    {
+     "availableMB": 1815.1,
+     "checkpointMB": 433.6,
+     "checkpoints": [
+      {
+       "kind": "system",
+       "mb": 29.5,
+       "tokens": 875
+      },
+      {
+       "kind": "rolling",
+       "mb": 404.1,
+       "tokens": 32785
+      }
+     ],
+     "excessMB": 183.3,
+     "footprintMB": 2280.9,
+     "limitMB": 4096,
+     "pendingReturnMB": 0,
+     "plannedAvailableMB": 1998.4,
+     "plannedFootprintMB": 1465.8,
+     "projectorMB": 58.6,
+     "projectorRebuildSeconds": 1.39,
+     "readTokensPerSecond": 10685,
+     "rebuildSeconds": 3,
+     "settledExtraMB": 198.1518669128418,
+     "settledExtraRecorded": true,
+     "shed": [
+      "rolling"
+     ],
+     "shedMB": 404.1
+    }
+   ],
+   "projectorLoaded": true,
+   "shed": [
+    "rolling"
+   ]
+  },
+  "liveCheckpoints": [],
+  "memoryWarningsDuringTurns": 1,
+  "model": "volocal-v3-Q4_K_S.gguf",
+  "nCtx": 36864,
+  "phase": "all",
+  "projectorLoadedAtStart": true,
+  "recurrent": true,
+  "reuseNotRun": "the rolling checkpoint was dropped (memory warning) after the turn that read the window: the next turn would re-read the whole window",
+  "rollingCheckpointKeptAfterFullRead": false,
+  "seededExchanges": 165,
+  "seededTokens": 30590,
+  "seedPlan": {
+   "room": 35055,
+   "systemAndQuestionTokens": 253,
+   "tokensPerExchange": 212,
+   "toolTokens": 548
+  },
+  "turns": {
+   "turnAfterFullRead": {},
+   "turnFullRead": {
+    "availableMB": 2347.1,
+    "firstAudioMs": -1,
+    "firstTokenMs": -1,
+    "footprintMB": 1748.9,
+    "heard": "what did we talk about most recently and answer in one short sentence",
+    "historyKept": 333,
+    "memoryWarningsSoFar": 1,
+    "mode": "checkpoint",
+    "prefillMs": 2.1,
+    "projectorLoaded": true,
+    "promptTokens": 32807,
+    "readTokensPerSecond": 10684.8,
+    "reason": "eog",
+    "reused": 32785,
+    "utteranceEndToSpeechStartMs": 4574.2,
+    "wallS": 546.5
+   },
+   "turnLostState": {
+    "sameMeasurementAs": "turnFullRead",
+    "why": "on this build a lost sequence 0 is re-read as the whole window; the step-form prompt of 4.4 does not exist yet"
+   },
+   "turnReuse": [],
+   "turnReuseSummary": {
+    "firstAudioMs": {
+     "n": 0
+    },
+    "firstTokenMs": {
+     "n": 0
+    }
+   }
+  },
+  "warmup": {
+   "firstAudioMs": 3933.7,
+   "heard": "say hello in one short sentence"
+  }
+ }
+}

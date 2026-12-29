@@ -1,29 +1,123 @@
-504195575.5 20261225-041009-687e INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=0
-504195625.1 20261225-041009-687e INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=1045 free_mb=38642 part=0 ok
-504196081.6 20261225-041009-687e INFO [dl] start bytes=806058240
-504204548.3 20261225-041009-687e INFO [dl] cancel id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf bytes=286254237 keepPartial=true
-504476909.1 20261225-041009-687e INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=286254237
-504477081.9 20261225-041009-687e INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=745 free_mb=16550 part=286254237 ok
-504478343.7 20261225-041009-687e INFO [dl] resume from=286254237 etag=ok
-504479707.3 20261225-041009-687e WARN [dl] write failed: The file couldn’t be saved because there isn’t enough space. -> diskFull
-504479712.5 20261225-041009-687e WARN [dl] transfer failed id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf error=diskFull part=307225757
-504483217.8 20261225-041009-687e INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=307225757
-504483256.0 20261225-041009-687e INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=723 free_mb=16531 part=307225757 skipped
-504483766.2 20261225-041009-687e INFO [dl] resume from=307225757 etag=ok
-504484009.0 20261225-041009-687e WARN [dl] write failed: The file couldn’t be saved because there isn’t enough space. -> diskFull
-504484012.0 20261225-041009-687e WARN [dl] transfer failed id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf error=diskFull part=307750045
-504505312.0 20261225-041009-687e INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=307750045
-504505358.8 20261225-041009-687e INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=722 free_mb=37820 part=307750045 ok
-504506116.5 20261225-041009-687e INFO [dl] resume from=307750045 etag=ok
-504512716.0 20261225-041009-687e INFO [dl] pause id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf reason=inactive
-504512740.4 20261225-041009-687e INFO [dl] paused id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf bytes=502128124
-504518778.4 20261225-041009-687e INFO [dl] app active: auto-resume
-504518806.1 20261225-041009-687e INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=518 free_mb=37785 part=502128124 ok
-504519629.8 20261225-041009-687e INFO [dl] resume from=502128124 etag=ok
-504523755.8 20261225-041543-cb88 INFO [dl] relaunch resume id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf
-504523756.7 20261225-041543-cb88 INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=614850044
-504524154.3 20261225-041543-cb88 INFO [dl] app active: auto-resume
-504524195.2 20261225-041543-cb88 INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=400 free_mb=37716 part=614850044 ok
-504525073.8 20261225-041543-cb88 INFO [dl] resume from=614850044 etag=ok
-504530912.6 20261225-041543-cb88 INFO [dl] done ms=6713 bytes=806058240 resumed_from=614850044 mbps=27.2 cpu_pct=70
-504530912.6 20261225-041543-cb88 INFO [dl] verify gguf=ok size=ok sha256=ok id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf
+763817148.7 20261228-051655-c136 INFO [dl] queued id=knowledge/mathematics.vkp size=64536576 part=0
+763817235.8 20261228-051655-c136 INFO [dl] preflight id=knowledge/mathematics.vkp need_mb=341 free_mb=34436 part=0 ok
+763817621.0 20261228-051655-c136 INFO [dl] start bytes=64536576
+763820783.4 20261228-051655-c136 INFO [dl] queued id=knowledge/general.vkp size=465526784 part=0
+763823890.3 20261228-051655-c136 INFO [dl] verify gguf=ok size=ok sha256=ok id=knowledge/mathematics.vkp
+763823890.4 20261228-051655-c136 INFO [dl] done ms=6652 bytes=64536576 resumed_from=0 mbps=9.3 cpu_pct=46
+763823934.0 20261228-051655-c136 INFO [dl] preflight id=knowledge/general.vkp need_mb=1223 free_mb=34871 part=0 ok
+763824215.5 20261228-051655-c136 INFO [dl] start bytes=465526784
+763883904.6 20261228-051655-c136 INFO [dl] verify gguf=ok size=ok sha256=ok id=knowledge/general.vkp
+763883904.7 20261228-051655-c136 INFO [dl] done ms=59969 bytes=465526784 resumed_from=0 mbps=7.4 cpu_pct=51
+764294955.7 20261228-052447-c079 INFO [dl] queued id=knowledge/mathematics.vkp size=64536576 part=0
+764295034.2 20261228-052447-c079 INFO [dl] preflight id=knowledge/mathematics.vkp need_mb=341 free_mb=35418 part=0 ok
+764295305.9 20261228-052447-c079 INFO [dl] start bytes=64536576
+764297911.8 20261228-052447-c079 INFO [dl] queued id=knowledge/general.vkp size=465526784 part=0
+764302014.7 20261228-052447-c079 INFO [dl] verify gguf=ok size=ok sha256=ok id=knowledge/mathematics.vkp
+764302014.9 20261228-052447-c079 INFO [dl] done ms=6978 bytes=64536576 resumed_from=0 mbps=8.8 cpu_pct=50
+764302058.7 20261228-052447-c079 INFO [dl] preflight id=knowledge/general.vkp need_mb=1223 free_mb=35340 part=0 ok
+764302276.9 20261228-052447-c079 INFO [dl] start bytes=465526784
+764361043.8 20261228-052447-c079 INFO [dl] verify gguf=ok size=ok sha256=ok id=knowledge/general.vkp
+764361043.9 20261228-052447-c079 INFO [dl] done ms=58984 bytes=465526784 resumed_from=0 mbps=7.5 cpu_pct=52
+764453961.6 20261228-052830-99d4 INFO [dl] queued id=knowledge/science.vkp size=28672 part=0
+764453962.5 20261228-052830-99d4 INFO [dl] preflight id=knowledge/science.vkp need_mb=204 free_mb=9536 part=0 ok
+764453982.7 20261228-052830-99d4 INFO [dl] start bytes=28672
+764453984.1 20261228-052830-99d4 ERROR [dl] verify failed id=knowledge/science.vkp error=hashMismatch; part removed
+764454010.8 20261228-052830-99d4 INFO [dl] queued id=knowledge/junk.vkp size=4096 part=0
+764454011.3 20261228-052830-99d4 INFO [dl] preflight id=knowledge/junk.vkp need_mb=204 free_mb=9536 part=0 ok
+764454012.3 20261228-052830-99d4 INFO [dl] start bytes=4096
+764454013.3 20261228-052830-99d4 ERROR [dl] verify failed id=knowledge/junk.vkp error=badMagic; part removed
+764454041.5 20261228-052830-99d4 INFO [dl] queued id=knowledge/huge.vkp size=9223372036854775807 part=0
+764454042.4 20261228-052830-99d4 WARN [dl] preflight id=knowledge/huge.vkp need_mb=8796093022207 free_mb=9536 -> diskFull (part kept)
+764454148.5 20261228-052830-99d4 INFO [dl] queued id=knowledge/general.vkp size=28672 part=0
+764454149.3 20261228-052830-99d4 INFO [dl] cancel id=knowledge/general.vkp queued keepPartial=false
+764454165.9 20261228-052830-99d4 INFO [dl] queued id=knowledge/science.vkp size=28672 part=0
+764454166.4 20261228-052830-99d4 INFO [dl] preflight id=knowledge/science.vkp need_mb=204 free_mb=9536 part=0 ok
+764454167.4 20261228-052830-99d4 INFO [dl] start bytes=28672
+764454168.6 20261228-052830-99d4 INFO [dl] done ms=2 bytes=28672 resumed_from=0 mbps=13.0 cpu_pct=110
+764454168.6 20261228-052830-99d4 INFO [dl] verify gguf=ok size=ok sha256=ok id=knowledge/science.vkp
+764454274.9 20261228-052830-99d4 INFO [dl] queued id=knowledge/science.vkp size=28672 part=0
+764454275.2 20261228-052830-99d4 INFO [dl] preflight id=knowledge/science.vkp need_mb=200 free_mb=9536 part=0 ok
+764454276.3 20261228-052830-99d4 INFO [dl] start bytes=28672
+764454277.6 20261228-052830-99d4 INFO [dl] done ms=2 bytes=28672 resumed_from=0 mbps=12.0 cpu_pct=110
+764454277.6 20261228-052830-99d4 INFO [dl] verify gguf=ok size=ok sha256=ok id=knowledge/science.vkp
+764454332.5 20261228-052830-99d4 INFO [dl] queued id=knowledge/general.vkp size=28672 part=0
+764454333.0 20261228-052830-99d4 INFO [dl] preflight id=knowledge/general.vkp need_mb=204 free_mb=9536 part=0 ok
+764454333.9 20261228-052830-99d4 INFO [dl] start bytes=28672
+764454335.3 20261228-052830-99d4 INFO [dl] done ms=2 bytes=28672 resumed_from=0 mbps=12.2 cpu_pct=109
+764454335.3 20261228-052830-99d4 INFO [dl] verify gguf=ok size=ok sha256=ok id=knowledge/general.vkp
+764454385.3 20261228-052830-99d4 INFO [dl] queued id=knowledge/knowledge-fixture.vkp size=1806336 part=0
+764454385.8 20261228-052830-99d4 INFO [dl] preflight id=knowledge/knowledge-fixture.vkp need_mb=206 free_mb=9536 part=0 ok
+764454387.0 20261228-052830-99d4 INFO [dl] start bytes=1806336
+764454390.0 20261228-052830-99d4 INFO [dl] verify gguf=ok size=ok sha256=ok id=knowledge/knowledge-fixture.vkp
+764454390.1 20261228-052830-99d4 INFO [dl] done ms=4 bytes=1806336 resumed_from=0 mbps=415.8 cpu_pct=100
+765441862.8 20261228-054403-eff5 INFO [dl] queued id=knowledge/mathematics.vkp size=64536576 part=0
+765441937.1 20261228-054403-eff5 INFO [dl] preflight id=knowledge/mathematics.vkp need_mb=341 free_mb=33822 part=0 ok
+765442241.5 20261228-054403-eff5 INFO [dl] start bytes=64536576
+765444906.7 20261228-054403-eff5 INFO [dl] queued id=knowledge/general.vkp size=465526784 part=0
+765450547.2 20261228-054403-eff5 INFO [dl] verify gguf=ok size=ok sha256=ok id=knowledge/mathematics.vkp
+765450547.3 20261228-054403-eff5 INFO [dl] done ms=8608 bytes=64536576 resumed_from=0 mbps=7.1 cpu_pct=51
+765450604.1 20261228-054403-eff5 INFO [dl] preflight id=knowledge/general.vkp need_mb=1223 free_mb=35907 part=0 ok
+765450837.6 20261228-054403-eff5 INFO [dl] start bytes=465526784
+765520483.2 20261228-054403-eff5 INFO [dl] verify gguf=ok size=ok sha256=ok id=knowledge/general.vkp
+765520483.3 20261228-054403-eff5 INFO [dl] done ms=69878 bytes=465526784 resumed_from=0 mbps=6.4 cpu_pct=50
+765932164.5 20261228-055308-d3de INFO [dl] queued id=knowledge/science.vkp size=28672 part=0
+765932165.2 20261228-055308-d3de INFO [dl] preflight id=knowledge/science.vkp need_mb=204 free_mb=9536 part=0 ok
+765932177.0 20261228-055308-d3de INFO [dl] start bytes=28672
+765932178.4 20261228-055308-d3de ERROR [dl] verify failed id=knowledge/science.vkp error=hashMismatch; part removed
+765932194.3 20261228-055308-d3de INFO [dl] queued id=knowledge/junk.vkp size=4096 part=0
+765932194.8 20261228-055308-d3de INFO [dl] preflight id=knowledge/junk.vkp need_mb=204 free_mb=9536 part=0 ok
+765932195.8 20261228-055308-d3de INFO [dl] start bytes=4096
+765932196.7 20261228-055308-d3de ERROR [dl] verify failed id=knowledge/junk.vkp error=badMagic; part removed
+765932224.6 20261228-055308-d3de INFO [dl] queued id=knowledge/huge.vkp size=9223372036854775807 part=0
+765932225.4 20261228-055308-d3de WARN [dl] preflight id=knowledge/huge.vkp need_mb=8796093022207 free_mb=9536 -> diskFull (part kept)
+765932328.8 20261228-055308-d3de INFO [dl] queued id=knowledge/general.vkp size=28672 part=0
+765932329.5 20261228-055308-d3de INFO [dl] cancel id=knowledge/general.vkp queued keepPartial=false
+765932345.7 20261228-055308-d3de INFO [dl] queued id=knowledge/science.vkp size=28672 part=0
+765932346.3 20261228-055308-d3de INFO [dl] preflight id=knowledge/science.vkp need_mb=204 free_mb=9536 part=0 ok
+765932347.2 20261228-055308-d3de INFO [dl] start bytes=28672
+765932348.4 20261228-055308-d3de INFO [dl] verify gguf=ok size=ok sha256=ok id=knowledge/science.vkp
+765932348.5 20261228-055308-d3de INFO [dl] done ms=2 bytes=28672 resumed_from=0 mbps=12.8 cpu_pct=110
+765932451.8 20261228-055308-d3de INFO [dl] queued id=knowledge/science.vkp size=28672 part=0
+765932452.2 20261228-055308-d3de INFO [dl] preflight id=knowledge/science.vkp need_mb=200 free_mb=9536 part=0 ok
+765932453.2 20261228-055308-d3de INFO [dl] start bytes=28672
+765932454.4 20261228-055308-d3de INFO [dl] done ms=2 bytes=28672 resumed_from=0 mbps=13.1 cpu_pct=131
+765932454.4 20261228-055308-d3de INFO [dl] verify gguf=ok size=ok sha256=ok id=knowledge/science.vkp
+765932507.8 20261228-055308-d3de INFO [dl] queued id=knowledge/general.vkp size=28672 part=0
+765932508.3 20261228-055308-d3de INFO [dl] preflight id=knowledge/general.vkp need_mb=204 free_mb=9536 part=0 ok
+765932509.2 20261228-055308-d3de INFO [dl] start bytes=28672
+765932510.6 20261228-055308-d3de INFO [dl] done ms=2 bytes=28672 resumed_from=0 mbps=12.3 cpu_pct=109
+765932510.6 20261228-055308-d3de INFO [dl] verify gguf=ok size=ok sha256=ok id=knowledge/general.vkp
+765932560.4 20261228-055308-d3de INFO [dl] queued id=knowledge/knowledge-fixture.vkp size=1806336 part=0
+765932560.9 20261228-055308-d3de INFO [dl] preflight id=knowledge/knowledge-fixture.vkp need_mb=206 free_mb=9536 part=0 ok
+765932562.0 20261228-055308-d3de INFO [dl] start bytes=1806336
+765932564.9 20261228-055308-d3de INFO [dl] done ms=3 bytes=1806336 resumed_from=0 mbps=433.6 cpu_pct=100
+765932564.9 20261228-055308-d3de INFO [dl] verify gguf=ok size=ok sha256=ok id=knowledge/knowledge-fixture.vkp
+769968941.7 20261228-070043-00ca INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=0
+769969016.4 20261228-070043-00ca INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=1045 free_mb=34418 part=0 ok
+769969485.8 20261228-070043-00ca INFO [dl] start bytes=806058240
+769989188.0 20261228-070043-00ca INFO [dl] cancel id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf bytes=284680855 keepPartial=true
+770321735.2 20261228-070043-00ca INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=284680855
+770321803.1 20261228-070043-00ca INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=746 free_mb=1364 part=284680855 ok
+770322545.0 20261228-070043-00ca INFO [dl] resume from=284680855 etag=ok
+770323826.8 20261228-070043-00ca WARN [dl] write failed: The file couldn’t be saved because there isn’t enough space. -> diskFull
+770323829.3 20261228-070043-00ca WARN [dl] transfer failed id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf error=diskFull part=297525911
+770325969.9 20261228-070043-00ca INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=297525911
+770326010.3 20261228-070043-00ca INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=733 free_mb=1356 part=297525911 skipped
+770326527.0 20261228-070043-00ca INFO [dl] resume from=297525911 etag=ok
+770327176.4 20261228-070043-00ca WARN [dl] write failed: The file couldn’t be saved because there isn’t enough space. -> diskFull
+770327179.1 20261228-070043-00ca WARN [dl] transfer failed id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf error=diskFull part=301195927
+770337309.0 20261228-070043-00ca INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=301195927
+770337354.4 20261228-070043-00ca INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=729 free_mb=38032 part=301195927 ok
+770337901.8 20261228-070043-00ca INFO [dl] resume from=301195927 etag=ok
+770347215.4 20261228-070043-00ca INFO [dl] pause id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf reason=inactive
+770347251.7 20261228-070043-00ca INFO [dl] paused id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf bytes=439212965
+770353203.8 20261228-070043-00ca INFO [dl] app active: auto-resume
+770353231.2 20261228-070043-00ca INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=584 free_mb=37916 part=439212965 ok
+770353897.5 20261228-070043-00ca INFO [dl] resume from=439212965 etag=ok
+770364913.2 20261228-070722-5e1b INFO [dl] relaunch resume id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf
+770364914.0 20261228-070722-5e1b INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=587062181
+770365185.9 20261228-070722-5e1b INFO [dl] app active: auto-resume
+770365219.4 20261228-070722-5e1b INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=429 free_mb=37799 part=587062181 ok
+770366311.2 20261228-070722-5e1b INFO [dl] resume from=587062181 etag=ok
+770380449.5 20261228-070722-5e1b INFO [dl] verify gguf=ok size=ok sha256=ok id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf
+770380449.6 20261228-070722-5e1b INFO [dl] done ms=15226 bytes=806058240 resumed_from=587062181 mbps=13.7 cpu_pct=36

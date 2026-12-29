@@ -6,7 +6,7 @@ struct ConversationMessage: Identifiable {
     let role: Role
     /// What the UI and TTS show: no mood tags.
     let text: String
-    /// What the LLM prompt re-reads (canonical `[mood:x:n]` tags kept) so tag compliance does not decay; nil = same as `text`.
+    /// What the LLM prompt re-reads: the reply as the model wrote it, mood tags included; nil = same as `text`.
     var rawText: String? = nil
     /// What the AI saw with this user turn (spec 4H): an on-request capture or the turn's camera frames.
     var images: [VisionImage] = []
@@ -77,14 +77,6 @@ extension Array where Element == ConversationMessage {
 
     /// The transcript's entries: tool steps show as their compact lines (a step with nothing spoken has no bubble of its own).
     var transcriptEntries: [ConversationMessage] { filter { !($0.role == .assistant && !$0.toolCalls.isEmpty && $0.text.isEmpty) } }
-
-    /// Drops the oldest entries past `limit`, then whatever is left in front of the first user entry, so a tool step is
-    /// never kept without the turn that asked for it.
-    mutating func trimEntries(limit: Int) {
-        guard count > limit else { return }
-        while count > limit { removeFirst() }
-        while let f = first, f.role != .user, contains(where: { $0.role == .user }) { removeFirst() }
-    }
 
     /// Appends a user message; when the previous entry is also a user message (its turn was interrupted before
     /// any reply), merges the two so the history keeps strictly alternating roles. `row` is the utterance's saved

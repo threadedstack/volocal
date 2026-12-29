@@ -1,0 +1,98 @@
+{
+  "cmd" : "embed_backlog",
+  "endMs" : 573570313.12074995,
+  "id" : "c179826639013551",
+  "launch" : "20261225-222823-99a1",
+  "ok" : true,
+  "result" : {
+    "backlog" : 0,
+    "ceilingMB" : 4096,
+    "embedder" : {
+      "dims" : 384,
+      "lastEmbedMs" : 11.919975280761719,
+      "loaded" : true,
+      "loadMs" : 48.105001449584961,
+      "maxTokens" : 512,
+      "meanEmbedMs" : 10.406407088243126,
+      "residentMB" : 1.5,
+      "texts" : 1772,
+      "threads" : 2
+    },
+    "footprintMB" : 1084.0999999999999,
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 7,
+      "breakSeconds" : 32.460293779764989,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : "turn",
+      "maxConcurrent" : 1,
+      "paused" : false,
+      "pending" : true,
+      "running" : null,
+      "runs" : {
+        "build-read" : 3306,
+        "embedding" : 110,
+        "notes" : 3352,
+        "prewarm" : 6626,
+        "rollup" : 40
+      },
+      "stops" : {
+        "configuration" : 17,
+        "reset" : 1,
+        "speech" : 1,
+        "turn" : 15
+      },
+      "stopStates" : {
+        "configuration" : {
+          "job" : "notes"
+        },
+        "reset" : {
+          "job" : "rollup"
+        },
+        "turn" : {
+          "job" : "rollup"
+        }
+      }
+    },
+    "job" : {
+      "cursor" : 701,
+      "embedded" : 646,
+      "embeddedEntries" : 942,
+      "failed" : 0,
+      "stoppedMidText" : 1
+    },
+    "model" : {
+      "downloadAttempts" : 0,
+      "file" : "bge-small-en-v1.5-q8_0.gguf",
+      "fitsNow" : true,
+      "freedByMemoryWarning" : false,
+      "lastRelease" : "chat-load",
+      "loaded" : true,
+      "measured" : true,
+      "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
+      "reserveMB" : 0,
+      "residentMB" : 1.5,
+      "sizeBytes" : 36806944,
+      "state" : "ready"
+    },
+    "playing" : false,
+    "power" : {
+      "forced" : null,
+      "lowPower" : false,
+      "system" : false
+    },
+    "seeded" : 0,
+    "seededVectors" : 0,
+    "vectors" : 106,
+    "waitedMs" : 12.590791680850089
+  },
+  "startMs" : 573570296.69104099
+}

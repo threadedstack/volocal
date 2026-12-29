@@ -66,12 +66,12 @@ enum HarnessCommandsCamera {
             return d
         }
 
-        // camera_source {files?: [name...], cycleMs?: 1000}: frames come from image files (Documents/harness/vision/<name>
-        // or an absolute path) instead of the sensor; several files cycle every cycleMs. `{}` restores the sensor.
+        // camera_source {files?: [name...], cycleMs?: 1000, perFrame?: false}: frames come from image files (Documents/harness/vision/<name>
+        // or an absolute path) instead of the sensor; several files cycle every cycleMs, or with perFrame:true advance one per delivered frame. `{}` restores the sensor.
         h.register("camera_source") { args in
             let names = (args["files"] as? [String]) ?? []
             let urls = names.map { $0.hasPrefix("/") ? URL(fileURLWithPath: $0) : visionDir.appendingPathComponent($0) }
-            try cam.useFixtureFrames(urls, cycleMs: (args["cycleMs"] as? Int) ?? 0)
+            try cam.useFixtureFrames(urls, cycleMs: (args["cycleMs"] as? Int) ?? 0, perFrame: (args["perFrame"] as? Bool) ?? false)
             pipeline.continuousFrames.clearWindow()   // another scene: the old source's frames are not part of it
             return state()
         }

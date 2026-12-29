@@ -145,7 +145,7 @@ enum HarnessCommandsSampling {
     }
 
     /// Unloads the app's LLM (frees its memory), runs `body`, then reloads the same model.
-    static func withActiveModelParked<T>(pipeline: VoicePipeline, _ body: () async throws -> T) async throws -> T {
+    static func withActiveModelParked<T>(pipeline: VoicePipeline, reload: Bool = true, _ body: () async throws -> T) async throws -> T {
         let llm = pipeline.llmManager.local
         let path = ModelRegistry.llmModelPath
         let wasLoaded = llm.isModelLoaded
@@ -154,10 +154,10 @@ enum HarnessCommandsSampling {
         do {
             let r = try await body()
             try await Task.sleep(for: .milliseconds(300))
-            if wasLoaded, let path { try await llm.loadModel(path: path) }
+            if reload, wasLoaded, let path { try await llm.loadModel(path: path) }
             return r
         } catch {
-            if wasLoaded, let path { try? await llm.loadModel(path: path) }
+            if reload, wasLoaded, let path { try? await llm.loadModel(path: path) }
             throw error
         }
     }

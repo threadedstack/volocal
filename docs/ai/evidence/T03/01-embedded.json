@@ -1,60 +1,63 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 529852598.302791,
-  "id" : "c179822267225466",
-  "launch" : "20261225-111725-282d",
+  "endMs" : 811054814.80204105,
+  "id" : "c179850753112866",
+  "launch" : "20261228-182502-fbca",
   "ok" : true,
   "result" : {
     "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 3.7099123001098633,
+      "lastEmbedMs" : 3.8359165191650391,
       "loaded" : true,
-      "loadMs" : 86.93695068359375,
+      "loadMs" : 128.23700904846191,
       "maxTokens" : 512,
-      "meanEmbedMs" : 5.9142009071681807,
-      "residentMB" : 24.800000000000001,
+      "meanEmbedMs" : 6.1014903628307842,
+      "residentMB" : 31.5,
       "texts" : 92,
       "threads" : 2
     },
-    "footprintMB" : 1478.3,
+    "footprintMB" : 1467.3,
     "idle" : {
       "blocker" : null,
       "break" : true,
+      "breakSamples" : 0,
+      "breakSeconds" : null,
       "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
         "topics",
-        "embedding"
+        "embedding",
+        "rollup"
       ],
       "lastStop" : null,
       "maxConcurrent" : 1,
       "paused" : false,
-      "pending" : false,
+      "pending" : true,
       "running" : null,
       "runs" : {
-        "embedding" : 2
+        "embedding" : 1
       },
       "stops" : {
+
+      },
+      "stopStates" : {
 
       }
     },
     "job" : {
-      "cursor" : 105,
+      "cursor" : 92,
       "embedded" : 92,
+      "embeddedEntries" : 0,
       "failed" : 0,
       "stoppedMidText" : 0
     },
     "model" : {
-      "downloadAttempts" : 0,
       "file" : "bge-small-en-v1.5-q8_0.gguf",
-      "fitsNow" : true,
-      "freedByMemoryWarning" : false,
-      "lastRelease" : "",
       "loaded" : true,
-      "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-      "reserveMB" : 0,
-      "residentMB" : 24.800000000000001,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -67,7 +70,7 @@
     "seeded" : 0,
     "seededVectors" : 0,
     "vectors" : 92,
-    "waitedMs" : 5.6088333949446678
+    "waitedMs" : 2.809499972499907
   },
-  "startMs" : 529852589.41529101
+  "startMs" : 811054810.30333304
 }

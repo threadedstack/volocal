@@ -184,3 +184,117 @@ enum RemoteWindow {
         return nil
     }
 }
+
+// MARK: - The compaction step (context plan 4.4)
+
+/// How the next prompt gets its cells, per 4.4. The mechanism of a model is what C01 proved on it (`ContextCalibration`).
+enum StepPath: String, Equatable, Sendable {
+    /// Mechanism 1: sequence 0 is changed in place (`seq_rm`, position shift, the new notes read into the gap). `B` is 0.
+    case inPlace
+    /// Mechanism 2: a second sequence in the unified buffer, built in the cells the live prompt leaves free.
+    case sharedCells
+    /// Mechanism 3: a second `llama_context` on the same weights sized to the build.
+    case secondContext
+    /// The remote request: nothing is rebuilt locally, `B` is 0 and every covered exchange leaves at a step.
+    case remote
+
+    init(_ mechanism: BuildMechanism) {
+        switch mechanism {
+        case .inPlace: self = .inPlace
+        case .sharedCells: self = .sharedCells
+        case .secondContext: self = .secondContext
+        }
+    }
+}
+
+/// The measured quantities the trigger uses: `e` the mean size of the exchanges now in the window, `v` the loaded model's measured
+/// prefill speed and `b` the measured break time per exchange of this conversation.
+struct StepMeasurements: Equatable, Sendable {
+    var exchange: Double
+    var readSpeed: Double
+    var breakSeconds: Double
+    /// `v·b`: the tokens the breaks of one exchange can read.
+    var readPerBreak: Double { readSpeed * breakSeconds }
+}
+
+/// The step arithmetic of 4.4, over measured counts. Nothing here is typed in: every argument is a measurement or a count.
+enum CompactionStep {
+    /// `k`, the smallest integer with `k ≥ (B + k·e) / (v·b)`: the exchanges that land while the build and its catch-up are read.
+    /// `⌈B / (v·b − e)⌉` when `v·b > e`; nil when the breaks give less reading than the conversation adds (no solution).
+    static func k(build B: Int, exchange e: Double, readPerBreak vb: Double) -> Int? {
+        guard vb > e, e > 0 else { return nil }
+        return max(1, Int((Double(B) / (vb - e)).rounded(.up)))
+    }
+
+    /// The `free` below which a step is due. In place and remote: `e` (`B` is 0). Shared cells: `B + 2·k·e` (the `k` landing exchanges
+    /// occupy cells once in the live sequence and once in the build, and `B` is what the build holds before them). Second context: the
+    /// build context holds `B + k·e` and sequence 0 only needs the `k·e` landing exchanges. With no `k` (`v·b ≤ e`) the build is read
+    /// in the breaks it gets: the latest the build fits (`B`, shared cells), or one exchange of room (second context).
+    static func threshold(path: StepPath, build B: Int, _ m: StepMeasurements) -> Double {
+        switch path {
+        case .inPlace, .remote: return m.exchange
+        case .sharedCells:
+            guard let k = k(build: B, exchange: m.exchange, readPerBreak: m.readPerBreak) else { return Double(B) }
+            return Double(B) + 2 * Double(k) * m.exchange
+        case .secondContext:
+            guard let k = k(build: B, exchange: m.exchange, readPerBreak: m.readPerBreak) else { return m.exchange }
+            return Double(k) * m.exchange
+        }
+    }
+
+    /// What a step does at this moment.
+    struct Plan: Equatable, Sendable {
+        var due: Bool
+        /// How many of the oldest exchanges leave the prompt (notes of the covered ones join the memory block).
+        var leaving: Int
+        /// `B`: the measured size of the next prompt (0 in place and remote).
+        var build: Int
+        var k: Int?
+        /// The `free` the step is due below.
+        var threshold: Double
+    }
+
+    /// `free` = `H − h`; `fixed` = sys + rul + tools + T + the memory block as it is now; `exchanges` the tokens of each whole exchange in
+    /// the window, oldest first; `notes` the tokens of the note of each exchange a note covers, oldest first (the covered ones are the
+    /// oldest, so `notes.count` is how many are covered; empty with Auto-compact off or notes behind).
+    ///
+    /// - No rebuild (in place, remote): in place only the fewest oldest whole exchanges that give `free ≥ e` leave; on the remote path
+    ///   every covered exchange leaves (the prefix changes once per step). Due when `free < e`.
+    /// - Rebuild (shared cells, second context): every covered exchange leaves and the tail is the exchanges no note covers, never less
+    ///   than the newest. With none covered the tail is the largest run of newest whole exchanges `t` with `free ≥ threshold(B(t))`,
+    ///   and the step is due when the build that keeps everything no longer fits.
+    static func plan(path: StepPath, free: Int, fixed: Int, exchanges: [Int], notes: [Int], _ m: StepMeasurements) -> Plan {
+        let count = exchanges.count
+        guard count > 0 else { return Plan(due: false, leaving: 0, build: 0, k: nil, threshold: m.exchange) }
+        let covered = min(notes.count, count - 1)
+        switch path {
+        case .remote:
+            return Plan(due: Double(free) < m.exchange, leaving: covered, build: 0, k: nil, threshold: m.exchange)
+        case .inPlace:
+            guard Double(free) < m.exchange else { return Plan(due: false, leaving: 0, build: 0, k: nil, threshold: m.exchange) }
+            var leaving = 0, got = Double(free)
+            while leaving < count - 1, got < m.exchange { got += Double(exchanges[leaving]); leaving += 1 }
+            return Plan(due: true, leaving: leaving, build: 0, k: nil, threshold: m.exchange)
+        case .sharedCells, .secondContext:
+            func build(leaving: Int) -> Int {
+                fixed + notes.prefix(leaving).reduce(0, +) + exchanges[leaving...].reduce(0, +)
+            }
+            func step(leaving: Int) -> Plan {
+                let B = build(leaving: leaving)
+                let t = threshold(path: path, build: B, m)
+                return Plan(due: Double(free) < t, leaving: leaving, build: B, k: k(build: B, exchange: m.exchange, readPerBreak: m.readPerBreak), threshold: t)
+            }
+            if covered > 0 { return step(leaving: covered) }
+            let all = step(leaving: 0)
+            guard all.due else { return all }
+            // The build that keeps everything no longer fits: the largest run of newest exchanges whose build does.
+            for leaving in 1..<count {
+                let p = step(leaving: leaving)
+                if !p.due { var r = p; r.due = true; return r }
+            }
+            var newest = step(leaving: count - 1)
+            newest.due = true
+            return newest
+        }
+    }
+}

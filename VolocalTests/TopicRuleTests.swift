@@ -19,8 +19,9 @@ final class TopicRuleTests: XCTestCase {
         var modelID = EmbedderModel.modelID
         var vectors: [String: [Float]] = [:]
         var pieces: [String: Int] = ["garage": 2, "wedding": 2]
-        func embedQuery(_ text: String) async -> [Float]? { vectors[text] ?? Self.far }
-        func wordPieces(_ words: [String]) async -> [Int]? { words.map { pieces[$0] ?? 1 } }
+        func embedQuery(_ text: String) async throws -> [Float] { vectors[text] ?? Self.far }
+        func embedPassage(_ text: String) async throws -> [Float] { try await embedQuery(text) }
+        func wordPieces(_ words: [String]) async -> [Int] { words.map { pieces[$0] ?? 1 } }
         static var far: [Float] { var v = [Float](repeating: 0, count: 64); v[63] = 1; return v }
     }
 
@@ -56,10 +57,40 @@ final class TopicRuleTests: XCTestCase {
         p.topicRulesSource = { rules.map(\.0) }
         p.topicPhrasesSource = { rules.map(\.1) }
         await p.attachTimeline(r)
-        let mock = ScriptedBackend(script: ["tok:Okay."])
+        let mock = ScriptedBackend(script: ["tok:" + String(repeating: "Okay. ", count: 70)])
         p.llmManager.backendOverride = mock
         p.llmManager.local.contextParams.nCtx = 8_192
         return (p, r, mock)
+    }
+
+    /// Sets the context so the history room (`H`, 4.1) is `room` tokens: with no model loaded the terms are fixed, so the room moves one for one with n.
+    private func setRoom(_ p: VoicePipeline, _ room: Int) async {
+        let local = p.llmManager.local
+        local.contextParams.nCtx = 36_864
+        let h0 = await p.llmManager.budgetReport().budget.historyRoom
+        local.contextParams.nCtx = max(256, 36_864 - h0 + room)
+    }
+
+    /// Estimated tokens of each message of the conversation with `next` appended (UTF-8 bytes with no model loaded).
+    private func counts(_ p: VoicePipeline, next: String) async -> [Int] {
+        let conv = p.conversationHistory.chatMessages + [ChatMessage(role: .user, content: next)]
+        return await ContextBudget.messageTokens(conv, tokenizer: nil, imageTokens: { _ in 0 }, count: { ContextBudget.estimate($0, charsPerToken: nil) })
+    }
+
+    /// The room that keeps the newest `keep` messages of the conversation with `next` appended, and not the whole exchange before them: their
+    /// counts plus half of the message in front of them, which is more than the block the new message will carry. The conversation must hold
+    /// more than `keep` messages: the test fails here, not on an index.
+    private func roomKeeping(_ p: VoicePipeline, _ keep: Int, next: String) async throws -> Int {
+        let counts = await counts(p, next: next)
+        try XCTUnwrap(counts.count > keep ? true : nil, "the conversation holds \(counts.count) messages, keeping \(keep) needs one more in front")
+        return counts.suffix(keep).reduce(0, +) + counts[counts.count - keep - 1] / 2
+    }
+
+    /// The room of `n` exchanges the size of the ones the conversation holds (all of it, `exchanges` of them).
+    private func roomOfExchanges(_ p: VoicePipeline, _ n: Int, held exchanges: Int, next: String) async throws -> Int {
+        XCTAssertGreaterThan(exchanges, 0)
+        let counts = await counts(p, next: next).dropLast()
+        return n * counts.reduce(0, +) / max(1, exchanges)
     }
 
     private func say(_ p: VoicePipeline, _ text: String) async throws {
@@ -195,6 +226,31 @@ final class TopicRuleTests: XCTestCase {
         XCTAssertTrue(off.topicRefs.isEmpty, "off topic: quiet")
     }
 
+    func testAPhraseUsesItsOwnCutAndTheTurnsCutDoesNotDecideIt() async throws {
+        let r = await recorder()
+        for i in 0..<300 {
+            try await r.store.putVector(kind: "turn", ref: String(i + 1), model: EmbedderModel.modelID, vector: at(Float(i % 17) * 0.005, axis: 1 + i % 60), ts: day, seq: Int64(i + 1))
+        }
+        let phrase = TopicPhrase(id: UUID().uuidString, phrase: "my dog")
+        var q = [Float](repeating: 0, count: 64); q[0] = 1
+        try await TopicIndex.sync(store: r.store, phrases: [phrase], model: EmbedderModel.modelID) { _ in at(0.9, axis: 61) }
+        let search = TimelineSearch(store: r.store, embedder: FakeEmbedder(vectors: ["How is the puppy?": q]))
+        let measured = await search.recall("How is the puppy?", calibration: RecallCalibration.shipped, memory: false, topics: [phrase.id])
+        let gap = try XCTUnwrap(measured.topicDecision.gap)
+        let base = try XCTUnwrap(RecallCalibration.shipped)
+        // A turns cut above the phrase's gap: the phrase leads, and its own cut under the gap fires it; without one the turns cut decides.
+        var own = RecallCalibration(embedder: base.embedder, vectors: base.vectors, depth: base.depth, cut: gap + 1, topicCut: gap - 0.5)
+        var none = own; none.topicCut = nil
+        let fires = await search.recall("How is the puppy?", calibration: own, memory: false, topics: [phrase.id])
+        XCTAssertEqual(fires.topicRefs, [phrase.id], "the phrase leads and its gap is over the phrase cut")
+        let quiet = await search.recall("How is the puppy?", calibration: none, memory: false, topics: [phrase.id])
+        XCTAssertTrue(quiet.topicRefs.isEmpty, "without a phrase cut the turns cut decides")
+        // Off topic: no phrase leads, so the phrase cut fires nothing.
+        own.topicCut = 0
+        let off = await TimelineSearch(store: r.store, embedder: FakeEmbedder()).recall("Tell me a joke", calibration: own, memory: false, topics: [phrase.id])
+        XCTAssertTrue(off.topicRefs.isEmpty, "off topic: quiet")
+    }
+
     func testASaveWritesThePhraseRowAtOnceAndTheJobWritesWhatIsMissing() async throws {
         let r = await recorder()
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("rules-\(UUID().uuidString)/rules.json")
@@ -275,13 +331,13 @@ final class TopicRuleTests: XCTestCase {
     func testARuleIsInjectedOncePerWindowAndAgainWhenItsMessageLeftThePromptWindow() async throws {
         let (on, phrase) = rule("garage", "Be careful with the door.")
         let (p, _, mock) = try await pipeline(rules: [(on, phrase)])
-        // The prompt window keeps two turns.
-        p.llmManager.local.historyWindow = HistoryWindow.Config(maxTurns: 2, maxTokens: 1_000_000, slackTurns: 0)
         try await say(p, "What was the garage door code?")
         XCTAssertTrue(try XCTUnwrap(mock.received.last?.last?.content).hasPrefix(RulesBlock.topicHeader + "\n"))
         try await say(p, "And the garage light?")
         XCTAssertEqual(mock.received.last?.last?.content, "And the garage light?", "its message is still in the window: not again")
-        // The third turn pushes the first out of the window; the message is still in the conversation, but the model no longer sees it.
+        // The third turn pushes the first out of the window (the room keeps its last three messages); the message is still in the conversation, but
+        // the model no longer sees it.
+        await setRoom(p, try await roomKeeping(p, 3, next: "One more garage question."))
         try await say(p, "One more garage question.")
         XCTAssertNotNil(p.conversationHistory[0].rules, "the first message still holds its block in RAM")
         let sent = try XCTUnwrap(mock.received.last?.last?.content)
@@ -293,8 +349,8 @@ final class TopicRuleTests: XCTestCase {
     func testFillWindowPutsTheCarrierOutOfTheWindowWithinTheWindowArithmeticAndTheNextTurnCarriesTheRuleAgain() async throws {
         let (on, phrase) = rule("garage", "Be careful with the door.")
         let (p, _, mock) = try await pipeline(rules: [(on, phrase)])
-        p.llmManager.local.historyWindow = HistoryWindow.Config(maxTurns: 3, maxTokens: 1_000_000, slackTurns: 0)
         try await say(p, "What was the garage door code?")
+        await setRoom(p, try await roomOfExchanges(p, 2, held: 1, next: "One more garage question."))   // two exchanges of the size of the first
         let carried = await p.topicBlocksInWindow()
         XCTAssertEqual(carried.count, 1)
         let r = await p.debugFillWindow(filler: "Plain filler talk.")
@@ -433,9 +489,26 @@ final class TopicRuleTests: XCTestCase {
         XCTAssertEqual(counted, 0, "no message is counted again: the rules message and the reply carry theirs")
     }
 
+    func testASavedPhraseGetsItsTextRowAndVectorAtOnceWhenTheSearchModelIsReady() async throws {
+        let r = await recorder()
+        let phrase = TopicPhrase(id: "r1", phrase: "garage doors")
+        await TopicIndex.indexOnSave(store: r.store, phrases: [phrase], model: EmbedderModel.modelID, ready: { true }, embed: { _ in FakeEmbedder.far })
+        let need = await TopicIndex.needsWork(store: r.store, phrases: [phrase], model: EmbedderModel.modelID)
+        XCTAssertFalse(need.text); XCTAssertFalse(need.vectors)
+    }
+
+    func testASavedPhraseKeepsItsTextRowWhenTheSearchModelCannotBeLoadedNow() async throws {
+        let r = await recorder()
+        let phrase = TopicPhrase(id: "r1", phrase: "garage doors")
+        await TopicIndex.indexOnSave(store: r.store, phrases: [phrase], model: EmbedderModel.modelID, ready: { false }, embed: { _ in XCTFail("no vector without the model"); return nil })
+        let need = await TopicIndex.needsWork(store: r.store, phrases: [phrase], model: EmbedderModel.modelID)
+        XCTAssertFalse(need.text); XCTAssertTrue(need.vectors)
+    }
+
     func testTheWordingOfTheFrameLivesInRulesBlockOnly() throws {
-        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Volocal")
+        let root = Bundle(for: Self.self).bundleURL   // the app sources are bundled flat (project.yml)
         var holders: [String] = []
+        XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("RulesBlock.swift").path), "the app sources are missing from the test bundle")
         for case let f as URL in FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)! where f.pathExtension == "swift" {
             let s = try String(contentsOf: f, encoding: .utf8)
             if s.contains(RulesBlock.topicHeader) || s.contains(RulesBlock.topicFooter) { holders.append(f.lastPathComponent) }

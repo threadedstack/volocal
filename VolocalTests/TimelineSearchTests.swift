@@ -23,8 +23,13 @@ final class TimelineSearchTests: XCTestCase {
     private struct FakeEmbedder: QueryEmbedding {
         let modelID = "fake"
         var vectors: [String: [Float]] = [:]
-        func embedQuery(_ text: String) async -> [Float]? { vectors[text] }
-        func wordPieces(_ words: [String]) async -> [Int]? { nil }
+        struct Failed: Error {}
+        func embedQuery(_ text: String) async throws -> [Float] {
+            guard let v = vectors[text] else { throw Failed() }
+            return v
+        }
+        func embedPassage(_ text: String) async throws -> [Float] { try await embedQuery(text) }
+        func wordPieces(_ words: [String]) async -> [Int] { [] }
     }
 
     /// A unit vector pointing mostly along `axis`.
@@ -56,6 +61,21 @@ final class TimelineSearchTests: XCTestCase {
         (.user, "I planted tomatoes in the garden today.", nil),
         (.assistant, "Tomatoes like a lot of sun.", nil),
     ]
+
+    /// c04-lookup-remote (ii): the tool answered "nothing found" for the locker number. The row was covered by a note and by a day summary the block
+    /// showed (plan 4.9: what a shown entry covers is excluded, it is in the prompt as that entry); once the block cuts the summary it is found.
+    func testTheLockerRowIsHiddenWhileASummaryCoveringItIsShownAndFoundOnceTheSummaryIsCut() async throws {
+        let s = try await store([(.user, "My locker number is 4417, please remember it.", nil), (.assistant, "I will remember locker 4417 for you.", nil),
+                                 (.user, "Hello again.", nil), (.assistant, "Hi.", nil)])
+        _ = try await s.putNote(MemoryEntry(id: UUID(), level: .note, startTs: base, endTs: base, firstSeq: 1, lastSeq: 2, text: "The user has locker 4417."), facts: [])
+        let day = MemoryEntry(id: UUID(), level: .day, startTs: base, endTs: base, firstSeq: 1, lastSeq: 4, text: "The user mentioned a locker number of 4417.")
+        _ = try await s.putEntry(day)
+        let search = TimelineSearch(store: s, embedder: nil)
+        let hidden = await search.search("locker number", limit: 10, excluding: MemoryBlock(entries: [day]).spans)
+        XCTAssertTrue(hidden.hits.isEmpty)
+        let found = await search.search("locker number", limit: 10, excluding: [])
+        XCTAssertTrue(found.hits.contains { $0.entry == nil && [$0.turn.seq, $0.neighbour?.seq].contains(1) }, "the raw turn holding 4417")
+    }
 
     // MARK: Query builder
 
@@ -201,11 +221,11 @@ final class TimelineSearchTests: XCTestCase {
         XCTAssertNotNil(out.hits.first?.textRank)
     }
 
-    func testWithoutVectorsOrWithoutTheModelFullTextAnswersAlone() async throws {
+    func testWithoutVectorsOrWhenTheEmbeddingCallThrowsFullTextAnswersAlone() async throws {
         let s = try await store(conversation)
-        let noModel = await TimelineSearch(store: s, embedder: FakeEmbedder()).search("Maya")   // embedQuery returns nil: not loaded
-        XCTAssertEqual(noModel.hits.first?.turn.seq, 1)
-        XCTAssertFalse(noModel.usedVectors)
+        let throwing = await TimelineSearch(store: s, embedder: FakeEmbedder()).search("Maya")   // embedQuery throws
+        XCTAssertEqual(throwing.hits.first?.turn.seq, 1)
+        XCTAssertFalse(throwing.usedVectors)
         let noVectors = await TimelineSearch(store: s, embedder: FakeEmbedder(vectors: ["Maya": unit(0)])).search("Maya")
         XCTAssertEqual(noVectors.hits.first?.turn.seq, 1)
         XCTAssertFalse(noVectors.usedVectors, "no row has a vector yet")
@@ -314,7 +334,12 @@ final class TimelineSearchTests: XCTestCase {
         let scan = try await s.vectorCandidates(model: "m", query: q, from: nil, to: nil, excluding: [])
         XCTAssertEqual(scan.scanned, n)
         XCTAssertEqual(scan.ranked.count, n, "every scored vector is ranked")
-        XCTAssertEqual(scan.ranked.map(\.seq), reference.map(\.seq))
+        // The scan sums each dot product with vDSP and the reference sums in order, so two scores a few float ulps apart can
+        // trade places (on the iPhone seqs 708 and 1450 did): the order must agree with the reference up to that rounding.
+        let referenceCos = Dictionary(uniqueKeysWithValues: reference.map { ($0.seq, $0.cos) })
+        XCTAssertEqual(Set(scan.ranked.map(\.seq)), Set(referenceCos.keys))
+        for (i, (a, b)) in zip(scan.ranked, reference).enumerated() { XCTAssertEqual(try XCTUnwrap(referenceCos[a.seq]), b.cos, accuracy: 1e-5, "rank \(i + 1)") }
+        XCTAssertEqual(zip(scan.ranked, scan.ranked.dropFirst()).filter { $0.score < $1.score }.count, 0, "most similar first")
         for (a, b) in zip(scan.ranked, reference) { XCTAssertEqual(Float(a.score), b.cos, accuracy: 1e-4) }
         let wrongSize = try await s.vectorCandidates(model: "m", query: Array(q.prefix(8)), from: nil, to: nil, excluding: [])
         XCTAssertTrue(wrongSize.ranked.isEmpty, "a query of another size matches nothing")
@@ -391,6 +416,18 @@ final class TimelineSearchTests: XCTestCase {
 
     // MARK: The model file
 
+    func testTheSearchModelIsTheFourthRequiredModel() {
+        XCTAssertTrue(ModelRegistry.ModelType.allCases.contains(.search))
+        XCTAssertEqual(ModelRegistry.ModelType.allCases.count, 4)
+        let manager = UnifiedModelManager()
+        for t in ModelRegistry.ModelType.allCases { manager.modelStates[t] = .downloaded }
+        XCTAssertTrue(manager.allModelsReady)
+        manager.modelStates[.search] = .notDownloaded
+        XCTAssertFalse(manager.allModelsReady, "the conversation does not open without the search model")
+        XCTAssertNotNil(manager.missingNotice)
+        XCTAssertTrue(manager.missingNotice?.contains(ModelRegistry.ModelType.search.displayName) == true)
+    }
+
     func testTheSearchModelFileIsNeverAChatModel() async throws {
         let dir = tempDir()
         let files = ModelFileStore(root: dir.appendingPathComponent("models"))
@@ -408,27 +445,5 @@ final class TimelineSearchTests: XCTestCase {
         XCTAssertEqual(models.records.map(\.fileName), ["chat-q4.gguf"])
         XCTAssertTrue(EmbedderModel.isEmbedderFile("hf/CompendiumLabs/bge-small-en-v1.5-gguf/BGE-small-en-v1.5-q8_0.gguf"))
         XCTAssertFalse(EmbedderModel.isEmbedderFile("hf/x/bge-small-en-v1.5-f16.gguf"))
-    }
-
-    func testADownloadRefusedByTheGateLeavesTheModelNotDownloaded() async {
-        let files = ModelFileStore(root: tempDir().appendingPathComponent("models"))
-        var asked = 0
-        let model = EmbedderModel(files: files, observe: false, downloader: { asked += 1; return .shared },
-                                  gate: { throw NetworkGateError.offline(.download) })
-        XCTAssertEqual(model.state, .notDownloaded)
-        await model.download()
-        XCTAssertEqual(model.state, .notDownloaded)
-        XCTAssertEqual(model.downloadAttempts, 0)
-        XCTAssertEqual(asked, 0, "the downloader is never reached")
-        XCTAssertNil(model.path)
-        XCTAssertEqual(MemoryCopy.searchState(model.state), "Not downloaded")
-    }
-
-    func testTheSearchModelGivesWayWhenItDoesNotFitBesideTheChatModel() {
-        let model = EmbedderModel(files: ModelFileStore(root: tempDir()), observe: false, state: .ready)
-        let ceiling: UInt64 = 3_000 * 1_048_576
-        XCTAssertTrue(model.fits(beside: 2_000 * 1_048_576, ceilingBytes: ceiling))
-        XCTAssertFalse(model.fits(beside: UInt64(Double(ceiling) * 0.85) - 1_048_576, ceilingBytes: ceiling), "past the tight line with the search model added")
-        XCTAssertEqual(model.reserveBytes, model.residentBytes, "on the device and not loaded: counted")
     }
 }

@@ -15,11 +15,13 @@ enum HarnessCommandsRules {
             var route: Any = NSNull()
             switch sheet.route { case .new?: route = "new"; case .edit(let id)?: route = id.uuidString; case nil: break }
             return ["presented": SettingsSheetState.shared.isPresented && SettingsSheetState.shared.tab == .rules, "route": route,
-                    "saveError": sheet.saveError ?? NSNull()] as [String: Any]
+                    "saveError": sheet.saveError ?? NSNull(),
+                    // The rows the tab marks "Not in use" (`rule.notInUse.<id>`): the same `isInUse` the list view reads.
+                    "notInUse": RuleStore.shared.rules.filter { $0.enabled && !RuleStore.shared.isInUse($0.id) }.map { $0.id.uuidString }] as [String: Any]
         }
 
         // fill_window {filler?}: appends plain exchanges without the model until no kept message carries a topic-rules block; reports the window limits
-        // in force (`maxTurns`, `maxTokens`, `historyRoom`), the window start, how many exchanges it took and the bound derived from them.
+        // in force (`historyRoom`), the window start, how many exchanges it took and the bound derived from them.
         h.register("fill_window") { args in
             await pipeline.debugFillWindow(filler: (args["filler"] as? String) ?? "Plain filler talk about nothing in particular.")
         }
@@ -37,7 +39,7 @@ enum HarnessCommandsRules {
                 case nil: break
                 case "add":
                     guard let text = args["text"] as? String else { throw HarnessError("missing text") }
-                    _ = try store.add(text: text, enabled: (args["enabled"] as? Bool) ?? true, id: (args["id"] as? String).flatMap(UUID.init(uuidString:)) ?? UUID(), topic: args["topic"] as? String)
+                    _ = try store.add(text: text, enabled: (args["enabled"] as? Bool) ?? true, id: (args["id"] as? String).flatMap(UUID.init(uuidString:)) ?? UUID(), topic: args["topic"] as? String, memory: (args["memory"] as? Bool) ?? false)
                 case "enable": _ = try store.update(id: try target().id, enabled: true)
                 case "disable": _ = try store.update(id: try target().id, enabled: false)
                 case "clear": for r in store.rules { try store.delete(id: r.id) }
@@ -60,6 +62,7 @@ enum HarnessCommandsRules {
             out["topicIndex"] = ["texts": rows, "vectors": ((try? await TimelineRecorder.shared.store.topicVectorRefs(model: EmbedderModel.modelID)) ?? []).sorted()] as [String: Any]
             out["rulesInPrompt"] = Array(store.alwaysTexts.prefix(report.budget.rulesUsed))
             out["rulesLeftOut"] = Array(store.alwaysTexts.dropFirst(report.budget.rulesUsed))
+            out["memoryRulesLeftOut"] = store.stateJSON()["memoryRulesLeftOut"] ?? []
             out["remoteRulesInPrompt"] = Array(store.alwaysTexts.prefix(llm.remoteRuleCount()))
             return out
         }

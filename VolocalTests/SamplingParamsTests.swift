@@ -2,11 +2,11 @@ import XCTest
 @testable import Volocal
 
 /// A05: SamplingParams + ContextInitParams. Pure-logic tests plus sampler/context tests that run ON the iPhone
-/// against the Qwen3.5-2B GGUF already in the app container.
+/// against the Volocal v3 GGUF already in the app container.
 @MainActor
 final class SamplingParamsTests: XCTestCase {
     private func modelPath() throws -> String {
-        try XCTUnwrap(ModelRegistry.llmModelPath, "Qwen3.5-2B GGUF missing from the app container")
+        try XCTUnwrap(ModelRegistry.llmModelPath, "Volocal v3 GGUF missing from the app container")
     }
 
     private func chatML(_ user: String) -> String {

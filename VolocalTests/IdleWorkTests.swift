@@ -73,6 +73,40 @@ final class IdleWorkTests: XCTestCase {
         }
     }
 
+    func testChatModelJobsWaitWhileCameraPreDecodeHasTheModel() async {
+        class ModelJob: IdleJob {
+            let name = "notes", order = 30, usesChatModel = true
+            var remaining = 400, done = 0
+            func hasWork() async -> Bool { remaining > 0 }
+            func run(stop: IdleStop) async -> Bool {
+                while remaining > 0, !stop.requested { try? await Task.sleep(for: .milliseconds(2)); remaining -= 1; done += 1 }
+                return true
+            }
+            func discardProgress() {}
+        }
+        signals = IdleSignals()
+        signals.cameraPreDecode = true
+        XCTAssertTrue(signals.isBreak)
+        let w = scheduler()
+        let notes = ModelJob()
+        let embedding = FakeJob("embedding", order: 40, steps: 3)
+        w.register(notes); w.register(embedding)
+        w.poke()
+        await wait("embedding runs") { embedding.remaining == 0 }
+        try? await Task.sleep(for: .milliseconds(60))
+        XCTAssertEqual(notes.done, 0, "the chat-model job does not start while the camera pre-decode has the model")
+        XCTAssertTrue(w.pending)
+        signals.cameraPreDecode = false
+        await wait("notes start") { notes.done >= 3 }
+        signals.cameraPreDecode = true
+        await wait("notes stop") { w.runningJob == nil }
+        XCTAssertEqual(w.lastStopReason, "camera-pre-decode")
+        let kept = notes.done
+        try? await Task.sleep(for: .milliseconds(60))
+        XCTAssertEqual(notes.done, kept)
+        XCTAssertTrue(w.pending)
+    }
+
     func testPlaybackOfSynthesisedAudioIsABreak() {
         // Only synthesis counts: the scheduler is never told about playback, and unconfirmed speech during it is ignored.
         XCTAssertTrue(IdleSignals(appActive: true, llmGenerating: false, ttsSynthesising: false, turnInProgress: false, userSpeaking: false).isBreak)
@@ -240,6 +274,33 @@ final class IdleWorkTests: XCTestCase {
         XCTAssertEqual(stuck.runs, 1)
         w.poke()
         await wait("second try") { stuck.runs == 2 }
+    }
+
+    func testALoadAskedForDuringALongJobIsServedAtItsNextBoundaryAndTheJobKeepsItsProgress() async {
+        final class Load: IdleJob {
+            let name = "load", order = 25
+            var wanted = false, runs = 0
+            var preemptsRunningJob: Bool { true }
+            func hasWork() async -> Bool { wanted }
+            func run(stop: IdleStop) async -> Bool { runs += 1; wanted = false; return true }
+            func discardProgress() {}
+        }
+        let w = scheduler()
+        let notes = FakeJob("notes", order: 30, steps: 400)
+        let load = Load()
+        w.register(notes); w.register(load)
+        w.poke()
+        await wait("notes running") { notes.done > 3 }
+        let before = notes.done
+        load.wanted = true
+        await wait("the load ran") { load.runs == 1 }
+        XCTAssertLessThan(notes.remaining, 400)
+        XCTAssertGreaterThanOrEqual(notes.done, before, "progress kept")
+        XCTAssertGreaterThan(notes.remaining, 0, "served before the backlog was over")
+        XCTAssertEqual(w.stops["load"], 1)
+        await wait("notes go on") { notes.done > before + 3 }
+        XCTAssertEqual(w.maxConcurrent, 1)
+        w.reset()
     }
 
     func testLowPowerModeIsObserved() {

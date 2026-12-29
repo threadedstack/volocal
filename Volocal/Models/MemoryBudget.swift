@@ -34,6 +34,16 @@ enum MemoryBudget {
     /// buffers settle after init): sampled every `intervalMs` until three consecutive reads differ by < 0.5 MB, at
     /// most `maxMs`. Makes before/after load deltas comparable.
     static func settledFootprint(intervalMs: Int = 100, maxMs: Int = 2000, stableReads: Int = 3) async -> UInt64 {
+        await settledReading(intervalMs: intervalMs, maxMs: maxMs, stableReads: stableReads).value
+    }
+
+    /// The same reading, or nil when the reads never stabilised within the limit (a value that was still moving is not a settled state).
+    static func settledFootprintIfStable(intervalMs: Int = 100, maxMs: Int = 2000, stableReads: Int = 3) async -> UInt64? {
+        let r = await settledReading(intervalMs: intervalMs, maxMs: maxMs, stableReads: stableReads)
+        return r.stable ? r.value : nil
+    }
+
+    private static func settledReading(intervalMs: Int, maxMs: Int, stableReads: Int) async -> (value: UInt64, stable: Bool) {
         var last = footprint(), stable = 0, waited = 0
         while stable < stableReads, waited < maxMs {
             try? await Task.sleep(for: .milliseconds(intervalMs))
@@ -42,7 +52,7 @@ enum MemoryBudget {
             stable = (now > last ? now - last : last - now) < 524_288 ? stable + 1 : 0
             last = now
         }
-        return last
+        return (last, stable >= stableReads)
     }
 
     static func mb(_ bytes: UInt64) -> Double { (Double(bytes) / 1_048_576 * 10).rounded() / 10 }

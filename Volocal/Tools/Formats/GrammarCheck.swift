@@ -19,6 +19,7 @@ final class GrammarCheck {
     private let n: Int
 
     init?(vocabPath: String) {
+        LlamaLog.install()
         llama_backend_init()
         var p = llama_model_default_params()
         p.vocab_only = true

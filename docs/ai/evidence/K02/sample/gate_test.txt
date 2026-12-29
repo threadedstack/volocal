@@ -1,0 +1,18 @@
+gap over every passage
+  correct    n=28 min 0.31 med 1.30 max 3.47
+  wrong      n=12 min 0.15 med 0.92 max 2.07
+  offtopic   n=10 min 0.13 med 0.53 max 0.84
+  nearmiss   n=10 min 0.37 med 0.87 max 2.50
+  groups: ['correct', 'wrong', 'offtopic', 'nearmiss']  AUC correct vs unanswerable: 0.771
+  cut above every unanswerable keeps 1 of 28 correct
+  cut above every offtopic keeps 21 of 28 correct
+  cut above every nearmiss keeps 1 of 28 correct
+gap over the passages of the 10 closest articles
+  correct    n=28 min 0.24 med 1.10 max 3.08
+  wrong      n=12 min 0.13 med 0.82 max 1.66
+  offtopic   n=10 min 0.22 med 0.48 max 0.66
+  nearmiss   n=10 min 0.32 med 0.69 max 2.04
+  groups: ['correct', 'wrong', 'offtopic', 'nearmiss']  AUC correct vs unanswerable: 0.764
+  cut above every unanswerable keeps 2 of 28 correct
+  cut above every offtopic keeps 22 of 28 correct
+  cut above every nearmiss keeps 2 of 28 correct

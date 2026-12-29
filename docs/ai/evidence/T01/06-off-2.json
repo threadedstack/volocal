@@ -1,14 +1,64 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 477896396.61333299,
-  "id" : "c179817070925226",
-  "launch" : "20261224-205020-a2b8",
+  "endMs" : 810438940.74087501,
+  "id" : "c179850690113235",
+  "launch" : "20261228-181346-518e",
   "ok" : true,
   "result" : {
-    "firstTokenMs" : 470.10941669577733,
-    "history" : 2,
-    "reply" : "There's the apple, a perfect round red gem with a crisp white skin.",
-    "totalMs" : 6548.9287500386126
+    "backend" : "local",
+    "firstTokenMs" : 6063.7377916136757,
+    "history" : 4,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 875,
+      "total" : 943
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 3.1549872653504707,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gap" : 0.91445559728589088,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "Name a fruit.",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 10,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 31.147708301432431,
+      "spread" : 0.18417306433315353,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 31.150458264164627,
+      "used" : 0
+    },
+    "reply" : "All I got back was an empty list, so I don't know. Give me a different word and I'll try again.",
+    "toolCalls" : [
+      "knowledge_search"
+    ],
+    "toolResults" : [
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"source\": \"web\", \"results\": []}"
+      }
+    ],
+    "totalMs" : 14078.215666697361
   },
-  "startMs" : 477889847.04283297
+  "startMs" : 810424861.95783305
 }

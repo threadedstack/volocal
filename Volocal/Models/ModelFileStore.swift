@@ -28,6 +28,27 @@ struct ModelFileStore: Sendable {
     func finalURL(repo: String, file: String) -> URL { root.appendingPathComponent(relativePath(repo: repo, file: file)) }
     func partURL(repo: String, file: String) -> URL { URL(fileURLWithPath: finalURL(repo: repo, file: file).path + ".part") }
     func metaURL(repo: String, file: String) -> URL { URL(fileURLWithPath: finalURL(repo: repo, file: file).path + ".part.json") }
+
+    // MARK: Knowledge pack files (their own directory, never scanned as a model)
+
+    /// Where pack files (`<id>.vkp`) are downloaded to and wait for their install.
+    var packsDirectory: URL { root.appendingPathComponent("packs", isDirectory: true) }
+
+    /// A pack file name is `<id>.vkp`: lower-case letters, digits and hyphens, so a catalog entry cannot name a path.
+    static func validPackFile(_ file: String) -> Bool {
+        guard file.hasSuffix(".vkp") else { return false }
+        let id = file.dropLast(4)
+        return !id.isEmpty && id.unicodeScalars.allSatisfy { ("a"..."z").contains($0) || ("0"..."9").contains($0) || $0 == "-" }
+    }
+
+    /// True when `spec` names files this store may create: a model by `validSegments`, a pack by `validPackFile`.
+    func isValid(_ spec: DownloadSpec) -> Bool {
+        spec.isPack ? Self.validPackFile(spec.file) : Self.validSegments(repo: spec.repo, file: spec.file)
+    }
+    func relativePath(_ spec: DownloadSpec) -> String { spec.isPack ? "packs/\(spec.file)" : relativePath(repo: spec.repo, file: spec.file) }
+    func finalURL(_ spec: DownloadSpec) -> URL { root.appendingPathComponent(relativePath(spec)) }
+    func partURL(_ spec: DownloadSpec) -> URL { URL(fileURLWithPath: finalURL(spec).path + ".part") }
+    func metaURL(_ spec: DownloadSpec) -> URL { URL(fileURLWithPath: finalURL(spec).path + ".part.json") }
     var queueURL: URL { root.appendingPathComponent("downloads.json") }
 
     func size(of url: URL) -> Int64 {
@@ -38,6 +59,7 @@ struct ModelFileStore: Sendable {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         Self.excludeFromBackup(root)
         Self.excludeFromBackup(root.appendingPathComponent("hf"))
+        Self.excludeFromBackup(packsDirectory)
     }
 
     static func excludeFromBackup(_ url: URL) {

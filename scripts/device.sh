@@ -178,7 +178,14 @@ cmd() {
   local copied=1
   copy_to "$f" "Documents/harness/inbox/$id.json" || copied=0
   local deadline=$((SECONDS + timeout + 5)) alive=$((SECONDS + 15))
-  while [ $SECONDS -lt $deadline ]; do
+  # timeline_turn, bg_wait and fps (with the model) carry their own stall detection inside the app (their timeout is a stall allowance, not a total): past the
+  # nominal deadline this keeps waiting for their result while the app runs and its main thread answers.
+  local selfbound=0 blocked=0; case "$name" in timeline_turn|bg_wait|fps) [ $copied = 1 ] && selfbound=1 ;; esac
+  while [ $SECONDS -lt $deadline ] || { [ $selfbound = 1 ] && [ $blocked -lt 4 ]; }; do
+    # Past the deadline: the wait ends when the app dies or its main thread stays blocked over four looks in a row (one hitch is not a stall).
+    if [ $SECONDS -ge $deadline ]; then
+      if copy_from "Documents/harness/status.json" "$TMP/status.json" && grep -q '"mainBlocked" *: *true' "$TMP/status.json"; then blocked=$((blocked + 1)); else blocked=0; fi
+    fi
     # The app died (a crash): no result will come, so the command fails now instead of at its timeout.
     if [ $SECONDS -ge $alive ]; then alive=$((SECONDS + 15)); app_running || break; fi
     if copy_from "Documents/harness/outbox/$id.json" "$TMP/$id.out.json" && [ -s "$TMP/$id.out.json" ]; then

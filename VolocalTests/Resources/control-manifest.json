@@ -55,6 +55,12 @@
       "kind": "action"
     },
     {
+      "control": "Toggle",
+      "file": "Volocal/Models/OnboardingView.swift",
+      "id": "onboarding.knowledge",
+      "kind": "action"
+    },
+    {
       "control": "Button",
       "file": "Volocal/Models/OnboardingView.swift",
       "id": "onboarding.retry.\\(type.rawValue)",
@@ -76,6 +82,12 @@
       "control": "Button",
       "file": "Volocal/Settings/BrainSettingsView.swift",
       "id": "brain.models.open",
+      "kind": "action"
+    },
+    {
+      "control": "Toggle",
+      "file": "Volocal/Settings/BrainSettingsView.swift",
+      "id": "brain.autocompact",
       "kind": "action"
     },
     {
@@ -217,6 +229,66 @@
       "kind": "action"
     },
     {
+      "control": "Button",
+      "file": "Volocal/Settings/KnowledgeSettingsView.swift",
+      "id": "knowledge.brave.remove",
+      "kind": "action"
+    },
+    {
+      "control": "SecureField",
+      "file": "Volocal/Settings/KnowledgeSettingsView.swift",
+      "id": "knowledge.brave.key",
+      "kind": "text"
+    },
+    {
+      "control": "Button",
+      "file": "Volocal/Settings/KnowledgeSettingsView.swift",
+      "id": "knowledge.brave.save",
+      "kind": "action"
+    },
+    {
+      "control": "TextField",
+      "file": "Volocal/Settings/KnowledgeSettingsView.swift",
+      "id": "knowledge.filter",
+      "kind": "text"
+    },
+    {
+      "control": "Link",
+      "file": "Volocal/Settings/KnowledgeSettingsView.swift",
+      "id": "knowledge.credits.licence",
+      "kind": "action"
+    },
+    {
+      "control": "Link",
+      "file": "Volocal/Settings/KnowledgeSettingsView.swift",
+      "id": "knowledge.credits.articles.\\(row.id)",
+      "kind": "action"
+    },
+    {
+      "control": "Button",
+      "file": "Volocal/Settings/KnowledgeSettingsView.swift",
+      "id": "knowledge.pack.cancel.\\(row.id)",
+      "kind": "action"
+    },
+    {
+      "control": "Button",
+      "file": "Volocal/Settings/KnowledgeSettingsView.swift",
+      "id": "knowledge.pack.remove.\\(row.id)",
+      "kind": "action"
+    },
+    {
+      "control": "Button",
+      "file": "Volocal/Settings/KnowledgeSettingsView.swift",
+      "id": "knowledge.pack.download.\\(row.id)",
+      "kind": "action"
+    },
+    {
+      "control": "Button",
+      "file": "Volocal/Settings/MemorySettingsView.swift",
+      "id": "memory.summariseEvery",
+      "kind": "action"
+    },
+    {
       "control": "Toggle",
       "file": "Volocal/Settings/MemorySettingsView.swift",
       "id": "memory.recall",
@@ -233,18 +305,6 @@
       "file": "Volocal/Settings/MemorySettingsView.swift",
       "id": "memory.wait.seconds",
       "kind": "text"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/MemorySettingsView.swift",
-      "id": "memory.search.remove",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/MemorySettingsView.swift",
-      "id": "memory.search.download",
-      "kind": "action"
     },
     {
       "control": "Button",
@@ -503,6 +563,12 @@
       "file": "Volocal/Settings/RuleEditorView.swift",
       "id": "rule.text",
       "kind": "text"
+    },
+    {
+      "control": "Toggle",
+      "file": "Volocal/Settings/RuleEditorView.swift",
+      "id": "rule.memory",
+      "kind": "action"
     },
     {
       "control": "TextField",

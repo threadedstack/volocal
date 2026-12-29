@@ -54,11 +54,26 @@ struct MemoryHit: Equatable, Sendable {
     /// Rank in the embedding branch, and the cosine similarity to the query (nil = the row has no vector).
     var vectorRank: Int?
     var cosine: Float?
+    /// Set when the hit is a note, summary or fact rather than a saved turn (4.9); `turn` is then a stand-in carrying its text and date, and
+    /// `neighbour` is nil. Recall (4.10) never has one: it searches the turns.
+    var entry: MemoryEntryHit?
+}
+
+/// A note, summary or fact that a search found (context plan 4.9).
+struct MemoryEntryHit: Equatable, Sendable {
+    var id: UUID
+    /// `note`, `summary` or `fact`.
+    var kind: String
+    var text: String
+    var ts: Date
+    /// The rows it covers (a fact: its source row twice).
+    var firstSeq: Int64
+    var lastSeq: Int64
 }
 
 struct SearchOutcome: Sendable {
     var hits: [MemoryHit] = []
-    /// False = the full-text branch answered alone (no embedding model loaded, or no vectors).
+    /// False = the full-text branch answered alone (the embedding call failed, or no vectors).
     var usedVectors = false
     /// Set when the search itself failed (the store could not be read): `hits` is then empty because of the failure, not because nothing matched.
     var error: String?
@@ -72,12 +87,14 @@ struct SearchOutcome: Sendable {
     var scanMs = 0.0
 }
 
-/// Gives the query its vector. Returns nil at once when the embedding model is not loaded: a search never waits for it.
+/// Gives the query its vector, or throws when the embedding call fails.
 protocol QueryEmbedding: Sendable {
     var modelID: String { get }
-    func embedQuery(_ text: String) async -> [Float]?
-    /// The number of word pieces the embedding model's own tokenizer splits each word into (no special tokens); nil when the model is not loaded.
-    func wordPieces(_ words: [String]) async -> [Int]?
+    func embedQuery(_ text: String) async throws -> [Float]
+    /// The vector of a passage as stored text (no query prefix), answered with a query's priority: idle work being stopped does not refuse it.
+    func embedPassage(_ text: String) async throws -> [Float]
+    /// The number of word pieces the embedding model's own tokenizer splits each word into (no special tokens).
+    func wordPieces(_ words: [String]) async -> [Int]
 }
 
 /// Search over the saved conversation (context plan 4.9): full text (BM25) and embeddings (cosine), every matching
@@ -117,7 +134,7 @@ struct TimelineSearch: Sendable {
             }
             if mode != .text, let embedder {
                 let t0 = clock.now
-                let q = await embedder.embedQuery(query)
+                let q = try? await embedder.embedQuery(query)
                 out.embedMs = (clock.now - t0).ms
                 if let q {
                     let t1 = clock.now
@@ -133,6 +150,12 @@ struct TimelineSearch: Sendable {
             let fused = Self.fuse(text: text, vector: vector)
             out.ranked = fused.count
             out.hits = try await store.resolve(fused, limit: limit, excluding: excluding)
+            // The notes, summaries and facts (4.9): ranked the same way, outside what the prompt shows, and merged with the turns by score.
+            let entries = try await searchEntries(query, from: from, to: to, excluding: excluding, mode: mode)
+            if !entries.isEmpty {
+                out.hits = (out.hits + entries).sorted { $0.score != $1.score ? $0.score > $1.score : $0.turn.seq > $1.turn.seq }
+                if let limit { out.hits = Array(out.hits.prefix(limit)) }
+            }
         } catch {
             logger.error("[search] failed: \(String(describing: error))")
             out.error = String(describing: error)
@@ -140,9 +163,42 @@ struct TimelineSearch: Sendable {
         return out
     }
 
+    /// Full text and embeddings over the notes, summaries and facts, fused like the turns' (reciprocal rank). A hit is dropped when the prompt
+    /// shows it: when the rows it covers lie inside a range of `excluding` (the live window, the spans of the entries and facts the memory block
+    /// shows), because the content is already in the prompt as the entry shown. What the memory block cut is not excluded.
+    func searchEntries(_ query: String, from: Date?, to: Date?, excluding: [ClosedRange<Int64>], mode: Mode) async throws -> [MemoryHit] {
+        var text: [TimelineStore.EntryRef] = []
+        var vector: [TimelineStore.EntryRef] = []
+        if mode != .vector {
+            let matches = SearchQuery.termMatches(query)
+            if !matches.isEmpty { text = try await store.entryTextCandidates(matches: matches, from: from, to: to) }
+        }
+        if mode != .text, let embedder, let q = try? await embedder.embedQuery(query) {
+            vector = try await store.entryVectorCandidates(model: embedder.modelID, query: q, from: from, to: to)
+        }
+        // Each entry gets a number for the fusion; the fusion is the turns'.
+        var index: [String: Int64] = [:]
+        var refs: [TimelineStore.EntryRef] = []
+        func number(_ r: TimelineStore.EntryRef) -> Int64 {
+            if let i = index[r.ref] { return i }
+            let i = Int64(refs.count); index[r.ref] = i; refs.append(r); return i
+        }
+        let fused = Self.fuse(text: text.map { TimelineStore.Candidate(seq: number($0), score: 0) },
+                              vector: vector.map { TimelineStore.Candidate(seq: number($0), score: $0.score) })
+        var hits: [MemoryHit] = []
+        for f in fused {
+            let r = refs[Int(f.seq)]
+            guard let e = try await store.entryHit(kind: r.kind, ref: r.ref) else { continue }
+            if excluding.contains(where: { $0.lowerBound <= e.firstSeq && e.lastSeq <= $0.upperBound }) { continue }
+            let stand = TimelineTurn(seq: e.firstSeq, id: e.id, ts: e.ts, role: .assistant, text: e.text)
+            hits.append(MemoryHit(turn: stand, neighbour: nil, score: f.score, textRank: f.textRank, vectorRank: f.vectorRank, cosine: f.cosine, entry: e))
+        }
+        return hits
+    }
+
     /// What one recall search found and why (context plan 4.10).
     struct RecallOutcome: Sendable {
-        /// Why recall was skipped (`embedder not loaded`, `calibration is for another embedding model`); nil = searched.
+        /// Why recall was skipped (`embedding failed`, `calibration is for another embedding model`); nil = searched.
         var skipped: String?
         var hits: [MemoryHit] = []
         var decision = RecallGate.Decision(rows: 0)
@@ -161,7 +217,7 @@ struct TimelineSearch: Sendable {
     }
 
     /// Recall: the gap rule and the term-kind rule over the stored turns outside `excluding`, best first by fused rank. Needs the embedding model
-    /// (its vectors and its vocabulary); without it nothing is searched and the turn does not wait.
+    /// (its vectors and its vocabulary); when the embedding call throws nothing is searched and the turn does not wait.
     /// `topics`: the topic rules to gate with the same query (the rule ids that are on, in list order): the same union gate over their phrases,
     /// the one query embedding shared. `memory: false` runs only that (the Memory tab's switch is for recalled memory, not for rules).
     func recall(_ query: String, calibration: RecallCalibration?, from: Date? = nil, to: Date? = nil, excluding: [ClosedRange<Int64>] = [], newest: TimelineTurn? = nil, survey: Int = 0,
@@ -172,7 +228,7 @@ struct TimelineSearch: Sendable {
         guard calibration.embedder.id == embedder.modelID else { out.skipped = "calibration is for another embedding model"; return out }
         let clock = ContinuousClock()
         let t0 = clock.now
-        guard let q = await embedder.embedQuery(query) else { out.skipped = "embedder not loaded"; return out }
+        guard let q = try? await embedder.embedQuery(query) else { out.skipped = "embedding failed"; return out }
         out.embedMs = (clock.now - t0).ms
         if Task.isCancelled { out.skipped = "cancelled"; return out }
         Self.scansStarted += 1
@@ -191,12 +247,10 @@ struct TimelineSearch: Sendable {
                 let phrases = rows.enumerated().map { TimelineStore.Candidate(seq: -Int64($0.offset + 1), score: $0.element.score, hub: $0.element.hub) }
                 let decision = RecallGate.decide(scan.ranked + phrases)
                 out.topicDecision = decision
-                var passing = Set(decision.rowsAbove(cut: calibration.cut).filter { $0 < 0 }.map { rows[Int(-$0 - 1)].ref })
+                var passing = Set(decision.rowsAbove(cut: calibration.phraseCut).filter { $0 < 0 }.map { rows[Int(-$0 - 1)].ref })
                 let matches = SearchQuery.termMatches(query), words = SearchQuery.terms(query)
                 var kindMatches: [String] = []
-                if let pieces = await embedder.wordPieces(words) {
-                    for (i, n) in pieces.enumerated() where n > 1 && i < matches.count { kindMatches.append(matches[i]) }
-                }
+                for (i, n) in (await embedder.wordPieces(words)).enumerated() where n > 1 && i < matches.count { kindMatches.append(matches[i]) }
                 out.topicTermRefs = try await store.topicTermRefs(matches: kindMatches, refs: topics)
                 passing.formUnion(out.topicTermRefs)
                 out.topicRefs = topics.filter { passing.contains($0) }
@@ -215,9 +269,7 @@ struct TimelineSearch: Sendable {
             let words = SearchQuery.terms(query)
             try Task.checkCancellation()
             var kindMatches: [String] = []
-            if let pieces = await embedder.wordPieces(words) {
-                for (i, n) in pieces.enumerated() where n > 1 && i < matches.count { kindMatches.append(matches[i]) }
-            }
+            for (i, n) in (await embedder.wordPieces(words)).enumerated() where n > 1 && i < matches.count { kindMatches.append(matches[i]) }
             out.termRows = try await store.termRows(matches: kindMatches, from: from, to: to, excluding: excluding)
             try Task.checkCancellation()
             let passing = out.gapRows.union(out.termRows)
@@ -240,7 +292,7 @@ struct TimelineSearch: Sendable {
 
     /// Writes the vector of the newest user turn after its search has answered, so the turn does not wait for it.
     private func remember(_ turn: TimelineTurn) {
-        guard let embedder = embedder as? MemoryEmbedder, embedder.loadedFlag.value,
+        guard let embedder = embedder as? MemoryEmbedder,
               !turn.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         let store = store
         Task.detached(priority: .utility) {
@@ -301,12 +353,16 @@ extension TimelineStore {
     }
 
     /// Full-text branch: every saved turn that matches any of the query's terms, best BM25 first (its rank is all the branch gives).
-    func textCandidates(matches: [String], from: Date?, to: Date?, excluding: [ClosedRange<Int64>]) throws -> [Candidate] {
+    /// `kind` is the kind of row searched (`turn` for memory, `passage` for the knowledge file) and `limit` keeps the best rows only; the defaults are
+    /// memory search's own statement.
+    func textCandidates(matches: [String], from: Date?, to: Date?, excluding: [ClosedRange<Int64>],
+                        kind: String = "turn", limit: Int? = nil) throws -> [Candidate] {
         guard !matches.isEmpty else { return [] }
-        let s = try statement("SELECT CAST(ref AS INTEGER) FROM search WHERE search MATCH ? AND \(turnFilter(excluding)) ORDER BY rank")
+        let s = try statement("SELECT CAST(ref AS INTEGER) FROM search WHERE search MATCH ? AND \(turnFilter(excluding, kind: kind)) ORDER BY rank\(limit == nil ? "" : " LIMIT ?")")
         defer { sqlite3_reset(s) }
         bind(s, 1, matches.joined(separator: " OR "))
         bindTurnFilter(s, from: 2, from, to, excluding)
+        if let limit { sqlite3_bind_int64(s, Int32(4 + 2 * excluding.count), Int64(limit)) }
         var out: [Candidate] = []
         while true {
             let rc = sqlite3_step(s)
@@ -335,8 +391,9 @@ extension TimelineStore {
         return out
     }
 
-    private func turnFilter(_ excluding: [ClosedRange<Int64>]) -> String {
-        "kind = 'turn' AND CAST(ts AS REAL) BETWEEN ? AND ?\(rangeFilter("CAST(ref AS INTEGER)", excluding))"
+    /// `kind` is one of the store's own constants (never user text), so it is written into the statement.
+    private func turnFilter(_ excluding: [ClosedRange<Int64>], kind: String = "turn") -> String {
+        "kind = '\(kind)' AND CAST(ts AS REAL) BETWEEN ? AND ?\(rangeFilter("CAST(ref AS INTEGER)", excluding))"
     }
 
     private func bindTurnFilter(_ s: OpaquePointer, from i0: Int32, _ from: Date?, _ to: Date?, _ excluding: [ClosedRange<Int64>]) {
@@ -348,13 +405,18 @@ extension TimelineStore {
 
     /// Embedding branch: scans every stored vector of `model` in batches (Accelerate, no index) and returns every turn
     /// scored, most similar first. Vectors are L2-normalised when written, so the dot product is the cosine.
+    /// `kind` is the kind of row scanned (`turn` for memory, `passage` or `article` for the knowledge file); `only` limits the scan to rows whose `seq`
+    /// lies in one of the ranges (nil = every row). The defaults are memory search's own statement.
     func vectorCandidates(model: String, query: [Float], from: Date?, to: Date?, excluding: [ClosedRange<Int64>],
-                          hub: HubSum? = nil, sortedByScore: Bool = true) throws -> (ranked: [Candidate], scanned: Int) {
+                          hub: HubSum? = nil, sortedByScore: Bool = true, kind: String = "turn",
+                          only: [ClosedRange<Int64>]? = nil) throws -> (ranked: [Candidate], scanned: Int) {
         let dim = query.count
         guard dim > 0 else { return ([], 0) }
+        if let only, only.isEmpty { return ([], 0) }
+        let onlyFilter = only.map { r in " AND (" + r.map { _ in "seq BETWEEN ? AND ?" }.joined(separator: " OR ") + ")" } ?? ""
         let s = try statement("""
             SELECT seq, vec FROM vectors
-            WHERE model = ? AND kind = 'turn' AND dim = ? AND ts BETWEEN ? AND ?\(rangeFilter("seq", excluding))
+            WHERE model = ? AND kind = '\(kind)' AND dim = ? AND ts BETWEEN ? AND ?\(rangeFilter("seq", excluding))\(onlyFilter)
             """)
         defer { sqlite3_reset(s) }
         bind(s, 1, model)
@@ -363,6 +425,9 @@ extension TimelineStore {
         sqlite3_bind_double(s, 4, to?.timeIntervalSince1970 ?? .greatestFiniteMagnitude)
         var i: Int32 = 5
         for r in excluding {
+            sqlite3_bind_int64(s, i, r.lowerBound); sqlite3_bind_int64(s, i + 1, r.upperBound); i += 2
+        }
+        for r in only ?? [] {
             sqlite3_bind_int64(s, i, r.lowerBound); sqlite3_bind_int64(s, i + 1, r.upperBound); i += 2
         }
 
@@ -495,5 +560,75 @@ extension TimelineStore {
             UnsafeMutableRawBufferPointer(buf).copyMemory(from: UnsafeRawBufferPointer(start: blob, count: n * MemoryLayout<Float>.size))
             count = n
         }
+    }
+}
+
+// MARK: - Notes, summaries and facts (4.9)
+
+extension TimelineStore {
+    struct EntryRef: Equatable, Sendable {
+        var kind: String
+        var ref: String
+        var score: Double = 0
+    }
+
+    private static let entryKinds = "('note', 'summary', 'fact')"
+
+    /// Full-text branch over the notes, summaries and facts, best BM25 first.
+    func entryTextCandidates(matches: [String], from: Date?, to: Date?) throws -> [EntryRef] {
+        guard !matches.isEmpty else { return [] }
+        let s = try statement("SELECT kind, ref FROM search WHERE search MATCH ? AND kind IN \(Self.entryKinds) AND CAST(ts AS REAL) BETWEEN ? AND ? ORDER BY rank")
+        defer { sqlite3_reset(s) }
+        bind(s, 1, matches.joined(separator: " OR "))
+        sqlite3_bind_double(s, 2, from?.timeIntervalSince1970 ?? -.greatestFiniteMagnitude)
+        sqlite3_bind_double(s, 3, to?.timeIntervalSince1970 ?? .greatestFiniteMagnitude)
+        var out: [EntryRef] = []
+        while true {
+            let rc = sqlite3_step(s)
+            if rc == SQLITE_DONE { break }
+            guard rc == SQLITE_ROW else { throw lastError("entry full-text search") }
+            out.append(EntryRef(kind: text(s, 0) ?? "", ref: text(s, 1) ?? ""))
+        }
+        return out
+    }
+
+    /// Embedding branch over the notes, summaries and facts of `model`, most similar first (vectors are unit length: the dot product is the cosine).
+    func entryVectorCandidates(model: String, query: [Float], from: Date?, to: Date?) throws -> [EntryRef] {
+        let dim = query.count
+        guard dim > 0 else { return [] }
+        let s = try statement("SELECT kind, ref, vec FROM vectors WHERE model = ? AND kind IN \(Self.entryKinds) AND dim = ? AND ts BETWEEN ? AND ?")
+        defer { sqlite3_reset(s) }
+        bind(s, 1, model)
+        sqlite3_bind_int64(s, 2, Int64(dim))
+        sqlite3_bind_double(s, 3, from?.timeIntervalSince1970 ?? -.greatestFiniteMagnitude)
+        sqlite3_bind_double(s, 4, to?.timeIntervalSince1970 ?? .greatestFiniteMagnitude)
+        var all: [EntryRef] = []
+        let bytes = dim * MemoryLayout<Float>.size
+        while true {
+            let rc = sqlite3_step(s)
+            if rc == SQLITE_DONE { break }
+            guard rc == SQLITE_ROW else { throw lastError("entry vector scan") }
+            guard Int(sqlite3_column_bytes(s, 2)) == bytes, let blob = sqlite3_column_blob(s, 2) else { continue }
+            let p = blob.assumingMemoryBound(to: Float.self)
+            var dot: Float = 0
+            vDSP_dotpr(p, 1, query, 1, &dot, vDSP_Length(dim))
+            all.append(EntryRef(kind: text(s, 0) ?? "", ref: text(s, 1) ?? "", score: Double(dot)))
+        }
+        return all.sorted { $0.score > $1.score }
+    }
+
+    /// The note, summary or fact a search ref names.
+    func entryHit(kind: String, ref: String) throws -> MemoryEntryHit? {
+        guard let id = UUID(uuidString: ref) else { return nil }
+        if kind == "fact" {
+            let s = try statement("SELECT text, source_seq, ts FROM facts WHERE id = ?")
+            defer { sqlite3_reset(s) }
+            bind(s, 1, ref)
+            guard sqlite3_step(s) == SQLITE_ROW else { return nil }
+            let seq = sqlite3_column_int64(s, 1)
+            return MemoryEntryHit(id: id, kind: kind, text: text(s, 0) ?? "", ts: Date(timeIntervalSince1970: sqlite3_column_double(s, 2)), firstSeq: seq, lastSeq: seq)
+        }
+        guard let e = try entry(id: id) else { return nil }
+        return MemoryEntryHit(id: id, kind: e.level == .note ? "note" : "summary", text: e.text, ts: e.endTs, firstSeq: e.firstSeq, lastSeq: e.lastSeq)
     }
 }

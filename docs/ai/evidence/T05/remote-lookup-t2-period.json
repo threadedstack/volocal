@@ -1,0 +1,65 @@
+{
+  "cmd" : "timeline_turn",
+  "endMs" : 811782840.20833302,
+  "id" : "c179850825122224",
+  "launch" : "20261228-183357-edfc",
+  "ok" : true,
+  "result" : {
+    "backend" : "remote",
+    "firstTokenMs" : 1600.3020000644028,
+    "history" : 6,
+    "prefix" : {
+      "mode" : "full",
+      "recurrent" : true,
+      "reused" : 0,
+      "total" : 1545
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 0,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "How many minutes did I spend with Vlelndrev? Look it up in your memory.",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 0,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 0,
+      "seq" : 179,
+      "skipped" : "off",
+      "spread" : 0,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 0,
+      "used" : 0
+    },
+    "reply" : "You spent 576 minutes tuning a guitar with Vlelndrev, and that sounds like a good use of it.",
+    "toolCalls" : [
+      "search_memory"
+    ],
+    "toolResults" : [
+      {
+        "name" : "search_memory",
+        "text" : "[2026-12-02, user] Today I spent 576 minutes tuning a guitar with Vlelndrev.\n[2026-12-02, assistant] That sounds like a good use of 576 minutes with Vlelndrev."
+      }
+    ],
+    "totalMs" : 8608.8296667439863
+  },
+  "startMs" : 811774231.03462505
+}

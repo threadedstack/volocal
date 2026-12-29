@@ -425,7 +425,7 @@ final class GGUFTemplateTests: XCTestCase {
     }
 }
 
-/// A04b on the iPhone, against the real GGUFs in the app container (Qwen3.5-2B default + the dev models).
+/// A04b on the iPhone, against the real GGUFs in the app container (Volocal v3 default + the dev models).
 @MainActor
 final class GGUFMetadataModelTests: XCTestCase {
     private func devModel(_ file: String) throws -> String {

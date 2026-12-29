@@ -1,0 +1,167 @@
+{
+ "arch": "llama",
+ "build": "Perf",
+ "contextParams": {
+  "cacheTypeK": "f16",
+  "cacheTypeV": "f16",
+  "flashAttn": "auto",
+  "kvUnified": false,
+  "nBatch": 512,
+  "nCtx": 0,
+  "nGpuLayers": 99,
+  "nSeqMax": 1,
+  "nThreads": null,
+  "nThreadsBatch": null,
+  "nUBatch": null,
+  "swaFull": null,
+  "useMmap": true
+ },
+ "findings": {
+  "inPlaceWorks": false,
+  "secondContextWorks": true,
+  "sharedCellsWorks": true,
+  "swapWaysVerified": [
+   1,
+   2,
+   3
+  ]
+ },
+ "inPlace": {
+  "error": "decode(-1)"
+ },
+ "model": "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+ "nCtx": 2048,
+ "prewarm": {
+  "firstTokenWithoutPrewarmMs": {
+   "max": 1218.6,
+   "mean": 1040.2,
+   "min": 875.7,
+   "n": 3,
+   "p50": 1026.4,
+   "p95": 1218.6
+  },
+  "firstTokenWithPrewarmMs": {
+   "max": 215.9,
+   "mean": 188.9,
+   "min": 168.5,
+   "n": 3,
+   "p50": 182.4,
+   "p95": 215.9
+  },
+  "gainMs": 844,
+  "newestExchangeTokens": 166,
+  "questionTokens": 21,
+  "sameFirstToken": true
+ },
+ "prewarmBoundary": {
+  "boundaryTokens": 49,
+  "commonTokens": 49,
+  "exact": true,
+  "prefixChars": 312,
+  "prefixTokens": 49,
+  "tail": ">user<|end_header_id|>\n\n"
+ },
+ "recurrent": false,
+ "secondContext": {
+  "commonTokens": 22,
+  "createdMB": 38.1,
+  "footprintAfterCreateMB": 1616.2,
+  "footprintGrowthMB": 41.5,
+  "nCtx": 1280,
+  "readMs": 4052.1,
+  "readTokensPerSecond": 200.9,
+  "replyIdentical": true,
+  "stateGetMs": 13.9,
+  "stateMB": 25.4,
+  "stateSetMs": 21,
+  "swapTotalMs": 34.9,
+  "turnBlockMs": 21
+ },
+ "segments": {
+  "covered": 332,
+  "kept": 498,
+  "last": 166,
+  "mem": 36,
+  "notes": 73,
+  "original": 1073,
+  "query": 21,
+  "rebuilt": 814,
+  "sys": 41
+ },
+ "sharedCells": {
+  "buildMs": 7339.2,
+  "buildTokens": 814,
+  "buildTokensPerSecond": 110.9,
+  "checkpointGetMs": 23.4,
+  "checkpointMB": 33.5,
+  "createdMB": 64.1,
+  "firstTokenUnifiedMs": 1,
+  "mainPositionMax": 1072,
+  "nCtx": 2048,
+  "nSeqMax": 2,
+  "replyTokensPerSecondSingle": 21.2,
+  "replyTokensPerSecondUnified": 15,
+  "sidePositionMax": 813,
+  "swaFull": false,
+  "swaps": [
+   {
+    "getMs": 30.5,
+    "label": "llama_state_seq_get_data / set_data",
+    "setMs": 3.7,
+    "stateMB": 25.4,
+    "totalMs": 34.2,
+    "turnBlockMs": 34.2,
+    "verified": true,
+    "way": 2
+   },
+   {
+    "commonTokens": 22,
+    "label": "llama_memory_seq_cp",
+    "totalMs": 0.1,
+    "turnBlockMs": 0.1,
+    "verified": true,
+    "way": 1
+   }
+  ],
+  "turnMsWithJobResident": 1812.4,
+  "turnReuseKept": true,
+  "turnTokensRead": 21,
+  "unified": true
+ },
+ "single": {
+  "canShift": true,
+  "chunk": 256,
+  "createdMB": 64.9,
+  "firstTokenMs": 1.3,
+  "nCtx": 2048,
+  "readMs": 2185.3,
+  "readTokens": 814,
+  "readTokensPerSecond": 372.5,
+  "referenceTokens": 22,
+  "replyTokensPerSecond": 21.2
+ },
+ "swaWindow": 0,
+ "systemTrim": {
+  "accepted": true,
+  "commonTokens": 22,
+  "readBackMs": 3715.7,
+  "readBackTokens": 773,
+  "removeMs": 0.4,
+  "replyIdentical": true
+ },
+ "template": "gguf",
+ "verdict": {
+  "mechanism": 2,
+  "mechanismLabel": "second sequence in shared cells",
+  "proven": true,
+  "swapLabel": "llama_memory_seq_cp",
+  "swapWay": 1,
+  "systemTrimAccepted": true,
+  "trimAccepted": false
+ },
+ "vision": {
+  "reason": "the catalog gives this model no projector",
+  "status": "notApplicable"
+ },
+ "weightsMB": 762.8
+}

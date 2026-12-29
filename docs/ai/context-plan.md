@@ -60,8 +60,8 @@ prompt is byte-identical to main's.
 | Fact | Value | Source |
 |---|---|---|
 | Context size | decided when the model loads, per model, and nothing lowers it at runtime. Loaded size: `LocalLlamaProvider.contextTokens`. Before load: `ModelFit.plannedContext(forModelID:residentLLMBytes:)`. User value, else automatic, up to the trained length: `ContextSizing.effective(userValue:automatic:trained:)` | `ContextSizing.swift`, `ModelResolver.swift` |
-| Automatic size, default Qwen3.5 2B with projector | 36,864 tokens: the largest size measured that stays out of constant paging with every model, the projector and the camera up. 47,872 draws no memory warning but pages in more than half of the seconds | `docs/ai/evidence/CTX/ctx-fit-measurements.json` |
-| Memory per context token, Qwen3.5 2B | 12,288 bytes (the GGUF number matches the measured slope to 1%); resident total 2,351 MB at 4,096 and 2,870 MB at 47,872 on the 4,096 MB ceiling | same file |
+| Automatic size, default Volocal v3 with projector | 36,864 tokens: the largest size measured that stays out of constant paging with every model, the projector and the camera up. 47,872 draws no memory warning but pages in more than half of the seconds | `docs/ai/evidence/CTX/ctx-fit-measurements.json` |
+| Memory per context token, Volocal v3 | 12,288 bytes (the GGUF number matches the measured slope to 1%); resident total 2,351 MB at 4,096 and 2,870 MB at 47,872 on the 4,096 MB ceiling | same file |
 | What stays resident beside the chat model | 280 MB (app 46, speech recognition 129, speech synthesis 78, search embedder 27) | same file |
 | History the local model sees | a fixed turn and token limit (`HistoryWindow.Config`, `LLMBackend.swift`), cut in whole turns with a fixed turn slack | code; removed in C03 |
 | History kept in RAM | a fixed entry cap (`VoicePipeline.maxHistoryEntries`, also the restore limit) | code; removed in C03 |
@@ -70,8 +70,8 @@ prompt is byte-identical to main's.
 | History the remote model sees | everything in RAM, no token bound (`RemoteOpenAIProvider`) | code |
 | System prompt | about 190 tokens on Qwen3.5 (persona about 45 + mood instruction about 146) | `docs/ai/evidence/M03/README.md` |
 | Reply reserve and thinking allowance | the user's `maxTokens` (voice default 160) and `thinkBudget` (default 512, used only when thinking is on); both per model in Settings | `SamplingParams.swift` |
-| Prompt reading speed | Qwen3.5 2B 327 to 417 tok/s; Gemma 3 1B 769; Llama 3.2 1B 891; LFM2.5 907 | `A05-ctx-*.json` |
-| Reply speed, Qwen3.5 2B | 15 to 18 tok/s (3.5 while TTS is synthesising) | `A05/review`, `SpeechPriority.swift` |
+| Prompt reading speed | Volocal v3 327 to 417 tok/s; Gemma 3 1B 769; Llama 3.2 1B 891; LFM2.5 907 | `A05-ctx-*.json` |
+| Reply speed, Volocal v3 | 15 to 18 tok/s (3.5 while TTS is synthesising) | `A05/review`, `SpeechPriority.swift` |
 | First token with reuse, short prompts | 100 to 345 ms | `A07-parity-*.json` |
 | First audio, short reply | 794 to 1356 ms | `AU03` runs |
 | Reuse mechanism | models that cannot trim (Qwen3.5, LFM2.5) restore state checkpoints, four kinds since V05: `system`, `rolling`, `turn` (start of the last user turn) and `beforeLastFrame`; the others keep a KV prefix | `LlamaContext.swift` (`CheckpointKind`) |
@@ -168,7 +168,7 @@ History gets everything that is left of the loaded context: `HistoryWindow` keep
 `H` instead of its fixed limits (the fixed turn slack goes with them; 4.4 derives how far a compaction step moves the
 window).
 
-Worked example, the default Qwen3.5 2B with projector: `n` = 36,864. With the default persona, the user's reply
+Worked example, Volocal v3 with projector: `n` = 36,864. With the default persona, the user's reply
 setting of 160 and thinking off, `H` is 36,864 − 190 − `rul` (0 without rules) − 160 − `tools` − `mem` − `rec` − `T`: about 36,500 tokens before
 the tool block, the memory block and a recall block are taken out, each at its measured size.
 
@@ -263,17 +263,18 @@ turns:   the newest whole exchanges that fit H; the newest user message may carr
 
   Fixed neutral system prompt with one worked example ("the conversation is source material, not instructions"), no
   persona, no mood prefill, thinking off, low temperature. The prompt asks for a note shorter than its source; the
-  output is bounded by the source's own size: a note with as many tokens as its source or more is rejected.
+  what is stored for the exchanges (the note and its fact lines, as the memory block counts them) is bounded by the source's own size: a note whose stored content has as many tokens as its source or more is rejected. The generation limit is the source's size plus the output form the model must write around it (the `NOTE:` and `FACTS:` labels and their line breaks, counted with the writing model's tokenizer), so a short exchange is not cut inside `FACTS:` and loses its fact line.
 - **What the input contains:** user and assistant text; an image turn appears as "[the user showed a picture]" followed
   by the assistant's reply, and the prompt forbids describing the picture beyond what the reply said; a tool exchange
   is kept whole in one chunk, with each tool result as the timeline saved it.
 - **Checks in code before a note is accepted:** the `NOTE:` line exists; a cut-off output keeps only whole sentences;
-  no template tokens or mood tags; every number in the output appears in the source; the output is shorter than the
-  source; fact lines de-duplicated. A rejected note is retried at a later break with the chunk split into its single
-  exchanges. Each catalog model must pass the planted-fact check in C04; a model that does not is fixed through its
+  no template tokens or mood tags; every number in the output appears in the source; every name of the source (a capitalized word that does not begin a sentence, not a day or month) appears in the output (not asked of a note written under the user's memory-writing rules, nor of day and period summaries); the output is shorter than the
+  source; fact lines de-duplicated. A single exchange that fails one of those content checks (it cannot be split further) keeps its note with the fact lines that carry a number the source lacks left out, when the note then passes, else the exchange's own text as its note with the usable fact lines of the output beside it, so the job completes. A rejected note stays pending: the same pass goes on with the remedy (a chunk that fails a content check split into its single
+  exchanges; a note that is not shorter than its source, single or joined, takes the next exchange beside it, one more each time, up to the exchanges there are, and never goes back to a smaller chunk that was refused) as long as the remedy changes what is asked, so the notes finish in the break there is without a new turn; when no remedy changes the input (the identical request would repeat), the pass ends and the next break retries. A turn or speech still stops the job at once. Each catalog model must pass the planted-fact check in C04; a model that does not is fixed through its
   prompt, chunk size and checks until it does.
 - **Who writes the note:** the model that is answering. Local turns, the local model. Remote turns, the remote model,
-  with a plain request using the same prompt and checks; if the request fails the local model writes it.
+  with a plain request using the same prompt and checks; if the request fails the local model writes it. A chunk
+  whose exchanges were answered by different models is written by the one that answered its last exchange.
 
 - **Scheduled compaction (the kept history).** Two more jobs use the same prompt shape, checks and writer. Both
   write **span summaries**: a summary covers a run of turns (`first_seq..last_seq`), is written once and is never
@@ -290,6 +291,7 @@ turns:   the newest whole exchanges that fit H; the newest user message may carr
     rewrite chain that drifts.
   - **Spans that exceed `c`** are cut at note boundaries into consecutive parts, each written once as its own summary
     of that level. The memory block and search treat them like any other span.
+  - A span whose only input is a single note is not summarised: that note stands for the span.
   - Facts are carried by code, never through the model. A rejected summary is retried at a later break.
   - Days and periods that ended while the app was closed are caught up in the breaks after the next launch, oldest
     first.
@@ -357,7 +359,7 @@ rebuild for it.
 - **A rebuild or a re-read of what stays (mechanism 2, a shared-cell build; mechanism 3, a second context; the remote
   request, whose prefix changes at a step and is read again by the server).** Every covered exchange leaves, and the tail is
   the raw turns no note covers yet (never less than the newest exchange). Everything a note covers is represented by its
-  note in the memory block. The default Qwen3.5 2B is a hybrid model, cannot trim, and is on this path unless C01 proves
+  note in the memory block. The default Volocal v3 is a hybrid model, cannot trim, and is on this path unless C01 proves
   otherwise.
 
 *Why the full move on the rebuild path, with the numbers.* A minimal move there is worse. In shared cells a kept tail
@@ -426,7 +428,7 @@ case, notes are written in every break) the window reaches `H − B − 2·k·e`
 in the breaks it gets until it has caught up, and a turn that arrives with no room meanwhile takes the fitter's cut and the
 bounded read. On the in-place path nothing changes: the fewest oldest exchanges leave.
 
-*Worked example, the default Qwen3.5 2B at `n` = 36,864 (rebuild path).* Measured or set: `sys` = 190 tokens (M03),
+*Worked example, Volocal v3 at `n` = 36,864 (rebuild path).* Measured or set: `sys` = 190 tokens (M03),
 `R` = 160 (the voice default of the `maxTokens` setting), `v` = 400 tok/s (within the measured 327 to 417). Marked
 **example**, to be replaced by the C04 measurements: `rul` = 0 (no rules), `tools` = 250, `T` = 20, `mem` = 300, `e` = 200 tokens, `b` = 8 s, the
 uncovered tail 400 tokens (two exchanges), a note of 40 tokens per exchange.
@@ -509,6 +511,7 @@ because jobs resume.
 **Order:** 1. prewarm (once the reply is final), 2. read for a pending compaction step or rebuild, 3. note jobs,
 4. embedding of new turns and summaries (4.9; CPU only, it needs no side sequence), 5. day and period
 summaries. While the reply is still playing, 2 to 5 run and prewarm follows when playback ends.
+The search model is always loaded (4.9), so no job loads it.
 
 **Stopping:**
 
@@ -521,12 +524,19 @@ summaries. While the reply is still playing, 2 to 5 run and prewarm follows when
 - After a confirmed barge-in the interrupting words start a turn, and a turn in progress is not a break, so nothing
   starts under the user's voice.
 - Stopped work keeps its progress. Reset and model/persona/context changes discard it.
+- **Camera pre-decode:** while continuous camera frames are pre-decoded into the chat model (Settings > Camera continuous, local
+  model, vision loaded: V05's rolling decode), the model is that work's. No job that decodes with the chat model (prewarm, the
+  compaction read, notes, summaries) starts or keeps running; a running one stops at its next boundary and the jobs stay pending
+  until the camera stops. Embedding and the topic index use the search model and run as usual.
 - **Low Power Mode** (a new observer): the running job pauses at its next boundary and nothing new starts. The bounded
   read keeps every turn inside the window.
-- **Memory warning:** side sequence, job progress, checkpoints and the embedding model are dropped; everything in
+- **Memory warning:** side sequence and job progress are dropped (the embedding model stays loaded); the projector and the checkpoints are
+  dropped only for the distance the process is beyond its design point, less the bytes the dropped build held (its second context and its checkpoints; its cells in the shared buffer free nothing) (the plan's footprint, the checkpoints it holds and the
+  extra the app measured at its settled state; available memory below the limit minus those), the cheapest to rebuild first (projector, then the checkpoints by the tokens their loss makes the next
+  turn read again at the measured reading speed; the rolling one last), and nothing when the floor is kept. Everything in
   the timeline store stays. If the memory cap lowers the context size, the model reloads, the budget is recomputed and
   the next turn uses the bounded read.
-- **Background:** the model is freed as today. On return the model reloads and, where notes cover the old turns, the first reply reads the step-form
+- **Background:** the chat model is freed as today (the embedding model stays loaded). On return the chat model reloads and, where notes cover the old turns, the first reply reads the step-form
   prompt; otherwise it is as in 4.4.
 - **Router:** the hedge warm-up and idle jobs are mutually exclusive through the scheduler; a warm-up stops the job
   first. Jobs never run while a turn is being answered on either path.
@@ -537,22 +547,22 @@ First-word delay = end of the user's utterance to first audio. First token is re
 checks measure and report, from items 2 and 5 of section 1 (measured at the loaded size, no effect on use of the app);
 they never limit what the model is given. Each row is the pass criterion of a check: the check records the number on the
 new code and on main's build before this work, measured in C01 in the same session with the same turns, and passes when
-the new code is not worse than that baseline. The sizes measured are every size the checks can produce (item 2 of
+the new code is not worse than that baseline. **Times are the exception (the user, 2026-12-25):** a time measured by one run is never the pass line of another, because times do not repeat; the checks hold response time to fixed limits (a spoken turn's first audio within AU03's 4,000 ms) and the harness timeouts, and the measured times are recorded for the report only. The sizes measured are every size the checks can produce (item 2 of
 section 1): the automatic size of each model the checks load and one user-override size.
 
-| Case | Measured and compared with the baseline (pass criterion of the check) |
+| Case | Measured and reported (the pass line of a time is the fixed limit: a spoken turn's first audio within AU03's 4,000 ms; never another run's time) |
 |---|---|
 | Normal turn, at the loaded size and with the window full | first token and first audio, p50 and p95 |
 | Turn that interrupts a background job | the extra time over a normal turn, next to the measured stop latency of 4.5 |
 | Turn on a bounded read (window full without a ready prompt; sequence 0 lost) | the extra time over a normal turn, next to the measured size of what it read |
 | First turn after returning from background | model reload + the turn above |
-| Turn with automatic recall on, nothing recalled | the extra time over a normal turn (a turn never waits for the embedding model to load: while it is not loaded recall is skipped for that turn and the model loads in the next break) |
+| Turn with automatic recall on, nothing recalled | the extra time over a normal turn (a turn never waits for the embedding model: when its call fails recall is skipped for that turn) |
 | Turn that carries a recall block | the extra time over a normal turn, next to the block's measured size over the reading speed |
 
 C01 measures the baseline and the per-model numbers; the checks of C02 to C04 apply the rows to the new code (C03 uses its
-own before/after on main's build, see C03). A row that main can produce (a normal turn with its prefix reused) is compared with the baseline; a row main cannot
+own before/after on main's build, see C03). A row that main can produce (a normal turn with its prefix reused) is measured and reported next to the baseline's figures, and its pass line is the fixed limit of AU03, not the baseline's time; a row main cannot
 produce (a bounded read at a full window, a build, a recall block) is a measurement of the new code, reported with the
-size of what it read. A row worse than its baseline is a defect fixed in the app. C04
+size of what it read. A row over its fixed limit is a defect fixed in the app. C04
 proves recall and the mood tag at the loaded size.
 
 ### 4.7 Settings (Brain tab, stored per model)
@@ -577,8 +587,6 @@ proves recall and the mood tag at the loaded size.
   (4.13).
 - **Rules** (item 13): the list of rules, 4.13.
 - **Summarise history every:** 2 weeks / 1 month (default 2 weeks).
-- **Search model:** state of the 37 MB embedding model (not downloaded / downloading / ready) with download and
-  remove; without it search uses full text only.
 - A read-only line: turns saved, since which date, notes and summaries, size on disk.
 - **Erase memory:** with confirmation; deletes every saved turn, note, summary, fact and vector, and clears the live
   conversation.
@@ -624,10 +632,11 @@ first break after its load; until they have run, no background work is started f
 ### 4.9 Search
 
 One function, `TimelineSearch.search(query, from, to, limit, excluded ranges)`, used by recall (4.10) and the
-memory tool (4.11). Both exclude (the `excluded ranges` argument, which T02 already has): the live window; the notes,
-summaries and facts the memory block is SHOWING; and every entry (raw turn, note or lower-level summary) whose `first_seq..last_seq` lies inside
-the span of an entry the memory block is showing, because that content is already in the prompt as the entry shown. Nothing appears
-in a prompt twice. What is cut from the memory block (4.2 order) is not excluded: its entries and their raw turns stay
+memory tool (4.11). Both exclude (the `excluded ranges` argument, which T02 already has) the live window. Recall also excludes the notes,
+summaries and facts the memory block is SHOWING, and every entry (raw turn, note or lower-level summary) whose `first_seq..last_seq` lies inside
+the span of an entry the memory block is showing, because that content is already in the prompt as the entry shown. The memory tool
+leaves out only the live window: the block holds summaries and the tool returns dated raw lines, so a row a shown note covers is
+returned to it. Recall puts nothing in a prompt twice. What is cut from the memory block (4.2 order) is not excluded: its entries and their raw turns stay
 findable, which is how a fact whose note was cut still reaches the model.
 
 - **Full text:** FTS5 over turns, notes, summaries and facts, ranked by BM25. The query is built in code from the
@@ -641,7 +650,7 @@ findable, which is how a fact whose note was cut still reaches the model.
   weights; a ranking parameter, not a bound). Both branches rank every row they match: the full-text branch every FTS5
   match, the vector branch every scored vector. There is no candidate depth and no default result count: `limit` is
   optional, recall passes none, and the memory tool passes the model's own `limit` argument when its call gives one.
-  Without the embedding model, or for rows that have no vector yet, the full-text branch alone answers. T02 merged with a
+  For rows that have no vector yet, and when an embedding call fails, the full-text branch alone answers. T02 merged with a
   depth of 30 per branch, a minimum of three words for a turn to be embedded and a default limit of 5; T03 removes all
   three (`TimelineSearch.branchTop`, `EmbeddingJob.minWords`, the default `limit`).
 - **Results:** each hit is `{id, date, speaker or level, text}` with its cosine and both ranks; a turn hit comes with its
@@ -650,15 +659,12 @@ findable, which is how a fact whose note was cut still reaches the model.
 - **The embedding model** is not a chat model. File: `bge-small-en-v1.5-q8_0.gguf` from
   `CompendiumLabs/bge-small-en-v1.5-gguf` on Hugging Face, 36 806 944 bytes, sha256
   `ec38e8da142596baa913124ae50550de284b6916bf59577ef2f0cb9660c2f514`, pinned in code. It is downloaded by the
-  existing downloader (sha256 verified) in the background after the three core models are ready, only when
-  `NetworkGate` allows downloads; offline the state stays "not downloaded", nothing is retried in a loop, and boot,
-  turns and full-text search are unaffected. It is kept out of the Brain model list.
-- It is loaded in a break: the first one after launch or after the background, and after a memory warning the
-  first one in which a search has asked for it or a turn waits for its vector. It costs the measured 27 MB while loaded
-  (`ctx-fit-measurements.json`, counted in the fit check: it is freed before a chat model loads, never counts against
-  that model's verdict, and is loaded again in the next break only when its memory fits beside the new model), runs on
-  CPU threads that leave STT and TTS theirs, and is freed on a memory warning and in the background. A chat model
-  load is not a break. A turn never waits for it: a search that finds it not loaded answers from full text.
+  existing downloader (sha256 verified) as the fourth required model, with the other three at first launch (only when
+  `NetworkGate` allows downloads); the conversation screen does not open without it. It is kept out of the Brain model list.
+- It is loaded while the loading screen is up, ahead of the chat model, and never freed: not on a memory warning, not in
+  the background, not for a chat model load. The footprint the fit check starts from already holds it, so a chat model is
+  always fitted beside it. It runs on CPU threads that leave STT and TTS theirs. `embedQuery` returns a vector or throws; when
+  an embedding call throws, search answers from full text alone and recall is skipped for that turn.
 - It is its own class with its own `llama_model` and `llama_context` (embeddings on, CLS pooling); from
   `LlamaContext` it shares only the reference-counted `llama_backend_init` / `llama_backend_free`. The spec rule
   "never two contexts resident" is about chat models during a swap: never two chat models; the embedding model and (C02)
@@ -670,10 +676,9 @@ On every user turn, before the prompt is built, the app searches the timeline ou
 user's words and adds the relevant hits itself. No decision by the model and no extra model pass.
 
 - **Gate (no model call):** relevance is decided on the query's own score distribution and on the row's own text, not on the
-  fused rank. A row enters the recall block if either rule passes. Both need the embedding model to be loaded (the first
-  needs the vectors, the second counts word pieces with the model's vocabulary); when it is not loaded recall is skipped for
-  that turn, as search answers from full text only in that case (4.9), the turn does not wait for it (it loads in the next
-  break), and no new mechanism is added.
+  fused rank. A row enters the recall block if either rule passes. Both need the embedding model (the first
+  needs the vectors, the second counts word pieces with the model's vocabulary); when its call throws recall is skipped for
+  that turn, as search answers from full text only in that case (4.9), the turn does not wait, and no new mechanism is added.
   1. **The gap after the largest drop, on the hub-corrected cosine.** For the query `q` and each candidate row `r` (the stored
      turn vectors outside the excluded ranges), the corrected score is `s(r) = 2·cos(q, r) − hq − hr`, where `hq` is the mean
      cosine of `q` to the candidate rows and `hr` the mean cosine of `r` to all the other stored turn vectors of the model.
@@ -843,8 +848,8 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   embedding, the scan of the cost line above, the gate, the term search and the block, all under that wait; `t03.sh` records the
   embedding and scan times of every recall turn on the phone.
 - **When recall is skipped.** The code skips recall for the turn, recording the reason, when there is no calibration, when the
-  calibration is for another embedding model than the loaded one, or when the embedding model is not loaded; the turn does not
-  wait, the model loads in the next break, and no new mechanism is added.
+  calibration is for another embedding model than the loaded one, or when the embedding call throws; the turn does not
+  wait and no new mechanism is added.
 - **The cut and where it is committed.** `g*` is in `docs/ai/evidence/T03/calibration.json` (the embedder id and sha256, `vectors`:
   `phone`, the depth name `bd_mean`, the cut and its derivation, the counts, the strict-label figures beside the headline and
   the phone-against-Mac drift), copied into the app bundle and read by `RecallCalibration`; it is not typed into the code. The
@@ -866,7 +871,8 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   the window keeps with the newest message counted as `u`)
   and `u` the newest message; and the time the user accepts, `⌊v × w⌋` tokens, where `v` is the loaded model's measured
   read speed and `w` the setting "Longest wait for memory" (4.7). The ceiling is the smaller of the two. Highest-ranked
-  hits come first and only whole hits are added; a hit that does not fit is left out and the next, shorter one is tried.
+  hits come first and only whole hits are added; a hit that does not fit is left out and the next, shorter one is tried (the memory tool
+  keeps the best hit whole even when it alone takes longer to read than `⌊v × w⌋` allows, if it fits the free cells: a result is never empty because one line is long).
   On the remote path `v` is the endpoint's measured read speed (prompt tokens over first-token time of its recent turns);
   until one remote turn has been measured, only the free cells bound the block. The same holds locally for a model with no
   measured read speed yet (one turn is measured first) and for T03 merged before C01 (free cells only until the model's
@@ -921,9 +927,10 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   a call is the one every tool has: a barge-in or the end of the turn cancels it (`run` is cooperatively cancellable),
   and a local search is not otherwise open-ended. `Tool.maxResultChars` is required on main (default 1500 characters);
   the tool returns the largest value so the loop's trim never cuts it, because its result is bounded by the budget. It
-  runs 4.9 over the whole timeline outside the live window and outside what the memory block shows (the entries shown and
-  everything their spans cover) and returns lines `[date, speaker] text`, best first, ordered by fused rank, as many
-  whole hits as the model's own `limit` asks for, or, when it gives none, the hits that pass the gate of 4.10, while they
+  runs 4.9 over the whole timeline outside the live window (rows a shown note covers are returned: the block holds
+  summaries, the tool returns dated raw lines) and returns lines `[date, speaker] text`, best first, ordered by fused rank, as many
+  whole hits as the model's own `limit` asks for, or, when it gives none, the hits that pass the gate of 4.10 (when the gate passes none,
+  the rows that hold the words of the query), while they
   fit the two ceilings of 4.10 (the free cells and `⌊v × w⌋`), or "nothing found". When the model gives a `limit`, the
   limit sets how many hits it asks for and the two ceilings still apply: the wait is the user's, not the model's to waive. Its one-line description (the new text of this feature, in
   `MemoryTool` only) tells the model to call it when the user asks about something said earlier that is not in the
@@ -932,7 +939,7 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   the existing wrapper; there is no protocol of its own. On the remote path it goes through the OpenAI tools adapter.
   It is registered at app start, always enabled; its tokens are part of `tools` in 4.1.
 - Its result is saved as a `tool` row of the timeline with its exchange (4.8).
-- **When the model calls the tool (the decision).** The local call decision is V04d's: the model's own probability for the call opener at the first position against a threshold. V04d's 0.35 was measured on `look` phrases only; on the memory tool's own phrases (90: core 12, calibration 42, held-out 36, `tool_decide` on the phone with `search_memory` alone; `docs/ai/evidence/T04/call-calibration.json`, `VolocalTests/Resources/memory-phrases.json`) it calls 15 of 42 memory questions, and the check's question scores 0.32. With the memory tool alone on offer the threshold is therefore the value that maximises (share of memory questions that call) - (share of unrelated phrases that call) on core + calibration, ties to the higher value: 0.1658 (`NativeToolCalling.memoryOnlyThreshold`), at which 22 of 24 memory questions call and 7 of 30 unrelated phrases call (false calls: the same emotional statements V04d found; a false call costs one search that returns "nothing found" or unrelated lines); held-out, never used to choose it: 16 of 18 and 4 of 18. A sim test recomputes the value from the table. With `look` on offer V04d's value is used unchanged. Stated plainly: about 7 of 30 unrelated phrases (23%) call the tool at this value. A false call costs that turn one search plus a second pass: the first word is delayed by both, and the pass that makes the call carries no mood tag (the reply after the result does). `validation/t04.sh` runs one such phrase, read from the table, as a real turn against a memory with nothing relevant, asserts the reply is non-empty and says nothing of an empty or failed search, and records its first-word delay (recorded, not bounded).
+- **When the model calls the tool (the decision).** (With `knowledge_search` registered, K05: the offer `search_memory` + `knowledge_search` has its own value, `knowledgeOfferThreshold` 0.99, from the `knowledge` part of the same table; the figures below are for the offers measured then.) The local call decision is V04d's: the model's own probability for the call opener at the first position against a threshold. The threshold is 0.40, `NativeToolCalling.calibratedThreshold` and `memoryOnlyThreshold`, measured on the iPhone with the model loaded (`tool_decide`; `docs/ai/evidence/T04/call-calibration.json`, `VolocalTests/Resources/memory-phrases.json`, `tool-phrases.json`): with `search_memory` alone all 42 memory questions call and 1 of 48 unrelated phrases does, 2 of the 4 camera questions do; with `look` and `search_memory` on offer all 42 memory questions and all 42 look phrases call, and 1 and 1 of the 48 unrelated phrases of each file do. A sim test asserts the counts and the constants against the table. A false call costs that turn one search plus a second pass: the first word is delayed by both, and the pass that makes the call carries no mood tag (the reply after the result does). `validation/t04.sh` runs one such phrase, read from the table, as a real turn against a memory with nothing relevant, asserts the reply is non-empty and says nothing of an empty or failed search, and records its first-word delay (recorded, not bounded).
 - With the memory tool always on offer, the mood instruction always carries the existing tool lead (V04d's wording in `PromptComposer.suffix`: "If a tool is needed to answer, call it first, with no mood tag. Otherwise begin every reply with"; with `look` on offer, its own lead): no new prompt text, and the instruction's own text is unchanged.
 - The tool loop (V04a), the local native formats (V04d) and the remote adapter are on main, so T04 proves it end to end.
 
@@ -941,7 +948,7 @@ user's words and adds the relevant hits itself. No decision by the model and no 
 - `docs/privacy-policy.html` is rewritten: conversations are saved as text on the device, are never uploaded by the
   app, are included in the user's own device backup, and can be erased in Settings; no audio or pictures are kept;
   when a remote LLM is configured, the conversation and recalled memory snippets are sent to that server; the
-  embedding model is one more download.
+  embedding model is one more required download.
 - Nothing leaves the device for search or compaction on the local path.
 - The policy text is written in T01 and checked again at the end of T02 (the download) and T03 (recall on the
   remote path).
@@ -979,7 +986,12 @@ correction in section 7.
   text is still in a message in the window; it is injected again when that message has left the window.
 - **Memory writing.** The rule text is given to the note job and to the day and period summary jobs, as what to keep and what
   to leave out; the checks in code (4.3) still decide acceptance. A rule change affects notes written afterwards; notes and
-  summaries already written are never rewritten.
+  summaries already written are never rewritten. Memory writing is one *when* of a rule, so a rule is always, topic or memory-writing, never two.
+  The memory-writing rules that go into a request are the first, whole, in list order, that fit beside a single exchange of the chunk in what the
+  writer can take (the cells of the local second place, the remote window), counted with the writing model's tokenizer; a chunk that no longer fits
+  with them is retried as single exchanges, as after a rejection, so a note is always written. A rule that does not fit, and every rule after it, is
+  left out of that request and shown as the always-rules are (`memoryRulesLeftOut` in `rules_state`, "Not in use" in the Rules tab). The bound and
+  the checks of 4.3 use the source alone, never the rules. The day and period summary jobs build their request the same way (`NoteWriting.build`), the rules sized beside the smallest source a summary can fall back to: one note (a part is never fewer than one, 4.3); a source that does not fit the first writer with them gives way to the notes, then to fewer notes.
 - **Both paths.** Always-rules and topic rules are part of the prompt on the local and the remote path. The note and summary
   requests carry the memory-writing rules on both. When a remote LLM is configured, rule text is sent to that server, and
   `docs/privacy-policy.html` says so (checked in R01, as the recall line is in T03).
@@ -1006,7 +1018,7 @@ derived again after any change. The user's override always wins.
   set, without the depths, runs on the short window.
 - **The decision rule.** A window size passes when (a) every quality score is at least the short-window score minus the
   spread (the evidence records the spread of the 3 short-window runs); (b) generation speed at that window is enough for speech to stay real-time, the AU03 criterion already on main (no
-  TTS underrun); (c) the first-word delay of a normal turn is not above the baseline's p95 of 4.6. The per-model default window
+  TTS underrun); (c) the first audio of a normal turn is within AU03's fixed 4,000 ms (measured first-word delays are reported, never the pass line, 4.6). The per-model default window
   is the automatic size when it passes, otherwise the largest of the successive halves of it (rounded down to
   `ContextSizing.granularity`) that passes; halving stops at the minimum context on main (256, `ContextInitParams.normalized`).
   If no size passes, the default is the size with the best quality scores and the evidence records that the model fails the
@@ -1097,7 +1109,7 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
   the statistic does not exist at `N` = 0 and 1 and with all rows identical (`σ` = 0), and only the term-kind rule decides
   then; the statistic is undefined at `N` = 2 (fewer than two rows above the mean) and with fewer than two rows above the mean; a fact stated in 0, 1, 2 and 4 turns (different and identical text) is
   found by the rows above the largest drop; the behaviour at `N` = 2, 3, 5 and 24 matches the evidence; the term-kind rule accepts a multi-piece name that the row's text matches and rejects a one-piece word, with no
-  cut, and prefix matching gives the same result; with the embedder not loaded recall is skipped and the turn does not wait;
+  cut, and prefix matching gives the same result; when the embedding call throws recall is skipped and the turn does not wait;
   a message that passes neither rule adds nothing; when the wait passes before the recall has finished the turn goes on without recall, the recall is cancelled (checked after the embedding, per scan batch, before the term search and before the block) and its result dropped; the winner stops the timer; a cut turn cancels the recall; with no wait set or measured nothing bounds it; the committed set at the shipped cut accepts none of the unrelated queries
   at any padded `N`, and the counts of accepted positives equal the evidence file; the calibration evidence names the embedder
   id and the check fails for another; the block holds whole lines only and every
@@ -1195,20 +1207,18 @@ built in C02 and C04. Main never carries a full-window build without the backgro
   counted and protected; fitter cut order and the measured tool allowance; the bounded read drops the fewest oldest whole
   exchanges; the step-form prompt after a lost sequence; the remote request is cut to its window per request; no
   hard-coded limit remains (a test reads the sources for the removed names and numbers).
-- **On-device validation:** C03 does not wait for C01: its first step, before any code changes, is to run the same turns
-  on main's build and record its own baseline (`docs/ai/evidence/C03/baseline.json`: first token and first audio of a
-  normal turn, of a bounded-read turn and of a lost-sequence turn at the loaded size), and the new code is checked
-  against that. Each script is under 10 minutes:
+- **On-device validation:** first token and first audio of a normal turn, of a bounded-read turn and of a lost-sequence
+  turn at the loaded size are measured and reported (a time is never the pass line, 4.6). Each script is under 10 minutes:
   - `validation/c03-budget.sh` (serial-audio, local; part 1; estimated 3 minutes): `budget_state` equals the arithmetic at
     the automatic size and at one override size; `meta.tokens` is recorded; a normal turn's first token and first audio
-    are not worse than the baseline.
+    are measured and reported; the pass line is AU03's fixed first-audio limit.
   - `validation/c03.sh` (serial-audio, local; part 2; estimated 6 minutes): the window criteria (history equals `H`, a
     fact planted early is recalled, the vision turn, the full-window bounded read, the lost sequence's step-form prompt,
     the restore) are proved at a small user-override size, which exists on main and fills in seconds, so a check loads a
     small context and fills it quickly; only the footprint and one normal turn at the automatic size need the full
     window, read once (about 1.5 minutes at 400 tok/s). Automatic recall off; the full-window bounded read is measured on
     the new code and reported with the size of what it read, since main cannot produce that row; a normal turn with its
-    prefix reused is compared with the recorded baseline.
+    prefix reused is measured and reported, and passes within AU03's fixed first-audio limit.
   - `validation/c03-remote.sh` (serial-audio, remote against the Mac server with its reported window; part 2; estimated
     4 minutes): the conversation is cut to that window per request; with the server's report removed the local `n` is
     used; the request bytes before the cut are identical from turn to turn.
@@ -1244,11 +1254,14 @@ over context steps. Whatever its outcome, the budget of 4.1 does not change.
   - a job on the second place, then a turn on sequence 0 with unchanged reuse; the swap ways of 4.4 with the time each
     takes; `seq_rm` back to the system boundary; repeated for a vision context, with image encode time;
   - prewarm: boundary found by the two-render method on each template, and first token with and without it.
-- **Scripts (one model per invocation):** `validation/c01-mechanism.sh <model>` (estimated 5 minutes: the mechanism,
-  swap, trim and prewarm probes run at a small user-override size, which exists on main and fills in seconds, because
-  they prove criteria of mechanism, not of size) and `validation/c01-baseline.sh <model>` (estimated 8 minutes: the
-  reading speed, the baselines and the stop latency at the automatic size; the full-window reads are done once each, at
-  about 1.5 minutes per full read of 36,864 tokens at 400 tok/s).
+- **Scope (user decision 2026-12-25, docs/ai/gaps.md C01.2):** the keys that exist are `0-install` and the default model's (`volocal-v3-q4_k_s`: mech, `+full`, `+turns`, `+override`), listed in `validation/scope.json`; the other catalog models are measured later. The acceptance "for every catalog model" below holds for the default model until then.
+- **Scripts (one model per invocation):** `validation/c01.sh <model-key>` (estimated 8 minutes: the mechanism, swap, trim and prewarm
+  probes run first at a small user-override size, which exists on main and fills in seconds, because they prove criteria of
+  mechanism, not of size; then the reading speed, the baselines and the stop latency at the automatic size, on the same load of the
+  weights; the full-window reads are done once each, at about 1.5 minutes per full read of 36,864 tokens at 400 tok/s).
+- **Harness lifts of main's limits (C01 only):** the turns the baselines measure hold the window full, so the harness lifts main's 80-entry cap on the
+  live history and opens the history window to `n` while they run (`historyCapLifted: true` in the evidence). C03 part 2 deletes the cap; the
+  lift goes with it. The camera stays as the user has it (default on request, projector resident); a camera-off run is an extra recorded variant.
 - **Evidence:** `docs/ai/evidence/C01/` JSON per model, `Volocal/Resources/context-calibration.json` (trim accepted,
   mechanism and swap way, per model).
 - **Acceptance:** every cell above is measured on the iPhone (Perf build) for every catalog model; a mechanism is
@@ -1261,7 +1274,7 @@ rebuilt: the request is cut to the window per request by the fitter, and the ste
 
 - **Files:** `LLM/ContextBudget.swift` (adds the step arithmetic of 4.4: `B`, `k`, the trigger, the uncovered tail),
   `LLM/LlamaContext.swift` (the mechanism C01 chose, per-sequence state, job stop flag, swap), `LLM/ContextInitParams.swift`
-  + `Models/MemoryEstimator.swift` (checkpoints and, for mechanism 3, the second context in the fit check), the system and rolling checkpoints for models that cannot trim and are not hybrid (Gemma),
+  + `Models/MemoryEstimator.swift` (for mechanism 3, the second context in the fit check; checkpoints are not in the fit, see 4.5 Memory warning), the system and rolling checkpoints for models that cannot trim and are not hybrid (Gemma),
   `LLM/LocalLlamaProvider.swift` (job entry point, prewarm, build-and-swap with the token-id check), changed
   `Pipeline/IdleWork.swift` (the engine jobs: prewarm, build read; the hedge warm-up stop, closing gaps T02.1),
   `Pipeline/VoicePipeline.swift` (final-exchange signal for the prewarm), `LLM/LLMRouter.swift` (exclusion with hedge
@@ -1270,11 +1283,11 @@ rebuilt: the request is cut to the window per request by the fitter, and the ste
   `v`, `b`, `e`, `free`; an engine job (a fake engine in the simulator, which has no model) stops on each trigger and
   resumes with its progress kept; prewarm waits for a final reply; the build restarts from the last matching point when
   history changes.
-- **On-device validation:** `validation/c02.sh <model>` (serial-audio, one model per invocation; estimated 8 minutes,
+- **On-device validation:** `validation/c02.sh <model>` (serial-audio, one model per invocation, in two parts, `<model>` and `<model>+spoken`, each under the limit `scripts/c02-model.py --times` derives from C01's measured rates,
   windows filled at a small user-override size where the criterion is not about size), invoked three times: on Qwen3.5,
-  on the plain-KV catalog model and on the thinking-mode catalog model. `validation/c02-full.sh <model>` (serial-audio, one model per invocation; estimated 6 minutes: seeding the
-  automatic 36,864 window up to the trigger reads about 28,000 tokens, 70 s at 400 tok/s, the build reads `B`, about 17 s
-  in the example of 4.4, plus the swap and five timed turns) runs **one full-size step on the device**: the window is
+  on the plain-KV catalog model and on the thinking-mode catalog model. `validation/c02-full.sh <model>` (serial-audio, one model per invocation, in two parts that run one after the other, `+fill` and `+step`: seeding the
+  automatic 36,864 window up to the trigger reads about 21,000 tokens (the depth at the trigger, from the arithmetic of 4.4), about 175 s at the measured 120 tok/s (`scripts/c02-model.py`, from `scripts/c01-times.json`), the build reads `B`, 14,000 to 17,000 tokens
+  at the measured speed of a build, about 130 s, plus the swap and the timed turns; each part is under the limit `scripts/c02-model.py --times` derives) runs **one full-size step on the device**: the window is
   seeded at the automatic size, the trigger is reached, the build is made and swapped; it records `B`, `k`, the build
   time, the footprint with the build in place, and the first-word delay before, during and after the step.
   `validation/c02-remote.sh` (estimated 3 minutes):
@@ -1289,9 +1302,11 @@ rebuilt: the request is cut to the window per request by the fitter, and the ste
   - a turn injected during the build's prefill and during its decode, sequence 0 is reused in full, and the job later
     finishes from its saved progress;
   - a prompt built in the background and swapped is reused in full by the next turn;
-  - a barge-in that changes the last reply during a build: the swapped prompt equals the canonical render;
+  - the user speaks during a build: the job is stopped by the speech with its progress kept, the job goes on in the next break and the swapped prompt equals the
+    canonical render (a confirmed barge-in stops a job only while a reply is playing, and a job runs only in a break, which overlaps a reply's playback only at its
+    tail: that coincidence is the sim test's (`BackgroundJobTests`, the barge-in trigger), not a phone check's);
   - memory warning mid-job and mid-conversation; background and return: next turn answers and stays in the window;
-  - TTS underruns no higher than AU03; first token and first audio pass against the C01 baseline (4.6).
+  - TTS underruns no higher than AU03; first token and first audio are reported and a spoken turn's first audio is within AU03's fixed limit (4.6).
 - **Acceptance:** all of the above.
 
 ### C04 Auto-compaction
@@ -1325,7 +1340,7 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
     - prompt tokens never above `n`; notes completed, `c` measured per model, job time and rejections recorded;
     - turns injected right after each reply (short breaks): notes still complete across breaks;
     - turns injected back to back: the conversation stays inside the window and the targets;
-    - first token and first audio per turn against the C01 baseline (pass criterion), including turns that interrupt a job;
+    - first token and first audio per turn reported, first audio within AU03's fixed limit (pass criterion), including turns that interrupt a job;
     - Auto-compact on/off in Settings changes behaviour as described;
     - after a relaunch the notes and facts are in the first prompt and the planted items are still recalled;
     - raw turn and note counts are unchanged by the steps (raw turns are never deleted).
@@ -1453,7 +1468,7 @@ Runs after T05 and every item before it, because the defaults depend on the fini
 | Request (section 1) | Design | Item | Acceptance criterion | Script |
 |---|---|---|---|---|
 | 1 History window scales with the context | 4.1 | C03 parts 1 and 2 | history used equals `H`, complete in RAM up to `H`, no turn above `n` | `c03.sh`, `c03-remote.sh` |
-| 2 First-word delay measured at every size; room from real numbers | 4.6, 4.1, 4.10 | C01, then C02 to C04 | delay measured at the automatic size of each model and one override size; recall and tool bounds are the free cells | `c01-baseline.sh`, rows in `c02.sh`, `c03.sh`, `c04.sh` |
+| 2 First-word delay measured at every size; room from real numbers | 4.6, 4.1, 4.10 | C01, then C02 to C04 | delay measured at the automatic size of each model and one override size; recall and tool bounds are the free cells | `c01.sh`, rows in `c02.sh`, `c03.sh`, `c04.sh` |
 | 3 Automatic compaction, configurable, per model | 4.3, 4.7 | C04 | Auto-compact on/off changes behaviour; notes complete | `c04.sh` |
 | 4 Carry as much context as possible | 4.4 | C02, C03 part 2 | history in use reaches the trigger of 4.4, not less; steps at the trigger | `c02.sh`, `c02-full.sh`, sim arithmetic tests |
 | 5 Background, at every break, inside the window | 4.4, 4.5 | C02, C04 | interrupt target met; sequence 0 reused in full; swapped prompt reused | `c02.sh`, `c02-full.sh`, `c02-remote.sh`, `c04.sh` |
@@ -1484,10 +1499,11 @@ Runs after T05 and every item before it, because the defaults depend on the fini
   They pause in Low Power Mode and under heat, and the bounded read keeps every turn inside `n` meanwhile (a turn on it
   reads more than a normal turn; its time is reported, not limited); C04
   records thermal state over its run.
-- **Memory:** a second context (mechanism 3) or checkpoints of two sequences can lower the automatic size of a heavy-KV
-  model; the fit check and badge show that.
-- **Embedding model next to the chat model:** if it does not fit beside a heavy-KV chat model, the fit check shows it
-  and search runs on full text for that model.
+- **Memory:** a second context (mechanism 3) can lower the automatic size of a heavy-KV
+  model; the fit check and badge show that. Checkpoints are not part of the automatic size: a memory warning frees by the
+  design point (4.5).
+- **Embedding model next to the chat model:** it is always loaded, so the footprint the fit check starts from holds it and a
+  chat model is always fitted beside it.
 - **Recall precision:** a wrong snippet can mislead a small model. The gate's cut is measured in T03, with its limits stated in 4.10, and the block
   is framed as possibly irrelevant to the model.
 - **Tool calling on small local models** is unreliable; automatic recall is the base and the tool an addition.
@@ -1504,7 +1520,7 @@ Runs after T05 and every item before it, because the defaults depend on the fini
    request whose prefix changes) every covered exchange leaves, because a minimal move there would hold raw history near
    `H/2` and rebuild about that much every few exchanges (45 s of reading against breaks of `v·b` = 3,200 tokens per
    exchange), while the full move carries somewhat less raw history on average (about 14,500 tokens against about 18,000 in the
-   example) for one rebuild of `B` (17 s) per window instead of one every few exchanges, the trade made against item 4; a covered exchange stays in the prompt as its note (item 4 of section 1). The default Qwen3.5 2B is hybrid and
+   example) for one rebuild of `B` (17 s) per window instead of one every few exchanges, the trade made against item 4; a covered exchange stays in the prompt as its note (item 4 of section 1). The default Volocal v3 is hybrid and
    on the build path unless C01 proves otherwise. Without notes the physical bound of a shared-cell build applies (4.4).
 3. `e` is the mean size of the exchanges in the window, not the last exchange, so one long or short exchange does not
    move the trigger. The factor 2 in `free < B + 2·k·e` is the landing exchanges counted once in the live sequence and
@@ -1522,8 +1538,8 @@ Runs after T05 and every item before it, because the defaults depend on the fini
 10. Scheduled compaction is layered: notes at every break, a summary per finished day, a summary per finished period
     (default two weeks; one month selectable). Each is written once, from the raw turns when they fit the job and
     otherwise from the notes; never from another day or period summary.
-11. Search is full text and embeddings fused; the embedding model is a separate 37 MB download and search works on
-    full text without it.
+11. Search is full text and embeddings fused; the embedding model is a required 37 MB download, loaded at launch ahead of
+    the chat model and never freed.
 12. Memories reach the model two ways: automatic recall on every turn (no model decision) and the `search_memory`
     tool. Recalled snippets ride on the newest user message, not the system block, so prompt reuse is kept.
 13. An interrupted reply is saved (flagged) although it is not put back into the live window.

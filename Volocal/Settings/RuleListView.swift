@@ -31,6 +31,10 @@ struct RuleListView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(r.text).font(.subheadline).lineLimit(3)
                                     .foregroundStyle(r.enabled ? Color.primary : Color.secondary)
+                                if r.memory {
+                                    Text("For memory notes").font(.caption).foregroundStyle(.secondary)
+                                        .accessibilityIdentifier("rule.memory.\(r.id.uuidString)")
+                                }
                                 if let topic = r.topic {
                                     Text("Topic: \(topic)").font(.caption).foregroundStyle(.secondary)
                                         .accessibilityIdentifier("rule.topic.\(r.id.uuidString)")
@@ -53,7 +57,7 @@ struct RuleListView: View {
                         }
                     }
                 } footer: {
-                    Text(store.rules.isEmpty ? "No rules yet. A rule is text the model follows in every reply, or only when a message is about its topic." : "Rules are added to the prompt in this order, after the persona. A rule with a topic is added only to a message about that topic.")
+                    Text(store.rules.isEmpty ? "No rules yet. A rule is text the model follows in every reply, or only when a message is about its topic, or text the note writer follows." : "Rules are added to the prompt in this order, after the persona. A rule with a topic is added only to a message about that topic.")
                 }
                 if let message {
                     Text(message).font(.footnote).foregroundStyle(.red).accessibilityIdentifier("rule.message")

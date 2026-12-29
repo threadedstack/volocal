@@ -9,7 +9,7 @@ ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
 D=scripts/device.sh
 EV=docs/ai/evidence/P01; mkdir -p "$EV"
 GEMMA_FILE="gemma-3-1b-it-Q4_K_M.gguf"
-QWEN_FILE="Qwen_Qwen3.5-2B-Q4_K_S.gguf"
+QWEN_FILE="volocal-v3-Q4_K_S.gguf"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 # c <outfile> <cmd> [json] [timeout]: run a harness command, keep the raw reply as evidence, exit non-zero if ok=false
 c() { local out="$EV/$1"; shift; $D cmd "$@" > "$out" || true; }
@@ -28,7 +28,9 @@ PY
 expect() { local v; v=$(j "$1" "$2"); [ "$v" = "true" ] || fail "$3 ($2 => $v in $1)"; echo "ok: $3"; }
 persona_cleanup() { for n in Pirate Cold Cold-copy Big Tmp Huge "Cold copy" "Default copy"; do $D cmd persona_crud "{\"op\":\"delete\",\"target\":\"$n\",\"timeout\":240}" >/dev/null 2>&1 || true; done; }
 
+trap 'c 99-default.json set_persona "{\"name\":\"Default\"}"; persona_cleanup' EXIT
 $D cmd wait_ready '{}' 180 > "$EV/00-ready.json"
+c 00-reset.json reset_chat '{}'
 $D cmd set_setting '{"key":"debug.moodPrefill","value":false}' > /dev/null
 c 01-select-default-start.json set_persona '{"name":"Default"}'
 persona_cleanup
@@ -170,6 +172,8 @@ expect "$EV/31-compose-after-delete.json" '"friendly" in r["persona"] and r["end
 # --- S03 persona UI: list, select/duplicate/edit via the same closures the taps run, editor, save block message
 persona_cleanup
 $D cmd set_persona '{"name":"Default"}' >/dev/null 2>&1 || true
+# The editor's rows are instantiated by the list only inside the sheet; the sheet is read in portrait (a phone left in landscape shows ~2 rows).
+$D cmd rotate '{"to":"portrait"}' >/dev/null || fail "rotate to portrait"
 c 40-open-persona.json open_persona '{}'
 expect "$EV/40-open-persona.json" 'r["presented"]' "persona sheet presented"
 $D shot S03-list >/dev/null && cp build/evidence/S03-list.png "$EV/S03-list.png" || true
@@ -253,7 +257,7 @@ c 68-race-default.json set_persona '{"name":"Default"}' 240
 wait $RACE_PID || true
 $D cmd state > "$EV/69-race-state.json"
 expect "$EV/68-race-default.json" 'r["ok"] and r["apply"]["modelSwitch"]=="reverted"' "race: Default reverted the model while Cold's swap was in flight"
-expect "$EV/69-race-state.json" 'r["persona"]["active"]=="Default" and r["llm"]["loadState"]=="ready:'"$QWEN_FILE"'" and r["persona"]["baseModelID"] is None' "race: final state is Default on qwen, nothing left to revert"
+expect "$EV/69-race-state.json" 'r["persona"]["active"]=="Default" and r["llm"]["loadState"]=="ready:'"$QWEN_FILE"'" and r["persona"]["baseModelID"] is None' "race: final state is Default on the default model, nothing left to revert"
 $D cmd persona_crud '{"op":"delete","target":"Cold"}' 120 >/dev/null 2>&1 || true
 
 # --- Logs + screenshot, then clean up so the phone is left on Default with no test personas

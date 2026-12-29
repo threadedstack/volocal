@@ -1,0 +1,136 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 813519128.21150005,
+  "id" : "c179850999632222",
+  "launch" : "20261228-190446-c6be",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 4,
+    "enabled" : [
+      "search_memory",
+      "knowledge_search",
+      "look"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "How long do these live?"
+      },
+      {
+        "calls" : [
+          "look"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_4d0a40a8",
+          "final" : false,
+          "images" : 1,
+          "kind" : "ok",
+          "name" : "look",
+          "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
+        },
+        "role" : "tool",
+        "text" : "look -> ok"
+      },
+      {
+        "calls" : [
+          "knowledge_search"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_27c4569c",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "knowledge_search",
+          "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"How Long Do Galápagos Giant Tortoises Live? - Biology Insights\", \"text\": \"The average lifespan for a Galápagos giant tortoise in the wild is estimated to be over 100 years. In well-managed captive environments, where threats are minimized, this potential is exceeded.\"}, {\"title\": \"How Long Do Galapagos Tortoises Live? - ScienceInsights\", \"text\": \"Their life history is a slow, deliberate progression, contrasting sharply with the life cycles of most other terrestrial animals. In the wild, the average lifespan of a Galápagos tortoise exceeds 100 years.\"}, {\"title\": \"Galápagos tortoises, facts and photos | National Geographic\", \"text\": \"Animals Photo Ark Galápagos tortoises Common Name:: Galápagos Tortoise Scientific Name:: Chelonoidis Type:: Reptiles Diet:: Herbivore Size:: Up to six feet\"}]}"
+        },
+        "role" : "tool",
+        "text" : "knowledge_search query=Galapagos tortoise lifespan -> ok: {\"source\": \"web\", \"results\": [{\"title\": \"How Long Do Galápagos Giant Tortoises L"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "That's a Galápagos giant tortoise, and its average life in the wild is estimated to be over 100 years."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "[m",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false,
+      "pOpener" : 0.0012559896567836404
+    },
+    "lastSteps" : [
+      {
+        "calls" : [
+          "look"
+        ],
+        "results" : [
+          {
+            "callID" : "call_4d0a40a8",
+            "final" : false,
+            "images" : 1,
+            "kind" : "ok",
+            "name" : "look",
+            "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
+          }
+        ]
+      },
+      {
+        "calls" : [
+          "knowledge_search"
+        ],
+        "results" : [
+          {
+            "callID" : "call_27c4569c",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "knowledge_search",
+            "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"How Long Do Galápagos Giant Tortoises Live? - Biology Insights\", \"text\": \"The average lifespan for a Galápagos giant tortoise in the wild is estimated to be over 100 years. In well-managed captive environments, where threats are minimized, this potential is exceeded.\"}, {\"title\": \"How Long Do Galapagos Tortoises Live? - ScienceInsights\", \"text\": \"Their life history is a slow, deliberate progression, contrasting sharply with the life cycles of most other terrestrial animals. In the wild, the average lifespan of a Galápagos tortoise exceeds 100 years.\"}, {\"title\": \"Galápagos tortoises, facts and photos | National Geographic\", \"text\": \"Animals Photo Ark Galápagos tortoises Common Name:: Galápagos Tortoise Scientific Name:: Chelonoidis Type:: Reptiles Diet:: Herbivore Size:: Up to six feet\"}]}"
+          }
+        ]
+      }
+    ],
+    "lookActive" : true,
+    "registered" : [
+      "search_memory",
+      "knowledge_search",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 4,
+    "toolTurns" : 4
+  },
+  "startMs" : 813519119.25416601
+}

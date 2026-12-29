@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The settings drawer: a sheet over the face with a tab strip (Brain / Persona / Rules / Remote / Voice / Face / Camera).
+/// The settings drawer: a sheet over the face with a tab strip (Brain / Persona / Rules / Remote / Voice / Face / Camera / Memory / Knowledge).
 /// Dark, like the face. Each tab's screen is its own view.
 struct SettingsRootView: View {
     @ObservedObject private var state = SettingsSheetState.shared
@@ -39,7 +39,7 @@ struct SettingsRootView: View {
                 Button { state.tab = tab } label: {
                     VStack(spacing: 3) {
                         Image(systemName: tab.icon).font(.system(size: 17))
-                        Text(tab.title).font(.caption2.weight(on ? .semibold : .regular))
+                        Text(tab.title).font(.caption2.weight(on ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     .foregroundStyle(on ? Color.white : Color.white.opacity(0.55))
                     .frame(maxWidth: .infinity, minHeight: 48)
@@ -65,6 +65,7 @@ struct SettingsRootView: View {
         case .face: FaceSettingsView()
         case .camera: CameraSettingsView()
         case .memory: MemorySettingsView()
+        case .knowledge: KnowledgeSettingsView()
         }
     }
 }

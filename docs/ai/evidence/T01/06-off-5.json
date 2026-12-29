@@ -1,14 +1,64 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 477962594.70554101,
-  "id" : "c17981707754812",
-  "launch" : "20261224-205020-a2b8",
+  "endMs" : 810501328.59758306,
+  "id" : "c179850696826164",
+  "launch" : "20261228-181346-518e",
   "ok" : true,
   "result" : {
-    "firstTokenMs" : 526.41333336941898,
-    "history" : 2,
-    "reply" : "The most famous metal is iron, though silver and aluminum are also common.",
-    "totalMs" : 6385.7704583206214
+    "backend" : "local",
+    "firstTokenMs" : 5949.4810833130032,
+    "history" : 4,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 875,
+      "total" : 943
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 3.1549872653504707,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gap" : 1.5093334679556625,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "Name a metal.",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 13,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 26.91104169934988,
+      "spread" : 0.15381593267429511,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 26.915166643448174,
+      "used" : 0
+    },
+    "reply" : "I couldn't find one, so I don't know.",
+    "toolCalls" : [
+      "knowledge_search"
+    ],
+    "toolResults" : [
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"source\": \"web\", \"results\": []}"
+      }
+    ],
+    "totalMs" : 9877.655666670762
   },
-  "startMs" : 477956208.37487501
+  "startMs" : 810491450.49450004
 }

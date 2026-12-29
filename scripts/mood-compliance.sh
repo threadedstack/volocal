@@ -30,7 +30,7 @@ def check(c, m):
     print(("ok   " if c else "FAIL ") + m)
     if not c: fails.append(m)
 n = runs["noPrefill30"]
-check("Qwen_Qwen3.5-2B" in summary["model"], f"default model measured: {summary['model']}")
+check("volocal-v3" in summary["model"], f"default model measured: {summary['model']}")
 check(n["tagPresentRate"] >= 0.95, f"no-prefill tag-present {n['tagPresentRate']:.2f} >= 0.95")
 check(n["distinctMoods"] >= 15, f"no-prefill distinct moods {n['distinctMoods']} >= 15")
 check(runs["noPrefill6Turns"]["tagPresentRate"] >= 0.95, f"6 consecutive turns tag-present {runs['noPrefill6Turns']['tagPresent']}/6")

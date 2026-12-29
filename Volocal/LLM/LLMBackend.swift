@@ -60,49 +60,37 @@ extension Array where Element == ConversationMessage {
         map { m in
             switch m.role {
             case .user: return ChatMessage(role: .user, content: RecallBlock.prompt(recall: m.recall, rules: m.rules, text: m.rawText ?? m.text), images: m.images, frameCount: m.frameCount,
-                                            tokens: m.tokens, tokenizer: m.tokenizer, sourceID: m.id)
+                                            tokens: m.tokens, tokenizer: m.tokenizer, sourceID: m.id, seq: m.seq)
             case .assistant: return ChatMessage(role: .assistant, content: m.rawText ?? m.text, images: m.images, toolCalls: m.toolCalls, toolCallText: m.toolCallText,
-                                                tokens: m.tokens, tokenizer: m.tokenizer, sourceID: m.id)
+                                                tokens: m.tokens, tokenizer: m.tokenizer, sourceID: m.id, seq: m.seq)
             case .tool: return ChatMessage(role: .tool, content: m.toolResult?.text ?? m.text, images: m.toolResult?.images ?? m.images,
-                                           toolCallID: m.toolResult?.callID, tokens: m.tokens, tokenizer: m.tokenizer, sourceID: m.id)
+                                           toolCallID: m.toolResult?.callID, tokens: m.tokens, tokenizer: m.tokenizer, sourceID: m.id, seq: m.seq)
             }
         }
     }
 }
 
-/// Bounded history for the voice loop (R3-7): the last `maxTurns` turns or `maxTokens` tokens, whichever is
-/// smaller, oldest dropped first in WHOLE turns. A cut drops `slackTurns` extra turns so the new start stays
-/// put for the next turns: a window that slid by one turn per reply would change the token prefix every turn and
-/// defeat the rolling checkpoint.
+/// The window of the conversation the prompt carries (context plan 4.1): the newest whole exchanges that fit in `room`, the history
+/// room `H` of `ContextBudget` (what is left of the loaded context after the system block, rules, tools, memory, recall, reply
+/// reserve and template). Nothing else limits it: no turn count, no token count, no slack. Oldest exchanges leave first, whole.
 enum HistoryWindow {
-    struct Config: Equatable, Sendable {
-        var maxTurns = 6
-        var maxTokens = 600
-        var slackTurns = 2
-    }
-
-    /// First kept message index (always a user message, never past the newest user message). `startHint` is the
-    /// previous call's result: reused while it still fits so the prefix stays stable. `tokens` include image
-    /// tokens. `protectFrom` is the index of the newest message carrying images (V02): the window never starts
-    /// after the user turn that holds it, like the newest user turn itself.
-    static func start(roles: [ChatMessage.Role], tokens: [Int], config: Config, startHint: Int = 0, protectFrom: Int? = nil) -> Int {
+    /// First kept message index (always a user message, never past the newest user message). `startHint` is the previous call's
+    /// result: reused while the window still fits `room`, so the start only moves when the cells run out (the fewest oldest whole
+    /// exchanges leave). `tokens` include image tokens. `protectFrom` is the index of the newest message carrying images (V02): the
+    /// window never starts after the user turn that holds it, like the newest user turn itself.
+    static func start(roles: [ChatMessage.Role], tokens: [Int], room: Int, startHint: Int = 0, protectFrom: Int? = nil) -> Int {
         precondition(roles.count == tokens.count)
         let n = roles.count
         guard n > 0, let lastUser = roles.lastIndex(of: .user) else { return 0 }
         let userIdx = roles.indices.filter { roles[$0] == .user }
-        func fits(_ s: Int) -> Bool {
-            let turns = userIdx.filter { $0 >= s }.count
-            return turns <= max(1, config.maxTurns) && tokens[s...].reduce(0, +) <= config.maxTokens
-        }
+        // Tokens from each message to the end, so a start is tested in one step.
+        var suffix = [Int](repeating: 0, count: n + 1)
+        for i in stride(from: n - 1, through: 0, by: -1) { suffix[i] = suffix[i + 1] + tokens[i] }
         let floor = protectFrom.flatMap { p in userIdx.last(where: { $0 <= p }) }   // the user turn holding the newest image
         func capped(_ s: Int) -> Int { floor.map { min(s, $0) } ?? s }
-        var s = userIdx.first(where: { $0 >= min(max(startHint, 0), lastUser) }) ?? lastUser
-        if fits(s) || s == lastUser { return capped(s) }
-        // Over the cap: drop whole turns until it fits, then `slackTurns` more (keeping the newest turn).
-        var k = userIdx.firstIndex(of: s) ?? 0
-        while k < userIdx.count - 1, !fits(userIdx[k]) { k += 1 }
-        k = min(k + max(0, config.slackTurns), userIdx.count - 1)
-        s = userIdx[k]
-        return capped(s)
+        var k = userIdx.firstIndex(where: { $0 >= min(max(startHint, 0), lastUser) }) ?? userIdx.count - 1
+        // Over the room: the fewest oldest whole exchanges leave (the newest exchange always stays).
+        while k < userIdx.count - 1, suffix[userIdx[k]] > room { k += 1 }
+        return capped(userIdx[k])
     }
 }

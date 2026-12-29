@@ -61,10 +61,19 @@ extension LLMManager {
         return RemoteWindow.resolve(reported: reported, user: cfg.contextWindow, local: loaded ? n : nil, planned: n)
     }
 
+    /// The memory block a path carries is its own: a remote conversation's request carries the block built for its window (`RemoteHistoryCut.memory`),
+    /// the local prompt the one it was built with, so `mem` is the one of the path that answers.
+    func forPath(_ budget: ContextBudget, settings: SettingsStore = .shared) -> ContextBudget {
+        guard settings.llm.mode != .localOnly else { return budget }
+        var b = budget
+        b.memory = remoteCut.memory?.tokens ?? 0
+        return b
+    }
+
     func budgetReport(settings: SettingsStore = .shared, refresh: Bool = false) async -> BudgetReport {
         let window = await resolvedWindow(settings: settings, refresh: refresh)
         let snap = await local.budgetSnapshot(window: window.tokens)
-        return BudgetReport(budget: snap.budget, measured: snap.measured, path: settings.llm.mode == .localOnly ? "local" : "remote",
+        return BudgetReport(budget: forPath(snap.budget, settings: settings), measured: snap.measured, path: settings.llm.mode == .localOnly ? "local" : "remote",
                             source: window.source, localWindow: local.contextTokens)
     }
 }

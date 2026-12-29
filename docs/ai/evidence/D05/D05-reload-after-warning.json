@@ -1,21 +1,57 @@
 {
   "cmd" : "lifecycle_probe",
-  "endMs" : 475602385.30112499,
-  "id" : "c179816842014120",
-  "launch" : "20261224-201223-ca76",
+  "endMs" : 808762140.14508295,
+  "id" : "c179850523713944",
+  "launch" : "20261228-174414-d29c",
   "ok" : true,
   "result" : {
     "backgroundUnloads" : 2,
-    "footprintMB" : 742.89999999999998,
+    "footprintMB" : 846.29999999999995,
     "isInactive" : false,
-    "lastParkFreedMB" : 1255.7,
-    "lastReloadMs" : 1353.7440299987793,
-    "lastWarningDroppedMB" : 45.5,
+    "lastParkFreedMB" : 1178.0999999999999,
+    "lastReloadMs" : 2422.0809936523438,
+    "lastWarningDetail" : {
+      "availableMB" : 2494.9000000000001,
+      "checkpointMB" : 121.7,
+      "checkpoints" : [
+        {
+          "kind" : "system",
+          "mb" : 56.899999999999999,
+          "tokens" : 3207
+        },
+        {
+          "kind" : "rolling",
+          "mb" : 64.799999999999997,
+          "tokens" : 3877
+        }
+      ],
+      "excessMB" : 5.9000000000000004,
+      "footprintMB" : 1601.0999999999999,
+      "limitMB" : 4096,
+      "pendingReturnMB" : 0,
+      "plannedAvailableMB" : 2500.8000000000002,
+      "plannedFootprintMB" : 1465.8,
+      "projectorMB" : 713.70000000000005,
+      "projectorRebuildSeconds" : 1.05,
+      "readTokensPerSecond" : 121,
+      "rebuildSeconds" : 0,
+      "settledExtraMB" : 7.7688827514648438,
+      "settledExtraRecorded" : true,
+      "shed" : [
+        "system"
+      ],
+      "shedMB" : 56.899999999999999
+    },
+    "lastWarningDroppedMB" : 56.899999999999999,
+    "lastWarningShed" : [
+      "system"
+    ],
     "memoryWarnings" : 1,
     "modelLoaded" : true,
     "parked" : false,
+    "plannedFootprintMB" : 1465.8,
     "reloadBudgetMs" : 3000,
-    "reloadCount" : 2
+    "reloadCount" : 1
   },
-  "startMs" : 475600994.63787502
+  "startMs" : 808760685.12895799
 }

@@ -1,0 +1,264 @@
+{
+  "cmd" : "ctx_matrix",
+  "endMs" : 637353352.88912499,
+  "id" : "c17983334809341",
+  "launch" : "20261226-180055-815d",
+  "ok" : true,
+  "result" : {
+    "engine" : {
+      "arch" : "qwen35",
+      "availableMB" : 2133.3000000000002,
+      "build" : "Perf",
+      "buildOnUnified" : {
+        "footprintMB" : 1770.7,
+        "growthOverFullUnifiedMB" : 0,
+        "growthOverParkedMB" : 0,
+        "mainPositionMax" : 28323,
+        "maxChunkMs" : 896.10000000000002,
+        "ms" : 40942.400000000001,
+        "sidePositionMax" : 6051,
+        "tokens" : 6052,
+        "tokensPerSecond" : 147.80000000000001
+      },
+      "checkpointsAtFull" : [
+        {
+          "allowanceMB" : 55.700000000000003,
+          "availableMB" : 2810,
+          "fits" : true,
+          "getMs" : 8.1999999999999993,
+          "headroomMB" : 1391,
+          "kind" : "system",
+          "marginMB" : 1335.3,
+          "mb" : 55.700000000000003,
+          "restoreMs" : 4.4000000000000004,
+          "tokens" : 3104
+        },
+        {
+          "allowanceMB" : 405.19999999999999,
+          "availableMB" : 2797.5999999999999,
+          "fits" : true,
+          "getMs" : 141.19999999999999,
+          "headroomMB" : 1391,
+          "kind" : "rolling",
+          "marginMB" : 985.79999999999995,
+          "mb" : 349.5,
+          "restoreMs" : 31.699999999999999,
+          "tokens" : 28130
+        },
+        {
+          "allowanceMB" : 405.19999999999999,
+          "availableMB" : 2433.9000000000001,
+          "fits" : true,
+          "getMs" : 197.90000000000001,
+          "headroomMB" : 1391,
+          "kind" : "turn",
+          "marginMB" : 985.79999999999995,
+          "mb" : 350.60000000000002,
+          "restoreMs" : 33.899999999999999,
+          "tokens" : 28227
+        },
+        {
+          "allowanceMB" : 405.19999999999999,
+          "availableMB" : 2733,
+          "fits" : true,
+          "getMs" : 78,
+          "headroomMB" : 1391,
+          "kind" : "beforeLastFrame",
+          "marginMB" : 985.79999999999995,
+          "mb" : 351.69999999999999,
+          "restoreMs" : 31.100000000000001,
+          "tokens" : 28324
+        }
+      ],
+      "checkpointsSmall" : {
+        "exchangeTokens" : 182,
+        "kinds" : [
+          {
+            "getMs" : 11.300000000000001,
+            "kind" : "system",
+            "mb" : 21.5,
+            "restoreMs" : 2.2999999999999998,
+            "tokens" : 192
+          },
+          {
+            "getMs" : 13.699999999999999,
+            "kind" : "rolling",
+            "mb" : 25.699999999999999,
+            "restoreMs" : 2.7000000000000002,
+            "tokens" : 546
+          },
+          {
+            "getMs" : 14.6,
+            "kind" : "turn",
+            "mb" : 26.699999999999999,
+            "restoreMs" : 2.8999999999999999,
+            "tokens" : 637
+          },
+          {
+            "getMs" : 14.199999999999999,
+            "kind" : "beforeLastFrame",
+            "mb" : 27.800000000000001,
+            "restoreMs" : 3.1000000000000001,
+            "tokens" : 728
+          }
+        ],
+        "nCtx" : 2048,
+        "readTokensPerSecond" : 328.89999999999998,
+        "trigger" : {
+          "buildTokens" : 628,
+          "depth" : 728,
+          "k" : 1
+        }
+      },
+      "contextParams" : {
+        "cacheTypeK" : "f16",
+        "cacheTypeV" : "f16",
+        "flashAttn" : "auto",
+        "kvUnified" : false,
+        "nBatch" : 512,
+        "nCtx" : 36864,
+        "nGpuLayers" : 99,
+        "nSeqMax" : 1,
+        "nThreads" : null,
+        "nThreadsBatch" : null,
+        "nUBatch" : null,
+        "swaFull" : null,
+        "useMmap" : true
+      },
+      "fill" : {
+        "bands" : [
+          {
+            "from" : 0,
+            "maxChunkMs" : 965.89999999999998,
+            "ms" : 19571.700000000001,
+            "to" : 3104,
+            "tokens" : 3104,
+            "tokensPerSecond" : 158.59999999999999
+          },
+          {
+            "from" : 3104,
+            "maxChunkMs" : 1798.3,
+            "ms" : 215392.89999999999,
+            "to" : 28130,
+            "tokens" : 25026,
+            "tokensPerSecond" : 116.2
+          },
+          {
+            "from" : 28130,
+            "maxChunkMs" : 1176.0999999999999,
+            "ms" : 1176.0999999999999,
+            "to" : 28227,
+            "tokens" : 97,
+            "tokensPerSecond" : 82.5
+          },
+          {
+            "from" : 28227,
+            "maxChunkMs" : 1140.3,
+            "ms" : 1140.3,
+            "to" : 28324,
+            "tokens" : 97,
+            "tokensPerSecond" : 85.099999999999994
+          }
+        ],
+        "ms" : 218256.60000000001,
+        "tokens" : 28324
+      },
+      "footprintFullSingleMB" : 1714.9000000000001,
+      "footprintFullSingleOverParkedMB" : 754.10000000000002,
+      "footprintFullUnifiedMB" : 1783.9000000000001,
+      "footprintParkedMB" : 812,
+      "footprintPeakMB" : 2064.8000000000002,
+      "footprintPeakOverParkedMB" : 1252.8,
+      "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+      "nCtx" : 36864,
+      "readBandsUsed" : 2,
+      "readTokensPerSecondFull" : 119.7,
+      "recurrent" : true,
+      "replyReserve" : 160,
+      "restoreIntoUnifiedMs" : 31.800000000000001,
+      "secondContextAtFull" : {
+        "buildMs" : 41717.900000000001,
+        "buildTokens" : 6052,
+        "createdMB" : 104.40000000000001,
+        "footprintMB" : 1823.9000000000001,
+        "growthOverFullSingleMB" : 110.7,
+        "nCtx" : 6400,
+        "readTokensPerSecond" : 145.09999999999999
+      },
+      "single" : {
+        "chunk" : 128,
+        "createdMB" : 432.19999999999999,
+        "footprintAfterCreateMB" : 1393,
+        "nCtx" : 36864
+      },
+      "smallCtx" : 2048,
+      "stopAlone" : {
+        "chunkMs" : 896.10000000000002,
+        "chunkTokens" : 128,
+        "max" : 823.39999999999998,
+        "mean" : 603.60000000000002,
+        "min" : 429.19999999999999,
+        "n" : 4,
+        "p50" : 534,
+        "p95" : 823.39999999999998
+      },
+      "stopWithSTT" : {
+        "chunkTokens" : 128,
+        "max" : 1473.9000000000001,
+        "mean" : 786.20000000000005,
+        "min" : 342.89999999999998,
+        "n" : 7,
+        "p50" : 626.29999999999995,
+        "p95" : 1473.9000000000001
+      },
+      "sttInjection" : {
+        "droppedFinals" : [
+          "tell me long story about a robot who learns to paint on a rainy afternoon and describe every color and every brush stroke with care"
+        ],
+        "endedAt" : 820026629.02218997,
+        "error" : null,
+        "frames" : 136604,
+        "sampleRate" : 16000,
+        "speechEndAt" : 820026627.522102,
+        "startedAt" : 820026618.98416495,
+        "trialsInside" : 5,
+        "trialsTotal" : 7
+      },
+      "systemTokens" : 192,
+      "trigger" : {
+        "breakSeconds" : 8,
+        "buildTokens" : 6052,
+        "coveredExchanges" : 144,
+        "depth" : 28324,
+        "exchangeTokens" : 194,
+        "k" : 6,
+        "memTokens" : 0,
+        "noteTokensPerExchange" : 38,
+        "readTokensPerSecondUsed" : 158.59999999999999,
+        "toolsTokens" : 0,
+        "turnTokens" : 25,
+        "window" : 36487
+      },
+      "turnAtFullWindow" : {
+        "firstTokenMs" : 360.10000000000002,
+        "readMs" : 357.30000000000001,
+        "replyTokens" : 32,
+        "replyTokensAsked" : 32,
+        "replyTokensPerSecond" : 11.5,
+        "tokensRead" : 25
+      },
+      "turnAtFullWindowUnified" : {
+        "firstTokenMs" : 389,
+        "readMs" : 387.69999999999999,
+        "replyTokens" : 32,
+        "replyTokensAsked" : 32,
+        "replyTokensPerSecond" : 11.9,
+        "tokensRead" : 25
+      },
+      "unifiedCreatedMB" : 0.10000000000000001,
+      "unifiedFilledFrom" : "single context state",
+      "weightsMB" : 1255.7
+    }
+  },
+  "startMs" : 637003300.06204104
+}

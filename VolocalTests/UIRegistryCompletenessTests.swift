@@ -50,7 +50,27 @@ final class UIRegistryCompletenessTests: XCTestCase {
         let metrics = SystemMetrics()
         let pipeline = VoicePipeline()
         pipeline.metrics = metrics
-        let onboarding = AnyView(OnboardingView().environmentObject(models))
+        // K04: the knowledge packs over a seeded state (a catalog of three, one installed, one downloading) and the first-launch row.
+        let knowledgeDir = FileManager.default.temporaryDirectory.appendingPathComponent("ui-knowledge-\(UUID().uuidString)")
+        let knowledgeSettings = SettingsStore(fileURL: knowledgeDir.appendingPathComponent("settings.json"), keychain: Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)"))
+        let knowledgePacks = KnowledgePacks(store: TimelineStore.knowledge(url: knowledgeDir.appendingPathComponent("knowledge.sqlite")),
+                                            downloader: ModelDownloader(store: ModelFileStore(root: knowledgeDir), setIdleTimerDisabled: { _ in }, persistQueue: false),
+                                            settings: knowledgeSettings, fetch: { _ in throw URLError(.notConnectedToInternet) })
+        func catalogPack(_ id: String) -> CatalogPack {
+            let json: [String: Any] = ["id": id, "title": id.capitalized, "articles": 10, "downloadBytes": 1_000_000, "installedBytes": 2_000_000, "sha256": String(repeating: "a", count: 64),
+                                       "formatVersion": 1, "modelName": EmbedderModel.modelID, "modelVersion": EmbedderModel.sha256, "vectorSize": EmbedderModel.dims,
+                                       "dataDate": "2026-12-27", "url": "https://github.com/threadedstack/volocal-knowledge/releases/download/packs-v1/\(id).vkp"]
+            return try! JSONDecoder().decode(CatalogPack.self, from: JSONSerialization.data(withJSONObject: json))
+        }
+        knowledgePacks.seedForTests(catalog: [catalogPack("general"), catalogPack("history"), catalogPack("mathematics")],
+                                    installed: [InstalledKnowledgePack(id: "history", title: "History", articles: 10, passages: 80, downloadBytes: 1, installedBytes: 2, dataDate: "2026-12-27",
+                                                                       state: "ready", passageBlock: 1...80, articleBlock: 1...10)],
+                                    phases: ["mathematics": .downloading(0.4)])
+        let knowledgeTab = AnyView(KnowledgeSettingsView(packs: knowledgePacks, keychain: Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)")))
+        let keyedKeychain = Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)")
+        try? BraveKey.set("ui-test-key", keychain: keyedKeychain)
+        let knowledgeKeyed = AnyView(KnowledgeSettingsView(packs: knowledgePacks, keychain: keyedKeychain))
+        let onboarding = AnyView(OnboardingView(settings: knowledgeSettings, packs: knowledgePacks).environmentObject(models))
         // The retry control only exists for a failed model: render one card per model type in the error state.
         let cards = AnyView(VStack {
             ForEach(ModelRegistry.ModelType.allCases) { type in
@@ -108,11 +128,8 @@ final class UIRegistryCompletenessTests: XCTestCase {
         let cameraDenied = AnyView(cameraSettings(permission: .denied, mode: .onRequest, download: true))
         // T01: the Memory tab over an empty temp timeline (Erase memory) and with the confirmation showing.
         let memoryRecorder = TimelineRecorder(store: TimelineStore(url: FileManager.default.temporaryDirectory.appendingPathComponent("ui-timeline-\(UUID().uuidString)/timeline.sqlite")))
-        let memoryTab = AnyView(MemorySettingsView(timeline: memoryRecorder, search: EmbedderModel(observe: false, state: .downloading)))
+        let memoryTab = AnyView(MemorySettingsView(timeline: memoryRecorder))
         let memoryConfirm = AnyView(MemorySettingsView(timeline: memoryRecorder, confirming: true))
-        // T02: the search model row, not downloaded (Download) and ready (Remove).
-        let memorySearchReady = AnyView(MemorySettingsView(timeline: memoryRecorder, search: EmbedderModel(observe: false, state: .ready)))
-        let memorySearchMissing = AnyView(MemorySettingsView(timeline: memoryRecorder, search: EmbedderModel(observe: false, state: .notDownloaded)))
         // F07: the mood gallery (Play all, Done, intensity, one tile per mood).
         let gallery = AnyView(MoodGalleryView())
         // V04d: a tool that declares a limit, changed from its own value (the field and Reset).
@@ -126,8 +143,8 @@ final class UIRegistryCompletenessTests: XCTestCase {
                 (["Volocal/Settings/CameraSettingsView.swift"], cameraDenied),
                 (["Volocal/Settings/MemorySettingsView.swift"], memoryTab),
                 (["Volocal/Settings/MemorySettingsView.swift"], memoryConfirm),
-                (["Volocal/Settings/MemorySettingsView.swift"], memorySearchReady),
-                (["Volocal/Settings/MemorySettingsView.swift"], memorySearchMissing),
+                (["Volocal/Settings/KnowledgeSettingsView.swift"], knowledgeTab),
+                (["Volocal/Settings/KnowledgeSettingsView.swift"], knowledgeKeyed),
                 (["Volocal/Settings/RemoteSettingsView.swift"], remoteView),
                 (["Volocal/Settings/VoiceSettingsView.swift"], voiceOn),
                 (["Volocal/Settings/VoiceSettingsView.swift"], voiceOff),
@@ -143,6 +160,7 @@ final class UIRegistryCompletenessTests: XCTestCase {
                 (["Volocal/Settings/PersonaEditorView.swift"], editBuiltIn),
                 (["Volocal/Settings/PersonaEditorView.swift"], editUser),
                 (["Volocal/Models/OnboardingView.swift"], cards),
+                (["Volocal/Models/OnboardingView.swift"], AnyView(KnowledgeOfferRow(settings: knowledgeSettings, packs: knowledgePacks))),
                 (["Volocal/App/ModelLoadingView.swift"], loading),
                 (["Volocal/App/FaceHomeView.swift", "Volocal/App/DrawerOverlay.swift"], face)]
     }
@@ -187,7 +205,9 @@ final class UIRegistryCompletenessTests: XCTestCase {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first,
                                   "no window scene in the test host")
         let w = UIWindow(windowScene: scene)
-        w.frame = scene.coordinateSpace.bounds
+        // Lists instantiate only the rows inside the window, so the window is tall enough for every row of any screen: which controls
+        // register must not depend on the device's screen height, its orientation or how long a list above them is.
+        w.frame = CGRect(x: 0, y: 0, width: min(scene.coordinateSpace.bounds.width, scene.coordinateSpace.bounds.height), height: 4000)
         w.windowLevel = .alert
         return w
     }

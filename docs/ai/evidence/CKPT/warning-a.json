@@ -1,0 +1,90 @@
+{
+  "cmd" : "ckpt_warning",
+  "endMs" : 808415047.857041,
+  "id" : "c17985048897035",
+  "launch" : "20261228-174003-0301",
+  "ok" : true,
+  "result" : {
+    "after" : {
+      "availableMB" : 2336.1999999999998,
+      "checkpoints" : [
+        {
+          "kind" : "rolling",
+          "mb" : 57.799999999999997,
+          "tokens" : 3287
+        }
+      ],
+      "footprintMB" : 1759.8,
+      "projectorLoaded" : true
+    },
+    "before" : {
+      "availableMB" : 2336.3000000000002,
+      "footprintMB" : 1759.7
+    },
+    "beforeState" : {
+      "availableMB" : 2336.3000000000002,
+      "checkpoints" : [
+        {
+          "kind" : "system",
+          "mb" : 56.899999999999999,
+          "tokens" : 3207
+        },
+        {
+          "kind" : "rolling",
+          "mb" : 57.799999999999997,
+          "tokens" : 3287
+        }
+      ],
+      "footprintMB" : 1759.7,
+      "projectorLoaded" : true
+    },
+    "detail" : {
+      "availableMB" : 2336.3000000000002,
+      "checkpointMB" : 114.8,
+      "checkpoints" : [
+        {
+          "kind" : "system",
+          "mb" : 56.899999999999999,
+          "tokens" : 3207
+        },
+        {
+          "kind" : "rolling",
+          "mb" : 57.799999999999997,
+          "tokens" : 3287
+        }
+      ],
+      "excessMB" : 4.7000000000000002,
+      "footprintMB" : 1759.7,
+      "limitMB" : 4096,
+      "pendingReturnMB" : 0,
+      "plannedAvailableMB" : 2340.9000000000001,
+      "plannedFootprintMB" : 1465.8,
+      "projectorMB" : 719,
+      "projectorRebuildSeconds" : 0.83999999999999997,
+      "readTokensPerSecond" : 52,
+      "rebuildSeconds" : 0,
+      "settledExtraMB" : 174.54252624511719,
+      "settledExtraRecorded" : true,
+      "shed" : [
+        "system"
+      ],
+      "shedMB" : 56.899999999999999
+    },
+    "natural" : false,
+    "releasedHeldMB" : 0,
+    "returnedAfterS" : 1.2,
+    "settled" : {
+      "availableMB" : 2396.5999999999999,
+      "footprintMB" : 1699.4000000000001
+    },
+    "settledLog" : [
+      {
+        "keptMB" : 174.54252624511719,
+        "key" : "volocal-v3-Q4_K_S.gguf#1246308928|36864|proj",
+        "observedMB" : 174.54252624511719
+      }
+    ],
+    "warnings" : 1
+  },
+  "startMs" : 808412731.80204105
+}

@@ -1,21 +1,20 @@
 #!/usr/bin/env bash
-# covers: validation/c03-prompt-baseline.json VolocalTests/Resources/memory-tool-section.txt VolocalTests/Resources/memory-tool-lead.txt Volocal/LLM/ContextBudget.swift Volocal/LLM/ContextBudgetReader.swift Volocal/LLM/RemoteUsage.swift Volocal/LLM/PromptAssembly.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LLMBackend.swift Volocal/LLM/ChatTemplates.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Settings/BrainSettingsModel.swift Volocal/Settings/BrainSettingsView.swift Volocal/Debug/HarnessCommandsBudget.swift Volocal/Debug/HarnessCommandsRules.swift Volocal/Persona
+# covers: validation/c03-prompt-baseline.json VolocalTests/Resources/knowledge-tool-section.txt VolocalTests/Resources/memory-tool-lead.txt Volocal/LLM/ContextBudget.swift Volocal/LLM/ContextBudgetReader.swift Volocal/LLM/RemoteUsage.swift Volocal/LLM/PromptAssembly.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LLMBackend.swift Volocal/LLM/ChatTemplates.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Settings/BrainSettingsModel.swift Volocal/Settings/BrainSettingsView.swift Volocal/Debug/HarnessCommandsBudget.swift Volocal/Debug/HarnessCommandsRules.swift Volocal/Persona
 # serial-audio
 # C03 part 1 on-device check. The prompts the model reads are unchanged: a short seeded conversation (two exchanges and one fixed question,
 # nothing for the fitter to cut) and a tool-bearing prompt; each rendered prompt's sha256 and length equal the baseline produced by the same steps on
-# main's build. Since T04 the memory tool is always on offer (plan 4.11), so the short prompt carries its tool section: that section is cut out
+# main's build. Since T04 the memory tool is always on offer (plan 4.11), and since K05 `knowledge_search` is too, so the short prompt carries their tool section: that section is cut out
 # (from the system block's start through `</IMPORTANT>` and the blank line after it) and what is left equals main's short prompt byte for byte;
-# the section itself must offer `search_memory` and nothing else. The fitter is proven separately: a seeded conversation that fills the window AND makes
+# the section itself must offer `search_memory` and `knowledge_search` and nothing else. The fitter is proven separately: a seeded conversation that fills the window AND makes
 # it drop turns (a user override of 1024 tokens and a reply setting that leaves room for the persona, the tool section and a few turns; the camera is
 # off, so the turn is one pass with no call and no result). Main's figure for the old fitter case (640-token reply, no tool section) is kept in the baseline
 # file as `_before_t04_full-override` (not compared: no tool section was on offer when it was made). Also: `budget_state` equals the arithmetic
 # H = n - sys - rul - tools - mem - rec - R - T at both sizes; every turn's rows carry meta.tokens and a turn tokenises no text the window
 # already holds; the Brain tab's line shows the terms; the remote window follows the user's value and then the local n.
-#   validation/c03-budget.sh baseline <main-checkout> <out.json>
-#       BUILDS AND INSTALLS MAIN'S CODE: <main-checkout> is a checkout of main (4dfb9eef or later without the C03 code), built and deployed
-#       with its own scripts/device.sh and derived data, driven only with harness commands that exist on main. Writes the prompt hashes to
-#       <out.json> (commit it as validation/c03-prompt-baseline.json). Run it from the lane; the lane's code is not installed.
-#   validation/c03-budget.sh [<baseline.json>]   the check, on the lane's build; defaults to validation/c03-prompt-baseline.json
+#   The baseline (validation/c03-prompt-baseline.json) is committed evidence made once by scripts/c03-baseline.sh from the pinned pre-C03
+#   commit 4dfb9eef (the last commit before C03 part 1, no ContextBudget.swift). This check only asserts it exists, that its `_commit` is that
+#   commit and an ancestor of main, and then compares the lane's prompts with it. The prompts compared are `short` (two seeded exchanges at the
+#   automatic size, one fixed question) and `tools` (`tool_pass`), both at the automatic size and with the camera, rules and mood prefill off.
 # What main exposes for this: `seed_history` (user and assistant messages, no tool steps), `timeline_turn`, `set_setting` (camera.mode), `state` (llm.prefix.historyKept),
 # `last_prompt` and `tool_pass` (a tool-bearing prompt). It has no command that seeds a tool step into the history, so that case is the
 # sim test's (PromptUnchangedTests).
@@ -24,11 +23,13 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 EV="$ROOT/docs/ai/evidence/C03"; mkdir -p "$EV"
 MODE=check; BASE="$ROOT/validation/c03-prompt-baseline.json"; DROOT="$ROOT"
-if [ "${1:-}" = baseline ]; then
-  MODE=baseline; DROOT="$(cd "${2:?baseline needs the main checkout}" && pwd)"; BASE="${3:?baseline needs the file to write}"
-  [ -x "$DROOT/scripts/device.sh" ] || { echo "FAIL $DROOT is not a checkout of the app"; exit 1; }
-  [ ! -f "$DROOT/Volocal/LLM/ContextBudget.swift" ] || { echo "FAIL $DROOT already has the C03 code: the baseline is main's"; exit 1; }
-elif [ -n "${1:-}" ]; then BASE="$1"; fi
+PIN="$(cat "$ROOT/scripts/c03-pin")"
+# Before anything is installed: the baseline exists, was made at the pinned commit, and that commit is main's ancestor with no C03 code.
+[ -f "$BASE" ] || { echo "FAIL no baseline at $BASE: scripts/c03-baseline.sh $PIN prompts makes it"; exit 1; }
+BC=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1])).get('_commit',''))" "$BASE")
+[ "$BC" = "$PIN" ] || { echo "FAIL $BASE was made at '$BC', not at the pinned commit $PIN"; exit 1; }
+git merge-base --is-ancestor "$BC" main || { echo "FAIL the baseline's commit $BC is not an ancestor of main"; exit 1; }
+git cat-file -e "$BC:Volocal/LLM/ContextBudget.swift" 2>/dev/null && { echo "FAIL the baseline's commit $BC already has the C03 code"; exit 1; }
 d() { (cd "$DROOT" && scripts/device.sh "$@"); }   # the baseline builds and drives main's checkout, the check the lane's
 fail=0
 ck() { python3 -I - "$1" "$2" "$3" <<'PY' || fail=1
@@ -86,6 +87,7 @@ RULESCHANGED=0; PREFILLCHANGED=0
 CAMMODE=""; CAMCHANGED=0; TOKCHANGED=1; PREFILL=""
 # On every exit path (a failed step, a signal, the end) the settings this run changed go back to what they were.
 restore() {
+  d cmd idle_hold '{"jobs":[]}' > "$EV/exit-hold.json" 2>&1
   [ "$CAMCHANGED" = 1 ] && [ -n "$CAMMODE" ] && d cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}" > "$EV/exit-camera.json" 2>&1
   if [ "$RULESCHANGED" = 1 ]; then
     d cmd rules_state '{"op":"clear"}' > "$EV/exit-rules-clear.json" 2>&1
@@ -127,49 +129,55 @@ for i in range(2):
 print(json.dumps({"messages":m}))
 PY
 )
+# No note exists for this step: the saved turns are erased and the note job held, so the memory block is empty until memory exists.
+c 00-hold idle_hold '{"jobs":["notes"]}'
+c 00-erase timeline_erase '{}'
 c 00-cam0 state '{}'
 CAMMODE=$(python3 -I -c "import json; d=json.load(open('$EV/00-cam0.json')); print(d.get('result',d)['settings']['camera']['mode'])")
 [ -n "$CAMMODE" ] || { echo "FAIL could not read camera.mode before changing it"; exit 1; }
 CAMCHANGED=1
 c 00-camoff set_setting '{"key":"camera.mode","value":"off"}'
 c short-seed seed_history "$SEED2"
-c short-turn timeline_turn '{"text":"What was the very first question I asked?","until":"firstToken"}' 90
+c short-turn timeline_turn '{"text":"Say hello to me.","until":"firstToken"}' 90
 c short-prompt last_prompt '{}'
 c short-stop reset_chat '{}'
 c tool-pass tool_pass '{"text":"What do you see right now?","tools":["look"],"maxTokens":1,"greedy":true}' 90
 c 00-camback set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"; CAMCHANGED=0
-HASHFILE="$EV/prompts-$MODE.json"; [ $MODE = baseline ] && HASHFILE="$BASE"
+HASHFILE="$EV/prompts-$MODE.json"
 hashes "$HASHFILE" || { echo "FAIL could not read the prompts"; exit 1; }
-if [ $MODE = baseline ]; then echo "baseline written to $BASE"; [ $fail = 0 ] || exit 1; exit 0; fi
 
 # 1. The window fills and the fitter cuts: a small user-override size and a long reply setting leave the fitter less than the window holds.
 c 01-set ui_set_text '{"id":"brain.nctx.value","text":"1024"}'
 c 01-apply ui_action '{"id":"brain.nctx.apply"}' 200
 loaded 01-wait 1024
-c 01-llm llm_config '{"maxTokens":250}'
-# The turn whose prompt is checked is ONE pass: the camera is off, so `look` is not on offer, and the memory tool's section is the only one in the prompt.
+# 142 = 250 less the 108 tokens `knowledge_search`'s definition adds to the tool section (counted with the model's tokenizer), so the turns keep the room they had.
+c 01-llm llm_config '{"maxTokens":142}'
+# The turn whose prompt is checked is ONE pass: the camera is off, so `look` is not on offer, and the tool section (the memory tool and `knowledge_search`) is the only one in the prompt.
 c 01-camoff set_setting '{"key":"camera.mode","value":"off"}'; CAMCHANGED=1
 c ov-seed seed_history "$SEED"
-c ov-turn timeline_turn '{"text":"What was the very first question I asked?","until":"firstToken"}' 90
+c ov-turn timeline_turn '{"text":"Say hello to me.","until":"firstToken"}' 90
 c ov-prompt last_prompt '{}'
 c ov-state state '{}'
 # The window kept `historyKept` messages; the prompt holds the ones the fitter left: its role markers less the system block and the open reply.
-python3 -I - "$EV" <<'PY' || fail=1
+[ $MODE = check ] && c ov-budget budget_state '{}'
+python3 -I - "$EV" "$MODE" <<'PY' || fail=1
 import json,sys
 ev=sys.argv[1]
 def r(n): d=json.load(open(f"{ev}/{n}.json")); return d.get("result",d)
 kept=r("ov-state")["llm"]["prefix"]["historyKept"]
 prompt=r("ov-prompt")["lastPrompt"]
 inprompt=prompt.count("<|im_start|>")-2
-# One pass, nothing a reply could have left in it: only the memory tool on offer, no call, no result, and the fixed question is the last message.
+# One pass, nothing a reply could have left in it: only the memory tool and `knowledge_search` on offer, no call, no result, and the fixed question is the last message.
 last=prompt[prompt.rfind("<|im_start|>user"):]
-# The tool section offers search_memory and nothing else, and the pass holds no call and no result of its own: nothing after the last user message but the opened reply.
+# The tool section offers search_memory and knowledge_search and nothing else, and the pass holds no call and no result of its own: nothing after the last user message but the opened reply.
 import re
 names=re.findall(r'"function": \{"name": "([^"]+)"',prompt)
-single=names==["search_memory"] and "<tool_call>" not in last and "<tool_response>" not in prompt and last.startswith("<|im_start|>user\nWhat was the very first question I asked?<|im_end|>")
+single=names==["search_memory","knowledge_search"] and "<tool_call>" not in last and "<tool_response>" not in prompt and last.startswith("<|im_start|>user\nSay hello to me.<|im_end|>")
 print(("PASS " if single else "FAIL ")+f"the compared prompt is the single pass sent for the fixed question (tools on offer: {names})")
-ok=single and 0<inprompt<kept
-print(("PASS " if ok else "FAIL ")+f"the fitter dropped turns the window had kept: {kept} kept by the window, {inprompt} in the prompt")
+# Part 2: the window is the room, so the fitter drops nothing the window kept, and no turn is over n less the reply reserve.
+b=r("ov-budget"); total=r("ov-state")["llm"]["prefix"]["lastTotal"]
+ok=single and inprompt==kept and total<=b["n"]-b["R"]
+print(("PASS " if ok else "FAIL ")+f"the prompt holds exactly what the window kept ({inprompt} of {kept}) and {total} <= n {b['n']} - R {b['R']}")
 sys.exit(0 if ok else 1)
 PY
 c ov-stop reset_chat '{}'
@@ -180,18 +188,17 @@ if [ $MODE = check ]; then
   ck "$EV/01-budget.json" "$ARITH" "H equals the arithmetic at the override size"
 fi
 c 01-llm2 llm_config '{"maxTokens":48}'
-[ -f "$BASE" ] || { echo "FAIL no baseline at $BASE: run 'validation/c03-budget.sh baseline <main-checkout> <file>'"; exit 1; }
 python3 -I - "$BASE" "$HASHFILE" "$EV/short-prompt.json" <<'PY' || fail=1
 import json,sys,hashlib
 b=json.load(open(sys.argv[1])); n=json.load(open(sys.argv[2])); ok=True
 d=json.load(open(sys.argv[3])); short=(d.get("result",d)).get("lastPrompt") or d["result"]["prompt"]
-# The memory tool's section (T04, always on offer): from the system block's start through `</IMPORTANT>` and the blank line after it.
+# The tool section (the memory tool, T04, and `knowledge_search`, K05, always on offer): from the system block's start through `</IMPORTANT>` and the blank line after it.
 head="<|im_start|>system\n"; end="</IMPORTANT>\n\n"
 assert short.startswith(head+"# Tools"), "the short prompt does not start with the tool section"
 cut=short.index(end)+len(end)
 section=short[len(head):cut-2]   # through </IMPORTANT>, without the blank line after it
-golden=open("VolocalTests/Resources/memory-tool-section.txt").read()
-print(("PASS " if section==golden else "FAIL ")+"the memory tool's section on the phone is the pinned one (VolocalTests/Resources/memory-tool-section.txt)")
+golden=open("VolocalTests/Resources/knowledge-tool-section.txt").read()
+print(("PASS " if section==golden else "FAIL ")+"the tool section on the phone is the pinned one (VolocalTests/Resources/knowledge-tool-section.txt)")
 ok&=section==golden
 bare=head+short[cut:]
 # With any tool on offer the mood instruction carries the existing tool lead (PromptComposer.suffix): put the instruction's own wording back, once.
@@ -201,7 +208,7 @@ bare=bare.replace(lead,"Begin every reply with")
 n["short"]={"sha256":hashlib.sha256(bare.encode()).hexdigest(),"chars":len(bare)}
 for k in sorted(k for k in b if not k.startswith("_")):
     same=b[k]==n.get(k); ok&=same
-    print(("PASS " if same else "FAIL ")+f"prompt {k}: {n.get(k,{}).get('chars')} chars, sha256 {'equals main' if same else 'DIFFERS from main (main: '+str(b[k]['chars'])+' chars)'}"+(" (the memory tool's section cut out)" if k=="short" else ""))
+    print(("PASS " if same else "FAIL ")+f"prompt {k}: {n.get(k,{}).get('chars')} chars, sha256 {'equals main' if same else 'DIFFERS from main (main: '+str(b[k]['chars'])+' chars)'}"+(" (the tool section cut out)" if k=="short" else ""))
 sys.exit(0 if ok and {k for k in b if not k.startswith("_")}==set(n) else 1)
 PY
 

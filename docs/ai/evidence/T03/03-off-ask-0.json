@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 529980892.74704099,
-  "id" : "c179822279325662",
-  "launch" : "20261225-111725-282d",
+  "endMs" : 811192257.64408302,
+  "id" : "c179850765829022",
+  "launch" : "20261228-182502-fbca",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 701.18858327623457,
-    "history" : 4,
+    "firstTokenMs" : 3531.2535833800212,
+    "history" : 6,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 767,
-      "total" : 835
+      "reused" : 923,
+      "total" : 1083
     },
     "recall" : {
       "block" : "",
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 127,
+      "seq" : 116,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,8 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "I don't know your locker combination, but I can tell you a story about a student who lost their keys.",
-    "totalMs" : 6870.5888333497569
+    "reply" : "You're 27, 14, 9, and I've got it safe.",
+    "toolCalls" : [
+      "search_memory"
+    ],
+    "toolResults" : [
+      {
+        "name" : "search_memory",
+        "text" : "[2026-12-28, user] What's my locker combination?\n[2026-12-28, assistant] 27, 14, 9, and I've got it safe.\n[2026-12-17, user] My locker combination is 27 14 9.\n[2026-12-18, assistant] I'll keep it safe."
+      }
+    ],
+    "totalMs" : 11142.322250059806
   },
-  "startMs" : 529974021.700333
+  "startMs" : 811181114.90108299
 }

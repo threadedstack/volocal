@@ -8,7 +8,7 @@
 # them; a name asked alone is recalled by the term-kind rule; with recall off none of it is; the committed calibration set's decisions on the
 # phone (no unrelated query accepted, positives found as recorded) and the phone-against-Mac vector drift are recorded; the turn after a recall
 # turn does not read the block again; the block follows the wait the user sets; every recall turn's reply carries a mood.
-# First-token times with recall on and off are reported (4.6 rows). The search model is downloaded only when it is not on the phone.
+# First-token times with recall on and off are reported (4.6 rows).
 # The phone's per-query recall time (phone-probes.json) and the hub-sum write, delete, scan and rebuild cost (hub-cost-phone.json) are recorded.
 # Evidence -> docs/ai/evidence/T03/.
 set -uo pipefail
@@ -47,14 +47,16 @@ c 00-settings get_settings '{}'
 MODE=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["result"]["llm"]["mode"])' "$EV/00-settings.json")
 # The wait the phone had before this check (a number, or "auto"): put back after the check.
 WAIT0=$(python3 -I -c 'import json,sys; v=json.load(open(sys.argv[1]))["result"].get("memory",{}).get("longestWaitSeconds"); print(json.dumps(v if v else "auto"))' "$EV/00-settings.json")
+RECALL0=$(python3 -I -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))["result"]["memory"]["autoRecall"]))' "$EV/00-settings.json")   # put back after the check
 c 00-mode set_llm_mode '{"mode":"localOnly"}'
 c 00-llm-before llm_config '{}'
 BEFORE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]; print([r["maxTokens"], r["temperature"], r["userSet"]])' "$EV/00-llm-before.json")
 REMOTE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]["llm"]["remote"]; print(json.dumps({"baseURL": r["baseURL"], "modelName": r["modelName"]}))' "$EV/00-settings.json")
 # However the run ends, the phone gets its settings back.
 restore() {
+  c 99-hold idle_hold '{"jobs":[]}'
   c 99-isolate mic_isolate '{"on":false}'
-  c 99-recall set_setting '{"key":"memory.autoRecall","value":true}'
+  c 99-recall set_setting "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}"
   c 99-wait set_setting "{\"key\":\"memory.longestWaitSeconds\",\"value\":$WAIT0}"
   c 99-mode set_llm_mode "{\"mode\":\"$MODE\"}"
   c 99-remote set_remote "$REMOTE"
@@ -65,14 +67,11 @@ trap restore EXIT
 # Replies are read for a saved fact, so sampling is taken out of them: the same prompt gives the same reply.
 c 00-llm llm_config '{"maxTokens":48,"greedy":true}'
 c 00-on set_setting '{"key":"memory.autoRecall","value":true}'
-c 00-model embed_model '{"action":"state"}'
-if ! python3 -I -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))["result"]["model"]["state"]=="ready" else 1)' "$EV/00-model.json"; then
-  c 00-download embed_model '{"action":"download"}' 200   # returns when the download has finished
-fi
-c 00-loaded embed_model '{"action":"load"}' 60
-ck "$EV/00-loaded.json" 'r["model"]["state"]=="ready"' "the search model is on the phone"
+c 00-loaded embed_model '{"action":"state"}'   # a required model: on the phone with the others and loaded before the conversation opens
+ck "$EV/00-loaded.json" 'r["model"]["state"]=="ready" and r["embedder"]["loaded"]' "the search model is on the phone and loaded"
 
 # 1. The saved turns, embedded, and the phone's scores against the calibration made with the same search model.
+c 00-hold idle_hold '{"jobs":["notes"]}'   # the saved turns stay the only memory for the whole run
 c 01-erase timeline_erase '{}'
 c 01-seed timeline_seed "$(python3 -I $F seed)" 60
 c 01-embedded embed_backlog '{"wait":true,"timeout":120}' 150

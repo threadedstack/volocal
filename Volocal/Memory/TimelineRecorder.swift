@@ -22,6 +22,8 @@ final class TimelineRecorder: ObservableObject {
     private(set) var nextSeq: Int64 = 1
     /// Empties the live window (set by the pipeline); called by `erase()`.
     var onErase: (() -> Void)?
+    /// Called once the store has been erased (the notes and facts the prompt held are gone).
+    var onErased: (() -> Void)?
     /// The saved topic phrases of the rules (context plan 4.13): settings, not memory, so Erase memory writes them back into the index.
     var topicPhrases: () -> [TopicPhrase] = { [] }
     #if DEBUG
@@ -76,18 +78,26 @@ final class TimelineRecorder: ObservableObject {
         }
     }
 
-    /// The live window as it was: the newest `limit` messages after the last reset marker, rebuilt through the same
-    /// append path as live turns.
-    func restoreWindow(limit: Int) async -> [ConversationMessage] {
+    /// The live window as it was (context plan 4.1): the newest whole exchanges after the last reset marker whose token counts sum to at
+    /// most `tokens` (the loaded or planned context), rebuilt through the same append path as live turns. A row's count is the one saved
+    /// with it (`meta.tokens`); a row saved before counts existed is counted with the characters per token of the rows that have a
+    /// count, or with its UTF-8 bytes when none has (a token is at least one byte, so this never takes more than fits). The provider
+    /// then applies the exact history room, with the loaded tokenizer, to what is restored.
+    func restoreWindow(tokens: Int) async -> [ConversationMessage] {
         await flush()
-        // A message can be several rows (merged utterances, an interrupted reply in between): read generously.
-        guard isOpen, let rows = try? await store.turnsAfterLastReset(limit: limit * 4) else { return [] }
+        // Every message is at least one token, so the newest `tokens` rows always cover what can fit.
+        guard isOpen, let rows = try? await store.turnsAfterLastReset(limit: max(1, tokens)) else { return [] }
         var window: [ConversationMessage] = []
         for row in rows { window.appendRestored(row) }
-        if window.count > limit { window.removeFirst(window.count - limit) }
+        let ratio = ContextBudget.charsPerToken(window)
+        let counts = window.map { m in m.tokens ?? max(1, ContextBudget.estimate(m.rawText ?? m.text, charsPerToken: ratio)) }
+        let start = HistoryWindow.start(roles: window.map { m -> ChatMessage.Role in
+            switch m.role { case .user: return .user; case .assistant: return .assistant; case .tool: return .tool }
+        }, tokens: counts, room: tokens)
+        window.removeFirst(start)
         // The window never starts in the middle of an exchange.
         while let first = window.first, first.role != .user { window.removeFirst() }
-        logger.info("[timeline] restored messages=\(window.count) rows=\(rows.count)")
+        logger.info("[timeline] restored messages=\(window.count) rows=\(rows.count) tokens=\(tokens)")
         return window
     }
 
@@ -204,6 +214,7 @@ final class TimelineRecorder: ObservableObject {
             NotificationCenter.default.post(name: .topicPhrasesChanged, object: nil)
         }
         await refreshStats()
+        onErased?()
         if stats.turns > 0 { lastRole = (try? await store.lastTurns(limit: 1))?.last?.role }
     }
 

@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "defaultID": "bartowski/Qwen_Qwen3.5-2B-GGUF/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+  "defaultID": "threadedstack/volocal/volocal-v3-Q4_K_S.gguf",
   "entries": [
     {
-      "model": "qwen3.5-2b",
-      "displayName": "Qwen3.5 2B",
+      "model": "volocal-v3",
+      "displayName": "Volocal v3",
       "quant": "Q4_K_S",
-      "hfRepo": "bartowski/Qwen_Qwen3.5-2B-GGUF",
-      "hfFilename": "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+      "hfRepo": "threadedstack/volocal",
+      "hfFilename": "volocal-v3-Q4_K_S.gguf",
       "params": 1881825088,
-      "sizeBytes": 1327696992,
-      "sha256": "55b574899b75180d084238ffbf5d3d165c568a3d73e1edbd3c826682a986c8d4",
+      "sizeBytes": 1246308928,
+      "sha256": "8d65ae3f42b4759190eeb423302a68cdee8f8fea42e00bad9f7a14e03d161d58",
       "minRamGB": 2.4,
       "thinking": true,
       "chatTemplateHint": "qwen3",
@@ -37,55 +37,14 @@
         "recurrentBytes": 21323776,
         "contextLength": 262144
       },
-      "measuredLoadMB": 97.0,
+      "measuredLoadMB": 124.5,
       "mmproj": {
         "hfRepo": "bartowski/Qwen_Qwen3.5-2B-GGUF",
         "hfFilename": "mmproj-Qwen_Qwen3.5-2B-f16.gguf",
         "sizeBytes": 668227136,
         "sha256": "044a0ea136cca70711ae16e23b24d754b44eab6f2462d187aee4d7c7a9503d36"
-      }
-    },
-    {
-      "model": "qwen3.5-2b",
-      "displayName": "Qwen3.5 2B",
-      "quant": "Q4_K_M",
-      "hfRepo": "bartowski/Qwen_Qwen3.5-2B-GGUF",
-      "hfFilename": "Qwen_Qwen3.5-2B-Q4_K_M.gguf",
-      "params": 1881825088,
-      "sizeBytes": 1396198496,
-      "sha256": "57a1085840f497d764a7fc5d346922dbde961efb54cc792ea81d694fd846a1d8",
-      "minRamGB": 2.5,
-      "thinking": true,
-      "chatTemplateHint": "qwen3",
-      "recommendedSampling": {
-        "temperature": 0.7,
-        "topK": 20,
-        "topP": 0.8,
-        "minP": 0.0
       },
-      "tags": [
-        "balanced",
-        "thinking"
-      ],
-      "geometry": {
-        "arch": "qwen35",
-        "nLayer": 25,
-        "nEmbd": 2048,
-        "attnLayers": 6,
-        "kvHeads": 2,
-        "keyLength": 256,
-        "valueLength": 256,
-        "nVocab": 248320,
-        "recurrentBytes": 21323776,
-        "contextLength": 262144
-      },
-      "measuredLoadMB": 97.0,
-      "mmproj": {
-        "hfRepo": "bartowski/Qwen_Qwen3.5-2B-GGUF",
-        "hfFilename": "mmproj-Qwen_Qwen3.5-2B-f16.gguf",
-        "sizeBytes": 668227136,
-        "sha256": "044a0ea136cca70711ae16e23b24d754b44eab6f2462d187aee4d7c7a9503d36"
-      }
+      "download": "https://github.com/threadedstack/volocal/releases/download/volocal-v3/volocal-v3-Q4_K_S.gguf"
     },
     {
       "model": "qwen3-1.7b",
@@ -258,7 +217,7 @@
         "valueLength": 64,
         "nVocab": 128000,
         "recurrentBytes": 360448,
-        "contextLength": 128000
+        "contextLength": 131072
       }
     }
   ]

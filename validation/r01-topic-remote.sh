@@ -8,6 +8,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 EV="$ROOT/docs/ai/evidence/R01"; mkdir -p "$EV"
 fail=0
+t0=$SECONDS   # the start of the run: `say` shadows it with its own for the steps it times
 ck() { python3 -I - "$1" "$2" "$3" <<'PY' || fail=1
 import json,sys
 d=json.load(open(sys.argv[1])); r=d.get("result",d) if isinstance(d,dict) else d
@@ -60,12 +61,8 @@ c 00-set set_remote "{\"baseURL\":\"$BASE/v1\",\"modelName\":\"local\"}"
 c 00-mode set_llm_mode '{"mode":"remoteOnly"}'
 # The rule rides with the gate, not with the Memory tab's recall switch: recall is off for this check.
 c 00-recall-off set_setting '{"key":"memory.autoRecall","value":false}'
-c 00-model embed_model '{"action":"state"}'
-if ! python3 -I -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))["result"]["model"]["state"]=="ready" else 1)' "$EV/remote-00-model.json"; then
-  c 00-download embed_model '{"action":"download"}' 200
-fi
-c 00-loaded embed_model '{"action":"load"}' 60
-ck "$EV/remote-00-loaded.json" 'r["model"]["state"]=="ready"' "the search model is on the phone"
+c 00-loaded embed_model '{"action":"state"}'   # a required model: on the phone with the others and loaded before the conversation opens
+ck "$EV/remote-00-loaded.json" 'r["model"]["state"]=="ready" and r["embedder"]["loaded"]' "the search model is on the phone and loaded"
 c 00-reset reset_chat '{}'
 c 00-clear rules_state '{"op":"clear"}'
 

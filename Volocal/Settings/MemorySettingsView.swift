@@ -9,16 +9,7 @@ enum MemoryCopy {
 
     static let waitDetail = "The longest you accept the AI reading memory before it starts to reply. Automatic follows how long this AI takes to start answering normally. Recalled memory is cut to what the AI can read in that time."
 
-    static let searchDetail = "A 37 MB model that lets search find a past turn by its meaning, not only by its words. It runs on this iPhone. Without it search uses the words alone."
-
-    static func searchState(_ s: EmbedderModel.State) -> String {
-        switch s {
-        case .notDownloaded: return "Not downloaded"
-        case .downloading: return "Downloading…"
-        case .ready: return "Ready"
-        case .failed(let why): return "Download failed: \(why)"
-        }
-    }
+    static let summariseDetail = "Day summaries are written once a day is over. Period summaries fold everything older into one summary per period, counted from your first saved turn. A period that is already summarised stays as it is when you change this."
 
     static func statsLine(_ s: TimelineStats) -> String {
         guard s.turns > 0, let first = s.firstTurn else { return "Nothing saved yet" }
@@ -30,10 +21,9 @@ enum MemoryCopy {
     }
 }
 
-/// The Memory tab: what is saved of the conversation, automatic recall, the search model and Erase memory.
+/// The Memory tab: what is saved of the conversation, automatic recall and Erase memory.
 struct MemorySettingsView: View {
     @ObservedObject private var timeline: TimelineRecorder
-    @ObservedObject private var search: EmbedderModel
     @ObservedObject private var store: SettingsStore
     @State private var confirming: Bool
     @State private var erasing = false
@@ -42,9 +32,8 @@ struct MemorySettingsView: View {
     @State private var waitEntry = ""
     @ObservedObject private var status = RecallStatus.shared
 
-    init(timeline: TimelineRecorder = .shared, search: EmbedderModel = .shared, store: SettingsStore = .shared, confirming: Bool = false) {
+    init(timeline: TimelineRecorder = .shared, store: SettingsStore = .shared, confirming: Bool = false) {
         self.timeline = timeline
-        self.search = search
         self.store = store
         _confirming = State(initialValue: confirming)
         _manualWait = State(initialValue: store.memory.longestWaitSeconds != nil)
@@ -68,6 +57,12 @@ struct MemorySettingsView: View {
         if let now = status.autoWait { store.memory.longestWaitSeconds = now; waitEntry = String(now) } else { waitEntry = "" }
     }
 
+    private func cycleSummariseEvery() {
+        let all = RollupPeriod.allCases
+        let i = all.firstIndex(of: store.memory.summariseEvery) ?? 0
+        store.memory.summariseEvery = all[(i + 1) % all.count]
+    }
+
     /// The typed number of seconds: kept only when it is above zero.
     private var waitText: Binding<String> {
         Binding(get: { waitEntry }, set: { text in
@@ -80,6 +75,11 @@ struct MemorySettingsView: View {
         List {
             Section {
                 Text(MemoryCopy.statsLine(timeline.stats)).accessibilityIdentifier("memory.stats")
+                Button { cycleSummariseEvery() } label: {
+                    HStack { Text("Summarise history every"); Spacer(); Text(store.memory.summariseEvery.label).foregroundStyle(.secondary) }
+                }
+                .accessibilityHint(MemoryCopy.summariseDetail)
+                .harnessControl(id: "memory.summariseEvery") { cycleSummariseEvery() }
                 if timeline.writeErrors > 0 {
                     Text("\(timeline.writeErrors) \(timeline.writeErrors == 1 ? "turn" : "turns") could not be saved.")
                         .font(.footnote).foregroundStyle(.red).accessibilityIdentifier("memory.writeErrors")
@@ -106,27 +106,6 @@ struct MemorySettingsView: View {
             .listRowBackground(Color.white.opacity(0.06))
 
             Section {
-                LabeledContent("Search model") {
-                    Text(MemoryCopy.searchState(search.state)).accessibilityIdentifier("memory.search.state")
-                }
-                switch search.state {
-                case .ready:
-                    Button("Remove", role: .destructive) { Task { await search.remove() } }
-                        .harnessControl(id: "memory.search.remove") { Task { await search.remove() } }
-                case .downloading:
-                    EmptyView()
-                case .notDownloaded, .failed:
-                    Button("Download") { Task { await search.download() } }
-                        .harnessControl(id: "memory.search.download") { Task { await search.download() } }
-                }
-            } header: {
-                Text("Search")
-            } footer: {
-                Text(MemoryCopy.searchDetail)
-            }
-            .listRowBackground(Color.white.opacity(0.06))
-
-            Section {
                 if confirming {
                     Button("Erase everything", role: .destructive) { erase() }
                         .harnessControl(id: "memory.erase.confirm") { erase() }
@@ -146,7 +125,6 @@ struct MemorySettingsView: View {
         .scrollContentBackground(.hidden)
         .foregroundStyle(.white)
         .task {
-            search.refresh()
             await timeline.refreshStats()
         }
         .accessibilityIdentifier("settings.content.memory")

@@ -21,12 +21,17 @@ enum HarnessCommands {
         HarnessCommandsGGUF.install(pipeline: pipeline)
         HarnessCommandsSampling.install(pipeline: pipeline)
         HarnessCommandsMatrix.install(pipeline: pipeline)
+        HarnessCommandsContext.install(pipeline: pipeline)
+        HarnessCommandsCkpt.install(pipeline: pipeline)
         HarnessCommandsCatalog.install()
         HarnessCommandsHF.install()
         HarnessCommandsDownload.install()
         HarnessCommandsModels.install(pipeline: pipeline)
         HarnessCommandsLLM.install(pipeline: pipeline)
         HarnessCommandsBudget.install(pipeline: pipeline)
+        HarnessCommandsBackground.install(pipeline: pipeline)
+        HarnessCommandsCompact.install(pipeline: pipeline)
+        HarnessCommandsRollup.install(pipeline: pipeline)
         HarnessCommandsPersona.install(pipeline: pipeline)
         HarnessCommandsRules.install(pipeline: pipeline)
         HarnessCommandsFace.install(pipeline: pipeline)
@@ -37,6 +42,7 @@ enum HarnessCommands {
         HarnessCommandsTools.install(pipeline: pipeline)
         HarnessCommandsTimeline.install(pipeline: pipeline)
         HarnessCommandsSearch.install(pipeline: pipeline)
+        HarnessCommandsKnowledge.install(pipeline: pipeline)
 
         // A06: generic settings access.
         h.register("set_setting") { args in
@@ -163,11 +169,11 @@ enum HarnessCommands {
                 "backendReady": pipeline.llmManager.backend.isReady,
                 "remote": pipeline.llmManager.remoteIfBuilt.map { r in
                     ["requests": r.requestCount, "connectMs": r.lastStats.connectMs, "ttftMs": r.lastStats.ttftMs, "tokens": r.lastStats.tokens,
-                     "reasoningDeltas": r.lastStats.reasoningDeltas, "outcome": r.lastStats.outcome, "maxGapMs": r.lastStats.maxGapMs] as [String: Any]
+                     "reasoningDeltas": r.lastStats.reasoningDeltas, "outcome": r.lastStats.outcome, "maxGapMs": r.lastStats.maxGapMs,
+                     "usagePromptTokens": r.lastStats.usage?.promptTokens ?? NSNull()] as [String: Any]
                 } ?? NSNull(),
                 "activeRoute": pipeline.activeRoute,
                 "prefix": prefix,
-                "historyWindow": ["maxTurns": llm.historyWindow.maxTurns, "maxTokens": llm.historyWindow.maxTokens, "slackTurns": llm.historyWindow.slackTurns],
                 "swapCount": llm.swapCount, "liveContexts": LlamaContext.liveContexts, "peakLiveContexts": LlamaContext.peakLiveContexts,
                 "lastLoadMs": llm.lastLoadMs, "lastLoadFootprintMB": llm.lastLoadFootprintMB,
                 "isModelLoaded": llm.isModelLoaded,
@@ -900,6 +906,7 @@ enum HarnessCommands {
             }
             return ["wallS": wall, "pcmSamples": cap.pcm.count, "audioS": Double(cap.pcm.count) / sr, "chunks": cap.chunks.count,
                     "peak": peak, "clipped": clipped, "chunkGaps": underruns.count, "underruns": a.starvations, "pausesMs": a.silenceSeconds.map { $0 * 1000 }, "holdPausesMs": a.pauseSeconds.map { $0 * 1000 }, "starvations": a.starvations, "sentencePauses": a.sentencePauses, "worstPauseMs": a.worstPauseSeconds * 1000,
+                    "text": text, "segments": pipeline.segmentsBegun, "reply": pipeline.conversationHistory.last(where: { $0.role == .assistant })?.text ?? "",
                     "firstAudioMs": ((cap.chunks.first?.t ?? t0) - t0) * 1000, "rateBusy": pipeline.ttsManager.rateBusy, "rateIdle": pipeline.ttsManager.rateIdle,
                     "maxGapMs": (gaps.max() ?? 0) * 1000, "gapsMs": gaps.map { max(0, $0) * 1000 }, "sumGapS": underruns.reduce(0, +), "sr": sr] as [String: Any]
         }
@@ -988,7 +995,7 @@ enum HarnessCommands {
     }
 
     /// Feeds a WAV/AIFF from Documents into the live STT input at real-time pace (mic muted meanwhile).
-    private static func injectAudio(pipeline: VoicePipeline, rel: String, gain: Float = 1) async throws -> [String: Any] {
+    static func injectAudio(pipeline: VoicePipeline, rel: String, gain: Float = 1, onStart: (@Sendable () -> Void)? = nil) async throws -> [String: Any] {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let file = try AVAudioFile(forReading: docs.appendingPathComponent(rel))
         pipeline.debugEnsureSTTListening()
@@ -999,6 +1006,8 @@ enum HarnessCommands {
         let bridge = pipeline.sharedAudio.bridge
         bridge.micMuted = true
         defer { bridge.micMuted = false }
+        let startedAt = CFAbsoluteTimeGetCurrent()
+        onStart?()
         let format = file.processingFormat
         // A microphone delivers short buffers on a steady clock. 256 ms bursts, each followed by a relative sleep
         // (the recogniser sees a burst, then a gap, and the sleeps' overshoot adds up on a busy phone), are not that
@@ -1019,6 +1028,7 @@ enum HarnessCommands {
             deadline += .seconds(Double(buf.frameLength) / format.sampleRate)
             try await clock.sleep(until: deadline)
         }
+        let speechEndAt = CFAbsoluteTimeGetCurrent()   // the end of the user's utterance (plan 4.6): the last speech frame has played in
         // Trailing silence so end-of-utterance fires.
         if let silence = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: chunk) {
             silence.frameLength = chunk
@@ -1031,7 +1041,7 @@ enum HarnessCommands {
                 try await clock.sleep(until: deadline)
             }
         }
-        return ["frames": frames, "sampleRate": format.sampleRate]
+        return ["frames": frames, "sampleRate": format.sampleRate, "startedAt": startedAt, "speechEndAt": speechEndAt, "endedAt": CFAbsoluteTimeGetCurrent()]
     }
 }
 #endif

@@ -1,0 +1,199 @@
+{
+  "cmd" : "ctx_matrix",
+  "endMs" : 636977677.97304106,
+  "id" : "c17983333287735",
+  "launch" : "20261226-180055-815d",
+  "ok" : true,
+  "result" : {
+    "mechanism" : {
+      "arch" : "qwen35",
+      "build" : "Perf",
+      "contextParams" : {
+        "cacheTypeK" : "f16",
+        "cacheTypeV" : "f16",
+        "flashAttn" : "auto",
+        "kvUnified" : false,
+        "nBatch" : 512,
+        "nCtx" : 0,
+        "nGpuLayers" : 99,
+        "nSeqMax" : 1,
+        "nThreads" : null,
+        "nThreadsBatch" : null,
+        "nUBatch" : null,
+        "swaFull" : null,
+        "useMmap" : true
+      },
+      "findings" : {
+        "inPlaceWorks" : false,
+        "secondContextWorks" : true,
+        "sharedCellsWorks" : true,
+        "swapWaysVerified" : [
+          1,
+          2,
+          3
+        ]
+      },
+      "inPlace" : {
+        "canShift" : false,
+        "removeAccepted" : true,
+        "replyIdentical" : false,
+        "shiftAccepted" : false
+      },
+      "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+      "nCtx" : 2048,
+      "prewarm" : {
+        "firstTokenWithoutPrewarmMs" : {
+          "max" : 1942.5999999999999,
+          "mean" : 1922.3,
+          "min" : 1883.5999999999999,
+          "n" : 3,
+          "p50" : 1940.5,
+          "p95" : 1942.5999999999999
+        },
+        "firstTokenWithPrewarmMs" : {
+          "max" : 376.19999999999999,
+          "mean" : 372.10000000000002,
+          "min" : 370.10000000000002,
+          "n" : 3,
+          "p50" : 370.10000000000002,
+          "p95" : 376.19999999999999
+        },
+        "gainMs" : 1570.4000000000001,
+        "newestExchangeTokens" : 166,
+        "questionTokens" : 25,
+        "sameFirstToken" : true
+      },
+      "prewarmBoundary" : {
+        "boundaryTokens" : 27,
+        "commonTokens" : 27,
+        "exact" : true,
+        "prefixChars" : 135,
+        "prefixTokens" : 27,
+        "tail" : "_end|>\n<|im_start|>user\n"
+      },
+      "recurrent" : true,
+      "secondContext" : {
+        "commonTokens" : 24,
+        "createdMB" : 27.300000000000001,
+        "footprintAfterCreateMB" : 982.60000000000002,
+        "footprintGrowthMB" : 60.600000000000001,
+        "nCtx" : 1024,
+        "readMs" : 7383.3999999999996,
+        "readTokensPerSecond" : 107.3,
+        "replyIdentical" : true,
+        "stateGetMs" : 27.699999999999999,
+        "stateMB" : 28.600000000000001,
+        "stateSetMs" : 7.4000000000000004,
+        "swapTotalMs" : 35.100000000000001,
+        "turnBlockMs" : 7.4000000000000004
+      },
+      "segments" : {
+        "covered" : 332,
+        "kept" : 498,
+        "last" : 166,
+        "mem" : 36,
+        "notes" : 73,
+        "original" : 1051,
+        "query" : 25,
+        "rebuilt" : 792,
+        "sys" : 19
+      },
+      "sharedCells" : {
+        "buildMs" : 6748,
+        "buildTokens" : 792,
+        "buildTokensPerSecond" : 117.40000000000001,
+        "checkpointGetMs" : 14.6,
+        "checkpointMB" : 31.600000000000001,
+        "createdMB" : 39.600000000000001,
+        "firstTokenUnifiedMs" : 2.6000000000000001,
+        "mainPositionMax" : 1050,
+        "nCtx" : 2048,
+        "nSeqMax" : 2,
+        "replyTokensPerSecondSingle" : 17.199999999999999,
+        "replyTokensPerSecondUnified" : 11.300000000000001,
+        "sidePositionMax" : 791,
+        "swaFull" : false,
+        "swaps" : [
+          {
+            "getMs" : 17.300000000000001,
+            "label" : "llama_state_seq_get_data \/ set_data",
+            "setMs" : 3.3999999999999999,
+            "stateMB" : 28.600000000000001,
+            "totalMs" : 20.800000000000001,
+            "turnBlockMs" : 20.800000000000001,
+            "verified" : true,
+            "way" : 2
+          },
+          {
+            "commonTokens" : 24,
+            "label" : "llama_memory_seq_cp",
+            "totalMs" : 0.40000000000000002,
+            "turnBlockMs" : 0.40000000000000002,
+            "verified" : true,
+            "way" : 1
+          }
+        ],
+        "turnMsWithJobResident" : 2148.5,
+        "turnReuseKept" : true,
+        "turnTokensRead" : 25,
+        "unified" : true
+      },
+      "single" : {
+        "canShift" : false,
+        "chunk" : 128,
+        "createdMB" : 43.600000000000001,
+        "firstTokenMs" : 2.5,
+        "nCtx" : 2048,
+        "readMs" : 2464.3000000000002,
+        "readTokens" : 792,
+        "readTokensPerSecond" : 321.39999999999998,
+        "referenceTokens" : 24,
+        "replyTokensPerSecond" : 17.199999999999999
+      },
+      "swaWindow" : 0,
+      "systemTrim" : {
+        "accepted" : false
+      },
+      "template" : "gguf",
+      "verdict" : {
+        "mechanism" : 2,
+        "mechanismLabel" : "second sequence in shared cells",
+        "proven" : true,
+        "swapLabel" : "llama_memory_seq_cp",
+        "swapWay" : 1,
+        "systemTrimAccepted" : false,
+        "trimAccepted" : false
+      },
+      "vision" : {
+        "image" : "512x512",
+        "imageCachedDecodeMs" : 1940.5999999999999,
+        "imageEncodeMs" : 2742.5,
+        "imageFirstDecodeMs" : 4683.1000000000004,
+        "imageTokens" : 256,
+        "promptMs" : 11215.9,
+        "promptMsCached" : 8459.3999999999996,
+        "sideBuildMs" : 8144,
+        "sideImageDecodeMs" : 1862.8,
+        "status" : "measured",
+        "swaps" : [
+          {
+            "commonTokens" : 20,
+            "totalMs" : 0.5,
+            "verified" : true,
+            "way" : 1
+          },
+          {
+            "stateMB" : 31.600000000000001,
+            "totalMs" : 22.5,
+            "verified" : true,
+            "way" : 2
+          }
+        ],
+        "textTokens" : 793,
+        "turnReuseKept" : true
+      },
+      "weightsMB" : 1255.7
+    }
+  },
+  "startMs" : 636851706.02529097
+}

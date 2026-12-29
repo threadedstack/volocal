@@ -12,7 +12,7 @@ final class MemoryTool: Tool {
     struct Sources: Sendable {
         /// The search of 4.9 over the saved conversation outside the live window and outside what the memory block shows,
         /// best hit first. `limit` nil = the hits that pass the relevance gate of 4.10 (the gate lives with the search, `VoicePipeline+MemoryTool`).
-        /// Without the embedding model the gate does not exist (4.10), so the full-text ranking answers ungated, as plan 4.9 says.
+        /// When the embedding call throws the gate does not exist (4.10), so the full-text ranking answers ungated, as plan 4.9 says.
         /// Throws when the timeline is not available or the search failed: that is an error to tell the model, never "nothing found".
         var search: @Sendable (_ query: String, _ from: Date?, _ to: Date?, _ limit: Int?) async throws -> [MemoryHit]
         /// Cells the prompt has left for the result (4.1); nil = not known.
@@ -23,6 +23,9 @@ final class MemoryTool: Tool {
         var longestWait: @Sendable () async -> TimeInterval?
         /// Tokens of a text, as the model reading it counts them.
         var tokens: @Sendable (String) async -> Int
+        /// What the step this call is part of takes in the next pass around the results (the call and the framing of its entries), and how many
+        /// calls share it: the result has to fit the free cells less this, or the window moves and the pass reads everything again.
+        var stepCells: @Sendable () async -> (cells: Int, calls: Int) = { (0, 1) }
     }
 
     let name = "search_memory"
@@ -49,12 +52,12 @@ final class MemoryTool: Tool {
         let query = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         var from: Date?, to: Date?
         if let v = call.arg("from"), v != .null {
-            guard case .string(let s) = v, let d = parse(s, endOfDay: false) else { return result(.error, MemoryToolText.badDate("from")) }
-            from = d
+            guard case .string(let s) = v else { return result(.error, MemoryToolText.badDate("from")) }
+            from = parse(s, endOfDay: false)
         }
         if let v = call.arg("to"), v != .null {
-            guard case .string(let s) = v, let d = parse(s, endOfDay: true) else { return result(.error, MemoryToolText.badDate("to")) }
-            to = d
+            guard case .string(let s) = v else { return result(.error, MemoryToolText.badDate("to")) }
+            to = parse(s, endOfDay: true)
         }
         if let f = from, let t = to, f > t { return result(.error, MemoryToolText.fromAfterTo) }
         var limit: Int?
@@ -74,9 +77,10 @@ final class MemoryTool: Tool {
         if Task.isCancelled { return result(.cancelled, "cancelled") }
         // With a limit the model asked for that many; without one the hits that pass the relevance gate.
         if let limit { hits = Array(hits.prefix(limit)) }
-        let bound = await self.bound()
+        let free = await sources.freeCells()
+        let bound = await self.bound(free: free)
         if Task.isCancelled { return result(.cancelled, "cancelled") }
-        let text = await render(hits, bound: bound)
+        let text = await render(hits, bound: bound, free: free)
         logger.info("[tool] search_memory hits=\(hits.count) limit=\(limit.map(String.init) ?? "none") bound=\(bound.map(String.init) ?? "none") from=\(from != nil) to=\(to != nil) chars=\(text.count)")
         return result(.ok, text.isEmpty ? MemoryToolText.nothingFound : text)
     }
@@ -84,31 +88,38 @@ final class MemoryTool: Tool {
     /// The most tokens the result may take: the smaller of the free cells and what the model reads in the time the user
     /// accepts (`⌊v × w⌋`). A quantity not known yet does not bound (4.10: only the free cells until a read speed is
     /// measured); nil when neither is known.
-    func bound() async -> Int? {
+    func bound(free known: Int?? = nil) async -> Int? {
         var bounds: [Int] = []
-        if let free = await sources.freeCells() { bounds.append(max(0, free)) }
+        let step = await sources.stepCells()
+        let free: Int?
+        if let known { free = known } else { free = await sources.freeCells() }
+        // Less the step's own cells; when the free cells are not even those, they are all there is to bound by (the window moves, the answer stays right).
+        if let free { bounds.append(free > step.cells ? (free - step.cells) / max(1, step.calls) : max(0, free)) }
         if let v = await sources.readSpeed(), let w = await sources.longestWait(), v > 0, w > 0 { bounds.append(Int((v * w).rounded(.down))) }
         return bounds.min()
     }
 
-    /// Whole hits, best first, each as its dated lines in the order they were said; a hit that does not fit within `bound`
-    /// tokens is left out and the next, shorter one is tried.
-    func render(_ hits: [MemoryHit], bound: Int?) async -> String {
+    /// Whole hits, best first, each as its dated lines in the order they were said; the best hit is kept even when it alone takes longer to read than the
+    /// wait allows (it still has to fit the free cells, `free`); after it, a hit that does not fit within `bound` tokens is left out and the next, shorter one is tried.
+    func render(_ hits: [MemoryHit], bound: Int?, free: Int? = nil) async -> String {
         var out = "", seen = Set<Int64>(), used = 0
         // Each block is counted once; the newline between blocks costs what it costs.
         let separator = bound == nil ? 0 : await sources.tokens("\n")
+        func oneLine(_ s: String) -> String { s.split(whereSeparator: \.isNewline).joined(separator: " ").trimmingCharacters(in: .whitespaces) }
         for hit in hits {
-            let turns = [hit.turn, hit.neighbour].compactMap { $0 }.filter { !seen.contains($0.seq) }.sorted { $0.seq < $1.seq }
+            // A note, summary or fact is one dated line, with its kind where a turn has its speaker.
+            let turns = hit.entry != nil ? [hit.turn] : [hit.turn, hit.neighbour].compactMap { $0 }.filter { !seen.contains($0.seq) }.sorted { $0.seq < $1.seq }
             guard !turns.isEmpty else { continue }
-            let block = turns.map { "[\(day($0.ts)), \($0.role.rawValue)] " + $0.text.split(whereSeparator: \.isNewline).joined(separator: " ").trimmingCharacters(in: .whitespaces) }.joined(separator: "\n")
+            let block = hit.entry.map { "[\(day($0.ts)), \($0.kind)] " + oneLine($0.text) }
+                ?? turns.map { "[\(day($0.ts)), \($0.role.rawValue)] " + oneLine($0.text) }.joined(separator: "\n")
             var cost = 0
             if let bound {
                 cost = await sources.tokens(block) + (out.isEmpty ? 0 : separator)
-                if used + cost > bound { continue }
+                if used + cost > bound, !(out.isEmpty && cost <= (free.map { max(0, $0) } ?? Int.max)) { continue }
             }
             used += cost
             out = out.isEmpty ? block : out + "\n" + block
-            turns.forEach { seen.insert($0.seq) }
+            if hit.entry == nil { turns.forEach { seen.insert($0.seq) } }
         }
         return out
     }

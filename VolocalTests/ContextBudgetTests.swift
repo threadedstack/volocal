@@ -272,7 +272,7 @@ final class ContextBudgetTests: XCTestCase {
         XCTAssertNil(l.note(RemoteUsage(promptTokens: 500, completionTokens: 5), thinks: false).user)
     }
 
-    func testTheProviderKeepsTheUsageOfAStreamWithoutAskingForIt() async throws {
+    func testTheProviderAsksForTheUsageOfAStreamAndKeepsIt() async throws {
         let server = try LoopbackServer()
         try await server.start()
         defer { server.stop() }
@@ -284,7 +284,48 @@ final class ContextBudgetTests: XCTestCase {
         for try await _ in remote.streamResponse(messages: [ChatMessage(role: .user, content: "hi")], params: SamplingParams.voiceDefault) {}
         XCTAssertEqual(remote.lastStats.usage, RemoteUsage(promptTokens: 77, completionTokens: 9, reasoningTokens: 4))
         let body = String(decoding: remote.debugLastRequestBody ?? Data(), as: UTF8.self)
-        XCTAssertFalse(body.contains("stream_options"), "the request is not changed to get usage")
+        XCTAssertTrue(body.contains(#""stream_options":{"include_usage":true}"#), "the request asks the server for its token counts")
+        // The calibration of the remote cut reads that usage: its prompt tokens less what the request's parts counted to, per message.
+        let usage = try XCTUnwrap(remote.lastStats.usage?.promptTokens)
+        XCTAssertNotNil(usage)
+        // Two requests of different sizes give the framing per message and the fixed part; one size gives nothing, and what the reports prove is then their own.
+        let two = try XCTUnwrap(RemoteHistoryCut.framing(samples: [FramingSample(messages: 14, extra: 77), FramingSample(messages: 16, extra: 87)]))
+        XCTAssertEqual(two.perMessage, 5.0, accuracy: 1e-9); XCTAssertEqual(two.fixed, 7)
+        XCTAssertNil(RemoteHistoryCut.framing(samples: [FramingSample(messages: 14, extra: 77)]))
+        XCTAssertEqual(RemoteHistoryCut.proven(samples: [FramingSample(messages: 14, extra: 77)]) ?? 0, 5.5, accuracy: 1e-9)
+        // the widest pair is used, and a fit that would count less than a report held proved is not used
+        let wide = [FramingSample(messages: 14, extra: 77), FramingSample(messages: 16, extra: 87), FramingSample(messages: 80, extra: 407)]
+        let w = try XCTUnwrap(RemoteHistoryCut.framing(samples: wide))
+        XCTAssertEqual(w.perMessage, (407.0 - 77) / 66, accuracy: 1e-9)
+        XCTAssertNil(RemoteHistoryCut.framing(samples: [FramingSample(messages: 14, extra: 77), FramingSample(messages: 40, extra: 400), FramingSample(messages: 80, extra: 407)]),
+                     "the middle report is above the line through the ends: the fit would count less than it proved")
+    }
+
+    func testAServerThatRejectsStreamOptionsIsAskedAgainWithoutThemAndRemembered() async throws {
+        let server = try LoopbackServer()
+        try await server.start()
+        defer { server.stop() }
+        server.stepsFor = { request in
+            if request.contains("stream_options") {
+                return [.send(LoopbackServer.head("400 Bad Request", type: "application/json") + #"{"error":{"message":"unknown field: stream_options"}}"#), .close]
+            }
+            return [.send(LoopbackServer.head()), .send(LoopbackServer.chunk("Hello there.", finish: "stop")), .send("data: [DONE]\n\n"), .close]
+        }
+        var cfg = RemoteServerConfig()
+        cfg.baseURL = server.base + "/v1"
+        let remote = RemoteOpenAIProvider(config: { cfg }, systemPrompt: { "sys" }, thinkingOff: { true })
+        var text = ""
+        for try await e in remote.streamResponse(messages: [ChatMessage(role: .user, content: "hi")], params: SamplingParams.voiceDefault) {
+            if case .token(let t) = e { text += t }
+        }
+        XCTAssertEqual(text, "Hello there.", "the reply still streams")
+        XCTAssertEqual(server.requests.count, 2, "once with the field, once without")
+        XCTAssertTrue(server.requests[0].contains("stream_options"))
+        XCTAssertFalse(server.requests[1].contains("stream_options"))
+        // The next request to this endpoint goes without the field at once.
+        for try await _ in remote.streamResponse(messages: [ChatMessage(role: .user, content: "again")], params: SamplingParams.voiceDefault) {}
+        XCTAssertEqual(server.requests.count, 3)
+        XCTAssertFalse(server.requests[2].contains("stream_options"), "remembered for the endpoint")
     }
 
     // MARK: The snapshot follows the settings
@@ -325,7 +366,7 @@ final class ContextBudgetTests: XCTestCase {
         XCTAssertEqual(rows.map(\.meta.tokens), [2, 9])
         XCTAssertEqual(rows[1].meta.mood, "happy:2", "the other meta fields are kept")
         XCTAssertEqual(rows[1].meta.tokenizer, "m.gguf")
-        let window = await r.restoreWindow(limit: 10)
+        let window = await r.restoreWindow(tokens: 36_864)
         XCTAssertEqual(window.map(\.tokens), [2, 9])
         XCTAssertEqual(window.map(\.tokenizer), ["m.gguf", "m.gguf"])
     }
@@ -334,6 +375,7 @@ final class ContextBudgetTests: XCTestCase {
         let (r, dir) = await recorder()
         defer { try? FileManager.default.removeItem(at: dir) }
         let p = VoicePipeline()
+        p.llmManager.local.contextParams.nCtx = 36_864   // no model is loaded: the size the active model would get
         await p.attachTimeline(r)
         p.debugTokenCounter = ({ $0.split(separator: " ").count }, "injected.gguf")
         p.currentResponse = "Sure, I was about to"
@@ -345,6 +387,40 @@ final class ContextBudgetTests: XCTestCase {
         XCTAssertEqual(cut.meta.interrupted, true)
         XCTAssertEqual(cut.meta.tokens, 5, "a cut reply's row is counted like any other")
         XCTAssertEqual(cut.meta.tokenizer, "injected.gguf")
+    }
+
+    func testEveryRowOfAToolStepIsSavedWithItsCount() async throws {
+        let (r, dir) = await recorder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let p = VoicePipeline()
+        await p.attachTimeline(r)
+        p.debugTokenCounter = ({ $0.split(separator: " ").count }, "injected.gguf")
+        r.recordUser("what did I say")
+        let c = ToolCall(id: "c1", name: "search_memory")
+        let rows = r.recordToolStep(calls: [c], results: [ToolResult(callID: "c1", name: "search_memory", kind: .ok, text: "one two three")], prose: "", rawProse: nil, callText: nil)
+        p.countToolRows(rows)
+        await r.flush()
+        let saved = try await r.store.lastTurns(limit: 3)
+        let tool = try XCTUnwrap(saved.first { $0.role == .tool })
+        XCTAssertEqual(tool.meta.tokens, 3)
+        XCTAssertEqual(tool.meta.tokenizer, "injected.gguf")
+    }
+
+    func testTheWindowIsWhatTheFitterLeftWhenItDroppedTurnsTheWindowKept() {
+        let p = LocalLlamaProvider()
+        var conv: [ChatMessage] = []
+        for i in 0..<8 { conv.append(ChatMessage(role: i % 2 == 0 ? .user : .assistant, content: "m\(i)")) }
+        func turn(_ source: Int) -> PromptFitter.Turn { var t = PromptFitter.Turn(head: "", body: "", tail: ""); t.source = source; return t }
+        // The window started at 2 and held 6 messages; the fitter dropped the oldest exchange (2) and kept the last 4.
+        let fit = PromptFitter.Output(prompt: "", tokens: 0, droppedTurns: 2, personaTruncated: false, newestTurnTruncated: false, turns: (2..<6).map(turn))
+        p.adoptFittedWindow(conversation: conv, windowStart: 2, fit: fit)
+        XCTAssertEqual(p.historyStart, 4, "the window starts at the first message the prompt holds")
+        XCTAssertEqual(p.lastHistoryKept, 4, "kept is the number of messages in the prompt")
+        XCTAssertEqual(p.historyAnchor, "user|m4")
+        // Nothing dropped: the window state is left as it is.
+        let same = PromptFitter.Output(prompt: "", tokens: 0, droppedTurns: 0, personaTruncated: false, newestTurnTruncated: false, turns: (0..<8).map(turn))
+        p.adoptFittedWindow(conversation: conv, windowStart: 0, fit: same)
+        XCTAssertEqual(p.historyStart, 4)
     }
 
     func testMergedAndPictureMessagesDoNotTakeARowsCount() {

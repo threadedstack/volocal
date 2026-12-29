@@ -51,9 +51,11 @@ struct CatalogEntry: Codable, Equatable, Identifiable, Sendable {
     var measuredLoadMB: Double? = nil
     /// V01: projector that lets this model see (nil = text-only).
     var mmproj: ProjectorRef? = nil
+    /// Where the file downloads from when it is not on Hugging Face.
+    var download: URL? = nil
 
     var id: String { "\(hfRepo)/\(hfFilename)" }
-    var downloadURL: URL { URL(string: "https://huggingface.co/\(hfRepo)/resolve/main/\(hfFilename)")! }
+    var downloadURL: URL { download ?? URL(string: "https://huggingface.co/\(hfRepo)/resolve/main/\(hfFilename)")! }
 }
 
 enum CatalogFitVerdict: String, Sendable { case fits, tight, over }
@@ -119,17 +121,19 @@ struct ModelCatalog: Sendable {
     static let bundled: ModelCatalog = {
         do { return try loadBundled() } catch {
             logger.error("[catalog] bundled load failed: \(String(describing: error))")
-            // Last-resort constant so the app still boots with the original default model.
+            // Last-resort constant so the app still boots with the default model.
             return ModelCatalog(entries: [fallbackEntry], defaultID: fallbackEntry.id)
         }
     }()
 
     static let fallbackEntry = CatalogEntry(
-        model: "qwen3.5-2b", displayName: "Qwen3.5 2B", quant: "Q4_K_S", hfRepo: "bartowski/Qwen_Qwen3.5-2B-GGUF",
-        hfFilename: "Qwen_Qwen3.5-2B-Q4_K_S.gguf", params: 1_881_825_088, sizeBytes: 1_327_696_992, sha256: nil,
+        model: "volocal-v3", displayName: "Volocal v3", quant: "Q4_K_S", hfRepo: "threadedstack/volocal",
+        hfFilename: "volocal-v3-Q4_K_S.gguf", params: 1_881_825_088, sizeBytes: 1_246_308_928,
+        sha256: "8d65ae3f42b4759190eeb423302a68cdee8f8fea42e00bad9f7a14e03d161d58",
         minRamGB: 2.4, thinking: true, chatTemplateHint: "qwen3", recommendedSampling: nil, tags: ["default"],
         mmproj: ProjectorRef(hfRepo: "bartowski/Qwen_Qwen3.5-2B-GGUF", hfFilename: "mmproj-Qwen_Qwen3.5-2B-f16.gguf", sizeBytes: 668_227_136,
-                             sha256: "044a0ea136cca70711ae16e23b24d754b44eab6f2462d187aee4d7c7a9503d36"))
+                             sha256: "044a0ea136cca70711ae16e23b24d754b44eab6f2462d187aee4d7c7a9503d36"),
+        download: URL(string: "https://github.com/threadedstack/volocal/releases/download/volocal-v3/volocal-v3-Q4_K_S.gguf")!)
 
     /// Entry fields become URL path segments and a local filename, so reject anything that could escape them.
     static func validate(_ e: CatalogEntry) throws {

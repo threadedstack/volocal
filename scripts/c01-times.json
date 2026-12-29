@@ -1,0 +1,74 @@
+{
+ "_comment": "Runs of validation/c01.sh on the iPhone, for deriving the margin of the 600 s cap (scripts/c01-model.py): measured wall seconds of the whole invocation against the estimate the model gave for that part before the run. Runs that include an app install are marked, because an install is paid once per build and not by each invocation. Sources: the `time` line of each run (build/logs/c01-*-run.log, committed evidence under docs/ai/evidence/C01/). `pinned` lists keys whose grouping has been run on the phone: their check names and parts stay as run. `variant` separates runs under different conditions (they are not repeats of one another).",
+ "runs": [
+  {
+   "key": "volocal-v3-q4_k_s",
+   "part": "full",
+   "estimatedS": 478,
+   "measuredS": 491.6,
+   "install": false,
+   "source": "run 1, 8:11.60"
+  },
+  {
+   "key": "volocal-v3-q4_k_s",
+   "part": "full",
+   "estimatedS": 478,
+   "measuredS": 488.8,
+   "install": false,
+   "source": "run 2 (after the synchronised-timing change), 8:08.80"
+  },
+  {
+   "key": "volocal-v3-q4_k_s",
+   "part": "turns",
+   "estimatedS": 497,
+   "measuredS": 481.3,
+   "install": false,
+   "source": "camera on, 8:01.31 (the reuse turns were not run: the checkpoint was dropped)"
+  },
+  {
+   "key": "volocal-v3-q4_k_s",
+   "part": "turns",
+   "estimatedS": 497,
+   "measuredS": 349.2,
+   "install": false,
+   "source": "camera off, 5:49.20 (reuse turns run)",
+   "variant": "cameraOff"
+  },
+  {
+   "key": "volocal-v3-q4_k_s",
+   "part": "override",
+   "estimatedS": 193,
+   "measuredS": 208.0,
+   "install": false,
+   "source": "3:27.96"
+  },
+  {
+   "key": "volocal-v3-q4_k_s",
+   "part": "mech",
+   "estimatedS": 215,
+   "measuredS": 292.9,
+   "install": true,
+   "source": "4:52.93 with the first install of the build"
+  }
+ ],
+ "pinned": {
+  "volocal-v3-q4_k_s": [
+   [
+    "mech"
+   ],
+   [
+    "full"
+   ],
+   [
+    "turns"
+   ]
+  ]
+ },
+ "bandRatios": [
+  {
+   "fast": 243.4,
+   "slow": 113.0,
+   "source": "volocal-v3-q4_k_s +full run 2: first 3,104 tokens against the next 25,608 (docs/ai/evidence/C01)"
+  }
+ ]
+}

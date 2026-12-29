@@ -32,10 +32,11 @@ sset() { local n="$1"; c "$n" set_setting "$2"; python3 -I -c 'import json,sys; 
 relaunch() { $D terminate > /dev/null; $D launch > "$EV/local-$1-launch.log" 2>&1; c "$1-ready" wait_ready '{"timeout":240}' 260; c "$1-isolate" mic_isolate '{"on":true}'; }
 
 # What this script changes is put back on exit.
-CAMMODE=""; CAMCHANGED=0
+CAMMODE=""; CAMCHANGED=0; RECALL0=""
 restore() {
+  c 99-hold idle_hold '{"jobs":[]}'
   [ "$CAMCHANGED" = 1 ] && [ -n "$CAMMODE" ] && c 99-camera set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"
-  sset 99-recall '{"key":"memory.autoRecall","value":true}'
+  [ -n "$RECALL0" ] && sset 99-recall "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}"
   sset 99-wait '{"key":"memory.longestWaitSeconds","value":"auto"}'
   c 99-mode set_llm_mode '{"mode":"localOnly"}'
   c 99-erase timeline_erase '{}'
@@ -47,6 +48,7 @@ c 00-ready wait_ready '{"timeout":240}' 260
 c 00-isolate mic_isolate '{"on":true}'   # this check is not about acoustics: the room stays out of it
 c 00-mode set_llm_mode '{"mode":"localOnly"}'
 c 00-llm llm_config '{"maxTokens":160}'
+c 00-hold idle_hold '{"jobs":["notes"]}'   # no note exists for the run: the planted turns are the only memory
 c 00-erase timeline_erase '{}'
 # The camera is off for the run: `look` is not on offer, so the question's wording cannot send the model to the camera; the setting is read first and put back.
 c 00-cam0 state '{}'
@@ -55,6 +57,8 @@ CAMMODE=$(python3 -I -c "import json; d=json.load(open('$EV/local-00-cam0.json')
 CAMCHANGED=1
 c 00-camoff set_setting '{"key":"camera.mode","value":"off"}'
 # The facts must reach the model through the tool alone: automatic recall off (the setting exists once T03 is in this tree).
+RECALL0=$(python3 -I -c "import json; d=json.load(open('$EV/local-00-cam0.json')); print(json.dumps(d.get('result',d)['settings']['memory']['autoRecall']))" 2>/dev/null)
+[ -n "$RECALL0" ] || { echo "FAIL could not read memory.autoRecall before changing it"; exit 1; }
 sset 00-recall '{"key":"memory.autoRecall","value":false}'
 
 # 1. The tool is registered and offered; the planted turns are outside the live window; no note or summary exists.
@@ -81,8 +85,10 @@ c 02-later memory_tool_run "{\"query\":\"axolotl\",\"from\":\"$LATE\"}"
 ck "$EV/local-02-later.json" 'r["kind"]=="ok" and r["text"]=="nothing found"' "a date range without the turn: nothing found"
 c 02-none memory_tool_run '{"query":"submarine periscope"}'
 ck "$EV/local-02-none.json" 'r["kind"]=="ok" and r["text"]=="nothing found"' "an unknown subject: nothing found"
-c 02-bad memory_tool_run '{"query":"axolotl","from":"last tuesday"}'
-ck "$EV/local-02-bad.json" 'r["kind"]=="error" and len(r["text"])>0' "a bad date is an error result the model can read"
+c 02-unreadable memory_tool_run '{"query":"axolotl","from":"last tuesday"}'
+ck "$EV/local-02-unreadable.json" 'r["kind"]=="ok" and "Fizzwick" in r["text"]' "a day that is not readable is absent: the search runs without a lower bound"
+c 02-bad memory_tool_run '{"query":"axolotl","from":5}'
+ck "$EV/local-02-bad.json" 'r["kind"]=="error" and len(r["text"])>0' "a date that is not a string is an error result the model can read"
 c 02-noquery memory_tool_run '{"limit":2}'
 ck "$EV/local-02-noquery.json" 'r["kind"]=="error"' "a missing query is an error result"
 c 02-limit memory_tool_run '{"query":"axolotl garage","limit":1}'
@@ -131,7 +137,7 @@ ck "$EV/local-03-bounds-e2e.json" 'r["bound"] is not None' "the bound is in forc
 # 4. End to end on the phone: the model asks for the fact with the tool, in its own native format, and answers from the result.
 c 04-reset reset_chat '{}'
 c 04-offered tool_state '{}'
-ck "$EV/local-04-offered.json" 'r["enabled"]==["search_memory"]' "the tools on offer for the model turn are exactly search_memory"
+ck "$EV/local-04-offered.json" 'r["enabled"]==["search_memory","knowledge_search"]' "the tools on offer for the model turn are exactly search_memory and knowledge_search"
 c 04-turn timeline_turn '{"text":"What did I tell you earlier about the name of my pet axolotl? It is not in this conversation, so look it up."}' 150
 c 04-tools tool_state '{}'
 c 04-rows timeline_rows '{"last":8}'
@@ -173,24 +179,24 @@ ok=same and order and any(m["role"]=="tool" for m in b)
 print(("PASS " if ok else "FAIL ")+"the restored window holds the tool step: same ids for the user, result and reply entries, the step by its text and calls, results in call order"); sys.exit(0 if ok else 1)
 PY
 
-# 6. A false call costs a turn but not its answer: the unrelated phrase of the committed calibration table that calls the tool most strongly (read from the
-# table), asked as a real turn against a memory that holds nothing relevant. The reply must be there and say nothing of an empty or failed search; the
-# first-word delay and whether the tool was called are recorded (recorded, not bounded).
+# 6. A false call costs a turn but not its answer: the unrelated phrase of the `two-tools` set (search_memory + knowledge_search, the offer this turn has) of the
+# committed calibration table (`knowledge` part, K05) with the highest p (whether or not it reaches that offer's threshold), asked as a real turn against a memory that holds nothing relevant. The reply must be there and say nothing of an empty or
+# failed search; the first-word delay and whether the tool was called are recorded (recorded, not bounded).
 PHRASE=$(python3 -I - <<'PY'
 import json
 d=json.load(open("docs/ai/evidence/T04/call-calibration.json"))
-th=d["memoryOnlyThreshold"]["value"]
-rows=[r for r in d["table"]["memory"] if r["set"]!="heldout" and r["expect"]=="none" and r["p"]>=th]
+import sys; sys.stderr.write("threshold of the offer search_memory + knowledge_search %s\n" % d["knowledge"]["twoToolThreshold"]["value"])
+rows=[r for r in d["knowledge"]["table"]["two-tools"] if r["expect"]=="none"]
 print(max(rows,key=lambda r:r["p"])["text"])
 PY
 )
-[ -n "$PHRASE" ] || { echo "FAIL no false-call phrase in the calibration table"; fail=1; }
+[ -n "$PHRASE" ] || { echo "FAIL no unrelated phrase in the calibration table"; fail=1; }
 c 06-reset reset_chat '{}'
 c 06-turn timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$PHRASE")" 150
 c 06-tools tool_state '{}'
 ck "$EV/local-06-turn.json" 'len(r["reply"].strip())>0' "a false call still answers: the reply to \"$PHRASE\" is not empty"
 ck "$EV/local-06-turn.json" 'not any(w in r["reply"].lower() for w in ("nothing found","not found","couldn\x27t find","could not find","failed","unable to search","no results","no matches"))' "the reply says nothing of an empty or failed search"
-CALLED=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print(any("search_memory" in s["calls"] for s in r["lastSteps"]))' "$EV/local-06-tools.json")
+CALLED=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print(any(s["calls"] for s in r["lastSteps"]))' "$EV/local-06-tools.json")
 FIRSTWORD=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print(round(r["firstTokenMs"]))' "$EV/local-06-turn.json")
 echo "RECORDED the false-call turn: tool called=$CALLED, first-word delay ${FIRSTWORD} ms (recorded, not bounded)"
 

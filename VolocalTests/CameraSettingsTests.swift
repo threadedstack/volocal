@@ -188,6 +188,28 @@ final class CameraSettingsTests: XCTestCase {
         XCTAssertNil(cam.newestFixtureFrame(maxSide: 256), "back on the (stopped) sensor: no frame")
     }
 
+    func testAPerFrameFixtureAdvancesOnlyOnDelivery() async throws {
+        let (s, _) = store()
+        let cam = CameraService(settings: s, observeSystem: false)
+        let bundle = Bundle(for: Self.self)
+        let urls = try ["red-circle", "blue-square"].map { name in
+            try XCTUnwrap(bundle.url(forResource: name, withExtension: "png") ?? bundle.url(forResource: name, withExtension: "png", subdirectory: "vision"))
+        }
+        try cam.useFixtureFrames(urls, cycleMs: 0, perFrame: true)
+        func pixels(_ f: CapturedFrame?) async throws -> Data {
+            let frame = try XCTUnwrap(f)
+            let image = await frame.convert()
+            return try XCTUnwrap(image).rgb
+        }
+        let d0 = try await pixels(cam.capturedFrame(maxSide: 64, delivery: true))
+        let look = try await pixels(cam.capturedFrame(maxSide: 64))
+        let d1 = try await pixels(cam.capturedFrame(maxSide: 64, delivery: true))
+        let d2 = try await pixels(cam.capturedFrame(maxSide: 64, delivery: true))
+        XCTAssertEqual(look, d0, "a look reads the last delivered image and does not advance")
+        XCTAssertNotEqual(d0, d1, "the next delivery is the next image")
+        XCTAssertEqual(d0, d2, "the images repeat in order")
+    }
+
     func testNewestFrameOffMainServesFixtureFramesAndNeverBlocksMain() async throws {
         let (s, _) = store()
         let cam = CameraService(settings: s, observeSystem: false)

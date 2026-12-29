@@ -1,14 +1,65 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 477746854.02912498,
-  "id" : "c1798170555729",
-  "launch" : "20261224-204850-3465",
+  "endMs" : 810286085.34091604,
+  "id" : "c179850674531061",
+  "launch" : "20261228-181155-d7de",
   "ok" : true,
   "result" : {
-    "firstTokenMs" : 839.18279164936393,
-    "history" : 4,
-    "reply" : "I love hearing about Biscuit's favorite breakfast treats! Maybe you can try some fresh toast with his favorite jam, or a little bit of oatmeal for a cozy morning start.",
-    "totalMs" : 11205.147958360612
+    "backend" : "local",
+    "firstTokenMs" : 5284.3592083081603,
+    "history" : 6,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 925,
+      "total" : 1221
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 3.1549872653504707,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "What is a good thing to eat for breakfast?",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 0,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 37.010041647590697,
+      "seq" : 32,
+      "spread" : 0,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 37.011833395808935,
+      "undefined" : "fewer than two rows",
+      "used" : 0
+    },
+    "reply" : "Plain cooked oatmeal made with water, in moderation, is a healthy option for most dogs. Eggs are fine for medium to large dogs, and small ones do better with about two to four tablespoons a day.",
+    "toolCalls" : [
+      "knowledge_search"
+    ],
+    "toolResults" : [
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Best Breakfast for Dogs: Can They Eat Oatmeal?\", \"text\": \"Background 1. Home 2. News 3. FAQ 4. What's the best thing to give dogs for breakfast? Plain cooked oatmeal made with water is a healthy and safe breakfast option for dogs when served in moderation and without harmful additives.\"}, {\"title\": \"9 healthiest breakfast foods you should be feeding your dog - Pawpulous\", \"text\": \"For most dogs, 1 scrambled or boiled egg is a good serving for a medium to large dog, while small dogs usually do better with 2 to 4 tablespoons.\"}, {\"title\": \"10 Easy Homemade Dog Breakfast Recipes to Start Your Pup’s Day Right! - Pups Gourmet Kitchen\", \"text\": \"Tiny dogs (under 10 lb): about 1\/4–1\/2 cup per breakfast. 10–20 lb: about 1\/2–1 cup. 20–40 lb: about 1–1 3\/4 cups.\"}]}"
+      }
+    ],
+    "totalMs" : 17949.134041671641
   },
-  "startMs" : 477735648.44349998
+  "startMs" : 810268135.52595794
 }

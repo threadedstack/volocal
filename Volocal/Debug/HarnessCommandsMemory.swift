@@ -43,6 +43,7 @@ enum HarnessCommandsMemory {
         ["parked": llm.parkedForBackground, "backgroundUnloads": llm.backgroundUnloads, "lastParkFreedMB": llm.lastParkFreedMB,
          "reloadCount": llm.reloadCount, "lastReloadMs": llm.lastReloadMs, "reloadBudgetMs": LocalLlamaProvider.reloadBudgetMs,
          "memoryWarnings": llm.memoryWarnings, "lastWarningDroppedMB": llm.lastWarningDroppedMB,
+         "lastWarningShed": llm.lastWarningShed, "lastWarningDetail": llm.lastWarningDetail, "plannedFootprintMB": MemoryBudget.mb(llm.plannedFootprintBytes),
          "isInactive": llm.isInactive]
     }
 

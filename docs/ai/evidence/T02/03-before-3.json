@@ -1,14 +1,62 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 481140927.86037499,
-  "id" : "c17981739548493",
-  "launch" : "20261224-214446-e103",
+  "endMs" : 810715346.59825003,
+  "id" : "c179850718923435",
+  "launch" : "20261228-181846-5f15",
   "ok" : true,
   "result" : {
-    "firstTokenMs" : 357.67083335667849,
+    "backend" : "local",
+    "firstTokenMs" : 631.35579158551991,
     "history" : 2,
-    "reply" : "I don't know a planet named \"Earth\" yet, but maybe you're thinking of the one we live on?",
-    "totalMs" : 6028.910375025589
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 875,
+      "total" : 890
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 0,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "Say good morning to me.",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 0,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 0,
+      "seq" : 20,
+      "skipped" : "off",
+      "spread" : 0,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 0,
+      "used" : 0
+    },
+    "reply" : "Good morning, you!",
+    "toolCalls" : [
+
+    ],
+    "toolResults" : [
+
+    ],
+    "totalMs" : 2692.8213749779388
   },
-  "startMs" : 481134898.42400002
+  "startMs" : 810712651.68045795
 }

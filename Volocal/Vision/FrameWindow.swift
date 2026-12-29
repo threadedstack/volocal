@@ -8,11 +8,10 @@ struct FrameWindow: Sendable {
     /// A rolled state that is rebuilt keeps its frames no older than this: half the window, so the oldest frame it keeps has at
     /// least that long before it leaves the window, and the next rebuild is at least that far away.
     static let rebuildKeepSeconds = windowSeconds / 2
-    /// Image tokens one turn may spend on frames (spec 4H "Continuous"): 1024, so a smaller interval gives the model more frames per turn,
-    /// up to 16 at 64 tokens each.
+    /// Image tokens one turn may spend on frames (spec 4H "Continuous"): 1024.
     static let imageBudget = 1024
-    /// The most frames a turn can carry: `imageBudget` at the 64 tokens of a square 256 px frame.
-    static let maxFramesPerTurn = imageBudget / 64
+    /// The most frames a turn carries: 1 to 3, oldest first.
+    static let maxFramesPerTurn = 3
     /// Hard cap on held frames: the encoder sustains at most ~7 frames/s, so 60 cover the 10 s window; a 256 px RGB frame is
     /// ~200 KB (12 MB in all). Faster capture than that only thins the oldest end of the window.
     static let maxFrames = 60

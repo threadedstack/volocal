@@ -1,4 +1,11 @@
-[chaos +11ms] listening on 100.119.72.125:8093 -> http://100.119.72.125:8080 faults={'first_byte_delay_ms': 4000}
-[chaos +6265ms] POST /v1/chat/completions bytes=1120
-[chaos +6265ms] fault first-byte-delay 4000ms
-[chaos +10318ms] client disconnected
+[chaos +16ms] listening on 100.119.72.125:8093 -> http://100.119.72.125:8080 faults={'first_byte_delay_ms': 4000}
+[chaos +3685ms] POST /v1/chat/completions bytes=1372
+[chaos +3685ms] fault first-byte-delay 4000ms
+[chaos +4619ms] GET /props bytes=0
+[chaos +4730ms] POST /v1/chat/completions bytes=4324
+[chaos +4730ms] fault first-byte-delay 4000ms
+[chaos +7815ms] client disconnected
+[chaos +8843ms] client disconnected
+[chaos +10898ms] POST /v1/chat/completions bytes=1372
+[chaos +10898ms] fault first-byte-delay 4000ms
+[chaos +14989ms] client disconnected

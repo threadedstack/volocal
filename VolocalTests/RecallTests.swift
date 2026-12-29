@@ -27,19 +27,21 @@ final class RecallTests: XCTestCase {
     }
 
     /// The search model of a test: a vector per query (a far one for any other), the word pieces of chosen words (one for the rest), and a
-    /// switch for "not loaded".
+    /// switch for an embedding call that throws.
     private struct FakeEmbedder: QueryEmbedding {
         let modelID = EmbedderModel.modelID
         var vectors: [String: [Float]] = [:]
         var pieces: [String: Int] = ["garage": 2, "wedding": 2]
-        var loaded = true
+        var throwing = false
         var delayMs = 0
-        func embedQuery(_ text: String) async -> [Float]? {
+        struct Failed: Error {}
+        func embedQuery(_ text: String) async throws -> [Float] {
             if delayMs > 0 { try? await Task.sleep(for: .milliseconds(delayMs)) }
-            guard loaded else { return nil }
+            guard !throwing else { throw Failed() }
             return vectors[text] ?? Self.far
         }
-        func wordPieces(_ words: [String]) async -> [Int]? { loaded ? words.map { pieces[$0] ?? 1 } : nil }
+        func embedPassage(_ text: String) async throws -> [Float] { try await embedQuery(text) }
+        func wordPieces(_ words: [String]) async -> [Int] { words.map { pieces[$0] ?? 1 } }
         static var far: [Float] { var v = [Float](repeating: 0, count: 64); v[63] = 1; return v }
     }
 
@@ -91,6 +93,7 @@ final class RecallTests: XCTestCase {
             }
         }
         let p = VoicePipeline()
+        p.llmManager.local.contextParams.nCtx = 36_864   // no model is loaded: the size the active model would get
         p.recallEmbedder = embedder
         p.recallEnabled = { true }
         await p.attachTimeline(r)
@@ -175,8 +178,13 @@ final class RecallTests: XCTestCase {
     private struct FixtureEmbedder: QueryEmbedding {
         let modelID = EmbedderModel.modelID
         let fixture: Fixture
-        func embedQuery(_ text: String) async -> [Float]? { fixture.queries.first { $0.text == text }?.vector }
-        func wordPieces(_ words: [String]) async -> [Int]? {
+        struct Failed: Error {}
+        func embedQuery(_ text: String) async throws -> [Float] {
+            guard let v = fixture.queries.first(where: { $0.text == text })?.vector else { throw Failed() }
+            return v
+        }
+        func embedPassage(_ text: String) async throws -> [Float] { try await embedQuery(text) }
+        func wordPieces(_ words: [String]) async -> [Int] {
             let known = Set(fixture.queries.flatMap(\.multiPieceTerms))
             return words.map { known.contains($0) ? 2 : 1 }
         }
@@ -411,6 +419,7 @@ final class RecallTests: XCTestCase {
         await r.flush()
         let again = VoicePipeline()
         again.debugTokenCounter = ({ $0.split(separator: " ").count }, "test-tokenizer")
+        again.llmManager.local.contextParams.nCtx = 36_864   // no model is loaded: the size the active model would get
         await again.attachTimeline(TimelineRecorder(store: TimelineStore(url: u)))
         let restored = try XCTUnwrap(again.conversationHistory.first { $0.role == .user })
         XCTAssertNotNil(restored.recall)
@@ -516,13 +525,13 @@ final class RecallTests: XCTestCase {
         XCTAssertEqual(p.lastRecall?.block, nil)
     }
 
-    func testWithTheSearchModelNotLoadedRecallIsSkippedAndTheTurnDoesNotWait() async throws {
-        let (p, _, _, mock) = try await pipeline(embedder: FakeEmbedder(loaded: false))
+    func testWhenTheEmbeddingCallThrowsRecallIsSkippedAndTheTurnDoesNotWait() async throws {
+        let (p, _, _, mock) = try await pipeline(embedder: FakeEmbedder(throwing: true))
         let t0 = Date()
         try await say(p, "Garage door code 4471")
-        XCTAssertLessThan(Date().timeIntervalSince(t0), 2, "the turn does not wait for the model")
+        XCTAssertLessThan(Date().timeIntervalSince(t0), 2, "the turn does not wait")
         XCTAssertEqual(mock.received.last?.last?.content, "Garage door code 4471", "no block is added")
-        XCTAssertEqual(p.lastRecall?.skipped, "embedder not loaded")
+        XCTAssertEqual(p.lastRecall?.skipped, "embedding failed")
     }
 
     func testAMessageThatPassesNeitherRuleAddsNothing() async throws {
@@ -781,7 +790,7 @@ final class RecallTests: XCTestCase {
     // MARK: Privacy
 
     func testThePolicySaysRecalledLinesGoToAConfiguredRemoteServer() throws {
-        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("docs/privacy-policy.html")
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "privacy-policy", withExtension: "html"), "privacy-policy.html is missing from the test bundle")
         let html = try String(contentsOf: url, encoding: .utf8)
         XCTAssertTrue(html.contains("any earlier parts of the conversation that Volocal recalls for the current question"))
         XCTAssertTrue(html.contains("are sent to that server so it can answer"))

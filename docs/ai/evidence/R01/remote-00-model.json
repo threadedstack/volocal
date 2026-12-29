@@ -1,46 +1,58 @@
 {
   "cmd" : "embed_model",
-  "endMs" : 532371822.13529098,
-  "id" : "c179822519119899",
-  "launch" : "20261225-115926-413a",
+  "endMs" : 611473204.91504097,
+  "id" : "c179830429218425",
+  "launch" : "20261226-095747-42e2",
   "ok" : true,
   "result" : {
-    "backlog" : 0,
+    "backlog" : 92,
     "ceilingMB" : 4096,
     "embedder" : {
-      "dims" : 384,
+      "dims" : 0,
       "lastEmbedMs" : 0,
-      "loaded" : true,
-      "loadMs" : 71.426987648010254,
-      "maxTokens" : 512,
+      "loaded" : false,
+      "loadMs" : 0,
+      "maxTokens" : 0,
       "meanEmbedMs" : 0,
-      "residentMB" : 24.800000000000001,
+      "residentMB" : 0,
       "texts" : 0,
       "threads" : 2
     },
-    "footprintMB" : 823,
+    "footprintMB" : 813,
     "idle" : {
       "blocker" : null,
       "break" : true,
+      "breakSamples" : 0,
+      "breakSeconds" : null,
       "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
         "topics",
-        "embedding"
+        "embedding",
+        "rollup"
       ],
-      "lastStop" : null,
+      "lastStop" : "configuration",
       "maxConcurrent" : 1,
       "paused" : false,
-      "pending" : false,
-      "running" : null,
+      "pending" : true,
+      "running" : "notes",
       "runs" : {
-        "embedding" : 1
+        "notes" : 2
       },
       "stops" : {
-
+        "configuration" : 1
+      },
+      "stopStates" : {
+        "configuration" : {
+          "job" : "notes"
+        }
       }
     },
     "job" : {
       "cursor" : 0,
       "embedded" : 0,
+      "embeddedEntries" : 0,
       "failed" : 0,
       "stoppedMidText" : 0
     },
@@ -50,11 +62,11 @@
       "fitsNow" : true,
       "freedByMemoryWarning" : false,
       "lastRelease" : "",
-      "loaded" : true,
+      "loaded" : false,
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-      "reserveMB" : 0,
-      "residentMB" : 24.800000000000001,
+      "reserveMB" : 6.0999999999999996,
+      "residentMB" : 6.0999999999999996,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -66,5 +78,5 @@
     },
     "vectors" : 0
   },
-  "startMs" : 532371815.76783299
+  "startMs" : 611473196.13691604
 }

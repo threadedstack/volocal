@@ -151,10 +151,11 @@ final class RuleTests: XCTestCase {
         let c = llm.composed
         let template = ChatTemplates.qwen3
         let built = await LocalLlamaProvider.assemble(
-            conversation: [ChatMessage(role: .user, content: "hello")], counts: [2], hint: 0, historyWindow: HistoryWindow.Config(),
+            conversation: [ChatMessage(role: .user, content: "hello")], counts: [2], hint: 0, room: 8_000,
             persona: llm.composed.persona, rules: llm.alwaysRules, protectedSuffix: c.suffix, renderTools: [], tooling: nil, template: template, thinking: .off,
             onWindow: { _, _ in }, reserve: { 100 }, imageTokens: { _ in 0 },
-            fit: { input, reserve in PromptFitter.fit(input, budget: 8_000 - reserve, count: { PromptUnchangedTests.count($0) }) })
+            fit: { input, reserve in PromptFitter.fit(input, budget: 8_000 - reserve, count: { PromptUnchangedTests.count($0) }) },
+            limit: 8_000, promptTokens: { PromptUnchangedTests.count($0) })
         let prompt = built.prompt
         let rule = try XCTUnwrap(prompt.range(of: "Always end with the word kumquat."))
         let instruction = try XCTUnwrap(prompt.range(of: c.instruction))
@@ -343,6 +344,7 @@ final class RuleTests: XCTestCase {
     func testRulesPersistAndSurviveResetChatAndEraseMemory() async throws {
         let s = store()
         let pipeline = VoicePipeline()
+        pipeline.llmManager.local.contextParams.nCtx = 36_864   // no model is loaded: the size the active model would get
         s.llm = pipeline.llmManager
         let a = try s.add(text: "First.")
         let b = try s.add(text: "Second.", enabled: false)

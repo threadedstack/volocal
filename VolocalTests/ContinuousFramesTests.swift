@@ -136,7 +136,7 @@ final class ContinuousFramesTests: XCTestCase {
         w.markEncoded(imgs[0].id); w.markEncoded(imgs[2].id)       // 1 and 3 never got encoded; 4 (the newest) is still pending
         let got = w.select(since: 0, tokensPerFrame: 100, budget: 1000, encodedOnly: true).map(\.id)
         XCTAssertEqual(Set(got), Set([imgs[0].id, imgs[2].id, imgs[4].id]), "unencoded frames other than the newest are left out, never encoded on the turn path")
-        XCTAssertEqual(w.select(since: 0, tokensPerFrame: 100, budget: 1000).count, 5, "(without the filter all 5 are within the budget)")
+        XCTAssertEqual(w.select(since: 0, tokensPerFrame: 100, budget: 1000).count, 3, "(without the filter the turn still carries at most 3)")
     }
 
     func testNoEncodeWhileInactive() async {
@@ -168,8 +168,8 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertEqual(cf.takeTurnFrames().count, 3)
         cf.replyEnded(interrupted: true)       // the user's next words cut the turn before any reply
         cf.received(frame())
-        XCTAssertEqual(cf.takeTurnFrames(merging: true).count, 4, "the merged message gets one selection over the whole span (4 frames, all within the budget), not 3 + 1 again")
-        XCTAssertEqual(cf.lastTurn?.frames, 4)
+        XCTAssertEqual(cf.takeTurnFrames(merging: true).count, 3, "the merged message gets one selection over the whole span (4 frames, 3 carried), not 3 + 1 again")
+        XCTAssertEqual(cf.lastTurn?.frames, 3)
     }
 
     func testTurnAfterACutReplyGetsOnlyNewFrames() async {
@@ -301,7 +301,7 @@ final class ContinuousFramesTests: XCTestCase {
         var t = 100.0
         let enc = FakeEncoder(); let cf = make(enc); cf.clock = { t }
         var rolled: [VisionImage] = []
-        for at in [100.0, 104, 107, 109] {                   // one frame decoded into the state at each of these times
+        for at in [100.0, 107] {                             // one frame decoded into the state at each of these times (a state holds one frame fewer than the 3 a turn carries)
             t = at
             let f = await capture(cf, enc, now: t)
             XCTAssertEqual(cf.nextRoll(key: 1)?.next.id, f.id)
@@ -311,22 +311,22 @@ final class ContinuousFramesTests: XCTestCase {
         let e = await capture(cf, enc, now: t)
         let step = cf.nextRoll(key: 1)
         XCTAssertEqual(step?.restart, true)
-        XCTAssertEqual(step?.rolled.map(\.id), [rolled[2].id, rolled[3].id], "the frames of the last 5 s stay")
+        XCTAssertEqual(step?.rolled.map(\.id), [rolled[1].id], "the frames of the last 5 s stay")
         XCTAssertEqual(step?.next.id, e.id)
         cf.commitRoll(e, key: 1, rebuiltOn: step?.rolled)
-        XCTAssertEqual(cf.takeTurnFrames(rollKey: 1).map(\.id), [rolled[2].id, rolled[3].id, e.id], "a turn right after the rebuild sees what changed")
+        XCTAssertEqual(cf.takeTurnFrames(rollKey: 1).map(\.id), [rolled[1].id, e.id], "a turn right after the rebuild sees what changed")
         XCTAssertEqual(cf.lastPinMode, .same)
     }
 
     func testRebuildKeepsTheFramesThatDecodeBeforeASecondFrameArrives() async {
         // Frames every second; `stepSeconds`: what each one-frame step takes; `age`: how long ago the next frame was captured
-        // when the rebuild starts at t = 111. Returns the frames the rebuild keeps, and the three of the window's newer half.
+        // when the rebuild starts at t = 111. Returns the frames the rebuild keeps, and the one of the window's newer half.
         func kept(stepSeconds: Double, age: Double) async -> (kept: [UUID]?, recent: [UUID]) {
             var t = 100.0
             let enc = FakeEncoder(); let cf = make(enc); cf.clock = { t }
             cf.activateForTests(intervalMs: 1000)
             var ids: [UUID] = []
-            for at in [100.0, 107, 108, 109] {
+            for at in [100.0, 109] {
                 t = at
                 let f = await capture(cf, enc, now: t)
                 _ = cf.nextRoll(key: 1)
@@ -337,12 +337,12 @@ final class ContinuousFramesTests: XCTestCase {
             _ = await capture(cf, enc, now: t, age: age)
             return (cf.nextRoll(key: 1)?.rolled.map(\.id), Array(ids.dropFirst()))
         }
-        let slow = await kept(stepSeconds: 0.8, age: 0)      // 2 s until the second arrival: two frames decode, one kept and the next
-        XCTAssertEqual(slow.kept, [slow.recent[2]], "a longer rebuild would still be decoding when the second frame arrives")
-        let fast = await kept(stepSeconds: 0.3, age: 0)      // six frames decode in 2 s: all 3 of the newer half
+        let slow = await kept(stepSeconds: 1.5, age: 0)      // 2 s until the second arrival: one frame decodes, the next one
+        XCTAssertEqual(slow.kept, [], "a longer rebuild would still be decoding when the second frame arrives")
+        let fast = await kept(stepSeconds: 0.3, age: 0)      // six frames decode in 2 s: the one of the newer half stays
         XCTAssertEqual(fast.kept, fast.recent)
-        let late = await kept(stepSeconds: 0.3, age: 1.3)    // the next frame waited 1.3 s for the encoder: 0.7 s left, two frames
-        XCTAssertEqual(late.kept, [late.recent[2]])
+        let late = await kept(stepSeconds: 0.8, age: 1.3)    // the next frame waited 1.3 s for the encoder: 0.7 s left, no time for a kept one
+        XCTAssertEqual(late.kept, [])
     }
 
     func testTurnReusesRolledFramesThatAgedOutOfTheWindow() async {

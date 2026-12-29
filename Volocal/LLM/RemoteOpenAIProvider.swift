@@ -142,7 +142,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     /// `callsAllowed` false: the pass after the last tool round. The tools stay in the prompt and the reply is the spoken one: a
     /// llama.cpp server gets the call opener's token banned (`openerToken`, as the local sampler bans it), any other `tool_choice: none`.
     nonisolated static func requestBody(messages: [ChatMessage], params: SamplingParams, config: RemoteServerConfig, thinkingOff: Bool,
-                            tools: [ToolValue] = [], callsAllowed: Bool = true, openerToken: Int? = nil) -> [String: Any] {
+                            tools: [ToolValue] = [], callsAllowed: Bool = true, openerToken: Int? = nil, includeUsage: Bool = true) -> [String: Any] {
         let p = params.clamped()
         var body: [String: Any] = [
             "model": config.modelName,
@@ -152,6 +152,9 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
             "top_p": p.topP,
             "max_tokens": p.maxTokens,
         ]
+        // The server then ends the stream with a chunk of its own token counts (`usage`): the request is not otherwise changed to get it.
+        // A server that rejects the field is asked without it (`usageRefused`).
+        if includeUsage { body["stream_options"] = ["include_usage": true] }
         if !tools.isEmpty {
             body["tools"] = tools.map { OpenAIToolFormat.foundation($0) }
             body["parallel_tool_calls"] = true
@@ -185,8 +188,15 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
         }
         let urls = m.images.compactMap { $0.jpegDataURL() }
         guard !urls.isEmpty else { return ["role": m.role.rawValue, "content": m.content] }
-        var parts: [[String: Any]] = [["type": "text", "text": m.content]]
-        for u in urls { parts.append(["type": "image_url", "image_url": ["url": u]]) }
+        func image(_ u: String) -> [String: Any] { ["type": "image_url", "image_url": ["url": u]] }
+        func text(_ t: String) -> [String: Any] { ["type": "text", "text": t] }
+        let frames = min(m.frameCount, urls.count)
+        // Camera frames: the hint, the frames oldest first, then the user's words, as the on-device prompt has them.
+        guard frames > 0 else { return ["role": m.role.rawValue, "content": [text(m.content)] + urls.map(image)] }
+        var parts: [[String: Any]] = urls.dropLast(frames).map(image)
+        parts.append(text(ChatTemplates.frameHintText))
+        parts += urls.suffix(frames).map(image)
+        if !m.content.isEmpty { parts.append(text(m.content)) }
         return ["role": m.role.rawValue, "content": parts]
     }
 
@@ -214,6 +224,9 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     /// The definitions every request carries, as the on-device prompt does on every pass (the pass that follows a tool result offers no
     /// call, but the prompt still holds the tools): sent when a request offers none.
     var promptTools: [ToolSpec] = []
+
+    /// Cuts the conversation of a request to the remote window (`LLMManager.cutForRemote`); nil sends it whole.
+    var cutHistory: (([ChatMessage]) async -> [ChatMessage])?
 
     // MARK: The call opener's token (llama.cpp)
 
@@ -258,6 +271,8 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     }
 
     /// The servers already asked, by base URL and model. A lookup that failed is not kept: the next such pass asks again.
+    /// Endpoints (`measurementKey`) whose server answered 400/422 to `stream_options`: later requests to them go without the field.
+    private var usageRefused: Set<String> = []
     private var openerTokens: [String: Int?] = [:]
 
     private func openerToken(_ cfg: RemoteServerConfig, timeout: TimeInterval) async -> Int? {
@@ -303,8 +318,10 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
             // on-device template does (`ToolSpec.forLocal`, `openAIFunction`).
             let toolValues = promptTools.map(\.forLocal).map(\.openAIFunction)   // once per request
             let wired = wireMessages(messages, tools: promptTools)
+            let cut = cutHistory
             let carriedRecall = messages.last(where: { $0.role == .user }).map { RecallBlock.carriesBlock($0.content) } ?? false
             let measurementKey = Self.measurementKey(cfg)
+            let includeUsage = !usageRefused.contains(measurementKey)
             let thinkingOffNow = thinkingOff()
             let timeout = requestTimeout
             let sc = URLSessionConfiguration.ephemeral
@@ -320,8 +337,11 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                 let callsAllowed = !tools.isEmpty
                 var openerToken: Int?
                 if !callsAllowed, !toolValues.isEmpty, cfg.serverType == .llamaCpp { openerToken = await self?.openerToken(cfg, timeout: timeout) }
-                let body = Self.requestBody(messages: wired, params: params, config: cfg, thinkingOff: thinkingOffNow, tools: toolValues,
-                                            callsAllowed: callsAllowed, openerToken: openerToken)
+                let sent = await cut?(wired) ?? wired
+                let body = Self.requestBody(messages: sent, params: params, config: cfg, thinkingOff: thinkingOffNow, tools: toolValues,
+                                            callsAllowed: callsAllowed, openerToken: openerToken, includeUsage: includeUsage)
+                let bodyWithoutUsage = includeUsage ? Self.requestBody(messages: sent, params: params, config: cfg, thinkingOff: thinkingOffNow, tools: toolValues,
+                                                                       callsAllowed: callsAllowed, openerToken: openerToken, includeUsage: false) : nil
                 guard let data = Self.encode(body, tools: toolValues) else {
                     await MainActor.run {
                         guard let self, self.seq == mySeq else { return }
@@ -346,7 +366,12 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                 // A newer request (race, fallback) cancels this one and invalidates its session: a task must not be created on an
                 // invalidated session (URLSession raises). The body used to be built before the task started, which left no time for that.
                 guard !Task.isCancelled else { continuation.finish(); return }
-                await Self.run(session: session, request: req, tools: tools, continuation: continuation, progress: { n in
+                // The same request without `stream_options`, for a server that rejects the field.
+                var retry: URLRequest?
+                if let without = bodyWithoutUsage, let d = Self.encode(without, tools: toolValues) { var r = req; r.httpBody = d; retry = r }
+                await Self.run(session: session, request: req, retryWithoutUsage: retry, usageRefused: {
+                    Task { @MainActor in self?.usageRefused.insert(measurementKey); logger.warning("[llm.remote] server refused stream_options: asked without it from now on") }
+                }, tools: tools, continuation: continuation, progress: { n in
                     Task { @MainActor in
                         guard let self, self.seq == mySeq else { return }
                         self.liveTokens = n
@@ -435,7 +460,8 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     }
 
     /// The whole request on a background task. Finishes `continuation` itself.
-    private static func run(session: URLSession, request: URLRequest, tools: [ToolSpec],
+    private static func run(session: URLSession, request: URLRequest, retryWithoutUsage: URLRequest? = nil, usageRefused: @escaping @Sendable () -> Void = {},
+                            tools: [ToolSpec],
                             continuation: AsyncThrowingStream<LLMEvent, Error>.Continuation,
                             progress: @escaping @Sendable (Int) -> Void,
                             stall: @escaping @Sendable (RemoteStall) -> Void,
@@ -465,6 +491,11 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                 var errBody = [UInt8]()
                 for try await b in bytes { errBody.append(b); if errBody.count >= 4096 { break } }
                 let detail = Self.errorDetail(errBody)
+                // A server that does not know `stream_options`: the same request goes once more without it, and later ones to this endpoint too.
+                if [400, 422].contains(http.statusCode), detail.contains("stream_options"), let retry = retryWithoutUsage {
+                    usageRefused()
+                    return await Self.run(session: session, request: retry, tools: tools, continuation: continuation, progress: progress, stall: stall, report: report)
+                }
                 return await fail(http.statusCode == 401 ? RemoteError.unauthorized(detail) : RemoteError.http(status: http.statusCode, detail: detail))
             }
 

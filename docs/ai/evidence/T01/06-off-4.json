@@ -1,14 +1,64 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 477942025.28058302,
-  "id" : "c179817075511153",
-  "launch" : "20261224-205020-a2b8",
+  "endMs" : 810475443.57491601,
+  "id" : "c179850694214308",
+  "launch" : "20261228-181346-518e",
   "ok" : true,
   "result" : {
-    "firstTokenMs" : 460.47804167028517,
-    "history" : 2,
-    "reply" : "I'm thinking about the planets we see in the sky, but maybe you want a specific one like Venus?",
-    "totalMs" : 6547.8400833089836
+    "backend" : "local",
+    "firstTokenMs" : 6470.5501666758209,
+    "history" : 4,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 875,
+      "total" : 943
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 3.1549872653504707,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gap" : 0.59702102153750647,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "Name a planet.",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 12,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 26.746749994345009,
+      "spread" : 0.20292424234424258,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 26.748999953269958,
+      "used" : 0
+    },
+    "reply" : "I couldn't find that one, so I don't know.",
+    "toolCalls" : [
+      "knowledge_search"
+    ],
+    "toolResults" : [
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"source\": \"web\", \"results\": []}"
+      }
+    ],
+    "totalMs" : 9975.1167084323242
   },
-  "startMs" : 477935476.95820802
+  "startMs" : 810465467.90283298
 }

@@ -9,6 +9,8 @@ enum VisionError: LocalizedError {
     case tokenizeFailed(Int32)
     case encodeFailed(Int32)
     case noImageChunk
+    /// The image's pixels were released (history keeps only its size): it cannot be encoded or sent.
+    case noPixels
     /// The model attends over a whole image at once (non-causal) and `n_ubatch` is smaller than an image.
     /// This build refuses the projector (it does not raise `n_ubatch`): reload the model with a larger n_ubatch.
     case ubatchTooSmall(needed: Int, have: Int)
@@ -20,6 +22,7 @@ enum VisionError: LocalizedError {
         case .tokenizeFailed(let rc): return "Image tokenization failed (rc=\(rc))"
         case .encodeFailed(let rc): return "Image encoding failed (rc=\(rc))"
         case .noImageChunk: return "Image tokenization produced no image chunk"
+        case .noPixels: return "The image no longer holds its pixels"
         case .ubatchTooSmall(let n, let h): return "Projector refused: this model decodes an image in one non-causal batch of \(n) tokens but n_ubatch is \(h); reload the model with n_ubatch >= \(n)"
         }
     }
@@ -61,7 +64,7 @@ final class PromptChunks: @unchecked Sendable {
 final class VisionContext: @unchecked Sendable {
     /// Encoded images kept for pre-encoding (V05) and re-use across turns. Sized from the frame size so every frame of the 10 s
     /// window (`FrameWindow.maxFrames` = 60) stays a hit: a 256 px frame is up to 64 tokens, so
-    /// 60 x 66 x n_embd x 4 bytes (2048 on Qwen3.5 2B: ~32 MB; 4096: ~65 MB), plus 16 MB for on-request captures.
+    /// 60 x 66 x n_embd x 4 bytes (2048 on Volocal v3: ~32 MB; 4096: ~65 MB), plus 16 MB for on-request captures.
     static let cacheMaxCount = 128
     /// The projector's largest image (a square 512 px on-request image): `image_max_tokens`.
     static let imageMaxTokens = 256
@@ -180,6 +183,8 @@ final class VisionContext: @unchecked Sendable {
         var bitmaps: [OpaquePointer?] = []
         defer { for b in bitmaps { if let b { mtmd_bitmap_free(b) } } }
         for img in images {
+            // `mtmd_bitmap_init` copies width*height*3 bytes: a pixel-less image (history keeps only the size) must never reach it.
+            guard img.hasPixels else { throw VisionError.noPixels }
             let b: OpaquePointer? = img.rgb.withUnsafeBytes { raw in
                 mtmd_bitmap_init(UInt32(img.width), UInt32(img.height), raw.bindMemory(to: UInt8.self).baseAddress)
             }
@@ -221,6 +226,12 @@ final class VisionContext: @unchecked Sendable {
         return PromptChunks(entries: entries, imageChunks: imageChunks, chunks: out)
     }
 
+    /// `image` itself, or for a pixel-less one (history keeps only the size) the same size and id with blank pixels: enough to price it.
+    static func sizingProbe(_ image: VisionImage) -> VisionImage {
+        image.hasPixels ? image : VisionImage(id: image.id, width: image.width, height: image.height,
+                                              rgb: Data(count: image.width * image.height * 3), capturedAt: image.capturedAt)
+    }
+
     /// Image tokens and positions `image` takes, without encoding it (fitting). Cached per image id.
     func measure(_ image: VisionImage) throws -> (tokens: Int, pos: Int) {
         let key = image.id.uuidString
@@ -229,7 +240,9 @@ final class VisionContext: @unchecked Sendable {
         if let s = sizes[key] { lock.unlock(); return s }
         lock.unlock()
         guard let ctx = pointer() else { throw VisionError.notLoaded }
-        let pc = try tokenizeLocked(ctx, text: marker, addSpecial: false, images: [image])
+        // The cost depends only on the size, so an image history stripped of its pixels is measured as same-size placeholder pixels.
+        let probe = Self.sizingProbe(image)
+        let pc = try tokenizeLocked(ctx, text: marker, addSpecial: false, images: [probe])
         guard let (_, e) = pc.entries.enumerated().first(where: { $0.element.isImage }), case .image(_, let t, let p) = e else { throw VisionError.noImageChunk }
         lock.lock()
         sizes[key] = (t, p); sizeOrder.append(key)
@@ -321,14 +334,14 @@ final class VisionContext: @unchecked Sendable {
 
     /// Decodes `chunk` (an image chunk from `tokenize`) into `lctx` at `nPast` using the cached embeddings,
     /// encoding first when there are none. Returns the new `nPast`.
-    func decodeImage(chunk: OpaquePointer, id: String, lctx: OpaquePointer, nPast: Int, nBatch: Int) throws -> (newNPast: Int, encodedNow: Bool, rc: Int32) {
+    func decodeImage(chunk: OpaquePointer, id: String, lctx: OpaquePointer, nPast: Int, nBatch: Int, seq: Int32 = 0) throws -> (newNPast: Int, encodedNow: Bool, rc: Int32) {
         let had = cached(id) != nil
         let enc = try encodeChunk(chunk, id: id)
         guard let ctx = pointer() else { throw VisionError.notLoaded }
         var newPast: llama_pos = 0
         // The helper only reads the embeddings; no copy.
         let rc = enc.embd.withUnsafeBufferPointer { b in
-            mtmd_helper_decode_image_chunk(ctx, lctx, chunk, UnsafeMutablePointer(mutating: b.baseAddress), llama_pos(nPast), 0, Int32(nBatch), &newPast, nil, nil)
+            mtmd_helper_decode_image_chunk(ctx, lctx, chunk, UnsafeMutablePointer(mutating: b.baseAddress), llama_pos(nPast), seq, Int32(nBatch), &newPast, nil, nil)
         }
         return (Int(newPast), !had, rc)
     }

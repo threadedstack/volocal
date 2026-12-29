@@ -12,7 +12,16 @@ final class OnboardingScroll: ObservableObject {
 struct OnboardingView: View {
     @EnvironmentObject var modelManager: UnifiedModelManager
     @ObservedObject private var scroll = OnboardingScroll.shared
+    @ObservedObject private var settings: SettingsStore
+    @ObservedObject private var packs: KnowledgePacks
     @State private var isDownloading = false
+    /// Decided once, when the screen first appears: no required model on the phone yet. It stays for the whole first launch, while models arrive.
+    @State private var offerGeneral: Bool?
+
+    init(settings: SettingsStore = .shared, packs: KnowledgePacks = .shared) {
+        self.settings = settings
+        self.packs = packs
+    }
 
     var body: some View {
         NavigationStack {
@@ -33,6 +42,9 @@ struct OnboardingView: View {
                 }
             }
             .navigationTitle("")
+            .onAppear {
+                if offerGeneral == nil { offerGeneral = !ModelRegistry.ModelType.allCases.contains { modelManager.modelStates[$0]?.isReady == true } }
+            }
         }
     }
 
@@ -67,6 +79,12 @@ struct OnboardingView: View {
                 }
             }
             .padding(.horizontal)
+
+            // First launch only: an app that already had its models finds General in Settings.
+            if offerGeneral == true {
+                KnowledgeOfferRow(settings: settings, packs: packs)
+                    .padding(.horizontal)
+            }
 
             // Wi-Fi recommendation
             Text("Recommended: download over Wi-Fi (~2.3 GB total)")
@@ -126,6 +144,48 @@ struct OnboardingView: View {
 
             Spacer().frame(height: 20)
         }
+    }
+}
+
+// MARK: - Offline knowledge offer
+
+/// The first-launch row for the General knowledge pack (section 4 of the knowledge plan): its sizes and a switch that starts on. The pack downloads in
+/// the background once the required models are on the phone; it never holds up the first conversation.
+struct KnowledgeOfferRow: View {
+    @ObservedObject var settings: SettingsStore
+    @ObservedObject var packs: KnowledgePacks
+    private var general: CatalogPack? { packs.catalog.first { $0.id == KnowledgePacks.generalID } }
+
+    private var isOn: Binding<Bool> {
+        Binding(get: { settings.knowledgeOffer == .on }, set: { settings.knowledgeOffer = $0 ? .on : .off })
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "books.vertical")
+                .font(.title3)
+                .frame(width: 32)
+                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Offline knowledge: General")
+                    .font(.body.weight(.medium))
+                if let g = general {
+                    Text("\(KnowledgePacks.sizeText(g.downloadBytes)) download · \(KnowledgePacks.sizeText(g.installedBytes)) on this iPhone")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("onboarding.knowledge.sizes")
+                }
+            }
+            Spacer()
+            Toggle("", isOn: isOn)
+                .labelsHidden()
+                .harnessControl(id: "onboarding.knowledge") { isOn.wrappedValue.toggle() }
+        }
+        .padding()
+        .background(Color(.systemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .onAppear { if settings.knowledgeOffer == .notShown { settings.knowledgeOffer = .on } }
+        .task { await packs.refreshCatalog() }
     }
 }
 

@@ -8,6 +8,8 @@ enum NetworkKind: String, Sendable {
     case download
     /// The remote LLM server.
     case remote
+    /// The web source of `knowledge_search` (Brave).
+    case search
 }
 
 enum NetworkGateError: Error, Equatable, LocalizedError, Sendable {
@@ -20,6 +22,7 @@ enum NetworkGateError: Error, Equatable, LocalizedError, Sendable {
         switch self {
         case .offline(.download): return "No network connection. Connect to the internet to download this; everything already on the device keeps working."
         case .offline(.remote): return "No network connection to the remote server."
+        case .offline(.search): return "No network connection for the web search."
         case .localOnly: return "The remote server is not used in local-only mode."
         }
     }

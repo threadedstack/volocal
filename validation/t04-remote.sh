@@ -34,10 +34,11 @@ relaunch() { $D terminate > /dev/null; $D launch > "$EV/remote-$1-launch.log" 2>
 # What this script changes is put back on exit.
 MODE=$($D cmd get_settings '{}' 2>/dev/null | python3 -I -c 'import json,sys; d=json.load(sys.stdin); print(d["result"]["llm"]["mode"])' 2>/dev/null)
 [ -n "$MODE" ] || { echo "FAIL could not read the LLM mode before changing it"; exit 1; }
-CAMMODE=""; CAMCHANGED=0
+CAMMODE=""; CAMCHANGED=0; RECALL0=""
 restore() {
+  c 99-hold idle_hold '{"jobs":[]}'
   [ "$CAMCHANGED" = 1 ] && [ -n "$CAMMODE" ] && c 99-camera set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"
-  sset 99-recall '{"key":"memory.autoRecall","value":true}'
+  [ -n "$RECALL0" ] && sset 99-recall "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}"
   sset 99-wait '{"key":"memory.longestWaitSeconds","value":"auto"}'
   c 99-mode set_llm_mode "{\"mode\":\"$MODE\"}"
   c 99-remote set_remote "{\"baseURL\":\"$BASE\"}"
@@ -55,6 +56,7 @@ c 00-llm-before llm_config '{}'
 BEFORE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]; print([r["maxTokens"], r["temperature"], r["userSet"]])' "$EV/remote-00-llm-before.json")
 [ -n "$BEFORE" ] || { echo "FAIL could not read the sampling settings before changing them"; exit 1; }
 c 00-llm llm_config '{"maxTokens":160,"greedy":true}'
+c 00-hold idle_hold '{"jobs":["notes"]}'   # no note exists for the run: the planted turns are the only memory
 c 00-erase timeline_erase '{}'
 # The camera is off for the run: `look` is not on offer, so the question's wording cannot send the model to the camera; the setting is read first and put back.
 c 00-cam0 state '{}'
@@ -62,6 +64,8 @@ CAMMODE=$(python3 -I -c "import json; d=json.load(open('$EV/remote-00-cam0.json'
 [ -n "$CAMMODE" ] || { echo "FAIL could not read camera.mode before changing it"; exit 1; }
 CAMCHANGED=1
 c 00-camoff set_setting '{"key":"camera.mode","value":"off"}'
+RECALL0=$(python3 -I -c "import json; d=json.load(open('$EV/remote-00-cam0.json')); print(json.dumps(d.get('result',d)['settings']['memory']['autoRecall']))" 2>/dev/null)
+[ -n "$RECALL0" ] || { echo "FAIL could not read memory.autoRecall before changing it"; exit 1; }
 sset 00-recall '{"key":"memory.autoRecall","value":false}'
 c 00-remote set_remote "{\"baseURL\":\"$BASE\",\"modelName\":\"local\"}"
 c 00-mode set_llm_mode '{"mode":"remoteOnly"}'
@@ -113,7 +117,7 @@ ck "$EV/remote-02-bounds-e2e.json" 'r["bound"] is not None' "the bound is in for
 # 3. End to end through the OpenAI tools adapter: the server's model calls the tool and answers from the result.
 c 03-reset reset_chat '{}'
 c 03-offered tool_state '{}'
-ck "$EV/remote-03-offered.json" 'r["enabled"]==["search_memory"]' "the tools on offer for the model turn are exactly search_memory"
+ck "$EV/remote-03-offered.json" 'r["enabled"]==["search_memory","knowledge_search"]' "the tools on offer for the model turn are exactly search_memory and knowledge_search"
 c 03-turn timeline_turn '{"text":"What did I tell you earlier about the name of my pet axolotl? It is not in this conversation, so look it up."}' 150
 c 03-tools tool_state '{}'
 c 03-body last_remote_body '{}'   # the follow-up request after the tool result, as sent: evidence for a failure

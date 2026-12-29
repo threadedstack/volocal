@@ -55,6 +55,7 @@ c 00-isolate mic_isolate '{"on":true}'
 c 00-mode set_llm_mode '{"mode":"localOnly"}'
 c 00-recall-off set_setting '{"key":"memory.autoRecall","value":false}'
 c 00-reset reset_chat '{}'
+c 00-default set_persona '{"name":"Default"}'
 c 00-clear rules_state '{"op":"clear"}'
 ck "$EV/00-clear.json" 'r["count"]==0 and r["block"]==""' "no rules: the block is empty"
 ck "$EV/00-clear.json" "r['budget']['rul']==0 and $ARITH" "no rules: rul is 0 and H equals the arithmetic"
@@ -94,6 +95,7 @@ PY
 # 3. Switched off: absent from the prompt and the reply, rul 0, the mood tag still there.
 c 03-off rules_state '{"op":"disable","target":1}'
 ck "$EV/03-off.json" 'r["count"]==1 and r["always"]==[] and r["block"]=="" and r["budget"]["rul"]==0' "off: kept in the list, no block, rul is 0"
+c 03-erase timeline_erase '{}'   # the notes of the earlier replies would carry the word too
 c 03-reset reset_chat '{}'   # the earlier replies end with the word: the history would teach it
 c 03-turn timeline_turn '{"text":"Say hello in one short sentence."}' 120
 c 03-state state '{}'

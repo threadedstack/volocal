@@ -1,0 +1,136 @@
+{
+  "cmd" : "tool_debug",
+  "endMs" : 813540421.923666,
+  "id" : "c179851001717573",
+  "launch" : "20261228-190446-c6be",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 6,
+    "enabled" : [
+      "search_memory",
+      "knowledge_search",
+      "look"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "How long do these live?"
+      },
+      {
+        "calls" : [
+          "look"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "wYirtEXd3UPgwl1xV84dogrybnVWH5zX",
+          "final" : false,
+          "images" : 1,
+          "kind" : "ok",
+          "name" : "look",
+          "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
+        },
+        "role" : "tool",
+        "text" : "look -> ok"
+      },
+      {
+        "calls" : [
+          "knowledge_search"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "bvXeoYrGOnD79YdQ3sAanbYe9N5vyqC2",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "knowledge_search",
+          "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"African Spurred Tortoise Lifespan & Life Cycle: Complete Guide\", \"text\": \"Skip to content November 20, 2025 Tortoiseturtle African Spurred Tortoise Lifespan & Life Cycle Complete Guide The African spurred tortoise, also known as the Sulcata tortoise (Centrochelys sulcata), is one of the most iconic and long-lived reptile species in the world.\"}, {\"title\": \"African Spurred Tortoise | Oakland Zoo\", \"text\": \"African spurred tortoises, also known as sulcata tortoises, are the largest species of African tortoise and the third largest known species of tortoise overall.This species can reach 30 inches in length and weigh upwards of 100lbs, with some large males reaching 200lbs.\"}]}"
+        },
+        "role" : "tool",
+        "text" : "knowledge_search query=African spurred tortoise lifespan -> ok: {\"source\": \"web\", \"results\": [{\"title\": \"African Spurred Tortoise Lifespan & Lif"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "That's an African spurred tortoise, and they're one of the most long-lived reptile species in the world!"
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "[m",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false,
+      "pOpener" : 0.0012559896567836404
+    },
+    "lastSteps" : [
+      {
+        "calls" : [
+          "look"
+        ],
+        "results" : [
+          {
+            "callID" : "wYirtEXd3UPgwl1xV84dogrybnVWH5zX",
+            "final" : false,
+            "images" : 1,
+            "kind" : "ok",
+            "name" : "look",
+            "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
+          }
+        ]
+      },
+      {
+        "calls" : [
+          "knowledge_search"
+        ],
+        "results" : [
+          {
+            "callID" : "bvXeoYrGOnD79YdQ3sAanbYe9N5vyqC2",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "knowledge_search",
+            "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"African Spurred Tortoise Lifespan & Life Cycle: Complete Guide\", \"text\": \"Skip to content November 20, 2025 Tortoiseturtle African Spurred Tortoise Lifespan & Life Cycle Complete Guide The African spurred tortoise, also known as the Sulcata tortoise (Centrochelys sulcata), is one of the most iconic and long-lived reptile species in the world.\"}, {\"title\": \"African Spurred Tortoise | Oakland Zoo\", \"text\": \"African spurred tortoises, also known as sulcata tortoises, are the largest species of African tortoise and the third largest known species of tortoise overall.This species can reach 30 inches in length and weigh upwards of 100lbs, with some large males reaching 200lbs.\"}]}"
+          }
+        ]
+      }
+    ],
+    "lookActive" : true,
+    "registered" : [
+      "search_memory",
+      "knowledge_search",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 6,
+    "toolTurns" : 6
+  },
+  "startMs" : 813540409.49758303
+}

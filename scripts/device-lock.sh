@@ -8,6 +8,8 @@
 # 40 min total hold while others wait (above the 30-min validation budget, so a real run is never cut): hold the phone only for short runs, never while writing code.
 # Waiters queue FIFO (build/device.queue, "owner pid" per line, dead pids skipped), so a released lock
 # goes to the longest waiter instead of whoever polls first.
+# The holder's heartbeat is refreshed every 60 s by a background process started with the lock and ended by release, a change of owner, or the max hold,
+# so a check that runs a long command without calling device.sh keeps the lock (the stale rule itself is unchanged: a holder that is gone still lapses).
 set -euo pipefail
 MAIN="$(git -C "$(dirname "$0")" worktree list --porcelain | awk '/^worktree /{print $2; exit}')"
 LOCK="$MAIN/build/device.lock"
@@ -27,6 +29,11 @@ qjoin() { grep -q "^$1 " "$QUEUE" 2>/dev/null && return 0; touch "$QUEUE"
 qleave() { [ -f "$QUEUE" ] && { grep -v "^$1 " "$QUEUE" > "$QUEUE.tmp" || true; mv "$QUEUE.tmp" "$QUEUE"; }; return 0; }
 qhead() { while read -r o p; do kill -0 "$p" 2>/dev/null && { echo "$o"; return; }; done < "$QUEUE" 2>/dev/null; echo ""; }
 owner_of() { cat "$LOCK/owner" 2>/dev/null || echo ""; }
+# Refreshes the owner's heartbeat while `me` holds the lock and the hold is under MAXHOLD; its pid is kept in the lock so release ends it.
+refresher() { local me="$1"
+  ( exec >/dev/null 2>&1 </dev/null
+    while [ "$(owner_of)" = "$me" ] && [ $(( $(date +%s) - $(cat "$LOCK/since" 2>/dev/null || date +%s) )) -lt "$MAXHOLD" ]; do touch "$LOCK/owner"; sleep 60; done ) &
+  echo $! > "$LOCK/refresher"; disown 2>/dev/null || true; }
 age() { echo $(( $(date +%s) - $(stat -f %m "$LOCK/owner" 2>/dev/null || date +%s) )); }
 
 case "${1:-}" in
@@ -41,7 +48,7 @@ case "${1:-}" in
     while :; do
       head="$(qhead)"
       if { [ -z "$head" ] || [ "$head" = "$me" ]; } && mkdir "$LOCK" 2>/dev/null; then
-        echo "$me" > "$LOCK/owner"; date +%s > "$LOCK/since"; echo "LOCKED by $me"; exit 0
+        echo "$me" > "$LOCK/owner"; date +%s > "$LOCK/since"; refresher "$me"; echo "LOCKED by $me"; exit 0
       fi
       cur="$(owner_of)"
       if [ "$(age)" -gt "$STALE" ]; then echo "breaking stale lock held by '$cur'" >&2; rm -rf "$LOCK"; continue; fi
@@ -51,7 +58,7 @@ case "${1:-}" in
       sleep 3
     done ;;
   release)
-    me="${2:?owner}"; [ "$(owner_of)" = "$me" ] && rm -rf "$LOCK" && echo "RELEASED by $me" || echo "not held by $me (holder: '$(owner_of)')" ;;
+    me="${2:?owner}"; [ "$(owner_of)" = "$me" ] && { kill "$(cat "$LOCK/refresher" 2>/dev/null)" 2>/dev/null; rm -rf "$LOCK"; } && echo "RELEASED by $me" || echo "not held by $me (holder: '$(owner_of)')" ;;
   status) [ -d "$LOCK" ] && echo "held by '$(owner_of)' for $(age)s" || echo "free"
     [ -s "$QUEUE" ] && { echo "queue:"; sed 's/^/  /' "$QUEUE"; } ; true ;;
   check)

@@ -9,6 +9,7 @@ enum ModelRegistry {
         case llm
         case stt
         case tts
+        case search
 
         var id: String { rawValue }
 
@@ -17,6 +18,7 @@ enum ModelRegistry {
             case .llm: return "Language Model"
             case .stt: return "Speech Recognition"
             case .tts: return "Text-to-Speech"
+            case .search: return "Search Model"
             }
         }
 
@@ -25,6 +27,7 @@ enum ModelRegistry {
             case .llm: return "brain"
             case .stt: return "mic.fill"
             case .tts: return "speaker.wave.3.fill"
+            case .search: return "magnifyingglass"
             }
         }
 
@@ -33,6 +36,7 @@ enum ModelRegistry {
             case .llm: return ByteCountFormatter.string(fromByteCount: ModelCatalog.bundled.defaultEntry.sizeBytes, countStyle: .file)
             case .stt: return "~450 MB"
             case .tts: return "~600 MB"
+            case .search: return ByteCountFormatter.string(fromByteCount: EmbedderModel.sizeBytes, countStyle: .file)
             }
         }
 
@@ -41,6 +45,7 @@ enum ModelRegistry {
             case .llm: let e = ModelCatalog.bundled.defaultEntry; return "\(e.displayName) \(e.quant)"
             case .stt: return "Parakeet EOU 320"
             case .tts: return "PocketTTS"
+            case .search: return "bge-small-en-v1.5"
             }
         }
     }

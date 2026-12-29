@@ -16,7 +16,7 @@ EV="$ROOT/docs/ai/evidence/V05"; [ $SIM = 1 ] && EV="$EV/sim"
 mkdir -p "$EV"
 MMPROJ=mmproj-Qwen_Qwen3.5-2B-f16.gguf
 MMPROJ_LOCAL="${VOLOCAL_MMPROJ:-$HOME/.cache/volocal-mac/$MMPROJ}"
-MODEL=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+MODEL=volocal-v3-Q4_K_S.gguf
 fail=0
 ck() { python3 -I - "$1" "$2" "$3" <<'PY' || fail=1
 import json,sys
@@ -65,7 +65,7 @@ if [ $SIM = 0 ]; then
   c 40-source camera_source '{}'
   c 40-set camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$SHIPPED}" 240
   c 40-flow wait_frames '{"count":1,"timeout":60}' 70
-  c 41-speech tts_capture '{"llm":"Tell me a story about a lighthouse keeper in exactly five sentences, each at least twelve words long."}' 300
+  c 41-speech tts_capture '{"llm":"Tell me a story about a lighthouse keeper in ten sentences, each at least twelve words long."}' 300
   cp "$EV/41-speech.json" "$EV/V05-tts.json"
   python3 -I - "$EV/V05-tts.json" <<'PY' || fail=1
 import json,sys
@@ -134,8 +134,8 @@ CHOSEN=$(python3 -I -c "import json;print(json.load(open('$EV/V05-rates.json'))[
 if [ "$SHIPPED" = "$CHOSEN" ]; then echo "PASS shipped default interval $SHIPPED ms = measured"; else echo "FAIL shipped default interval $SHIPPED ms != measured $CHOSEN ms (set CameraSettings.defaultIntervalMs from docs/ai/evidence/V05/V05-rates.json)"; fail=1; fi
 
 # --- 2. conversation: red then blue
-# the colour changes every 1.5 intervals (never a divisor of the interval, or every sample would land on the same colour)
-c 30-source camera_source "{\"files\":[\"red-circle.png\",\"blue-square.png\"],\"cycleMs\":$((CHOSEN * 3 / 2))}"
+# the colour changes with every delivered frame: one fixture image per delivery, in order
+c 30-source camera_source "{\"files\":[\"red-circle.png\",\"blue-square.png\"],\"perFrame\":true}"
 c 31-reset reset_chat '{}'
 c 32-set camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$CHOSEN}" 240
 c 32-flow wait_frames '{"count":3,"timeout":60}' 70   # camera_source cleared the window: it holds only fixture frames

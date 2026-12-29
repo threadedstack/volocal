@@ -40,13 +40,13 @@ enum HarnessCommandsLLM {
             while coolSeconds > 0, ProcessInfo.processInfo.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue, waited < coolSeconds {
                 try await Task.sleep(nanoseconds: 1_000_000_000); waited += 1
             }
-            history.append(ChatMessage(role: .user, content: p))
+            history.append(ChatMessage(role: .user, content: p, seq: Int64(history.count + 1)))   // rows carry seqs, as the pipeline's messages do
             var reply = ""
             for try await e in llm.streamResponse(messages: history, params: llm.sampling) {
                 if case .token(let t) = e { reply += t }
             }
             let clean = reply.trimmingCharacters(in: .whitespacesAndNewlines)
-            history.append(ChatMessage(role: .assistant, content: clean))
+            history.append(ChatMessage(role: .assistant, content: clean, seq: Int64(history.count + 1)))
             let st = llm.lastPrefix
             turns.append(["prompt": p, "reply": clean, "mode": st?.mode.rawValue ?? "", "reused": st?.reused ?? 0, "total": st?.tokens ?? 0,
                           "prefillMs": st?.ms ?? 0, "ttftMs": llm.lastTTFTms, "historyKept": llm.lastHistoryKept, "reason": llm.lastReason,
@@ -156,14 +156,6 @@ enum HarnessCommandsLLM {
             }
             return ["steps": steps, "overlap": overlap, "swaps": llm.swapCount - swapsBefore,
                     "peakContexts": LlamaContext.peakLiveContexts, "liveContexts": LlamaContext.liveContexts] as [String: Any]
-        }
-
-        h.register("llm_history_window") { args in
-            let llm = pipeline.llmManager.local
-            if let t = args["maxTurns"] as? Int { llm.historyWindow.maxTurns = max(1, t) }
-            if let t = args["maxTokens"] as? Int { llm.historyWindow.maxTokens = max(16, t) }
-            if let t = args["slackTurns"] as? Int { llm.historyWindow.slackTurns = max(0, t) }
-            return ["maxTurns": llm.historyWindow.maxTurns, "maxTokens": llm.historyWindow.maxTokens, "slackTurns": llm.historyWindow.slackTurns]
         }
 
         h.register("llm_prefix_reuse") { args in

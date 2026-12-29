@@ -23,6 +23,9 @@ struct ChatMessage: Equatable, Codable, Sendable {
     var tokenizer: String? = nil
     /// The history message this was made from (not encoded, not part of equality): lets the provider hand a new count back.
     var sourceID: UUID? = nil
+    /// The row of the message's first utterance in the saved timeline (not encoded, not part of equality): the memory block shows only the
+    /// notes of rows before the first message the prompt carries verbatim (4.2).
+    var seq: Int64? = nil
 
     static func == (a: ChatMessage, b: ChatMessage) -> Bool {
         a.role == b.role && a.content == b.content && a.images == b.images && a.toolCalls == b.toolCalls && a.toolCallID == b.toolCallID
@@ -186,7 +189,7 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
     /// Per-role wrapping used to size the prompt (A01 `PromptFitter`). Templates that fold the system text
     /// into the first user turn are sized as if the system block were its own turn (a few tokens
     /// conservative); the final string always comes from `render`.
-    func fitInput(persona: String, rules: [String] = [], protectedSuffix: String, history: [ChatMessage],
+    func fitInput(persona: String, rules: [String] = [], memory: String = "", protectedSuffix: String, history: [ChatMessage],
                   thinking: ThinkingMode, imageTokens: (VisionImage) -> Int = { _ in 0 },
                   tooling: ToolPrompt? = nil) -> PromptFitter.Input {
         let probe = style == .gguf ? ggufFrames(thinking: thinking, tooling: tooling) : nil
@@ -199,7 +202,7 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
             }
             let f = (tooling != nil && m.role == .tool ? probe?.tool : nil) ?? probe?.frame(m.role) ?? frame(for: m.role)
             return .init(head: f.head, body: ChatTemplates.sanitize(m.content), tail: f.tail,
-                         imageTokens: m.images.reduce(0) { $0 + imageTokens($1) },
+                         imageTokens: m.images.reduce(0) { $0 + imageTokens($1) } + (m.frameCount > 0 ? ChatTemplates.frameHintTokens : 0),
                          sizeExtra: m.toolCallText ?? m.toolCalls.map { c in c.name + " " + c.args.map { "\($0.key)=\($0.value.text)" }.joined(separator: " ") + (c.body ?? "") }.joined(separator: "\n"))
         }
         let sys = probe?.frame(.system) ?? frame(for: .system)
@@ -216,7 +219,7 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
         if turns.isEmpty { turns = [turn(ChatMessage(role: .user, content: ""))] }
         // The newest image set is protected like the newest turn: older turns go first, the images last.
         let protectedFrom = kept.lastIndex(where: { !$0.images.isEmpty })
-        return .init(systemHead: sys.head, persona: ChatTemplates.sanitize(persona), ruleTexts: rules.map(ChatTemplates.sanitize),
+        return .init(systemHead: sys.head, persona: ChatTemplates.sanitize(persona), ruleTexts: rules.map(ChatTemplates.sanitize), memory: ChatTemplates.sanitize(memory),
                      protectedSuffix: ChatTemplates.sanitize(protectedSuffix), systemTail: sys.tail, turns: turns, protectedFrom: protectedFrom,
                      generationPrefix: probe?.generationPrefix ?? (frame(for: .assistant).head + thinkingPolicy.generationPrefill(thinking)))
     }
@@ -359,10 +362,18 @@ enum ChatTemplates {
     /// A message as the template renders it: one media marker per image in front of the (neutralised) text, as
     /// llama.cpp's `common/chat.cpp` does. The images themselves travel separately, in the same order.
     static func renderable(_ m: ChatMessage) -> ChatMessage {
-        ChatMessage(role: m.role, content: MediaMarker.prefix(forImages: m.images.count) + sanitize(m.content),
+        let frames = min(m.frameCount, m.images.count)
+        return ChatMessage(role: m.role, content: MediaMarker.prefix(forImages: m.images.count - frames) + frameHint(m.frameCount)
+                           + MediaMarker.prefix(forImages: frames) + sanitize(m.content),
                            toolCalls: m.toolCalls.map(sanitized), toolCallID: m.toolCallID, toolCallText: m.toolCallText,
                            frameCount: m.frameCount)
     }
+
+    /// The words that introduce a turn's camera frames; the user message is this text, the frames oldest first, then the user's words.
+    static let frameHintText = "(these are your own camera frames, oldest first, newest last; answer from what you see in them) "
+    static func frameHint(_ n: Int) -> String { n > 0 ? frameHintText : "" }
+    /// Tokens the hint takes (an upper bound), counted by the prompt fitter.
+    static let frameHintTokens = 32
 
     /// A call whose argument text can never become a control token when the history is rendered again.
     static func sanitized(_ c: ToolCall) -> ToolCall {

@@ -1,8 +1,8 @@
 {
   "cmd" : "embed_model",
-  "endMs" : 532373094.30516601,
-  "id" : "c179822519226202",
-  "launch" : "20261225-115926-413a",
+  "endMs" : 780965144.38216603,
+  "id" : "c17984774418663",
+  "launch" : "20261228-100335-b710",
   "ok" : true,
   "result" : {
     "backlog" : 0,
@@ -11,50 +11,55 @@
       "dims" : 384,
       "lastEmbedMs" : 0,
       "loaded" : true,
-      "loadMs" : 71.426987648010254,
+      "loadMs" : 91.325998306274414,
       "maxTokens" : 512,
       "meanEmbedMs" : 0,
-      "residentMB" : 24.800000000000001,
+      "residentMB" : 33.5,
       "texts" : 0,
       "threads" : 2
     },
-    "footprintMB" : 823,
+    "footprintMB" : 829.70000000000005,
     "idle" : {
       "blocker" : null,
       "break" : true,
+      "breakSamples" : 0,
+      "breakSeconds" : null,
       "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
         "topics",
-        "embedding"
+        "embedding",
+        "rollup"
       ],
-      "lastStop" : null,
+      "lastStop" : "configuration",
       "maxConcurrent" : 1,
       "paused" : false,
-      "pending" : false,
-      "running" : null,
+      "pending" : true,
+      "running" : "notes",
       "runs" : {
-        "embedding" : 1
+        "notes" : 2
       },
       "stops" : {
-
+        "configuration" : 1
+      },
+      "stopStates" : {
+        "configuration" : {
+          "job" : "notes"
+        }
       }
     },
     "job" : {
       "cursor" : 0,
       "embedded" : 0,
+      "embeddedEntries" : 0,
       "failed" : 0,
       "stoppedMidText" : 0
     },
     "model" : {
-      "downloadAttempts" : 0,
       "file" : "bge-small-en-v1.5-q8_0.gguf",
-      "fitsNow" : true,
-      "freedByMemoryWarning" : false,
-      "lastRelease" : "",
       "loaded" : true,
-      "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-      "reserveMB" : 0,
-      "residentMB" : 24.800000000000001,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -64,7 +69,7 @@
       "lowPower" : false,
       "system" : false
     },
-    "vectors" : 0
+    "vectors" : 92
   },
-  "startMs" : 532373092.63924998
+  "startMs" : 780965140.93433297
 }

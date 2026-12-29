@@ -1,21 +1,20 @@
 {
   "cmd" : "memory",
-  "endMs" : 475537630.96749997,
-  "id" : "c179816835724964",
-  "launch" : "20261224-201223-ca76",
+  "endMs" : 808598448.02366602,
+  "id" : "c17985050754180",
+  "launch" : "20261228-174414-d29c",
   "ok" : true,
   "result" : {
-    "availableMB" : 3303.3000000000002,
+    "availableMB" : 2615.5,
     "bootCeilingMB" : 4096,
     "bootOrder" : [
       "stt",
       "tts",
-      "llm",
-      "embedder"
+      "llm"
     ],
-    "bootPeakMB" : 787.5,
+    "bootPeakMB" : 1517.5999999999999,
     "bootPeakPass" : true,
-    "bootPeakPctOfCeiling" : 19.199999999999999,
+    "bootPeakPctOfCeiling" : 37.100000000000001,
     "catalogEstimates" : {
       "bartowski\/Llama-3.2-1B-Instruct-GGUF\/Llama-3.2-1B-Instruct-Q4_K_M.gguf" : {
         "ceilingBytes" : 4294967296,
@@ -32,8 +31,8 @@
           "weightsMB" : 770.29999999999995
         },
         "needBytes" : 950300800,
-        "othersBytes" : 250530232,
-        "ratio" : 0.28000000000000003,
+        "othersBytes" : 230129476,
+        "ratio" : 0.27500000000000002,
         "source" : "anchored",
         "verdict" : "fits"
       },
@@ -52,49 +51,9 @@
           "weightsMB" : 1925.8
         },
         "needBytes" : 2399592864,
-        "othersBytes" : 250530232,
-        "ratio" : 0.61699999999999999,
+        "othersBytes" : 230129476,
+        "ratio" : 0.61199999999999999,
         "source" : "formula",
-        "verdict" : "fits"
-      },
-      "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_M.gguf" : {
-        "ceilingBytes" : 4294967296,
-        "estimate" : {
-          "computeMB" : 39.299999999999997,
-          "encoderMB" : 0,
-          "fixedMB" : 13.4,
-          "footprintMB" : 97,
-          "kvMB" : 24,
-          "projectorMB" : 0,
-          "recurrentMB" : 20.300000000000001,
-          "source" : "anchored",
-          "totalMB" : 1428.5,
-          "weightsMB" : 1331.5
-        },
-        "needBytes" : 1497910368,
-        "othersBytes" : 250530232,
-        "ratio" : 0.40699999999999997,
-        "source" : "anchored",
-        "verdict" : "fits"
-      },
-      "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf" : {
-        "ceilingBytes" : 4294967296,
-        "estimate" : {
-          "computeMB" : 39.299999999999997,
-          "encoderMB" : 0,
-          "fixedMB" : 13.4,
-          "footprintMB" : 97,
-          "kvMB" : 24,
-          "projectorMB" : 0,
-          "recurrentMB" : 20.300000000000001,
-          "source" : "anchored",
-          "totalMB" : 1363.2,
-          "weightsMB" : 1266.2
-        },
-        "needBytes" : 1429408864,
-        "othersBytes" : 250530232,
-        "ratio" : 0.39100000000000001,
-        "source" : "anchored",
         "verdict" : "fits"
       },
       "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf" : {
@@ -112,8 +71,8 @@
           "weightsMB" : 768.70000000000005
         },
         "needBytes" : 1008801920,
-        "othersBytes" : 250530232,
-        "ratio" : 0.29299999999999998,
+        "othersBytes" : 230129476,
+        "ratio" : 0.28799999999999998,
         "source" : "formula",
         "verdict" : "fits"
       },
@@ -132,9 +91,29 @@
           "weightsMB" : 1596.9000000000001
         },
         "needBytes" : 1853441920,
-        "othersBytes" : 250530232,
-        "ratio" : 0.48999999999999999,
+        "othersBytes" : 230129476,
+        "ratio" : 0.48499999999999999,
         "source" : "formula",
+        "verdict" : "fits"
+      },
+      "threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf" : {
+        "ceilingBytes" : 4294967296,
+        "estimate" : {
+          "computeMB" : 66.799999999999997,
+          "encoderMB" : 0,
+          "fixedMB" : 13.4,
+          "footprintMB" : 124.5,
+          "kvMB" : 24,
+          "projectorMB" : 0,
+          "recurrentMB" : 20.300000000000001,
+          "source" : "anchored",
+          "totalMB" : 1313.0999999999999,
+          "weightsMB" : 1188.5999999999999
+        },
+        "needBytes" : 1376856640,
+        "othersBytes" : 230129476,
+        "ratio" : 0.374,
+        "source" : "anchored",
         "verdict" : "fits"
       },
       "unsloth\/Qwen3-1.7B-GGUF\/Qwen3-1.7B-Q4_K_M.gguf" : {
@@ -152,67 +131,72 @@
           "weightsMB" : 1056.0999999999999
         },
         "needBytes" : 1434081728,
-        "othersBytes" : 250530232,
-        "ratio" : 0.39200000000000002,
+        "othersBytes" : 230129476,
+        "ratio" : 0.38700000000000001,
         "source" : "formula",
         "verdict" : "fits"
       }
     },
     "ceilingMB" : 4096,
     "components" : {
-      "embedder" : 26.699999999999999,
-      "llm" : 553.79999999999995,
-      "stt" : 101.2,
-      "tts" : 71.400000000000006
+      "llm" : 549.20000000000005,
+      "stt" : 98.400000000000006,
+      "tts" : 58.5
     },
     "coreMLFirst" : true,
     "entitled" : true,
     "fit" : {
       "bartowski\/Llama-3.2-1B-Instruct-GGUF\/Llama-3.2-1B-Instruct-Q4_K_M.gguf" : "fits",
       "bartowski\/Llama-3.2-3B-Instruct-GGUF\/Llama-3.2-3B-Instruct-Q4_K_M.gguf" : "fits",
-      "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_M.gguf" : "fits",
-      "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf" : "fits",
       "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf" : "fits",
       "LiquidAI\/LFM2.5-2.6B-GGUF\/LFM2.5-2.6B-Q4_K_M.gguf" : "fits",
+      "threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf" : "fits",
       "unsloth\/Qwen3-1.7B-GGUF\/Qwen3-1.7B-Q4_K_M.gguf" : "fits"
     },
-    "footprintMB" : 792.70000000000005,
+    "footprintMB" : 1480.5,
     "lifecycle" : {
       "backgroundUnloads" : 0,
       "isInactive" : false,
       "lastParkFreedMB" : 0,
       "lastReloadMs" : 0,
+      "lastWarningDetail" : {
+
+      },
       "lastWarningDroppedMB" : 0,
+      "lastWarningShed" : [
+
+      ],
       "memoryWarnings" : 0,
       "parked" : false,
+      "plannedFootprintMB" : 1484.8,
       "reloadBudgetMs" : 3000,
       "reloadCount" : 0
     },
     "llm" : {
       "estimate" : {
-        "actualMB" : 554.60000000000002,
+        "actualMB" : 561.79999999999995,
         "arch" : "qwen35",
-        "errorPercent" : -5.5,
-        "estMB" : 524.10000000000002,
+        "errorPercent" : -1.8,
+        "estMB" : 551.60000000000002,
         "source" : "anchored"
       },
       "loaded" : true,
-      "measuredResidentMB" : 481.10000000000002,
+      "measuredResidentMB" : 494.69999999999999,
       "nCtx" : 36864,
       "parkedForBackground" : false
     },
     "llmCheckpointMB" : 0,
-    "llmModelSizeMB" : 1255.7,
+    "llmModelSizeMB" : 1178.0999999999999,
     "noLLMCeilingMB" : 4096,
-    "othersMB" : 238.90000000000001,
+    "othersMB" : 219.5,
     "perComponent" : {
-      "llm" : 553.79999999999995,
+      "llm" : 549.20000000000005,
       "llmCheckpoint" : 0,
-      "stt" : 101.2,
-      "tts" : 71.400000000000006
+      "stt" : 98.400000000000006,
+      "tts" : 58.5
     },
     "physicalMemoryMB" : 5639.8999999999996,
     "probe" : "all-catalog"
   },
-  "startMs" : 475537628.27912498
+  "startMs" : 808598443.98066604
 }

@@ -15,7 +15,9 @@ enum RecallPipelineCounters { nonisolated(unsafe) static var blocksBuilt = 0 }
 @MainActor
 final class VoicePipeline: ObservableObject {
     @Published private(set) var state: PipelineState = .idle
-    @Published var conversationHistory: [ConversationMessage] = []
+    @Published var conversationHistory: [ConversationMessage] = [] { didSet { historyRevision &+= 1 } }
+    /// Counts every change of the history: what the background jobs cache their rendered prompts on (4.5).
+    private(set) var historyRevision = 0
     @Published var currentTranscript: String = ""
     @Published var currentResponse: String = ""
     /// Everything the live turn's reply has said (or will say), kept after `currentResponse` is cleared when generation
@@ -71,13 +73,11 @@ final class VoicePipeline: ObservableObject {
     #if DEBUG
     /// Turns started so far, for the harness's `wait_turn`.
     var debugTurnsBegun: Int { tracker.turnsBegun }
+    /// C01 harness: the recogniser runs and its final transcripts are dropped (no turn, nothing in the history or the timeline).
+    var debugDropFinals = false
+    private(set) var debugDroppedFinals: [String] = []
     #endif
     private var cancellables = Set<AnyCancellable>()
-
-    /// Maximum conversation entries kept for the UI/session (system prompt excluded). The prompt itself is
-    /// bounded by the provider's `HistoryWindow` (A07, last 6 turns / ~600 tokens, hysteresis), so this cap is
-    /// only a memory guard and is large enough not to move the prompt's token prefix every turn.
-    private let maxHistoryEntries = 80
 
     // A02b barge-in gate state.
     /// Accepted barge-ins; of which `selfInterrupts` happened while the harness said no user is speaking.
@@ -128,8 +128,13 @@ final class VoicePipeline: ObservableObject {
     private(set) var segmentsBegun = 0
     private(set) var beganLog: [(seg: Int, atMs: Double)] = []
     private(set) var moodEventCount = 0
-    /// Canonical raw form of the reply being generated (tags re-rendered as `[mood:x:n]`), kept for the LLM prompt.
+    /// Canonical form of the reply being generated (tags re-rendered as `[mood:x:n]`): the prefix another backend continues from.
     private var rawResponse = ""
+    /// The model's text for the reply in flight, exactly as streamed: it is what the prompt shows for the reply afterwards.
+    private var rawWire = ""
+    private var writtenReply: String? {
+        rawWire.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : rawWire
+    }
     private var segmentsEmitted = 0
     /// What the model actually streamed this turn (before the parser), capped; harness `state.pipeline.lastRawStream`.
     private(set) var lastRawStream = ""
@@ -149,6 +154,8 @@ final class VoicePipeline: ObservableObject {
         llmManager.local.onTokensCounted = { [weak self] fresh, tokenizer in self?.keepCounts(fresh, tokenizer: tokenizer) }
         toolRegistry.register(lookTool)
         toolRegistry.register(memoryTool)
+        toolRegistry.register(knowledgeTool)
+        llmManager.local.toolSource = { [unowned self] in self.toolRegistry.enabledSpecs() }
         lookTool.enabledProvider = { [weak self] in self?.lookAvailable() ?? false }
         if !Harness.isTestHost {
             lookAvailable = { [weak self] in self?.vision.isLookActive ?? false }
@@ -166,6 +173,60 @@ final class VoicePipeline: ObservableObject {
 
     /// Background jobs that run in the breaks of the conversation.
     let idle = IdleWork()
+
+    // MARK: - Memory (context plan 4.2, 4.3)
+
+    /// The notes, summaries and facts the prompt can carry.
+    let memoryContext = MemoryContext(store: TimelineRecorder.shared.store)
+    private(set) lazy var localNoteWriter = LocalNoteWriter(provider: llmManager.local)
+    private(set) lazy var remoteNoteWriter = RemoteNoteWriter(config: { SettingsStore.shared.llm.remote }, thinkingOff: { [unowned self] in self.llmManager.local.thinking == .off },
+                                                                       window: { [unowned self] in self.llmManager.remoteWindowTokens() })
+
+    /// Who writes the next note (4.3): the model that is answering. A remote conversation asks the remote model first and the local one
+    /// writes it when the request fails; a local one is the local model's.
+    func noteWriters(answeredBy route: String?) -> [NoteWriter] {
+        var out: [NoteWriter] = []
+        // The model that answered the exchanges writes the note: a reply the remote model gave goes to the remote model, one the local model gave
+        // (a hedged turn the local answer won included) to the local model. With no reply row to say, the mode does.
+        let remote = route.map { $0 == "remote" } ?? (SettingsStore.shared.llm.mode != .localOnly)
+        if remote { out.append(remoteNoteWriter) }
+        if llmManager.local.isReady { out.append(localNoteWriter) }
+        return out
+    }
+
+    /// Tokens of a text with the loaded tokenizer; with none, the bytes (never fewer than the tokens).
+    func noteTokens(_ text: String) -> Int {
+        llmManager.local.context?.tokenCountNow(text) ?? ContextBudget.estimate(text, charsPerToken: nil)
+    }
+
+    /// A compaction step is due or being built: it takes the second place before a note job does (4.5).
+    func stepPending() async -> Bool {
+        let local = llmManager.local
+        guard local.background.mechanism != nil else { return false }
+        if local.background.current != nil { return true }
+        return await local.buildStep() != nil
+    }
+
+    #if DEBUG
+    /// The clock of the scheduled summaries, moved by the harness (`rollup_clock`); nil = the real clock.
+    var debugNow: Date?
+    #endif
+    private var rollupNow: Date? {
+        #if DEBUG
+        return debugNow
+        #else
+        return nil
+        #endif
+    }
+
+    /// A note was saved: the prompt can carry it from the next step, and it gets its vector in a break.
+    func notesWritten() {
+        Task { @MainActor in
+            await memoryContext.refresh()
+            await timeline?.refreshStats()
+            idle.poke()
+        }
+    }
     #if DEBUG
     /// Unit tests: the test host is not a foreground app.
     var debugAppActive: Bool?
@@ -185,28 +246,67 @@ final class VoicePipeline: ObservableObject {
                     turnInProgress: tracker.phase == .processing,
                     userSpeaking: !sttManager.partialResult.isEmpty && !sharedAudio.isSpeaking,
                     modelLoading: llmManager.local.isLoadingModel,
-                    lowPower: PowerMonitor.shared.isLowPower)
+                    lowPower: PowerMonitor.shared.isLowPower,
+                    cameraPreDecode: continuousFrames.active && SettingsStore.shared.llm.mode == .localOnly && llmManager.local.isVisionLoaded)
     }
 
     /// Search vectors are written in the breaks from here on (called once the models are up).
     func startMemorySearch(model: EmbedderModel = .shared) {
         guard !idle.jobs.contains(where: { $0 is EmbeddingJob }) else { return }
-        idle.register(EmbeddingJob(store: TimelineRecorder.shared.store, model: model))
+        idle.register(EmbeddingJob(store: TimelineRecorder.shared.store))
         // The topic phrases of the rules (context plan 4.13) are indexed in the same breaks: on save, at launch, after Erase memory, with a new embedder.
         idle.register(TopicIndexJob(store: TimelineRecorder.shared.store, model: model, phrases: { [weak self] in self?.topicPhrasesSource() ?? [] }))
         NotificationCenter.default.addObserver(forName: .topicPhrasesChanged, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.idle.poke() }
         }
-        model.onChange = { [weak self] in self?.idle.poke() }
         PowerMonitor.shared.onChange = { [weak self] in self?.idle.evaluate() }
-        NotificationCenter.default.addObserver(forName: .searchModelWanted, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in self?.idle.poke() }
-        }
         idle.poke()
+    }
+
+    /// Every exchange is final (4.4): the reply played to its end or was cut by a barge-in or a tap, and the stored text has settled.
+    private var exchangesFinal: Bool { !tracker.isTurnActive && generatingRevision == nil && !llmManager.local.isGenerating }
+
+    /// The engine jobs of 4.4: the prewarm after a final reply, then the read for a due compaction step. They need the loaded model's
+    /// conversation, so they are registered once the pipeline exists and read it through the provider.
+    private func setupEngineJobs() {
+        let local = llmManager.local
+        idle.stopSnapshot = { [weak local] in
+            guard let p = local?.background.progress else { return [:] }
+            return ["done": p.done, "total": p.total]
+        }
+        local.background.messages = { [weak self] in self?.conversationHistory.chatMessages ?? [] }
+        local.background.exchangesFinal = { [weak self] in self?.exchangesFinal ?? false }
+        local.background.revision = { [weak self] in self?.historyRevision ?? 0 }
+        local.background.breakSeconds = { [weak self] in self?.idle.breaks.mean }
+        let final: () -> Bool = { [weak self] in self?.exchangesFinal ?? false }
+        idle.register(PrewarmJob(engine: local, exchangesFinal: final))
+        idle.register(BuildReadJob(engine: local, exchangesFinal: final))
+        // The memory (4.2, 4.3): the prompt reads the notes through `memoryContext`, and the note job writes them in the breaks, after the
+        // compaction read and before the embedding.
+        local.memory = memoryContext
+        memoryContext.autoCompact = { SettingsStore.shared.autoCompact(forModelID: SettingsStore.shared.activeModelID) }
+        idle.register(NoteJob(store: TimelineRecorder.shared.store, writers: { [weak self] in self?.noteWriters(answeredBy: $0) ?? [] },
+                              count: { [weak self] in self?.noteTokens($0) ?? ContextBudget.estimate($0, charsPerToken: nil) }, lastFinal: final,
+                              stepPending: { [weak self] in await self?.stepPending() ?? false },
+                              onWritten: { [weak self] in self?.notesWritten() },
+                              rules: { RuleStore.shared.memoryTexts }, onRulesUsed: { RuleStore.shared.memoryUsed = $0 }))
+        // The scheduled summaries (4.3) run last, in the breaks after the embedding.
+        if let notes = idle.jobs.compactMap({ $0 as? NoteJob }).first {
+            idle.register(RollupJob(store: TimelineRecorder.shared.store, writers: { [weak self] in self?.noteWriters(answeredBy: $0) ?? [] },
+                                    limit: { await notes.size(for: $0).limit },
+                                    count: { [weak self] in self?.noteTokens($0) ?? ContextBudget.estimate($0, charsPerToken: nil) },
+                                    now: { [weak self] in self?.rollupNow ?? Date() }, period: { SettingsStore.shared.memory.summariseEvery },
+                                    overflow: { [weak self] in self?.llmManager.overflowFirstVerbatimSeq() },
+                                    stepPending: { [weak self] in await self?.stepPending() ?? false },
+                                    onWritten: { [weak self] in self?.notesWritten() },
+                                    rules: { RuleStore.shared.memoryTexts }, onRulesUsed: { RuleStore.shared.memoryUsed = $0 }))
+        }
+        llmManager.router.beforeLocalWarm = { [weak self] in await self?.idle.hedgeWarmupSettled() }
     }
 
     private func setupIdleWork() {
         idle.signals = { [weak self] in self?.idleSignals ?? IdleSignals(appActive: false) }
+        setupEngineJobs()
         let nc = NotificationCenter.default
         nc.publisher(for: .conversationSetupChanged).receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.idle.configurationChanged() }.store(in: &cancellables)
@@ -219,16 +319,41 @@ final class VoicePipeline: ObservableObject {
     /// The rows the prompt's memory block shows (the entries it holds and every row their spans cover): context plan 4.9
     /// leaves them out of search too, since they are in the prompt as that entry. The notes and memory block (C04, T05)
     /// set this; until they exist nothing is shown and it is empty.
-    var memoryShownRows: () -> [ClosedRange<Int64>] = { [] }
+    lazy var memoryShownRows: () -> [ClosedRange<Int64>] = { [unowned self] in self.llmManager.shownMemory().ranges }
 
     /// What search leaves out because the prompt already shows it: the live window and the memory block's spans.
     var searchExclusions: [ClosedRange<Int64>] { liveWindowRows + memoryShownRows() }
 
+    /// What a search before the next request leaves out (4.9): the live window and the rows of the block THAT request will carry. On the remote path
+    /// the request can rebuild its block (a step), so the rows its block no longer shows are findable for it and the rows it newly shows are not;
+    /// the last request's block says neither. `conversation` is what the request will send (the utterance included).
+    func searchExclusions(forNext conversation: [ChatMessage]) async -> [ClosedRange<Int64>] {
+        guard SettingsStore.shared.llm.mode != .localOnly else { return searchExclusions }
+        let part = await llmManager.nextRemoteMemory(conversation)
+        return liveWindowRows + MemoryShown(parts: [part].compactMap { $0 }).ranges
+    }
+
     /// Row numbers of the live window: search leaves it out.
     var liveWindowRows: [ClosedRange<Int64>] {
-        guard let first = conversationHistory.compactMap(\.seq).min(), let timeline else { return [] }
-        return [first...max(first, timeline.nextSeq - 1)]
+        Self.liveWindow(start: conversationHistory.compactMap(\.seq).min(), nextSeq: timeline?.nextSeq)
     }
+
+    /// The rows from `start` to the newest saved one; none without a start or without a timeline.
+    static func liveWindow(start: Int64?, nextSeq: Int64?) -> [ClosedRange<Int64>] {
+        guard let start, let nextSeq else { return [] }
+        return [start...max(start, nextSeq - 1)]
+    }
+
+    /// The rows the request will carry verbatim (what a search for it leaves out): on the remote path, from the first row its memory block leaves
+    /// verbatim (the RAM history is trimmed only after a request), else the live window.
+    func verbatimRowsOfNextRequest() async -> [ClosedRange<Int64>] {
+        let part = SettingsStore.shared.llm.mode == .localOnly ? nil : await llmManager.nextRemoteMemory(conversationHistory.chatMessages)
+        return Self.liveWindow(start: Self.firstVerbatim(request: part?.firstVerbatimSeq, ram: conversationHistory.compactMap(\.seq).min()), nextSeq: timeline?.nextSeq)
+    }
+
+    /// Where the rows a search leaves out begin: the first row the request carries verbatim when its block says (the RAM history is trimmed only
+    /// after a request, so it can begin earlier), else the first row of the RAM history.
+    static func firstVerbatim(request: Int64?, ram: Int64?) -> Int64? { request ?? ram }
 
     /// The saved conversation (context plan 4.8); nil = nothing is saved or restored.
     private(set) var timeline: TimelineRecorder?
@@ -241,19 +366,24 @@ final class VoicePipeline: ObservableObject {
         let task = Task { [weak self] in
             guard let self else { return }
             self.timeline = recorder
-            recorder.onErase = { [weak self] in self?.clearConversation() }
+            recorder.onErase = { [weak self] in self?.clearConversation(); self?.idle.reset() }
+            recorder.onErased = { [weak self] in Task { @MainActor in await self?.memoryContext.refresh() } }
             recorder.topicPhrases = self.topicPhrasesSource
             RuleStore.shared.writeTopicTexts = { [weak recorder] phrases in
-                if let store = recorder?.store { _ = try? await store.syncTopicTexts(phrases) }
+                guard let store = recorder?.store else { return }
+                let model = EmbedderModel.shared, embedder = MemoryEmbedder.shared
+                await TopicIndex.indexOnSave(store: store, phrases: phrases, model: embedder.modelID,
+                                             ready: { await MainActor.run { model.isLoaded } },
+                                             embed: { try? await embedder.embed($0, query: false) })
             }
             await recorder.open()
+            await self.memoryContext.refresh()
             // A topic rule whose row is missing at launch is indexed now (its vector follows in a break).
             if recorder.isOpen { _ = try? await recorder.store.syncTopicTexts(self.topicPhrasesSource()) }
-            let restored = await recorder.restoreWindow(limit: self.maxHistoryEntries)
+            let restored = await recorder.restoreWindow(tokens: self.llmManager.local.contextTokens)
             // A turn taken while the store was being read comes after the restored ones, and only once.
             let live = Set(self.conversationHistory.map(\.id))
             self.conversationHistory = restored.filter { !live.contains($0.id) } + self.conversationHistory
-            self.trimHistory()
         }
         attaching = task
         await task.value
@@ -412,6 +542,7 @@ final class VoicePipeline: ObservableObject {
         llmManager.local.cancelWarm()
         continuousFrames.reset()
         llmManager.local.resetConversationState()
+        llmManager.remoteCut.reset()
         reasoningSignals = 0; restartCount = 0; continueCount = 0; routeLog = []
         utteranceContext = nil
         currentTranscript = ""
@@ -512,13 +643,21 @@ final class VoicePipeline: ObservableObject {
         }
     }
 
+    /// Harness hook: more messages after what the conversation holds, saved like live turns, with nothing reset (the break measurement stays).
+    func debugAppendHistory(_ messages: [(ConversationMessage.Role, String)]) {
+        for (role, text) in messages {
+            let row = role == .user ? timeline?.recordUser(text) : timeline?.recordAssistant(text, raw: nil, meta: TurnMeta())
+            conversationHistory.append(ConversationMessage(id: row?.id ?? UUID(), role: role, text: text, timestamp: row?.ts ?? Date(), seq: row?.seq))
+            countTokens(rowText: text, seq: row?.seq)
+        }
+    }
+
     /// Harness `fill_window`: appends plain exchanges (saved like live turns, no model, no speech) until no message the prompt window keeps carries
     /// a topic-rules block, so the carrier is before the window start. The bound is the window arithmetic: the window cannot hold more than
-    /// `max(maxTurns, H)` exchanges (a message is at least one token), so one more than that ends it whatever limits the window has.
+    /// `H` exchanges (a message is at least one token), so one more than that ends it.
     func debugFillWindow(filler: String) async -> [String: Any] {
         let report = await llmManager.budgetReport()
-        let cfg = llmManager.local.historyWindow
-        let bound = max(cfg.maxTurns, report.budget.historyRoom) + 1
+        let bound = report.budget.historyRoom + 1
         var added = 0
         while added < bound, !(await topicBlocksInWindow()).isEmpty {
             for role in [ConversationMessage.Role.user, .assistant] {
@@ -529,8 +668,8 @@ final class VoicePipeline: ObservableObject {
             }
             added += 1
         }
-        let start = await llmManager.windowStart(conversation: conversationHistory.chatMessages).start
-        return ["added": added, "bound": bound, "maxTurns": cfg.maxTurns, "maxTokens": cfg.maxTokens, "historyRoom": report.budget.historyRoom,
+        let start = await llmManager.windowStart(conversation: conversationHistory.chatMessages, room: report.budget.historyRoom).start
+        return ["added": added, "bound": bound, "historyRoom": report.budget.historyRoom,
                 "start": start, "messages": conversationHistory.count, "carriedInWindow": await topicBlocksInWindow().count]
     }
 
@@ -579,8 +718,8 @@ final class VoicePipeline: ObservableObject {
         remoteLedger.forget()
         // A reply cut while it was being generated is saved with what it had so far (it does not join the live window).
         if !currentResponse.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            let row = timeline?.recordAssistant(currentResponse, raw: rawResponse.isEmpty ? nil : rawResponse, meta: replyMeta(interrupted: true))
-            countRow(row, text: rawResponse.isEmpty ? currentResponse : rawResponse)
+            let row = timeline?.recordAssistant(currentResponse, raw: writtenReply, meta: replyMeta(interrupted: true))
+            countRow(row, text: writtenReply ?? currentResponse)
         }
         speech.stop()
         llmManager.cancel()
@@ -605,7 +744,7 @@ final class VoicePipeline: ObservableObject {
             continuousFrames.replyEnded(interrupted: true)
             logger.info("[turn] end reason=interrupted cause=\(reason.rawValue) rev=\(tracker.revision)")
             interruptEvents.send(reason)
-            idle.poke()
+            idle.replyBecameFinal()   // cut short: final, and the break begins
         }
         // Don't stop STT: mic stays open for barge-in. The ASR is NOT reset here: the interrupting words
         // must reach their own EOU; the ASR loop resets itself right after that EOU.
@@ -631,6 +770,15 @@ final class VoicePipeline: ObservableObject {
         sttManager.onSpeechDetected = { [weak self] in self?.speechDetected() ?? true }
         sttManager.onUtteranceCompleted = { [weak self] text in
             Task { @MainActor in
+                #if DEBUG
+                if let self, self.debugDropFinals {
+                    // Dropped like a transcript that starts no turn: the recogniser and the utterance state are made ready for the next one.
+                    self.debugDroppedFinals.append(text)
+                    self.utteranceContext = nil
+                    self.sttManager.resetForNextUtterance()
+                    return
+                }
+                #endif
                 self?.handleUtterance(text, fromASR: true)
             }
         }
@@ -824,6 +972,11 @@ final class VoicePipeline: ObservableObject {
     let lookTool = LookTool()
     /// `search_memory`: the saved conversation outside the live window (always offered; its sources are in `VoicePipeline+MemoryTool`).
     private(set) lazy var memoryTool = MemoryTool(sources: memoryToolSources())
+    /// `knowledge_search`: facts, from the web or the installed knowledge packs (always offered, registered after the memory tool).
+    private(set) lazy var knowledgeTool = KnowledgeTool(sources: .init(
+        webReady: KnowledgeTool.liveWebReady,
+        web: KnowledgeTool.liveWeb(embedding: .live),
+        offline: { try await KnowledgeLive.offline($0) }))
     private(set) lazy var toolLoop = ToolLoop(registry: toolRegistry)
     /// Wires the camera mode, the LLM mode and the projector (the vision gate, `look`'s `enabled`, the projector load).
     private(set) lazy var vision = VisionCoordinator(llm: llmManager)
@@ -860,7 +1013,9 @@ final class VoicePipeline: ObservableObject {
 
     /// The reply stream of the turn: the whole history, with the enabled tools while rounds remain.
     private func replyStream(offerTools: Bool) -> AsyncThrowingStream<LLMEvent, Error> {
-        llmManager.streamResponse(messages: conversationHistory.chatMessages, tools: offerTools ? toolRegistry.enabledSpecs() : [], renderTools: toolRegistry.enabledSpecs())
+        // The route of this reply is the route of the backend that answers it: local only emits no route event, so it is set here, whatever the reply before it took.
+        if let route = llmManager.fixedRoute { activeRoute = route }
+        return llmManager.streamResponse(messages: conversationHistory.chatMessages, tools: offerTools ? toolRegistry.enabledSpecs() : [], renderTools: toolRegistry.enabledSpecs())
     }
 
     /// Images the next user turn carries (spec 4H); consumed by `handleUtterance`.
@@ -885,6 +1040,7 @@ final class VoicePipeline: ObservableObject {
         for m in conversationHistory { h.combine(m.id) }
         h.combine(llmManager.local.persona)
         h.combine(llmManager.local.alwaysRules)
+        h.combine(llmManager.local.memoryPart?.block.text)
         for i in pendingImages { h.combine(i.id) }
         return h.finalize()
     }
@@ -987,7 +1143,7 @@ final class VoicePipeline: ObservableObject {
 
     // MARK: - Automatic recall (context plan 4.10)
 
-    /// Gives a query its vector; nil at once while the search model is not loaded (the turn then uses full text only).
+    /// Gives a query its vector; when the call throws the turn uses full text only.
     var recallEmbedder: QueryEmbedding? = MemoryEmbedder.shared
     /// The Memory tab's switch.
     var recallEnabled: () -> Bool = { SettingsStore.shared.memory.autoRecall }
@@ -1006,7 +1162,8 @@ final class VoicePipeline: ObservableObject {
     }
     /// The topic-rules blocks of the messages the prompt window keeps.
     func topicBlocksInWindow() async -> [String] {
-        let start = await llmManager.windowStart(conversation: conversationHistory.chatMessages).start
+        let room = await llmManager.budgetReport().budget.historyRoom
+        let start = await llmManager.windowStart(conversation: conversationHistory.chatMessages, room: room).start
         return conversationHistory.dropFirst(start).compactMap(\.rules)
     }
     /// What the last user turn's recall did.
@@ -1026,7 +1183,7 @@ final class VoicePipeline: ObservableObject {
 
     /// Runs recall for `query` (context plan 4.10): the gap rule and the term-kind rule over the saved turns outside what the prompt already
     /// shows, then the block within the ceiling of free cells and wait. `newest` is the saved row of the utterance, when the query is one.
-    /// `survey`: also lists that many best rows by corrected score (the probe). Without the search model loaded nothing is searched.
+    /// `survey`: also lists that many best rows by corrected score (the probe). When the embedding call throws nothing is searched.
     /// The topic rules (context plan 4.13) ride in the same search: `topics` are the rules to gate with the utterance (on, and not already in the
     /// window), `memory: false` leaves out the recalled memory (its switch is off). The rules take the ceiling first, whole and in list order;
     /// the recall block gets what is left.
@@ -1035,8 +1192,11 @@ final class VoicePipeline: ObservableObject {
         RecallStatus.shared.autoWait = recallMeasurements().delays.median
         guard let timeline, timeline.isOpen else { report.skipped = "no timeline"; return report }
         let t0 = CACurrentMediaTime()
+        var next = conversationHistory.chatMessages
+        if newest == nil { next.append(ChatMessage(role: .user, content: query)) }
+        let excluded = await searchExclusions(forNext: next)
         let out = await TimelineSearch(store: timeline.store, embedder: recallEmbedder)
-            .recall(query, calibration: recallCalibration, excluding: searchExclusions, newest: newest, survey: survey, memory: memory, topics: topics.map(\.id))
+            .recall(query, calibration: recallCalibration, excluding: excluded, newest: newest, survey: survey, memory: memory, topics: topics.map(\.id))
         report.searchMs = (CACurrentMediaTime() - t0) * 1000
         report.skipped = out.skipped
         report.rowsSearched = out.rowsSearched
@@ -1259,14 +1419,14 @@ final class VoicePipeline: ObservableObject {
 
             // Only append non-empty assistant messages
             if !currentResponse.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                let raw = rawResponse.isEmpty ? nil : rawResponse
+                let raw = writtenReply
                 let row = timeline?.recordAssistant(currentResponse, raw: raw, meta: replyMeta(interrupted: false))
                 let assistantMessage = ConversationMessage(id: row?.id ?? UUID(), role: .assistant, text: currentResponse, rawText: raw,
                                                            timestamp: row?.ts ?? Date(), seq: row?.seq)
                 conversationHistory.append(assistantMessage)
                 countTokens(rowText: raw ?? currentResponse, seq: row?.seq)
                 countFromUsage(replySeq: row?.seq)
-                trimHistory()
+                dropOutsideWindow()
             }
             // Clear so the partial response bubble disappears
             // (the response is now in conversationHistory)
@@ -1278,6 +1438,7 @@ final class VoicePipeline: ObservableObject {
             if tracker.generationEnded(revision: myRevision) != nil {
                 continuousFrames.replyEnded()
                 logger.info("[turn] end reason=complete rev=\(myRevision)")
+                idle.replyBecameFinal()
             } else {
                 // Segments queued while the reply was still streaming: start speaking now.
                 processNextSegment(revision: myRevision)
@@ -1295,6 +1456,7 @@ final class VoicePipeline: ObservableObject {
             passTokens += 1
             isReasoning = false
             if lastRawStream.count < 4000 { lastRawStream += token }
+            rawWire += token
             handle(moodParser.feed(token))
         case .reasoning:
             reasoningSignals += 1
@@ -1317,7 +1479,7 @@ final class VoicePipeline: ObservableObject {
             isReasoning = false
             currentResponse = ""
             turnReply.reset()
-            rawResponse = ""
+            rawResponse = ""; rawWire = ""
             sentenceBuffer.reset()
             actionFilter.reset()
             pendingMood = nil
@@ -1349,6 +1511,8 @@ final class VoicePipeline: ObservableObject {
 
     /// Calls requested by the pass in flight (nil = none).
     private var pendingToolCalls: [ToolCall]?
+    /// The calls (and the text written before them) of the step the tool loop is running (nil between steps): what a tool bounds its result by (`toolStepCells`).
+    private(set) var runningToolStep: (calls: [ToolCall], prose: String)?
     /// Tokens the pass in flight has put into the reply (a pass that is only a call has none: no mood is made up for it).
     private var passTokens = 0
 
@@ -1362,24 +1526,32 @@ final class VoicePipeline: ObservableObject {
         if passTokens > 0 { handle(moodParser.finishForSpeech()) }
         flushSpeechText()
         let prose = currentResponse.trimmingCharacters(in: .whitespacesAndNewlines)
-        let proseRaw = rawResponse
+        let proseRaw = writtenReply
+        runningToolStep = (calls, proseRaw ?? prose)
         let results = await toolLoop.run(calls, context: toolContext())
+        runningToolStep = nil
         guard !Task.isCancelled, revision == turnRevision else { logger.info("[tool] turn ended during the tools: step dropped"); return false }
         rounds.record(results)
         toolSteps.append((calls, results))
         toolTurns += 1
         // The call markup is stored apart (`toolCallText`); the spoken text keeps its mood tags for the next prompt.
         // Each result is saved as a row of its own, between the question and the reply, and restored with its exchange.
-        let rows = timeline?.recordToolStep(calls: calls, results: results, prose: prose, rawProse: proseRaw.isEmpty ? nil : proseRaw,
+        let rows = timeline?.recordToolStep(calls: calls, results: results, prose: prose, rawProse: proseRaw,
                                             callText: llmManager.lastToolCallText) ?? []
-        conversationHistory.appendToolStep(text: prose, rawText: proseRaw.isEmpty ? nil : proseRaw, calls: calls,
+        conversationHistory.appendToolStep(text: prose, rawText: proseRaw, calls: calls,
                                            callText: llmManager.lastToolCallText, results: results, rows: rows)
+        countToolRows(rows)
         conversationHistory.releaseOlderImagePixels()
         currentResponse = ""
-        rawResponse = ""
+        rawResponse = ""; rawWire = ""
         moodParser.resetForNewTurn(expectTag: true)
         actionFilter.reset()
         return true
+    }
+
+    /// Every saved row of a tool step carries its count, like the user and reply rows (context plan 4.1).
+    func countToolRows(_ rows: [TimelineTurn?]) {
+        for row in rows { countRow(row, text: row?.text ?? "") }
     }
 
     // MARK: - Route switches (R02)
@@ -1411,6 +1583,7 @@ final class VoicePipeline: ObservableObject {
         if !partial.isEmpty { raw.removeLast(partial.count) }
         if commit, !partial.isEmpty {
             rawResponse = raw
+            if let r = rawWire.range(of: partial, options: .backwards) { rawWire.removeSubrange(r.lowerBound...) }
             if currentResponse.hasSuffix(partial) { currentResponse.removeLast(partial.count) }
             if sentenceBuffer.trailingPartialWord == partial { sentenceBuffer.dropTrailingPartialWord() }
         }
@@ -1419,7 +1592,7 @@ final class VoicePipeline: ObservableObject {
 
     private func resetMoodForTurn() {
         moodParser.resetForNewTurn(expectTag: true)
-        rawResponse = ""
+        rawResponse = ""; rawWire = ""
         lastRawStream = ""
         moodLog = []
         replyMood = nil
@@ -1571,15 +1744,21 @@ final class VoicePipeline: ObservableObject {
             if tracker.segmentFinished(revision: myRevision) != nil {
                 continuousFrames.replyEnded()
                 logger.info("[turn] end reason=complete rev=\(myRevision)")
+                idle.replyBecameFinal()   // played to its end: final, and the break begins
                 return
             }
             processNextSegment(revision: myRevision)
         }
     }
 
-    /// Trim conversation history to prevent context overflow.
-    /// Keeps the most recent exchanges within maxHistoryEntries.
-    private func trimHistory() {
-        conversationHistory.trimEntries(limit: maxHistoryEntries)
+    /// A message leaves RAM when the window that was just used no longer holds it (context plan 4.1): everything in front of the
+    /// message the newest prompt began at, by the providers that answered the last pass. It stays in the saved timeline.
+    func dropOutsideWindow() {
+        let starts = [llmManager.local.retainedID, llmManager.remoteIfBuilt == nil ? nil : llmManager.remoteCut.retainedID].compactMap { $0 }
+        guard !starts.isEmpty else { return }
+        // The earliest start of the paths that ran: a fallback to the other path must still find its window.
+        let first = starts.compactMap { id in conversationHistory.firstIndex { $0.id == id } }.min()
+        guard let first, first > 0 else { return }
+        conversationHistory.removeFirst(first)
     }
 }

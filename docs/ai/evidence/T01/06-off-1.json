@@ -1,14 +1,61 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 477876787.19274998,
-  "id" : "c179817068924723",
-  "launch" : "20261224-205020-a2b8",
+  "endMs" : 810415112.84829104,
+  "id" : "c17985068894610",
+  "launch" : "20261228-181346-518e",
   "ok" : true,
   "result" : {
-    "firstTokenMs" : 455.24083328200504,
+    "backend" : "local",
+    "firstTokenMs" : 1453.5745834000409,
     "history" : 2,
-    "reply" : "I'd choose a wise old owl for its deep, mysterious wisdom about the night sky.",
-    "totalMs" : 6640.8960416447371
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 875,
+      "total" : 888
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 3.1549872653504707,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gap" : 1.1535411411011991,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "Name an animal.",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 9,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 30.608416651375592,
+      "spread" : 0.24258039206273999,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 30.610666610300541,
+      "used" : 0
+    },
+    "reply" : "A dog.",
+    "toolCalls" : [
+
+    ],
+    "toolResults" : [
+
+    ],
+    "totalMs" : 2892.2401249874383
   },
-  "startMs" : 477870145.66712499
+  "startMs" : 810412220.15320802
 }

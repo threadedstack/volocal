@@ -1,121 +1,126 @@
 {
   "cmd" : "timeline_rows",
-  "endMs" : 530031941.26141602,
-  "id" : "c179822285125953",
-  "launch" : "20261225-111725-282d",
+  "endMs" : 811242961.51216602,
+  "id" : "c179850771927354",
+  "launch" : "20261228-182502-fbca",
   "ok" : true,
   "result" : {
     "count" : 12,
     "rows" : [
       {
-        "id" : "E881E261-F72C-4E56-BFAD-5FDF0D232215",
-        "role" : "user",
-        "seq" : 125,
-        "text" : "Tell me a joke.",
-        "ts" : 1798222785.4011269
+        "id" : "F3B22974-96A1-4AE7-9CE2-D6EA06D0F33D",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "happy:2",
+        "raw" : "[mood:happy] You're 27, 14, 9, and I've got it safe.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 118,
+        "text" : "You're 27, 14, 9, and I've got it safe.",
+        "ts" : 1798507665.403482
       },
       {
-        "id" : "883F5017-3BC9-4B8A-8E57-880C0C10D6B6",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+        "id" : "B5CD3353-DE1C-4AD7-98F9-A54CF3E3CC13",
+        "role" : "user",
+        "seq" : 119,
+        "text" : "What's the capital of Australia?",
+        "ts" : 1798507671.0295959
+      },
+      {
+        "id" : "752269CA-A7D1-4D38-8F95-5B9A7CD6293A",
+        "role" : "tool",
+        "seq" : 120,
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"What is the capital of Australia? | Britannica\", \"text\": \"The capital of Australia is Canberra, located in the southeast between the larger cities of Sydney and Melbourne. Canberra occupies part of the Australian Capital Territory (ACT), in southeastern Australia, and lies astride the Molonglo River, which is a tributary of the Murrumbidgee River.\"}, {\"title\": \"Australia - Capital\", \"text\": \"🇦🇺 Australia Capital: Canberra Canberra – Australia’s planned national capital in the Australian Capital Territory.… Canberra anchors the capital role in Australia; Parliament House is notable in Canberra, with English spoken and Australian Dollar (AUD) used. English\"}]}",
+        "tool" : "knowledge_search",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798507675.5398211
+      },
+      {
+        "id" : "91B23AC2-91FB-4800-8D3A-4F6E7DEBFF35",
+        "model" : "volocal-v3-Q4_K_S.gguf",
         "mood" : "playful:2",
-        "raw" : "[mood:playful:2]I can't tell jokes without a laugh track, but I can tell you a story about a cat who thought he was a dog.",
+        "raw" : "[mood:playful] Canberra, tucked in the southeast between Sydney and Melbourne.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 121,
+        "text" : "Canberra, tucked in the southeast between Sydney and Melbourne.",
+        "ts" : 1798507679.7280281
+      },
+      {
+        "id" : "B3A47C9F-61BA-4FEC-BA8A-D0BFC95E9ACC",
+        "role" : "user",
+        "seq" : 122,
+        "text" : "What do I call my beagle?",
+        "ts" : 1798507684.365257
+      },
+      {
+        "id" : "319D3BF1-B19D-433D-B2D4-0A5B0F95088B",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "attentive:2",
+        "raw" : "[mood:attentive] Happy to give it a go. What do you want it called?",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 123,
+        "text" : "Happy to give it a go. What do you want it called?",
+        "ts" : 1798507687.6968379
+      },
+      {
+        "id" : "FA62D24A-5E2A-4B17-A78D-25F0CCCB2C12",
+        "role" : "user",
+        "seq" : 124,
+        "text" : "What is the speed of light?",
+        "ts" : 1798507691.0458
+      },
+      {
+        "id" : "9C494FF2-AA04-4AB9-BFB2-8F31F5A79FE5",
+        "role" : "tool",
+        "seq" : 125,
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"How fast is the speed of light? 670.6 million mph\", \"text\": \"The value is exact because the metre is defined from it. Since 1983 a metre has been the distance light covers in a vacuum in 1\/299,792,458 of a second, so NIST lists the speed of light, written c, with no uncertainty at all.\"}]}",
+        "tool" : "knowledge_search",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798507694.888217
+      },
+      {
+        "id" : "DEA3A6F2-C64A-478E-A857-30ED807FE028",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "playful:2",
+        "raw" : "[mood:playful] 670.6 million miles an hour, and it's exact because the metre is defined from it.",
         "role" : "assistant",
         "route" : "local",
         "seq" : 126,
-        "text" : "I can't tell jokes without a laugh track, but I can tell you a story about a cat who thought he was a dog.",
-        "ts" : 1798222788.6042099
+        "text" : "670.6 million miles an hour, and it's exact because the metre is defined from it.",
+        "ts" : 1798507701.272218
       },
       {
-        "id" : "616A9BD3-FA80-4909-BAFF-4851BBED84A3",
+        "id" : "0888E4FE-C0BE-4C70-91B6-0E71FC5A8D02",
         "role" : "user",
         "seq" : 127,
-        "text" : "What's my locker combination?",
-        "ts" : 1798222794.301646
-      },
-      {
-        "id" : "021EEF17-ED9B-4DFC-A257-DB02FBEBA08A",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mood" : "curious:2",
-        "raw" : "[mood:curious:2]I don't know your locker combination, but I can tell you a story about a student who lost their keys.",
-        "role" : "assistant",
-        "route" : "local",
-        "seq" : 128,
-        "text" : "I don't know your locker combination, but I can tell you a story about a student who lost their keys.",
-        "ts" : 1798222797.2514291
-      },
-      {
-        "id" : "AD578C5E-3627-4071-9E63-D8C7D63C2C54",
-        "role" : "user",
-        "seq" : 129,
-        "text" : "What's the capital of Australia?",
-        "ts" : 1798222802.375525
-      },
-      {
-        "id" : "B16AEDD3-F9E3-40F5-954B-AAC76401DA32",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mood" : "curious:2",
-        "raw" : "[mood:curious:2]The capital of Australia is Canberra, but I can't tell you a fact without a laugh track, so I'll tell you a story about a tourist who got lost in the city.",
-        "role" : "assistant",
-        "route" : "local",
-        "seq" : 130,
-        "text" : "The capital of Australia is Canberra, but I can't tell you a fact without a laugh track, so I'll tell you a story about a tourist who got lost in the city.",
-        "ts" : 1798222811.162771
-      },
-      {
-        "id" : "0FA9133A-435F-49FD-9E1B-1ED776FAEDF0",
-        "role" : "user",
-        "seq" : 131,
-        "text" : "What do I call my beagle?",
-        "ts" : 1798222817.3507681
-      },
-      {
-        "id" : "2EFF4632-A6A7-4E42-970F-C7E9BF38EEF8",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mood" : "playful:2",
-        "raw" : "[mood:playful:2]I can't tell you a joke without a laugh track, but I can tell you a story about a beagle who thought he was a dog.",
-        "role" : "assistant",
-        "route" : "local",
-        "seq" : 132,
-        "text" : "I can't tell you a joke without a laugh track, but I can tell you a story about a beagle who thought he was a dog.",
-        "ts" : 1798222821.606478
-      },
-      {
-        "id" : "8726A15F-BA69-48B0-A224-201319A208D7",
-        "role" : "user",
-        "seq" : 133,
-        "text" : "What is the speed of light?",
-        "ts" : 1798222827.5395689
-      },
-      {
-        "id" : "F4E21F59-9A5C-4627-A659-15533A5E36C9",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mood" : "curious:2",
-        "raw" : "[mood:curious:2]The speed of light is about 300,000 kilometers per second, but I can't tell you a fact without a laugh track, so I'll tell you a story about a scientist who tried",
-        "role" : "assistant",
-        "route" : "local",
-        "seq" : 134,
-        "text" : "The speed of light is about 300,000 kilometers per second, but I can't tell you a fact without a laugh track, so I'll tell you a story about a scientist who tried",
-        "ts" : 1798222836.3623419
-      },
-      {
-        "id" : "3570B584-B9EA-4196-B4D3-CC93EEE5CC33",
-        "role" : "user",
-        "seq" : 135,
         "text" : "When is Dana getting married?",
-        "ts" : 1798222841.4424119
+        "ts" : 1798507706.144347
       },
       {
-        "id" : "7922C358-843F-4B3D-916A-9F43AFAD1BDB",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mood" : "curious:2",
-        "raw" : "[mood:curious:2]I don't know when Dana is getting married, but I can tell you a story about a couple who waited a long time for their big day.",
+        "id" : "B4238A0A-0A69-4481-82B6-320CFFFC1E80",
+        "role" : "tool",
+        "seq" : 128,
+        "text" : "[2026-12-28, user] When is Dana getting married?\n[2026-12-28, assistant] June 14, 2026. I'll keep it safe.\n[2026-12-08, user] My sister Dana's wedding is on June 14.\n[2026-12-08, assistant] I'll remember that.",
+        "tool" : "search_memory",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798507709.610708
+      },
+      {
+        "id" : "B792266C-412B-4C23-A9F1-A07B498CFAF9",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "happy:2",
+        "raw" : "[mood:happy] June 14, 2026, and I'll keep it safe.",
         "role" : "assistant",
         "route" : "local",
-        "seq" : 136,
-        "text" : "I don't know when Dana is getting married, but I can tell you a story about a couple who waited a long time for their big day.",
-        "ts" : 1798222845.224489
+        "seq" : 129,
+        "text" : "June 14, 2026, and I'll keep it safe.",
+        "ts" : 1798507715.445189
       }
     ]
   },
-  "startMs" : 530031939.12462503
+  "startMs" : 811242959.467291
 }

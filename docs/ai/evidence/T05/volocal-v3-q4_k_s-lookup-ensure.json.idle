@@ -1,0 +1,91 @@
+{
+  "cmd" : "bg_wait",
+  "endMs" : 754562121.82154095,
+  "id" : "c179845103630537",
+  "launch" : "20261228-022615-5d6d",
+  "ok" : true,
+  "result" : {
+    "background" : {
+      "build" : {
+        "cellsRead" : 0,
+        "footprintMB" : 0,
+        "readMs" : 0
+      },
+      "forced" : null,
+      "inPlaceRewrites" : 0,
+      "lastBuild" : {
+        "buildTokens" : 2378,
+        "cellsRead" : 1733,
+        "footprintMB" : 1037.8,
+        "forced" : true,
+        "k" : null,
+        "leaving" : 5,
+        "readMs" : 10282.514002999998
+      },
+      "mechanism" : 2,
+      "mechanismLabel" : "second sequence in shared cells",
+      "plan" : {
+        "build" : 2352,
+        "due" : false,
+        "k" : 1,
+        "leaving" : 3,
+        "path" : "sharedCells",
+        "threshold" : 2420.5
+      },
+      "readCells" : 3264,
+      "readTokensPerSecond" : 207.49785565110875,
+      "stepInProgress" : false,
+      "swaps" : 0,
+      "swapWay" : 1
+    },
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 3,
+      "breakSeconds" : 71.590817013871856,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : "turn",
+      "maxConcurrent" : 1,
+      "paused" : false,
+      "pending" : false,
+      "running" : null,
+      "runs" : {
+        "build-read" : 2,
+        "embedding" : 32,
+        "notes" : 36,
+        "prewarm" : 23,
+        "rollup" : 20
+      },
+      "stops" : {
+        "configuration" : 12,
+        "reset" : 6,
+        "speech" : 2,
+        "turn" : 14
+      },
+      "stopStates" : {
+        "configuration" : {
+          "job" : "notes"
+        },
+        "reset" : {
+          "job" : "notes"
+        },
+        "speech" : {
+          "job" : "notes"
+        },
+        "turn" : {
+          "job" : "rollup"
+        }
+      }
+    },
+    "reached" : true,
+    "waitedMs" : 2494.8740005493164
+  },
+  "startMs" : 754559626.66879106
+}

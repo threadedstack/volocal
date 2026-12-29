@@ -1,0 +1,82 @@
+{
+  "cmd" : "embed_backlog",
+  "endMs" : 780969546.82262504,
+  "id" : "c17984774463812",
+  "launch" : "20261228-100335-b710",
+  "ok" : true,
+  "result" : {
+    "backlog" : 0,
+    "ceilingMB" : 4096,
+    "embedder" : {
+      "dims" : 384,
+      "lastEmbedMs" : 57.067036628723145,
+      "loaded" : true,
+      "loadMs" : 91.325998306274414,
+      "maxTokens" : 512,
+      "meanEmbedMs" : 57.067036628723145,
+      "residentMB" : 33.5,
+      "texts" : 1,
+      "threads" : 2
+    },
+    "footprintMB" : 827.5,
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 0,
+      "breakSeconds" : null,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : "reset",
+      "maxConcurrent" : 1,
+      "paused" : false,
+      "pending" : true,
+      "running" : "notes",
+      "runs" : {
+        "notes" : 3
+      },
+      "stops" : {
+        "configuration" : 1,
+        "reset" : 1
+      },
+      "stopStates" : {
+        "configuration" : {
+          "job" : "notes"
+        },
+        "reset" : {
+          "job" : "notes"
+        }
+      }
+    },
+    "job" : {
+      "cursor" : 0,
+      "embedded" : 0,
+      "embeddedEntries" : 0,
+      "failed" : 0,
+      "stoppedMidText" : 0
+    },
+    "model" : {
+      "file" : "bge-small-en-v1.5-q8_0.gguf",
+      "loaded" : true,
+      "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
+      "sizeBytes" : 36806944,
+      "state" : "ready"
+    },
+    "playing" : false,
+    "power" : {
+      "forced" : null,
+      "lowPower" : false,
+      "system" : false
+    },
+    "seeded" : 0,
+    "seededVectors" : 0,
+    "vectors" : 92,
+    "waitedMs" : 2.0639166468754411
+  },
+  "startMs" : 780969541.55887496
+}

@@ -1,46 +1,56 @@
 {
   "cmd" : "embed_model",
-  "endMs" : 532335637.57108301,
-  "id" : "c179822515516264",
-  "launch" : "20261225-115733-190a",
+  "endMs" : 611170615.54737496,
+  "id" : "c179830399014630",
+  "launch" : "20261226-095251-ad13",
   "ok" : true,
   "result" : {
     "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
-      "dims" : 384,
+      "dims" : 0,
       "lastEmbedMs" : 0,
-      "loaded" : true,
-      "loadMs" : 74.149012565612793,
-      "maxTokens" : 512,
+      "loaded" : false,
+      "loadMs" : 0,
+      "maxTokens" : 0,
       "meanEmbedMs" : 0,
-      "residentMB" : 24.800000000000001,
+      "residentMB" : 0,
       "texts" : 0,
       "threads" : 2
     },
-    "footprintMB" : 1468.8,
+    "footprintMB" : 795.5,
     "idle" : {
       "blocker" : null,
       "break" : true,
+      "breakSamples" : 0,
+      "breakSeconds" : null,
       "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
         "topics",
-        "embedding"
+        "embedding",
+        "rollup"
       ],
       "lastStop" : null,
-      "maxConcurrent" : 1,
+      "maxConcurrent" : 0,
       "paused" : false,
       "pending" : false,
       "running" : null,
       "runs" : {
-        "embedding" : 1
+
       },
       "stops" : {
+
+      },
+      "stopStates" : {
 
       }
     },
     "job" : {
       "cursor" : 0,
       "embedded" : 0,
+      "embeddedEntries" : 0,
       "failed" : 0,
       "stoppedMidText" : 0
     },
@@ -50,11 +60,11 @@
       "fitsNow" : true,
       "freedByMemoryWarning" : false,
       "lastRelease" : "",
-      "loaded" : true,
+      "loaded" : false,
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-      "reserveMB" : 0,
-      "residentMB" : 24.800000000000001,
+      "reserveMB" : 0.80000000000000004,
+      "residentMB" : 0.80000000000000004,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -64,7 +74,7 @@
       "lowPower" : false,
       "system" : false
     },
-    "vectors" : 0
+    "vectors" : 4
   },
-  "startMs" : 532335630.89833301
+  "startMs" : 611170609.70308304
 }

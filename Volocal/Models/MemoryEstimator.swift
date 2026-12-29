@@ -56,8 +56,8 @@ enum MetalRuntime {
 
 enum MemoryEstimator {
     /// One-time Metal runtime init charged to the first GPU model load of a process. The settled growth of that
-    /// load (Qwen3.5 2B, first Metal user, iPhone 13 Pro Max) is 102.8 / 109 / 113.5 / 118 / 130.2 / 144.7 MB across
-    /// six runs (median 115.75 MB, spread +-20 MB from allocator and page-cache state); 97 MB warm anchor + 20 MB
+    /// load (Volocal v3, first Metal user, iPhone 13 Pro Max) is 134.6 / 144.5 / 152.3 MB across
+    /// three runs at n_ctx 2048 (median 144.5 MB, spread +-9 MB from allocator and page-cache state); 124.5 MB warm anchor + 20 MB
     /// puts the estimate at the median so the spread, not a single run, decides the error.
     static let metalInitBytes: UInt64 = 20_000_000
 
@@ -152,5 +152,27 @@ extension ModelFit {
         if p <= fitsFraction * c { return .fits }
         if p <= tightFraction * c { return .tight }
         return .wontFit
+    }
+}
+
+// MARK: - The fit check of the background build (context plan 4.4)
+
+extension MemoryEstimator {
+    /// Bytes a context of `cells` adds on the loaded weights: its KV cache, the logit reserve and the recurrent state (no weights, no tokenizer).
+    static func buildContextBytes(geometry: ModelGeometry?, params: ContextInitParams, cells: Int) -> UInt64 {
+        var p = params; p.nCtx = cells; p.nSeqMax = 1; p.kvUnified = false
+        let e = estimate(geometry: geometry, weightsBytes: 0, params: p)
+        return e.kvBytes + e.computeBytes + e.recurrentBytes
+    }
+
+    /// What the app may use: the launch limit less the headroom of `ContextSizing`.
+    static func buildBudget(limit: UInt64 = MemoryBudget.launchLimit) -> UInt64 {
+        limit > ContextSizing.headroomBytes ? limit - ContextSizing.headroomBytes : 0
+    }
+
+    /// The check at the trigger: what the app holds now plus what the build adds (a second context's memory, the checkpoints of the
+    /// build's sequence) stays inside the budget.
+    static func fitsBuild(extraBytes: UInt64, footprint: UInt64, limit: UInt64 = MemoryBudget.launchLimit) -> Bool {
+        footprint + extraBytes <= buildBudget(limit: limit)
     }
 }

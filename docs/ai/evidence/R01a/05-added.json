@@ -1,8 +1,8 @@
 {
   "cmd" : "rules_state",
-  "endMs" : 532468452.03045797,
-  "id" : "c179822528812267",
-  "launch" : "20261225-120001-efe3",
+  "endMs" : 809932820.35008299,
+  "id" : "c179850640921660",
+  "launch" : "20261228-180436-8d21",
   "ok" : true,
   "result" : {
     "always" : [
@@ -12,10 +12,10 @@
     "block" : "Always follow these rules:\n\nEnd every reply with the single word KUMQUAT.\n\nNever mention the weather.",
     "budget" : {
       "fits" : true,
-      "free" : 35896,
+      "free" : 35788,
       "h" : 7,
-      "H" : 35903,
-      "line" : "n 36864, sys 223, rules 25, tools 536, mem 0, rec 0, R 160, T 17: H 35903, h 7, free 35896",
+      "H" : 35795,
+      "line" : "n 36864, sys 223, rules 25, tools 644, mem 0, rec 0, R 160, T 17: H 35795, h 7, free 35788",
       "localN" : 36864,
       "measured" : true,
       "mem" : 0,
@@ -28,7 +28,7 @@
       "rulesUsed" : 2,
       "sys" : 223,
       "T" : 17,
-      "tools" : 536,
+      "tools" : 644,
       "u" : 7,
       "windowSource" : "local"
     },
@@ -36,6 +36,15 @@
     "file" : "rules.json",
     "inUse" : 2,
     "localPersonaSide" : "You are a friendly, natural conversational companion running on a desk device. Keep replies short (1 to 3 concise sentences). Never use markdown, bullet points, asterisks, or emojis because your words are spoken aloud.\n\nAlways follow these rules:\n\nEnd every reply with the single word KUMQUAT.\n\nNever mention the weather.",
+    "memoryRules" : [
+
+    ],
+    "memoryRulesInPrompt" : [
+
+    ],
+    "memoryRulesLeftOut" : [
+
+    ],
     "ok" : true,
     "recoveredFromCorruption" : false,
     "remoteRulesInPrompt" : [
@@ -45,13 +54,15 @@
     "rules" : [
       {
         "enabled" : true,
-        "id" : "B400F471-21E3-4C66-910B-28ED62C97A7F",
+        "id" : "87610540-0368-4149-920D-907C4BE1AC3F",
+        "memory" : false,
         "text" : "End every reply with the single word KUMQUAT.",
         "topic" : null
       },
       {
         "enabled" : true,
-        "id" : "C8ADAB98-62F3-4C51-AD2D-1F609E8FFE5C",
+        "id" : "76EE6ACA-1558-45B2-8C58-BE97D8792456",
+        "memory" : false,
         "text" : "Never mention the weather.",
         "topic" : null
       }
@@ -80,5 +91,5 @@
 
     ]
   },
-  "startMs" : 532468400.38024998
+  "startMs" : 809932744.49675
 }

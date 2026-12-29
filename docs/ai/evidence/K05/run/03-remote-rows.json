@@ -1,0 +1,103 @@
+{
+  "cmd" : "timeline_rows",
+  "endMs" : 813536287.32545805,
+  "id" : "c179851001320491",
+  "launch" : "20261228-190446-c6be",
+  "ok" : true,
+  "result" : {
+    "count" : 10,
+    "rows" : [
+      {
+        "id" : "F76B9464-66E5-4983-8666-C15BB8AB87AA",
+        "role" : "reset",
+        "seq" : 87,
+        "text" : "",
+        "ts" : 1798509973.6639121
+      },
+      {
+        "id" : "719F2337-C5B6-4C9C-8E00-E8CB7A44CA80",
+        "role" : "user",
+        "seq" : 88,
+        "text" : "How long do these live?",
+        "ts" : 1798509974.7113729
+      },
+      {
+        "id" : "90D3BBBD-6D4E-4358-9D26-EBC14D9EC348",
+        "role" : "tool",
+        "seq" : 89,
+        "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again.",
+        "tool" : "look",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798509978.688411
+      },
+      {
+        "id" : "0298B9C3-1F51-4651-BA05-9D538F61B30B",
+        "role" : "tool",
+        "seq" : 90,
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"How Long Do Galápagos Giant Tortoises Live? - Biology Insights\", \"text\": \"The average lifespan for a Galápagos giant tortoise in the wild is estimated to be over 100 years. In well-managed captive environments, where threats are minimized, this potential is exceeded.\"}, {\"title\": \"How Long Do Galapagos Tortoises Live? - ScienceInsights\", \"text\": \"Their life history is a slow, deliberate progression, contrasting sharply with the life cycles of most other terrestrial animals. In the wild, the average lifespan of a Galápagos tortoise exceeds 100 years.\"}, {\"title\": \"Galápagos tortoises, facts and photos | National Geographic\", \"text\": \"Animals Photo Ark Galápagos tortoises Common Name:: Galápagos Tortoise Scientific Name:: Chelonoidis Type:: Reptiles Diet:: Herbivore Size:: Up to six feet\"}]}",
+        "tool" : "knowledge_search",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798509984.497793
+      },
+      {
+        "id" : "32887BC4-F4A7-4044-86AF-795D88CC72FB",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "amazed:2",
+        "raw" : "[mood:amazed] That's a Galápagos giant tortoise, and its average life in the wild is estimated to be over 100 years.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 91,
+        "text" : "That's a Galápagos giant tortoise, and its average life in the wild is estimated to be over 100 years.",
+        "ts" : 1798509989.471431
+      },
+      {
+        "id" : "4E983D86-D4C4-4C52-8B52-B62E2CCA494D",
+        "role" : "reset",
+        "seq" : 92,
+        "text" : "",
+        "ts" : 1798510001.5889769
+      },
+      {
+        "id" : "153D1566-1F43-43F6-BDE8-9FC674E286B1",
+        "role" : "user",
+        "seq" : 93,
+        "text" : "How long do these live?",
+        "ts" : 1798510002.5418839
+      },
+      {
+        "id" : "32709562-080C-437F-8216-EEE2A14C915C",
+        "role" : "tool",
+        "seq" : 94,
+        "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again.",
+        "tool" : "look",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798510003.0586848
+      },
+      {
+        "id" : "8C10E6FC-ED89-4F8C-A180-05F2924FADDF",
+        "role" : "tool",
+        "seq" : 95,
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"African Spurred Tortoise Lifespan & Life Cycle: Complete Guide\", \"text\": \"Skip to content November 20, 2025 Tortoiseturtle African Spurred Tortoise Lifespan & Life Cycle Complete Guide The African spurred tortoise, also known as the Sulcata tortoise (Centrochelys sulcata), is one of the most iconic and long-lived reptile species in the world.\"}, {\"title\": \"African Spurred Tortoise | Oakland Zoo\", \"text\": \"African spurred tortoises, also known as sulcata tortoises, are the largest species of African tortoise and the third largest known species of tortoise overall.This species can reach 30 inches in length and weigh upwards of 100lbs, with some large males reaching 200lbs.\"}]}",
+        "tool" : "knowledge_search",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798510004.868494
+      },
+      {
+        "id" : "6ABADD39-B5C1-4926-9AF7-4F96CD6BCD5F",
+        "model" : "local",
+        "mood" : "excited:2",
+        "raw" : "[mood:excited] That's an African spurred tortoise, and they're one of the most long-lived reptile species in the world!",
+        "role" : "assistant",
+        "route" : "remote",
+        "seq" : 96,
+        "text" : "That's an African spurred tortoise, and they're one of the most long-lived reptile species in the world!",
+        "ts" : 1798510005.6900439
+      }
+    ]
+  },
+  "startMs" : 813536285.83391595
+}

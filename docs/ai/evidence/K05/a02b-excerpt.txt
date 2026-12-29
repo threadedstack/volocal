@@ -1,0 +1,33 @@
+# a02b run of the K05 batch (launch 20261228-094441-2674): the lines the gaps rows cite
+## validation/a02b.sh output (build/evidence/validation-runs/a02b.log, lines 9-16)
+== real hardware: Mac say barge-in (< 1 s), then again after simulate_route_change
+FAIL mac say [macsay]: real barge-in latencyMs=469.21098232269287 selfInterrupts+0 userTurns=2
+PASS route change: one restart, tap rate recovered, AEC on
+PASS mac say [macsay-after-route]: real barge-in latencyMs=457.2499990463257 selfInterrupts+0 userTurns=1
+== real acoustic, AEC on: phone speaker into its own mic, reply complete, no barge-in, no spurious turn
+FAIL acoustic AEC on: bargeIns+0 userTurns=1 words=26 reason=eog end='r never once slept through it.' gateRejects+0 echoRejects+0
+== real phone-speaker echo, AEC off: the uncancelled echo reaches the gate and the echo guard
+PASS real echo (AEC off): gateRejects+55 echoRejects+2 bargeIns+0 selfInterrupts+0 userTurns=1
+
+## app log, the barge-in turn (rev=5, user "stop wait tell me about the moon"; build/evidence/a02b-full/20261228-094441-2674.log lines 305-325)
+779922113.5 20261228-094441-2674 INFO [face] [face] reaction=nod
+779922113.5 20261228-094441-2674 INFO [face] [face] phase=listening->thinking
+779922113.6 20261228-094441-2674 INFO [pipeline] [turn] begin rev=5
+779922117.5 20261228-094441-2674 INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+779922139.3 20261228-094441-2674 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+779922299.7 20261228-094441-2674 INFO [llm] [llm.prefix] snapshot kind=userEnd tokens=1135 mb=32.6 ms=143.5
+779922302.9 20261228-094441-2674 INFO [llm] [llm.prefill] chunks=2 tokens=1144 ms=151 max_chunk_ms=4.7 n_ubatch=128 mode=checkpoint reused=1128
+779922304.3 20261228-094441-2674 INFO [llm] [tool] grammar armed ms=0.0
+779922832.8 20261228-094441-2674 INFO [audio] [audio.in] interval_ms=10.0 p95=10.8 max=19.1 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+779923491.7 20261228-094441-2674 INFO [llm] [tool] pass format=qwen35 first=- grammar=triggered calls=1 dropped_after_call=0
+779923491.8 20261228-094441-2674 INFO [llm] [think] stripped chars=0 blocks=0
+779923492.8 20261228-094441-2674 INFO [pipeline] [tool] calls=look
+779923494.4 20261228-094441-2674 INFO [llm] [llm.prefix] mode=checkpoint reused=1128/1144 ttft_ms=-1 prefill_ms=151 history=1
+779923494.5 20261228-094441-2674 INFO [llm] [llm.gen] done id=5 tokens=13 think_tokens=0 tps=9.59 reason=eog
+779923502.2 20261228-094441-2674 INFO [tool] [tool] look source=camera image=4D5658A6-2D54-4C65-80CD-493A9711B86F size=384x512
+779923502.5 20261228-094441-2674 INFO [tool] [tool] look -> ok final=false chars=124 images=1
+779923505.7 20261228-094441-2674 INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+779923522.9 20261228-094441-2674 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+779923524.5 20261228-094441-2674 INFO [llm] [vision] prompt tokens=1206+192 positions=1222 images=1
+779923752.5 20261228-094441-2674 INFO [harness] [harness] done id=c17984763956250 cmd=inject_audio ok=true ms=4613.2
+779924471.1 20261228-094441-2674 INFO [vision] [vision] encode ms=936 tokens=192 pos=16 footprint_delta_mb=0.0 thermal=2 avail_mb=2282.4 phases tok_ms=0 gpu_ms=936 copy_ms=0 gpu=true n_threads=2 qos=25

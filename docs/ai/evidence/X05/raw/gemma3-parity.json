@@ -1,8 +1,8 @@
 {
   "cmd" : "llm_parity",
-  "endMs" : 482789531.25079101,
-  "id" : "c179817560416060",
-  "launch" : "20261224-220931-dc8f",
+  "endMs" : 718549645.48841596,
+  "id" : "c17984150125459",
+  "launch" : "20261227-163905-53f7",
   "ok" : true,
   "result" : {
     "arch" : "gemma3",
@@ -13,7 +13,7 @@
     "fullPrefill" : {
       "arch" : "gemma3",
       "checkpointMB" : 0,
-      "footprintMB" : 1143.0999999999999,
+      "footprintMB" : 1202.9000000000001,
       "recurrent" : false,
       "reuse" : false,
       "snapshots" : 0,
@@ -23,43 +23,43 @@
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 192.94762499999999,
+          "prefillMs" : 1185.5136669999999,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
-          "reply" : "Hello there! It’s nice to meet you.",
+          "reply" : "[mood:neutral]Hello there, it’s nice to meet you.",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 210,
-          "ttftMs" : 374.28605556488037
+          "total" : 528,
+          "ttftMs" : 1369.1999912261963
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "full",
-          "prefillMs" : 208.574916,
+          "prefillMs" : 3977.3538749999998,
           "prompt" : "What is a good name for a pet goldfish?",
-          "reason" : "eog",
-          "reply" : "A good name for a goldfish could be Finley, Bubbles, or Goldie.",
+          "reason" : "max",
+          "reply" : "[mood:playful]That’s a great question! Some fun names for a goldfish include Finny, Bubbles, or",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 241,
-          "ttftMs" : 455.46603202819824
+          "total" : 564,
+          "ttftMs" : 4329.882025718689
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "full",
-          "prefillMs" : 464.63925,
+          "prefillMs" : 1363.4300410000001,
           "prompt" : "Tell me one fun fact about the moon.",
-          "reason" : "eog",
-          "reply" : "The moon is slowly moving further away from Earth!",
+          "reason" : "max",
+          "reply" : "[mood:curious]The moon is actually made of iron! It has a very thin, rocky surface, and it slowly changes",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 277,
-          "ttftMs" : 580.16502857208252
+          "total" : 610,
+          "ttftMs" : 1780.0179719924927
         }
       ]
     },
@@ -71,7 +71,7 @@
     "withReuse" : {
       "arch" : "gemma3",
       "checkpointMB" : 0,
-      "footprintMB" : 1143.2,
+      "footprintMB" : 1212.9000000000001,
       "recurrent" : false,
       "reuse" : true,
       "snapshots" : 0,
@@ -81,46 +81,46 @@
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 206.32945799999999,
+          "prefillMs" : 762.71349999999995,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
-          "reply" : "Hello there! It’s nice to meet you.",
+          "reply" : "[mood:neutral]Hello there, it’s nice to meet you.",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 210,
-          "ttftMs" : 386.01303100585938
+          "total" : 528,
+          "ttftMs" : 899.5739221572876
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "seq_rm",
-          "prefillMs" : 4.64975,
+          "prefillMs" : 2.7915839999999998,
           "prompt" : "What is a good name for a pet goldfish?",
-          "reason" : "eog",
-          "reply" : "A good name for a goldfish could be Finley, Bubbles, or Goldie.",
-          "reused" : 221,
+          "reason" : "max",
+          "reply" : "[mood:playful]That’s a great question! Some fun names for a goldfish include Finny, Bubbles, or",
+          "reused" : 541,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 241,
-          "ttftMs" : 99.236011505126953
+          "total" : 564,
+          "ttftMs" : 131.05499744415283
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "seq_rm",
-          "prefillMs" : 4.726,
+          "prefillMs" : 2.4524590000000002,
           "prompt" : "Tell me one fun fact about the moon.",
-          "reason" : "eog",
-          "reply" : "The moon is slowly moving further away from Earth!",
-          "reused" : 258,
+          "reason" : "max",
+          "reply" : "[mood:curious]The moon is actually made of iron! It has a very thin, rocky surface, and it slowly changes",
+          "reused" : 588,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 277,
-          "ttftMs" : 106.90593719482422
+          "total" : 610,
+          "ttftMs" : 136.39497756958008
         }
       ]
     }
   },
-  "startMs" : 482784723.58749998
+  "startMs" : 718535491.80370796
 }

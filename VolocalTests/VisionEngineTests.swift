@@ -9,6 +9,19 @@ final class VisionEngineTests: XCTestCase {
         VisionImage(width: 2, height: 2, rgb: Data(repeating: seed, count: 12))
     }
 
+    /// Crash at launch: history keeps pixel-less images; pricing one handed `mtmd_bitmap_init` an empty buffer
+    /// with width*height*3 bytes to copy. The sizing probe must carry the full pixel buffer and the same id and size.
+    func testPixelLessImageIsPricedFromAFullSizeProbe() {
+        let full = VisionImage(width: 16, height: 12, rgb: Data(repeating: 7, count: 16 * 12 * 3))
+        let restored = full.withoutPixels()
+        XCTAssertFalse(restored.hasPixels, "the restored image has no pixels")
+        let probe = VisionContext.sizingProbe(restored)
+        XCTAssertTrue(probe.hasPixels)
+        XCTAssertEqual(probe.rgb.count, 16 * 12 * 3)
+        XCTAssertEqual([probe.id, probe.width, probe.height] as [AnyHashable], [full.id, 16, 12])
+        XCTAssertEqual(VisionContext.sizingProbe(full).rgb, full.rgb, "an image with pixels is used as is")
+    }
+
     // MARK: Media marker
 
     func testMarkerInTranscriptTextIsNeutralised() {
@@ -98,6 +111,19 @@ final class VisionEngineTests: XCTestCase {
         let none = ImageHistory.collapseAll(h)
         XCTAssertTrue(none.allSatisfy { $0.images.isEmpty })
         XCTAssertEqual(none[2].content, "(camera image) and now")
+    }
+
+    /// After a relaunch the newest image is restored pixel-less: it takes the collapsed form, so the turn tokenizes no image.
+    func testPixelLessNewestImageCollapsesInThePrompt() {
+        let h: [ChatMessage] = [ChatMessage(role: .user, content: "old", images: [image(1)]),
+                                ChatMessage(role: .user, content: "newest", images: [image(2).withoutPixels()]),
+                                ChatMessage(role: .user, content: "later")]
+        let c = ImageHistory.collapseOlder(h)
+        XCTAssertTrue(c.allSatisfy { $0.images.isEmpty })
+        XCTAssertEqual(c[1].content, "(camera image) newest")
+        let live = ImageHistory.collapseOlder(h + [ChatMessage(role: .user, content: "see", images: [image(3)])])
+        XCTAssertEqual(live[3].images.count, 1, "a live image after it still stays an image")
+        XCTAssertEqual(ImageHistory.collapseOlder(c), c)
     }
 
     func testCollapsedTurnHasNoMarker() {
@@ -201,10 +227,9 @@ final class VisionEngineTests: XCTestCase {
     func testHistoryWindowNeverStartsAfterTheNewestImageTurn() {
         let roles: [ChatMessage.Role] = [.user, .assistant, .user, .assistant, .user, .assistant, .user]
         let tokens = [10, 10, 300, 10, 10, 10, 10]
-        var cfg = HistoryWindow.Config(); cfg.maxTurns = 2; cfg.maxTokens = 100; cfg.slackTurns = 0
-        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: tokens, config: cfg), 4, "no image: the window keeps the last two turns")
-        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: tokens, config: cfg, protectFrom: 2), 2, "the image turn stays in")
-        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: tokens, config: cfg, protectFrom: 6), 4, "an image in the newest turn changes nothing")
+        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: tokens, room: 30), 4, "no image: the room holds the last two turns")
+        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: tokens, room: 30, protectFrom: 2), 2, "the image turn stays in")
+        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: tokens, room: 30, protectFrom: 6), 4, "an image in the newest turn changes nothing")
     }
 
     func testChatMessageImagesRoundTripAndDecodeLeniently() throws {
@@ -240,9 +265,36 @@ final class VisionEngineTests: XCTestCase {
         XCTAssertNil(text.historyText, "text-only first turn: unchanged")
     }
 
-    func testFramesRenderAsPlainImageMarkersWithNoAddedText() {
+    func testFramesAreIntroducedByTheFrameText() {
         let img = VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3]))
-        let frames = ChatTemplates.renderable(ChatMessage(role: .user, content: "hi", images: [img, img, img], frameCount: 3)).content
-        XCTAssertEqual(frames, MediaMarker.prefix(forImages: 3) + "hi", "frames are image chunks in the user turn, nothing else")
+        let text = "(these are your own camera frames, oldest first, newest last; answer from what you see in them) "
+        func content(_ images: Int, frames: Int) -> String {
+            ChatTemplates.renderable(ChatMessage(role: .user, content: "hi", images: Array(repeating: img, count: images), frameCount: frames)).content
+        }
+        XCTAssertEqual(ChatTemplates.frameHintText, text)
+        XCTAssertEqual(content(1, frames: 1), text + MediaMarker.prefix(forImages: 1) + "hi")
+        XCTAssertEqual(content(3, frames: 3), text + MediaMarker.prefix(forImages: 3) + "hi")
+        XCTAssertEqual(content(3, frames: 2), MediaMarker.prefix(forImages: 1) + text + MediaMarker.prefix(forImages: 2) + "hi", "the text sits in front of the frames only")
+        XCTAssertEqual(content(2, frames: 0), MediaMarker.prefix(forImages: 2) + "hi", "images the user attached are not frames")
+    }
+
+    func testSystemCheckpointStopsBeforeTheFrameText() {
+        let sys = ChatMessage(role: .system, content: "S")
+        let frames = [ChatMessage(role: .user, content: "", images: [image(1)], frameCount: 1)]
+        let plain = [ChatMessage(role: .user, content: "hi")]
+        let a = LocalLlamaProvider.prefixHints(template: ChatTemplates.qwen3, rendered: [sys] + frames, thinking: .off)
+        let b = LocalLlamaProvider.prefixHints(template: ChatTemplates.qwen3, rendered: [sys] + plain, thinking: .off)
+        XCTAssertEqual(a.systemText, b.systemText, "the same system checkpoint with or without frames in the first turn")
+        XCTAssertFalse((a.systemText ?? "").contains("camera frames"))
+    }
+
+    func testFitterCountsTheFrameText() {
+        let img = VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3]))
+        func tokens(_ frames: Int) -> Int {
+            let m = ChatMessage(role: .user, content: "hi", images: Array(repeating: img, count: 3), frameCount: frames)
+            return ChatTemplates.chatml.fitInput(persona: "P", protectedSuffix: "", history: [m], thinking: .off, imageTokens: { _ in 10 }).turns[0].imageTokens
+        }
+        XCTAssertEqual(tokens(0), 30)
+        XCTAssertEqual(tokens(3), 30 + ChatTemplates.frameHintTokens)
     }
 }

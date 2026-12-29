@@ -16,13 +16,13 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     @Published var error: String?
     @Published var tokensPerSecond: Double = 0
 
-    private var llamaContext: LlamaContext?
+    private(set) var llamaContext: LlamaContext?
     private var generationTask: Task<Void, Never>?
     /// Monotonic id of the newest `generate` call. Everything a task publishes is gated on it, so a
     /// superseded task can never touch `response`/`isGenerating` or yield into the new stream.
-    private var turnSeq: UInt64 = 0
+    private(set) var turnSeq: UInt64 = 0
     private var activeSeq: UInt64 = 0
-    private var isBackgrounded = false
+    private(set) var isBackgrounded = false
     /// True between willResignActive and didBecomeActive: no turn may start (or keep prefilling) then.
     private(set) var isInactive = false
     private var observers: [NSObjectProtocol] = []
@@ -50,6 +50,18 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     var reloadInFlight: Bool { reloadTask != nil }
     private(set) var memoryWarnings = 0
     private(set) var lastWarningDroppedMB = 0.0
+    /// What the phone showed at the last memory warning (C01 evidence): the footprint, the memory still available to the app, and whether the projector was resident.
+    private(set) var lastWarningFootprintMB = 0.0
+    private(set) var lastWarningAvailableMB = 0.0
+    private(set) var lastWarningProjectorLoaded = false
+    /// What the last warning freed (projector, checkpoint kinds); empty when the process was inside the floor.
+    private(set) var lastWarningShed: [String] = []
+    /// The last warning in numbers (harness `ctx_matrix`, `lifecycle_probe`): what it freed and why, all bytes in MB.
+    private(set) var lastWarningDetail: [String: Any] = [:]
+    /// Every warning's detail since launch (at most 16), oldest first.
+    private(set) var warningHistory: [[String: Any]] = []
+    /// What the plan puts in the footprint of the loaded model: other models + projector and encoder buffer + the estimate's footprint.
+    private(set) var plannedFootprintBytes: UInt64 = 0
     /// Estimator prediction vs the footprint growth measured around the last `llama_init_from_model`.
     private(set) var lastEstimate: LoadEstimateReport?
     /// Reports parking/reload to `LLMManager` (load state).
@@ -111,13 +123,24 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// Facts about the last context creation (n_ubatch, threads, KV types, retry, measured resident MB).
     var loadReport: ContextLoadReport? { llamaContext?.loadReport }
 
-    /// Voice-mode history cap (R3-7): last `maxTurns` turns or `maxTokens` tokens, whichever is smaller.
-    var historyWindow = HistoryWindow.Config()
+    /// Background work (context plan 4.4): what C01 proved for the loaded model, the measured prefill speed, the step in progress.
+    let background = BackgroundWork()
+    /// The geometry and the context parameters of the loaded model: the fit check of a second context needs them.
+    private(set) var loadedGeometry: ModelGeometry?
+    private(set) var loadedParams = ContextInitParams()
+
+    /// The template tokens of the last prompt sent (role markers, the empty-think block, the mood prefill): the history room of the
+    /// next turn takes them out before its own prompt exists. Each turn measures its own prompt whole and corrects what this left over.
+    private(set) var lastTemplateTokens = 0
+    /// The message the history window began at on the last turn (`ChatMessage.sourceID`): the in-RAM history keeps nothing before it.
+    /// Nil before a turn, after a reset, and when the manager cleared it for a new pass.
+    private(set) var retainedID: UUID?
+    func clearRetained() { retainedID = nil }
     /// Start index the previous turn used (hysteresis: keeps the token prefix stable between cuts).
-    private var historyStart = 0
+    var historyStart = 0
     /// Content anchor of the message at `historyStart`: the hint is only honoured when that message is still at
     /// that index (a reset chat or a front-trimmed history makes it stale, then the window restarts at 0).
-    private var historyAnchor: String?
+    var historyAnchor: String?
     /// Tail of the serialized load chain: a load starts only after every earlier load has finished.
     private var loadTail: Task<Void, Never>?
     /// Prefix reuse (A07). `false` forces a full re-prefill every turn (parity runs, harness `prefix_mode`).
@@ -129,6 +152,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private var measured: [String: ReadMeasurements] = [:]
     var readMeasurements: ReadMeasurements { measured[loadedPath ?? ""] ?? ReadMeasurements() }
     private(set) var lastHistoryKept = 0
+    /// How many turns the fitter dropped after the window was chosen on the last prompt (0 when the window is what was sent).
+    private(set) var lastFitDropped = 0
     private(set) var prefixTurns: [[String: Any]] = []
     /// Last load: wall ms and phys_footprint after (MB).
     private(set) var lastLoadMs = 0.0
@@ -136,7 +161,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// Model swaps strictly one at a time, last request wins (A07).
     private var loadGeneration = 0
     private var loadsInFlight = 0
-    /// A model load is queued or running (idle work waits: the search model must not load in the middle of it).
+    /// A model load is queued or running (idle work waits).
     var isLoadingModel: Bool { loadsInFlight > 0 }
     private(set) var swapCount = 0
     /// `LlamaContext.liveContexts` right after the last context was created (1 means the old one was freed first).
@@ -161,6 +186,12 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
 
     /// Always-kept tail of the system prompt (the mood instruction, M01). Never truncated.
     var protectedSuffix = ""
+
+    /// The saved history the prompt can carry (4.2): notes, summaries and facts; nil in the tests that have no timeline.
+    var memory: MemoryContext?
+    /// The memory block the last prompt carried (4.4): kept while the window's first exchange is the one it was built for, so the bytes in front
+    /// of the window stay the same between steps. Cleared with the cells (a model load, Reset chat).
+    var memoryPart: MemoryPart?
 
     /// Chat template preset and thinking mode for this model (A04; A06/S02 make them settings, A04b adds
     /// GGUF/Jinja). Default: the Qwen3 preset with thinking off (empty think block), the shipped model's mode.
@@ -200,7 +231,15 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var lastToolCallText: String?
     /// The tools the conversation's prompt always carries (their definitions are written on every pass, so the prompt stays in the model's
     /// trained format and its prefix and checkpoints match); a pass offered no tools still renders them and cannot call one.
-    var promptTools: [ToolSpec] = []
+    var promptTools: [ToolSpec] {
+        // Between turns the next prompt carries the tools on offer now (the registry's enabled ones), so the budget read before the first turn of a
+        // launch, or after the camera was switched, counts them; during a turn it is what that turn was started with.
+        get { (isGenerating ? nil : toolSource?()) ?? storedPromptTools }
+        set { storedPromptTools = newValue }
+    }
+    private var storedPromptTools: [ToolSpec] = []
+    /// The tools the app offers now; set by the pipeline once its registry exists.
+    var toolSource: (@MainActor () -> [ToolSpec])?
     /// What the last tool-enabled pass did (harness `tool_state`, tests).
     struct ToolPassReport: Equatable {
         var format = ""
@@ -264,7 +303,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// Work queued on the resident context from synchronous code (projector free, checkpoint drop). Each task holds the context, so
     /// a swap waits for them: the old context is then really gone before the new one is created, never alive beside it.
     private var contextWork: [Task<Void, Never>] = []
-    private func trackContextWork(_ t: Task<Void, Never>) { contextWork.append(t) }
+    func trackContextWork(_ t: Task<Void, Never>) { contextWork.append(t) }
 
     /// Waits for that queued work, so nothing keeps the old context alive into the next load.
     private func drainContextWork() async {
@@ -277,12 +316,13 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private func releaseForSwap() async {
         guard llamaContext != nil else { await drainContextWork(); return }
         stopGeneration()
+        dropBackgroundState()   // the job stops and the build lane and its second context go before the old context is waited for (queued, so drained below)
         await dropVisionNow()   // on the actor: after the cancelled prefill returned, before the model is freed
         await drainContextWork()
         llamaContext = nil
         ggufMeta = nil
         templateSelection = nil
-        historyStart = 0; historyAnchor = nil
+        historyStart = 0; historyAnchor = nil; lastTemplateTokens = 0; retainedID = nil
         try? await Task.sleep(for: .milliseconds(100))
     }
 
@@ -297,6 +337,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// `trusted` = the shipped default or a catalog model (R3-24): never permanently blocked by the sentinel.
     /// Untrusted files (imports) stay hard-blocked after 2 consecutive stale launches.
     func loadModel(path: String, options: LlamaLoadOptions, trusted: Bool = true, isReload: Bool = false) async throws {
+        settledThisLoad = [:]
         NotificationCenter.default.post(name: .conversationSetupChanged, object: nil)
         loadsInFlight += 1
         defer {
@@ -329,7 +370,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         // Validated first: a bad file must not cost the user the model that is already loaded.
         if !isReload { visionPath = nil }   // a projector belongs to its model
         if llamaContext != nil { swapCount += 1 }
-        await EmbedderModel.shared.giveWay()   // the search model comes back in a break, when it fits beside this one
         await releaseForSwap()
         // Last request wins: a newer load/unload issued while this one waited supersedes it.
         guard myLoad == loadGeneration else {
@@ -358,6 +398,12 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         else if let v = visionPath, let n = (try? FileManager.default.attributesOfItem(atPath: v)[.size] as? NSNumber)?.uint64Value {
             base.reserveBytes = n + MemoryEstimator.visionEncoderBufferBytes
         }
+        // What C01 proved for this model: with a second sequence in the unified buffer (mechanism 2) the context holds two sequences in one
+        // buffer, so `n_ctx` stays the total the conversation may use (4.4).
+        let calibrated = ContextCalibration.bundled.model(forFile: (path as NSString).lastPathComponent)
+        // (A second context refused at the trigger falls back to the shared-cell bound, so that mechanism's model holds the second sequence too.)
+        if calibrated?.buildMechanism == .sharedCells || calibrated?.buildMechanism == .secondContext { base.params.nSeqMax = 2; base.params.kvUnified = true }
+        base.buildMechanism = calibrated?.buildMechanism; base.swapWay = calibrated?.swapWayProven ?? .seqCopy
         // Automatic context size: decided here with the same plan the settings and the memory gate use, then never changed.
         if base.params.nCtx <= 0 {
             base.params.nCtx = ModelFit.contextPlan(ModelResolver.resolve(path), params: base.params.normalized(), residentLLMBytes: 0).automatic
@@ -377,6 +423,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             throw CancellationError()
         }
         llamaContext = created
+        background.configure(calibrated)
+        memoryPart = nil   // the cells and the tokenizer are new: the memory block is built again for the first prompt
+        configureJobs(created)
+        loadedParams = opts.params
+        loadedParams.nCtx = created.contextSize
         // A rebuild or a reload after the background parks loads exactly the context size decided now.
         var resolved = opts; resolved.params.nCtx = created.contextSize
         var requested = options; requested.params.nCtx = created.contextSize
@@ -406,6 +457,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         p.nCtx = r.nCtx; p.nBatch = r.nBatch; p.nUBatch = r.nUBatch
         p.cacheTypeK = r.cacheTypeK; p.cacheTypeV = r.cacheTypeV; p.flashAttn = r.flashAttn
         let geo = await Task.detached { ModelGeometry.read(path: path) }.value
+        loadedGeometry = geo
         let est = MemoryEstimator.estimate(geometry: geo, weightsBytes: context.modelSizeBytes, params: p,
                                            anchorMB: ModelResolver.entry(for: (path as NSString).lastPathComponent)?.measuredLoadMB,
                                            metalCold: metalCold)
@@ -419,6 +471,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         // A reload after a background unload maps weights that are still page-cache warm: its growth is not a
         // load measurement, so it never replaces the estimate evidence of the real load.
         if !isReload { lastEstimate = rep }
+        plannedFootprintBytes = ContextSizing.otherModelsBytes + (lastLoadOptions?.reserveBytes ?? 0) + est.footprintBytes
         logger.info("[mem] est=\(rep.estimateMB) actual=\(rep.actualMB) err=\(rep.errorPercent.map { String($0) } ?? "n/a")% arch=\(rep.arch) n_ctx=\(r.nCtx) n_ubatch=\(r.nUBatch) init_mb=\(r.measuredResidentMB) weights_mb=\(MemoryBudget.mb(est.weightsBytes))")
     }
 
@@ -459,7 +512,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     }
 
     /// New conversation: the history-window hint belongs to the old one.
-    func resetConversationState() { historyStart = 0; historyAnchor = nil; conversationStart = Date(); toolFormatCache = nil }
+    func resetConversationState() { historyStart = 0; historyAnchor = nil; memoryPart = nil; lastTemplateTokens = 0; retainedID = nil; conversationStart = Date(); toolFormatCache = nil; dropBackgroundState() }
 
     func unloadModel() {
         NotificationCenter.default.post(name: .conversationSetupChanged, object: nil)
@@ -468,7 +521,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         visionPath = nil
         dropVision()
         llamaContext = nil
-        historyStart = 0; historyAnchor = nil
+        historyStart = 0; historyAnchor = nil; lastTemplateTokens = 0; retainedID = nil
         ggufMeta = nil
         templateSelection = nil
         loadedPath = nil
@@ -497,6 +550,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// Loads the projector at `mmprojPath` for the loaded model (V01 supplies the path). Replaces any projector
     /// already attached.
     func loadVision(mmprojPath: String) async throws {
+        shedAwaitingReturn = nil
         guard let ctx = llamaContext else { throw VisionError.notLoaded }
         visionDropPending = false   // a stale deferred drop must not free the projector attached now
         vision = nil
@@ -516,10 +570,16 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// Re-attaches the remembered projector when it was dropped (memory warning); true when vision is ready.
     @discardableResult
     func ensureVision() async -> Bool {
+        shedAwaitingReturn = nil
         visionDropPending = false
         if isVisionLoaded { return true }
         guard let p = visionPath, llamaContext != nil else { return false }
-        do { try await loadVision(mmprojPath: p); return true } catch {
+        let afterShed = visionDroppedByWarning
+        do {
+            try await loadVision(mmprojPath: p)
+            if afterShed { logger.info("[vision] projector reloaded after a memory-warning shed ms=\(String(format: "%.0f", vision?.loadMs ?? 0))") }
+            return true
+        } catch {
             logger.error("[vision] reload failed: \(error.localizedDescription)")
             return false
         }
@@ -567,6 +627,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// on the turn path.
     struct BudgetCapture {
         var systemText: String
+        /// The memory block the prompt carried (with its separator) and what it took of the window.
+        var memory = ""
+        var memoryTokens = 0
         var toolSpecs: [ToolSpec]
         /// Tokens of the kept messages' text, of their images, and the texts of their rendered tool calls.
         var messageTokens: Int
@@ -597,7 +660,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     }
 
     /// The count in use: the loaded tokenizer's, else UTF-8 bytes (never fewer than the tokens).
-    private var tokenCounter: (String) -> Int {
+    var tokenCounter: (String) -> Int {
         { [llamaContext] t in llamaContext?.tokenCountNow(t) ?? ContextBudget.estimate(t, charsPerToken: nil) }
     }
 
@@ -629,13 +692,37 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
 
     /// Tokens the rendered tool section adds to a prompt with this system block: the template's whole tool section, wrapper
     /// text included, found as the difference between the same two-message prompt with and without the tools.
-    private func renderedToolTokens(_ tools: [ToolSpec], system: String, ctx: LlamaContext) async -> Int {
+    func renderedToolTokens(_ tools: [ToolSpec], system: String, ctx: LlamaContext) async -> Int {
         guard !tools.isEmpty else { return 0 }
         let messages = [ChatMessage(role: .system, content: system), ChatMessage(role: .user, content: "")]
         let with = template.render(messages, addGenerationPrompt: true, thinking: thinking, tooling: ToolPrompt(format: toolFormat(), tools: tools))
         let without = template.render(messages, addGenerationPrompt: true, thinking: thinking, tooling: nil)
         let withTokens = await ctx.tokenCount(with), withoutTokens = await ctx.tokenCount(without)
         return max(0, withTokens - withoutTokens)
+    }
+
+    /// The window is what the sent prompt holds: when the fitter dropped the oldest turns the window had kept, the window start moves past them, so
+    /// the next prompt starts where this one did and `lastHistoryKept` is the number of messages in the prompt.
+    func adoptFittedWindow(conversation: [ChatMessage], windowStart: Int, fit: PromptFitter.Output) {
+        guard fit.droppedTurns > 0, let first = fit.turns.first else { return }
+        let start = windowStart + first.source
+        guard conversation.indices.contains(start) else { return }
+        historyStart = start
+        historyAnchor = "\(conversation[start].role)|\(conversation[start].content)"
+        retainedID = conversation[start].sourceID
+        lastHistoryKept = fit.turns.count
+    }
+
+    /// What the loaded template adds around each message (role markers): three messages' worth of framing over their own text, measured
+    /// on the template, per message. nil with no model loaded.
+    func perMessageTemplateTokens() async -> Int? {
+        guard let ctx = llamaContext else { return nil }
+        let base = [ChatMessage(role: .system, content: "x"), ChatMessage(role: .user, content: "x")]
+        let more = base + [ChatMessage(role: .assistant, content: "x"), ChatMessage(role: .user, content: "x"), ChatMessage(role: .assistant, content: "x")]
+        let one = await ctx.tokenCount(template.render(base, addGenerationPrompt: false, thinking: .off, tooling: nil))
+        let three = await ctx.tokenCount(template.render(more, addGenerationPrompt: false, thinking: .off, tooling: nil))
+        let text = await ctx.tokenCount("x")
+        return max(0, (three - one) / 3 - text)
     }
 
     /// The budget of the loaded model for `window` (the local context by default; the remote window on the remote path).
@@ -671,12 +758,12 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let total: Int
         if let known = c.promptTokens { total = known } else { total = await ctx.tokenCount(c.prompt) }
         if lastBudgetCapture != nil, lastBudgetCapture?.prompt == c.prompt { lastBudgetCapture?.promptTokens = total }
-        let templateTokens = max(0, total - thenSys - thenTools - c.messageTokens - extras)
+        let templateTokens = max(0, total - thenSys - thenTools - c.memoryTokens - c.messageTokens - extras)
         // The rules in the prompt (the one selection). `rul` is what they add to the system block (tokens with them less without), so
         // `sys + rul` is the block's real size.
         let used = ruleSelection(window: n)
         let rul = used == 0 ? 0 : max(0, ctx.tokenCountNow(currentSystemText(tools: tools, rules: Array(texts[0..<used]))) - sys)
-        let budget = ContextBudget(window: n, system: sys, rules: rul, tools: toolTokens, reply: reply, template: templateTokens,
+        let budget = ContextBudget(window: n, system: sys, rules: rul, tools: toolTokens, memory: c.memoryTokens, reply: reply, template: templateTokens,
                                    history: c.messageTokens + c.imageTokens + extras, incoming: c.incoming, rulesUsed: used, rulesTotal: texts.count)
         return (budget, true)
     }
@@ -690,6 +777,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         guard let ctx = llamaContext else { return }
         let wasGenerating = isGenerating
         let t0 = CFAbsoluteTimeGetCurrent()
+        ctx.jobStop.set()   // a background job stops with the app (4.4)
         // Sticky abort: a turn still between `fitPrompt` and `completionInit` cannot re-arm it away.
         ctx.cancelState.suspend()
         generationTask?.cancel()
@@ -713,12 +801,14 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             let t0 = CFAbsoluteTimeGetCurrent()
             logger.warning("[llm.local] rebuild after decode failure path=\((path as NSString).lastPathComponent)")
             await self.dropVisionNow()
+            await old.releaseDeadContext()    // its KV and compute buffers go before the new context's exist
             self.llamaContext = nil           // frees the weights before the new context exists
             try? await Task.sleep(for: .milliseconds(150))
             do {
                 let created = try await Task.detached { try LlamaContext.create(path: path, options: opts) }.value
                 created.cancelState.resume()
                 self.llamaContext = created
+                self.configureJobs(created)
                 self.prefixTurns = []
                 self.rebuildCount += 1
                 if self.visionPath != nil { await self.ensureVision() }
@@ -749,7 +839,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         dropVision()   // the projector first: it points at the model about to be freed
         llamaContext = nil
         prefixTurns = []
-        historyStart = 0; historyAnchor = nil
+        historyStart = 0; historyAnchor = nil; lastTemplateTokens = 0; retainedID = nil
         MemoryBudget.llmCheckpointBytes = 0
         parkedForBackground = true
         backgroundUnloads += 1
@@ -791,20 +881,139 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
     }
 
-    /// `didReceiveMemoryWarning`: nothing is unloaded. Drops the prefix checkpoints (recreated by the next turn).
+    /// `didReceiveMemoryWarning`: nothing is unloaded. The warning is the system's: a process inside its design point (`WarningShedding.plannedAvailable`)
+    /// frees nothing. Beyond it, only the distance beyond is freed, the set that costs least to rebuild (`WarningShedding.plan`): the projector
+    /// (reloaded on demand, the window untouched) before any checkpoint, the rolling checkpoint (a whole-window re-read) last.
+    /// Decided when the context is free (behind a turn in flight), from the distance then.
     func handleMemoryWarning() {
+        guard let ctx = beginWarning() else { return }
+        trackContextWork(Task { @MainActor in await shedForWarning(ctx) })
+    }
+
+    /// The same warning, run to its end (harness): the shed decided, applied, and the projector's free finished.
+    func handleMemoryWarningAndWait() async {
+        guard let ctx = beginWarning() else { return }
+        await shedForWarning(ctx)
+        await drainContextWork()
+    }
+
+    private func beginWarning() -> LlamaContext? {
         memoryWarnings += 1
         let nCtx = llamaContext?.contextSize ?? contextParams.nCtx
-        let dropped = MemoryBudget.llmCheckpointBytes
-        lastWarningDroppedMB = MemoryBudget.mb(dropped)
-        if let ctx = llamaContext { trackContextWork(Task { await ctx.discardCheckpoints() }) }
-        if isVisionLoaded {   // the projector is the largest thing that can be rebuilt on demand (`ensureVision`)
-            visionDropPending = true
-            if isGenerating { logger.warning("[vision] memory warning mid-turn: projector freed after the turn") }
-            applyPendingVisionDrop()
+        lastWarningDroppedMB = 0
+        lastWarningShed = []
+        lastWarningDetail = [:]
+        lastWarningFootprintMB = MemoryBudget.mb(MemoryBudget.footprint())
+        lastWarningAvailableMB = MemoryBudget.mb(MemoryBudget.available())
+        lastWarningProjectorLoaded = isVisionLoaded
+        logger.warning("[mem] warning footprint_mb=\(lastWarningFootprintMB) available_mb=\(lastWarningAvailableMB) n_ctx=\(nCtx)")
+        return llamaContext
+    }
+
+    /// The key of the settled extra for the model loaded now, in the state it is in now.
+    /// What the last shed freed that the system has not handed back yet (`PendingReturn`). Cleared when a turn starts and when the projector is
+    /// loaded again (both use the memory the shed freed), and by `pendingReturnBytes` once the footprint is back at its value at the shed.
+    private(set) var shedAwaitingReturn: PendingReturn?
+    private func pendingReturnBytes() -> UInt64 {
+        guard let p = shedAwaitingReturn else { return 0 }
+        let pending = p.pending(footprintNow: MemoryBudget.footprint())
+        if pending == 0 { shedAwaitingReturn = nil }
+        return pending
+    }
+    /// A turn is starting: what a shed freed is about to be used.
+    func turnStarting() { shedAwaitingReturn = nil }
+    /// Test seam: what a shed left pending.
+    func debugSetShedAwaitingReturn(_ p: PendingReturn?) { shedAwaitingReturn = p }
+
+    private var settledExtraKey: String? {
+        guard let name = tokenizerID, let n = llamaContext?.contextSize else { return nil }
+        // the file's size is part of the key: another file under the same name is another model
+        let size = loadedPath.flatMap { (try? FileManager.default.attributesOfItem(atPath: $0)[.size] as? UInt64) ?? nil } ?? 0
+        return SettledExtra.key(model: "\(name)#\(size)", nCtx: n, projectorLoaded: isVisionLoaded)
+    }
+
+    /// The settled extra recorded during this load, per key: a later recording in the same load can only raise it to the largest settled value shown (`SettledExtra.merged`); a load
+    /// (first load, reload, another model file) starts with none, so its first recording replaces what an earlier load stored.
+    private var settledThisLoad: [String: Int64] = [:]
+    var settledDefaults: UserDefaults = .standard
+    /// What each recording observed and what was kept (at most 16, oldest first): harness evidence.
+    private(set) var settledLog: [[String: Any]] = []
+
+    /// After a completed turn: what the process holds beyond the plan and its checkpoints, for the current state (`SettledExtra`). Read once the
+    /// footprint has settled (`MemoryBudget.settledFootprintIfStable`: the buffers of the turn and of the speech are let go within seconds of its end, so
+    /// the footprint at the turn's end is a peak, not the state the app settles to); dropped when another turn started or the model changed meanwhile.
+    private func recordSettledExtraAfterSettle(_ ctx: LlamaContext, turn: UInt64) {
+        // The context is held weakly: this task outlives the turn by the settle wait, and a swap or unload in that time must free the old context
+        // before the new one is created, not when the wait ends.
+        Task { @MainActor [weak self, weak ctx] in
+            let settled = await MemoryBudget.settledFootprintIfStable()   // nil: it never settled, so there is no settled state to record
+            guard let settled, let self, let ctx, !self.isGenerating, self.turnSeq == turn, self.llamaContext === ctx, self.plannedFootprintBytes > 0, let key = self.settledExtraKey else { return }
+            let ck = UInt64(await ctx.checkpointBytes)
+            self.applySettledReading(settled, checkpoints: ck, key: key)
         }
-        MemoryBudget.llmCheckpointBytes = 0
-        logger.warning("[mem] warning footprint_mb=\(MemoryBudget.mb(MemoryBudget.footprint())) available_mb=\(MemoryBudget.mb(MemoryBudget.available())) dropped_checkpoint_mb=\(lastWarningDroppedMB) n_ctx=\(nCtx)")
+    }
+
+    /// What the settle task does with its reading: nothing when it never stabilised; otherwise the extra it shows is kept for `key`.
+    func applySettledReading(_ settled: UInt64?, checkpoints: UInt64, key: String) {
+        guard let settled else { return }
+        let p = pendingReturnBytes()
+        settle(SettledExtra.observed(footprint: settled > p ? settled - p : 0, plannedFootprint: plannedFootprintBytes, checkpoints: checkpoints), key: key)
+    }
+
+    /// Keeps the largest settled extra of the load for `key` and stores it.
+    func settle(_ extra: Int64, key: String) {
+        let kept = SettledExtra.merged(previous: settledThisLoad[key], observed: extra)
+        settledThisLoad[key] = kept
+        settledLog.append(["key": key, "observedMB": Double(extra) / 1_048_576, "keptMB": Double(kept) / 1_048_576])
+        if settledLog.count > 16 { settledLog.removeFirst() }
+        SettledExtra.record(kept, key: key, defaults: settledDefaults)
+        logger.info("[mem] settled extra_mb=\(Double(kept) / 1_048_576) observed_mb=\(Double(extra) / 1_048_576) key=\(key)")
+    }
+    func debugSettledExtra(key: String) -> Int64? { SettledExtra.read(key: key, defaults: settledDefaults) }
+    func debugStartLoad() { settledThisLoad = [:] }
+
+    private func shedForWarning(_ ctx: LlamaContext) async {
+        do {
+            let held = await ctx.checkpointSummary()
+            // The background build goes on every warning (4.5: the side sequence and the job's progress are dropped, through `shedBuild()`); what it held
+            // (its second context and its checkpoints) is given back, so the set below only covers the excess that is left.
+            let buildBytes = UInt64(await ctx.buildSheddableBytes)
+            dropBackgroundState()
+            let ckBytes = held.checkpoints.reduce(UInt64(0)) { $0 + $1.bytes }
+            let available = MemoryBudget.available(), footprint = MemoryBudget.footprint()
+            let recorded = settledExtraKey.flatMap { SettledExtra.read(key: $0, defaults: settledDefaults) }
+            let extra = recorded ?? 0
+            let plannedAvail = WarningShedding.plannedAvailable(limitBytes: MemoryBudget.launchLimit, plannedFootprintBytes: plannedFootprintBytes, checkpointBytes: ckBytes, extraBytes: extra)
+            let pending = pendingReturnBytes()
+            let excess = WarningShedding.excess(availableBytes: available + pending, plannedAvailableBytes: plannedAvail, buildBytesDropped: buildBytes)
+            let projector = isVisionLoaded ? MemoryBudget.visionBytes : 0
+            // Losing the projector also loses the images it had encoded: re-encoding them costs their count times the last measured encode.
+            let projectorSeconds = ((vision?.loadMs ?? 0) + Double(vision?.cacheStats.count ?? 0) * (vision?.lastEncodeMs ?? 0)) / 1000
+            let plan = WarningShedding.plan(excess: excess, checkpoints: held.checkpoints, projectorBytes: projector,
+                                            projectorRebuildSeconds: projectorSeconds, readTokensPerSecond: held.readTokensPerSecond)
+            if !plan.dropCheckpoints.isEmpty {
+                await ctx.discardCheckpoints(plan.dropCheckpoints)
+                if llamaContext === ctx { MemoryBudget.llmCheckpointBytes = UInt64(await ctx.checkpointBytes) }
+            }
+            if plan.dropProjector {
+                visionDropPending = true
+                applyPendingVisionDrop()
+            }
+            if plan.freedBytes + buildBytes > 0 { shedAwaitingReturn = PendingReturn(footprintAtShed: footprint, bytes: plan.freedBytes + buildBytes + pending) }
+            lastWarningDroppedMB = MemoryBudget.mb(plan.freedBytes - (plan.dropProjector ? projector : 0))
+            lastWarningShed = (plan.dropProjector ? ["projector"] : []) + (buildBytes > 0 ? ["build"] : []) + plan.dropCheckpoints.map(\.rawValue).sorted()
+            lastWarningDetail = ["shed": lastWarningShed, "shedMB": MemoryBudget.mb(plan.freedBytes), "excessMB": MemoryBudget.mb(excess),
+                                 "limitMB": MemoryBudget.mb(MemoryBudget.launchLimit), "plannedAvailableMB": MemoryBudget.mb(plannedAvail),
+                                 "availableMB": MemoryBudget.mb(available), "footprintMB": MemoryBudget.mb(footprint), "pendingReturnMB": MemoryBudget.mb(pending),
+                                 "plannedFootprintMB": MemoryBudget.mb(plannedFootprintBytes), "checkpointMB": MemoryBudget.mb(ckBytes),
+                                 "settledExtraMB": Double(extra) / 1_048_576, "settledExtraRecorded": recorded != nil,
+                                 "projectorMB": MemoryBudget.mb(projector), "projectorRebuildSeconds": (projectorSeconds * 100).rounded() / 100,
+                                 "rebuildSeconds": (plan.rebuildSeconds * 10).rounded() / 10, "readTokensPerSecond": held.readTokensPerSecond.rounded(),
+                                 "checkpoints": held.checkpoints.map { ["kind": $0.kind.rawValue, "tokens": $0.tokens, "mb": MemoryBudget.mb($0.bytes)] as [String: Any] }]
+            warningHistory.append(lastWarningDetail)
+            if warningHistory.count > 16 { warningHistory.removeFirst() }
+            logger.warning("[mem] warning shed excess_mb=\(MemoryBudget.mb(excess)) planned_available_mb=\(MemoryBudget.mb(plannedAvail)) available_mb=\(MemoryBudget.mb(available)) checkpoint_mb=\(MemoryBudget.mb(ckBytes)) extra_recorded=\(recorded != nil) shed=\(lastWarningShed.joined(separator: ",")) rebuild_s=\(String(format: "%.1f", plan.rebuildSeconds))")
+        }
     }
 
     func didBecomeActive() {
@@ -902,6 +1111,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     var supportsHedge: Bool { llamaContext?.supportsPrefixReuse == true && prefixReuseEnabled && !isInactive && !isBackgrounded }
 
     private func startStream(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec], prefix: String?, prefillOnly: Bool, decideOnly: Bool = false) -> AsyncThrowingStream<LLMEvent, Error> {
+        llamaContext?.jobStop.set()   // a turn (or a hedge prefill) never runs beside a background job (4.4)
         turnSeq += 1
         let seq = turnSeq
         let previous = generationTask
@@ -969,6 +1179,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let turnStart = CFAbsoluteTimeGetCurrent()
         activeSeq = seq
         isGenerating = true
+        turnStarting()
         response = ""
         tokensPerSecond = 0
         lastStopMatched = nil
@@ -1008,7 +1219,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let format: (any ToolFormat)? = (!renderTools.isEmpty || hasToolHistory) ? toolFormat() : nil
         let tooling: ToolPrompt? = format.map { ToolPrompt(format: $0, tools: renderTools) }
         let imageCosts = await ctx.imageCosts(conversation.flatMap(\.images))
-        func imageTokens(_ m: ChatMessage) -> Int { m.images.reduce(0) { $0 + (imageCosts[$1.id] ?? 258) } }
+        func imageTokens(_ m: ChatMessage) -> Int { m.images.reduce(0) { $0 + (imageCosts[$1.id] ?? LlamaContext.imageFallbackTokens) } }
         // Only text without a count of this model's tokenizer is tokenised; the others carry theirs (`meta.tokens`).
         var tokenized = 0
         var fresh: [(id: UUID, tokens: Int, content: String)] = []
@@ -1023,35 +1234,91 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
            historyAnchor == "\(conversation[historyStart].role)|\(conversation[historyStart].content)" {
             hint = historyStart
         }
-        let built = await Self.assemble(
-            conversation: conversation, counts: counts, hint: hint, historyWindow: historyWindow, persona: personaText, rules: rulesList, protectedSuffix: protectedSuffix,
-            renderTools: renderTools, tooling: tooling, template: template, thinking: thinking,
-            onWindow: { windowStart, kept in
-                // A pre-decode (prefillOnly) leaves the window state alone: the turn that follows computes it itself.
-                if !prefillOnly {
-                    historyStart = windowStart
-                    historyAnchor = windowStart < conversation.count ? "\(conversation[windowStart].role)|\(conversation[windowStart].content)" : nil
-                }
-                lastHistoryKept = kept
-                if windowStart > 0 {
-                    logger.info("[llm.history] window start=\(windowStart) kept=\(kept) of=\(conversation.count) max_turns=\(historyWindow.maxTurns) max_tokens=\(historyWindow.maxTokens)")
-                }
-            },
-            reserve: {
-                let prefixTokens = prefix == nil ? 0 : await ctx.tokenCount(prefix ?? "")
-                // The tool section the template writes into the system prompt is not part of the persona the fitter counts: reserve it.
-                let toolTokens = renderTools.isEmpty ? 0 : await ctx.tokenCount(ToolFormats.toolsJSON(renderTools).joined(separator: "\n")) + 160
-                return params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + prefixTokens + toolTokens
-            },
-            imageTokens: { imageCosts[$0.id] ?? 258 },
-            fit: { await ctx.fitPrompt($0, maxTokens: $1) })
+        // The cells were lost (a launch, a reload, a warning): the first reply reads the step-form prompt, the system block, the memory block and
+        // the exchanges no note covers (4.4). Otherwise the window start stays where the last prompt put it.
+        if memory?.enabled == true, !prefillOnly, prefix == nil, await ctx.jobResident(.live) == 0 {
+            hint = stepFormStart(conversation: conversation, from: hint)
+            memoryPart = nil
+        }
+        // The budget terms of this prompt, measured (context plan 4.1): the history room `H` is what is left of the loaded context.
+        let sysText = ChatTemplates.sanitize(rulesList.isEmpty ? personaText : personaText + PromptComposer.separator + RulesBlock.render(rulesList))
+            + PromptComposer.suffix(protectedSuffix, tools: renderTools)
+        let sysTokens = await ctx.tokenCount(sysText)
+        let toolTokens = await renderedToolTokens(renderTools, system: sysText, ctx: ctx)
+        let prefixTokens = prefix == nil ? 0 : await ctx.tokenCount(prefix ?? "")
+        let replyReserve = ContextBudget.replyReserve(params, thinking: thinking)
+        let room = max(0, ctx.contextSize - sysTokens - toolTokens - replyReserve - prefixTokens - lastTemplateTokens)
+        // The newest exchange, which the memory block never takes the room of (4.2).
+        let newestExchange = conversation.lastIndex(where: { $0.role == .user }).map { counts[$0...].reduce(0, +) } ?? 0
+        let memCost = memoryCost(persona: personaText, rules: rulesList, tools: renderTools, count: tokenCounter)
+        var settledMemory = MemoryPart.empty
+        func buildPrompt(room: Int) async -> Assembled {
+            // The window and the memory block it brings settle together: `H` takes `mem` out, and `mem` depends on where the window starts.
+            let settled = settleMemory(conversation: conversation, counts: counts, hint: hint, protectFrom: ImageHistory.newestImageIndex(conversation),
+                                       roomBase: room, newest: newestExchange, snapshot: memoryPart, cost: memCost)
+            settledMemory = settled.part
+            return await Self.assemble(
+                conversation: conversation, counts: counts, hint: settled.start, room: max(0, room - settled.part.tokens), persona: personaText, rules: rulesList,
+                memory: settled.part.block.part, protectedSuffix: protectedSuffix,
+                renderTools: renderTools, tooling: tooling, template: template, thinking: thinking,
+                onWindow: { windowStart, kept in
+                    // A pre-decode (prefillOnly) leaves the window state alone: the turn that follows computes it itself.
+                    if !prefillOnly {
+                        historyStart = windowStart
+                        historyAnchor = windowStart < conversation.count ? "\(conversation[windowStart].role)|\(conversation[windowStart].content)" : nil
+                        retainedID = conversation[windowStart].sourceID
+                    }
+                    lastHistoryKept = kept
+                    if windowStart > 0 {
+                        logger.info("[llm.history] window start=\(windowStart) kept=\(kept) of=\(conversation.count) room=\(room)")
+                    }
+                },
+                reserve: { replyReserve + prefixTokens + toolTokens },
+                imageTokens: { imageCosts[$0.id] ?? LlamaContext.imageFallbackTokens },
+                fit: { await ctx.fitPrompt($0, reserve: $1) },
+                limit: ctx.contextSize - replyReserve,
+                promptTokens: { await ctx.promptTokenCount($0, addSpecial: template.addSpecial(forRendered: $0)) },
+                finalPrompt: { rendered in
+                    if let prefix {
+                        return template.render(rendered + [ChatMessage(role: .assistant, content: prefix)],
+                                               addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true, tooling: tooling)
+                    }
+                    guard self.moodPrefillActive, tools.isEmpty, thinking == .off else { return nil }
+                    return Self.stubbedPrompt(rendered: rendered, stub: Self.moodPrefillStub, template: template, thinking: thinking, tooling: tooling)
+                })
+        }
+        var built = await buildPrompt(room: room)
+        // The first prompt of a conversation has no template tokens measured yet (or the previous prompt had fewer messages): while the fitter
+        // has to drop turns the window kept, the window is chosen again with the template tokens this prompt measured, until the window is what
+        // is sent. It terminates: each pass has a smaller room than the one before (it stops when the room no longer shrinks, which is the case
+        // of a newest turn that alone does not fit).
+        var usedRoom = room
+        while built.fit.droppedTurns > 0 {
+            var extraTokens = 0
+            for t in built.fit.turns where !t.sizeExtra.isEmpty { extraTokens += await ctx.tokenCount(t.sizeExtra) }
+            let keptSum = built.fit.turns.map { built.windowStart + $0.source }.filter { counts.indices.contains($0) }.reduce(0) { $0 + counts[$1] }
+            lastTemplateTokens = max(0, built.tokens - sysTokens - toolTokens - settledMemory.tokens - keptSum - extraTokens)
+            let next = max(0, ctx.contextSize - sysTokens - toolTokens - replyReserve - prefixTokens - lastTemplateTokens)
+            guard next < usedRoom else { break }
+            usedRoom = next
+            built = await buildPrompt(room: next)
+        }
+        lastFitDropped = built.fit.droppedTurns
+        if !prefillOnly { adoptFittedWindow(conversation: conversation, windowStart: built.windowStart, fit: built.fit) }
         let windowStart = built.windowStart, chat = built.chat, fit = built.fit, rendered = built.rendered
         let promptImages = rendered.flatMap(\.images)
         if !prefillOnly {
             // What the budget measures later (`budgetSnapshot`): the parts of this prompt, counted on demand, never on the turn path.
             let kept = fit.turns.map { windowStart + $0.source }.filter { counts.indices.contains($0) }
+            // The template's tokens as this prompt held them: what the next turn's room takes out first.
+            var extraTokens = 0
+            for t in fit.turns where !t.sizeExtra.isEmpty { extraTokens += await ctx.tokenCount(t.sizeExtra) }
+            // What the memory block really took: the fitter may have cut it below what was settled.
+            let memoryTokens = fit.memory == settledMemory.block.part ? settledMemory.tokens : (fit.memory.isEmpty ? 0 : memCost(String(fit.memory.dropFirst(PromptComposer.separator.count))))
+            lastTemplateTokens = max(0, built.tokens - sysTokens - toolTokens - memoryTokens - kept.reduce(0) { $0 + counts[$1] } - extraTokens)
+            memoryPart = memory?.enabled == true ? settledMemory : nil
             lastBudgetCapture = BudgetCapture(
-                systemText: fit.persona + fit.rules + fit.suffix, toolSpecs: renderTools,
+                systemText: fit.persona + fit.rules + fit.suffix, memory: fit.memory, memoryTokens: memoryTokens, toolSpecs: renderTools,
                 messageTokens: kept.reduce(0) { $0 + counts[$1] - imageTokens(conversation[$1]) }, imageTokens: kept.reduce(0) { $0 + imageTokens(conversation[$1]) },
                 extraTexts: fit.turns.map(\.sizeExtra).filter { !$0.isEmpty },
                 incoming: conversation.last.map { $0.role == .user ? counts[counts.count - 1] : 0 } ?? 0)
@@ -1091,7 +1358,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let addSpecial = template.addSpecial(forRendered: prompt)
         lastPrompt = prompt
         if !prefillOnly { lastBudgetCapture?.prompt = prompt }
-        let hints = ctx.supportsPrefixReuse || !prefixReuseEnabled ? PrefixHints() : Self.prefixHints(template: template, rendered: rendered, thinking: thinking, tooling: tooling)
+        let hints = ctx.trimsInPlace || !prefixReuseEnabled ? PrefixHints() : Self.prefixHints(template: template, rendered: rendered, thinking: thinking, tooling: tooling)
         if fit.droppedTurns > 0 || fit.personaTruncated || fit.newestTurnTruncated || fit.suffixTruncated {
             logger.warning("[llm.prefill] truncated dropped_turns=\(fit.droppedTurns) persona_truncated=\(fit.personaTruncated) newest_truncated=\(fit.newestTurnTruncated) suffix_truncated=\(fit.suffixTruncated) tokens=\(fit.tokens) n_ctx=\(ctx.contextSize)")
         }
@@ -1110,24 +1377,39 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         var stoppedByStopWord = false
         var ttftMs: Double?
         var turnPrefix: PrefillStats?
+        var live = ctx   // the context that reads this turn: the rebuilt one after a failed read
         do {
             // The context clears the KV, seeds a fresh sampler and re-arms the abort flag for this turn.
             // The context cap covers the answer AND the reasoning allowance; `budget` enforces each part.
-            await ctx.setThreadOverride(speechYield != nil ? Self.speechThreadCap(for: ctx.loadReport) : nil)
+            await live.setThreadOverride(speechYield != nil ? Self.speechThreadCap(for: live.loadReport) : nil)
             // First position of a tool-enabled pass: the mood stub is prefilled in the same batch and the model's top choice is read at
             // the last prompt token, before it, so a turn that makes no call pays nothing extra (the compact format, whose call and
             // stub share a first character, decides in two steps instead).
             let mergedStub: String? = (firstPosition && format.map { NativeToolCalling.sharedHead($0.callOpener, Self.moodPrefillStub).isEmpty } == true) ? Self.moodPrefillStub : nil
             func prefill(_ stub: String?) async throws -> PrefillStats {
-                try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages, stub: stub, opener: mergedStub != nil ? format?.callOpener : nil,
+                // The backend is in error state (the OS killed a GPU command buffer): the context is rebuilt and the read goes again once,
+                // from the last good snapshot, instead of failing the turn.
+                try await RecoveredRead.run(read: { try await readPrompt(stub) }, failedBackend: { live.cancelState.hasFailed }, recover: {
+                    let dead = live
+                    await rebuildContextIfFailed()
+                    guard let fresh = llamaContext, fresh !== dead, !fresh.cancelState.hasFailed else { return false }
+                    await fresh.adoptCheckpoints(from: dead)
+                    live = fresh
+                    await live.setThreadOverride(speechYield != nil ? Self.speechThreadCap(for: live.loadReport) : nil)
+                    return true
+                })
+            }
+            func readPrompt(_ stub: String?) async throws -> PrefillStats {
+                try await live.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages, stub: stub, opener: mergedStub != nil ? format?.callOpener : nil,
                                           banOpener: (tools.isEmpty && !renderTools.isEmpty) ? format?.callOpener : nil)
             }
             var stats = try await prefill(mergedStub)
+            if !stats.cancelled { background.noteRead(cells: stats.tokens - stats.reused, ms: stats.ms) }   // `v` of the step arithmetic: measured from the first read
             if !stats.cancelled { measured[loadedPath ?? "", default: ReadMeasurements()].speed.add(tokens: stats.tokens - stats.reused, seconds: stats.ms / 1000) }
             if !prefillOnly { lastPrefix = stats }   // a pre-decode step is not the turn the harness reports on
             turnPrefix = stats
             if prefillOnly, !stats.cancelled {
-                await ctx.endGeneration(id: stats.id)
+                await live.endGeneration(id: stats.id)
                 warmCount += 1
                 logger.info("[llm.local] warm done prefill_ms=\(String(format: "%.0f", stats.ms)) tokens=\(stats.tokens) mode=\(stats.mode.rawValue)")
                 if seq == turnSeq { isGenerating = false }
@@ -1136,9 +1418,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             if decideOnly, !stats.cancelled {
                 // Harness (`tool_decide`): the first-position decision of this prompt and nothing else.
                 var report = ToolPassReport()
-                if let format, !tools.isEmpty { _ = await decideFirstPosition(ctx: ctx, id: stats.id, format: format, threshold: NativeToolCalling.threshold(for: tools), merged: mergedStub != nil, report: &report) }
+                if let format, !tools.isEmpty { _ = await decideFirstPosition(ctx: live, id: stats.id, format: format, threshold: NativeToolCalling.threshold(for: tools), merged: mergedStub != nil, report: &report) }
                 lastToolPass = report
-                await ctx.endGeneration(id: stats.id)
+                await live.endGeneration(id: stats.id)
                 if seq == turnSeq { isGenerating = false }
                 return
             }
@@ -1159,19 +1441,19 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 func armGrammar() async {
                     guard let format, !tools.isEmpty else { return }
                     let spec = await Task.detached { NativeToolCalling.grammarSpec(format: format, tools: tools) }.value
-                    if let spec { report.grammarArmed = await ctx.armToolGrammar(id: stats.id, spec) }
-                    await ctx.setSpecialRender(NativeToolCalling.specialTexts(format))   // the opener must reach the parser even when no grammar armed
+                    if let spec { report.grammarArmed = await live.armToolGrammar(id: stats.id, spec) }
+                    await live.setSpecialRender(NativeToolCalling.specialTexts(format))   // the opener must reach the parser even when no grammar armed
                 }
                 if mergedStub == nil { await armGrammar() }
                 if firstPosition, let format {
-                    let d = await decideFirstPosition(ctx: ctx, id: stats.id, format: format, threshold: NativeToolCalling.threshold(for: tools), merged: mergedStub != nil, report: &report)
+                    let d = await decideFirstPosition(ctx: live, id: stats.id, format: format, threshold: NativeToolCalling.threshold(for: tools), merged: mergedStub != nil, report: &report)
                     firstDecision = d
                     if d.reprefill {
                         // A call: the stub is not part of this reply. Restore the checkpoint before it (the same mechanism a turn uses for
                         // its prefix) and prefill the rest of the prompt; the opener is then the model's own top choice.
                         stats = try await prefill(nil)
                         turnPrefix = stats; lastPrefix = stats
-                        if stats.cancelled { abandoned = true } else { _ = await ctx.topChoice(id: stats.id, force: true) }
+                        if stats.cancelled { abandoned = true } else { _ = await live.topChoice(id: stats.id, force: true) }
                     }
                 }
                 if mergedStub != nil, !abandoned { await armGrammar() }
@@ -1200,7 +1482,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 while !Task.isCancelled, seq == turnSeq, !abandoned {
                     if let speechYield { yielded += await speechYield() }
                     guard !Task.isCancelled, seq == turnSeq else { break }
-                    guard let token = await ctx.completionLoop(id: stats.id) else { break }
+                    guard let token = await live.completionLoop(id: stats.id) else { break }
                     guard seq == turnSeq, !Task.isCancelled else { break }
 
                     tokenCount += 1
@@ -1214,20 +1496,20 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                     if !text.isEmpty, emit(text) {
                         stoppedByStopWord = true
                         lastStopMatched = pipe.matched
-                        await ctx.endGeneration(id: stats.id)
+                        await live.endGeneration(id: stats.id)
                         break
                     }
                     switch budget.record(insideThink: pipe.think.isInsideThink) {
                     case .none: break
                     case .stop:
-                        await ctx.endGeneration(id: stats.id, reason: .max)
+                        await live.endGeneration(id: stats.id, reason: .max)
                     case .forceClose:
                         // Unterminated think block over budget: close it in the model's own context so the
                         // answer follows, and in the filter so the reasoning stays hidden.
                         let tag = pipe.think.closeTag ?? "</think>"
-                        let injected = await ctx.injectText(id: stats.id, "\n" + tag + "\n\n")
+                        let injected = await live.injectText(id: stats.id, "\n" + tag + "\n\n")
                         logger.info("[think] budget exceeded think_tokens=\(budget.think) budget=\(params.thinkBudget) force_closed=\(injected > 0)")
-                        if injected > 0 { _ = emit("\n" + tag + "\n\n") } else { await ctx.endGeneration(id: stats.id, reason: .ctxFull) }
+                        if injected > 0 { _ = emit("\n" + tag + "\n\n") } else { await live.endGeneration(id: stats.id, reason: .ctxFull) }
                     }
                 }
                 // A trailing partial scalar (model stopped mid-sequence) becomes one U+FFFD, never silence.
@@ -1237,7 +1519,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 thinkTokensUsed = budget.think
                 if let toolPass, !Task.isCancelled, seq == turnSeq {
                     if stoppedByStopWord { _ = emit("", flush: true) }   // a stop string ended the pass: release what the parser holds
-                    let st = await ctx.toolGrammarState
+                    let st = await live.toolGrammarState
                     report.grammarTriggered = st.triggered
                     report.calls = toolPass.calls.count
                     lastToolPass = report
@@ -1253,7 +1535,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                     if let m = pipe.matched { logger.info("[tmpl] stop matched=\(m)") }
                 }
             }
-            reason = stoppedByStopWord ? .stop : (await ctx.lastReason ?? .cancel)
+            reason = stoppedByStopWord ? .stop : (await live.lastReason ?? .cancel)
             if Task.isCancelled || seq != turnSeq { reason = .cancel }
         } catch {
             reason = .error
@@ -1276,8 +1558,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
         let elapsed = CFAbsoluteTimeGetCurrent() - startTime
         let tps = elapsed > 0 ? Double(tokenCount) / elapsed : 0
-        let ckBytes = await ctx.checkpointBytes
-        if llamaContext === ctx { MemoryBudget.llmCheckpointBytes = UInt64(ckBytes) }
+        let ckBytes = await live.checkpointBytes
+        if llamaContext === live { MemoryBudget.llmCheckpointBytes = UInt64(ckBytes) }
         logger.info("[llm.gen] done id=\(seq) tokens=\(tokenCount) think_tokens=\(thinkTokensUsed) tps=\(String(format: "%.2f", tps)) reason=\(reason.rawValue)")
         if tokenCount > 0 { SettingsStore.shared.endOverrideLoad() }   // the model ran at its context size and answered
         if seq == turnSeq {
@@ -1285,6 +1567,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             lastReason = reason.rawValue
             lastTokenCount = tokenCount
             lastTurnID = seq
+            if reason != .cancel && reason != .error && llamaContext === live { recordSettledExtraAfterSettle(live, turn: seq) }
         }
     }
 
@@ -1372,9 +1655,14 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         // stays valid however the images change (continuous frames). Image-bearing prefixes are only ever the
         // rolling checkpoint (also for a single image turn: the next turn re-reads that image).
         var system = boundary(upTo: first)
-        if let t = system, let r = t.range(of: MediaMarker.current) { system = String(t[..<r.lowerBound]) }
+        // Nor does it contain the frame hint (it sits in front of the frames of a continuous turn): the checkpoint must be the same
+        // text whether or not the first user turn carries frames.
+        if let t = system {
+            let cuts = [t.range(of: MediaMarker.current)?.lowerBound, t.range(of: ChatTemplates.frameHintText)?.lowerBound].compactMap { $0 }
+            if let c = cuts.min() { system = String(t[..<c]) }
+        }
         let rolling = last != first || !rendered[first].images.isEmpty
-        // V05 frames: the last user turn's own boundaries. `turnText` ends before its frames; `beforeLastFrameText`
+        // V05 frames: the last user turn's own boundaries. `turnText` ends before its frames and their hint; `beforeLastFrameText`
         // keeps all but its newest frame (a turn with two frames or more).
         var turn: String?, preLast: String?
         let lastMsg = rendered[last]

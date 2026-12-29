@@ -8,7 +8,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 EV="$ROOT/docs/ai/evidence/CTX"; mkdir -p "$EV"
 D=scripts/device.sh
-F=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+F=volocal-v3-Q4_K_S.gguf
 fail=0
 ck() { python3 -I - "$1" "$2" "$3" <<'PY' || fail=1
 import json,sys

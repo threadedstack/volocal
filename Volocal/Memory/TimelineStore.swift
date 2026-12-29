@@ -43,6 +43,14 @@ enum TimelineSchema {
     static let tables = ["turns", "summaries", "facts", "vectors", "search", "meta"]
 }
 
+/// What a store file is opened with beyond the conversation's defaults (the knowledge file, `KnowledgeSchema`).
+struct TimelineStoreOptions: Sendable {
+    /// The file and its directory are left out of the device backup.
+    var excludedFromBackup = false
+    /// The file is created with incremental vacuum, so freed pages can be released without rewriting the file.
+    var incrementalVacuum = false
+}
+
 /// The saved conversation (context plan 4.8): one SQLite database, one never-ending timeline. Every access goes
 /// through this actor, so no SQL runs on the main thread.
 actor TimelineStore {
@@ -59,12 +67,15 @@ actor TimelineStore {
 
     let url: URL
     private let migrations: [[String]]
+    private let options: TimelineStoreOptions
     private var db: OpaquePointer?
     private var statements: [String: OpaquePointer] = [:]
 
-    init(url: URL = TimelineStore.defaultURL, migrations: [[String]] = TimelineSchema.migrations) {
+    init(url: URL = TimelineStore.defaultURL, migrations: [[String]] = TimelineSchema.migrations,
+         options: TimelineStoreOptions = TimelineStoreOptions()) {
         self.url = url
         self.migrations = migrations
+        self.options = options
     }
 
     var isOpen: Bool { db != nil }
@@ -92,6 +103,7 @@ actor TimelineStore {
             sqlite3_result_int64(ctx, Int64(EmbeddingJob.wordCount(String(cString: c))))
         }, nil, nil)
         do {
+            if options.incrementalVacuum { try run("PRAGMA auto_vacuum=INCREMENTAL") }   // only takes hold before the first table exists
             try run("PRAGMA journal_mode=WAL")
             try run("PRAGMA synchronous=NORMAL")
             try migrate()
@@ -110,11 +122,11 @@ actor TimelineStore {
         db = nil
     }
 
-    /// The history is user data: readable after the first unlock, and part of the device backup.
+    /// The history is user data: readable after the first unlock, and part of the device backup (unless `options` leave it out).
     private func applyFileAttributes() {
         let fm = FileManager.default
         var dir = url.deletingLastPathComponent()
-        var values = URLResourceValues(); values.isExcludedFromBackup = false
+        var values = URLResourceValues(); values.isExcludedFromBackup = options.excludedFromBackup
         try? dir.setResourceValues(values)
         for path in [dir.path, url.path, url.path + "-wal", url.path + "-shm"] where fm.fileExists(atPath: path) {
             try? fm.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: path)

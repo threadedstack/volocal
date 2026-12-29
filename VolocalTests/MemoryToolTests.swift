@@ -167,14 +167,30 @@ final class MemoryToolTests: XCTestCase {
         XCTAssertEqual(none.text, "nothing found")
     }
 
+    func testAnUnreadableDayIsAbsentAndTheSearchRuns() async throws {
+        let t = tool(try await store(past))
+        func days(_ args: [ToolArg]) async -> Set<String> {
+            let r = await run(t, [q("wedding garage tomatoes code garden")] + args)
+            XCTAssertNotEqual(r.kind, .error, "\(args)")
+            return Set(lines(r).map { String($0.dropFirst().prefix(10)) })
+        }
+        let all = await days([])
+        XCTAssertFalse(all.isEmpty)
+        for text in ["last tuesday", "2026-13-40", "last week"] {
+            let r = await days([ToolArg(key: "from", value: .string(text))])
+            XCTAssertEqual(r, all, "from: \(text) has no lower bound")
+        }
+        for text in ["yesterday", "2026-12-02T23:59:59Z"] {
+            let r = await days([ToolArg(key: "to", value: .string(text))])
+            XCTAssertEqual(r, all, "to: \(text) has no upper bound")
+        }
+    }
+
     func testBadArgumentsGiveAnErrorResult() async throws {
         let t = tool(try await store(past))
         let cases: [[ToolArg]] = [
             [], [q("")], [q("   ")], [ToolArg(key: "query", value: .int(4))],
-            [q("garage"), ToolArg(key: "from", value: .string("last tuesday"))],
-            [q("garage"), ToolArg(key: "from", value: .string("2026-13-40"))],
             [q("garage"), ToolArg(key: "to", value: .int(5))],
-            [q("garage"), ToolArg(key: "to", value: .string("2026-12-02T23:59:59Z"))],
             [q("garage"), ToolArg(key: "limit", value: .number(2))],
             [q("garage"), ToolArg(key: "from", value: .string("2026-12-04")), ToolArg(key: "to", value: .string("2026-12-02"))],
             [q("garage"), ToolArg(key: "limit", value: .string("lots"))],
@@ -227,8 +243,9 @@ final class MemoryToolTests: XCTestCase {
     private struct SeamEmbedder: QueryEmbedding {
         let modelID = EmbedderModel.modelID
         var vectors: [String: [Float]] = [:]
-        func embedQuery(_ text: String) async -> [Float]? { vectors[text] ?? SeamEmbedder.far }
-        func wordPieces(_ words: [String]) async -> [Int]? { words.map { _ in 1 } }
+        func embedQuery(_ text: String) async throws -> [Float] { vectors[text] ?? SeamEmbedder.far }
+        func embedPassage(_ text: String) async throws -> [Float] { try await embedQuery(text) }
+        func wordPieces(_ words: [String]) async -> [Int] { words.map { _ in 1 } }
         static var far: [Float] { var v = [Float](repeating: 0, count: 64); v[63] = 1; return v }
     }
 
@@ -268,6 +285,33 @@ final class MemoryToolTests: XCTestCase {
         let hits = try await p.memoryToolSearch("what is my sister's wedding date", from: nil, to: nil, limit: nil)
         XCTAssertEqual(hits.first?.turn.seq, sister.seq)
         XCTAssertLessThan(hits.count, 5, "the gate, not every ranked row")
+    }
+
+    func testTheSeamReturnsARowANoteCoversAndLeavesOutTheLiveWindow() async throws {
+        let q = "what is my sister's wedding date"
+        let (p, sister) = try await seamPipeline(embedder: SeamEmbedder(vectors: [q: axis(0)]))
+        p.memoryShownRows = { [sister.seq...sister.seq] }   // a shown note covers the row
+        let covered = try await p.memoryToolSearch(q, from: nil, to: nil, limit: nil)
+        XCTAssertEqual(covered.first?.turn.seq, sister.seq, "a note summarises the row, the tool returns it")
+        p.conversationHistory.append(ConversationMessage(role: .user, text: "x", seq: sister.seq))   // the row is in the live window
+        let live = try await p.memoryToolSearch(q, from: nil, to: nil, limit: nil)
+        XCTAssertFalse(live.contains { $0.turn.seq == sister.seq })
+    }
+
+    func testTheRowsARequestCarriesVerbatimStartWhereItsBlockLeavesOff() {
+        // The RAM history still begins at row 111; the request's block leaves off before row 142.
+        let start = VoicePipeline.firstVerbatim(request: 142, ram: 111)
+        XCTAssertEqual(start, 142)
+        XCTAssertEqual(VoicePipeline.liveWindow(start: start, nextSeq: 160), [142...159])
+        XCTAssertFalse(VoicePipeline.liveWindow(start: start, nextSeq: 160).contains { $0.contains(111) }, "a row before the request's first verbatim row is searchable")
+        XCTAssertEqual(VoicePipeline.firstVerbatim(request: nil, ram: 111), 111, "with no block of the request, the RAM history")
+        XCTAssertEqual(VoicePipeline.liveWindow(start: nil, nextSeq: 160), [])
+    }
+
+    func testAGateThatPassesNothingLeavesTheFullTextRankingToAnswer() async throws {
+        let (p, sister) = try await seamPipeline(embedder: SeamEmbedder(vectors: ["wedding": axis(9)]))
+        let hits = try await p.memoryToolSearch("wedding", from: nil, to: nil, limit: nil)
+        XCTAssertTrue(hits.contains { $0.turn.seq == sister.seq }, "the gate found nothing near the query; the words of the query find the row")
     }
 
     func testTheSeamWithoutTheSearchModelAnswersFromFullTextAndALimitReturnsExactlyThatMany() async throws {
@@ -349,7 +393,7 @@ final class MemoryToolTests: XCTestCase {
             XCTAssertEqual(lines(r).count / 2, min(10, cells / each), "as many whole hits as fit")
         }
         let tooSmall = await run(tool(s, free: each - 1), [q("tomato")])
-        XCTAssertEqual(tooSmall.text, "nothing found", "no hit fits")
+        XCTAssertEqual(tooSmall.text, "nothing found", "no hit fits the free cells")
         let none = await run(tool(s, free: 0), [q("tomato")])
         XCTAssertEqual(none.text, "nothing found")
     }
@@ -367,6 +411,14 @@ final class MemoryToolTests: XCTestCase {
         let both2 = await run(tool(s, free: 50 * each, speed: Double(each), wait: 1), [q("tomato")])
         XCTAssertLessThanOrEqual(words(both2.text ?? ""), each)
         XCTAssertEqual(lines(both2).count, 2)
+    }
+
+    func testTheBestHitIsKeptWholeWhenItAloneTakesLongerToReadThanTheWaitAllows() async throws {
+        let s = try await sized()
+        let sizeRun = await run(tool(s), [q("tomato")])
+        let each = words(lines(sizeRun).prefix(2).joined(separator: "\n"))
+        let r = await run(tool(s, free: 50 * each, speed: Double(each) / 4, wait: 1), [q("tomato")])   // a quarter of one hit's worth
+        XCTAssertEqual(lines(r).count, 2, "the best hit, whole, and nothing after it")
     }
 
     func testAQuantityNotMeasuredYetDoesNotBound() async throws {
@@ -493,7 +545,7 @@ final class MemoryToolTests: XCTestCase {
         XCTAssertEqual(saved[2].text, "from is after to")
         XCTAssertEqual(rows.compactMap { $0?.seq }, [saved[1].seq, saved[2].seq])
 
-        let window = await r.restoreWindow(limit: 80)
+        let window = await r.restoreWindow(tokens: 100_000)
         XCTAssertEqual(window.map(\.role), [.user, .assistant, .tool, .tool, .assistant], "one step: one assistant entry with both calls")
         XCTAssertEqual(window[1].toolCalls, [c1, c2])
         XCTAssertEqual(window[1].text, "Let me check.")
@@ -520,7 +572,7 @@ final class MemoryToolTests: XCTestCase {
         r.recordUser("second question")
         r.recordAssistant("second answer", raw: nil, meta: TurnMeta())
         await r.flush()
-        let window = await r.restoreWindow(limit: 80)
+        let window = await r.restoreWindow(tokens: 100_000)
         XCTAssertEqual(window.map(\.role), [.user, .assistant, .tool, .assistant, .tool, .assistant, .user, .assistant])
         XCTAssertEqual(window.compactMap { $0.toolResult?.text }, ["r1", "r2"])
         XCTAssertEqual(window[1].toolCalls.map(\.id), ["k1"]); XCTAssertEqual(window[3].toolCalls.map(\.id), ["k2"])
@@ -553,7 +605,7 @@ final class MemoryToolTests: XCTestCase {
         let again = TimelineRecorder(store: TimelineStore(url: url()))
         await again.open()
         for row in rows.prefix(2) { try await again.store.append(row) }
-        let window = await again.restoreWindow(limit: 80)
+        let window = await again.restoreWindow(tokens: 100_000)
         XCTAssertEqual(window.map(\.role), [.user, .assistant, .tool])
         XCTAssertEqual(window[1].toolCalls.map(\.id), ["c1"])
         XCTAssertEqual(window.chatMessages.map(\.role), [.user, .assistant, .tool])
@@ -569,7 +621,7 @@ final class MemoryToolTests: XCTestCase {
         for i in 2...5 { r.recordUser("u\(i)"); r.recordAssistant("a\(i)", raw: nil, meta: TurnMeta()) }
         await r.flush()
         // The rows read start at the second result of the step (limit 2 reads 8 rows from the end: tool 2, a1, u2 ... a5 is 11 rows).
-        let window = await r.restoreWindow(limit: 3)
+        let window = await r.restoreWindow(tokens: 3)
         XCTAssertEqual(window.first?.role, .user)
         XCTAssertFalse(window.contains { $0.role == .tool }, "no orphan result at the start")
         var direct: [ConversationMessage] = []
@@ -585,7 +637,7 @@ final class MemoryToolTests: XCTestCase {
         r.recordToolStep(calls: [c], results: [ToolResult(callID: "c1", name: "search_memory", kind: .ok, text: "found")], prose: "Looking.", rawProse: nil, callText: nil)
         r.recordAssistant("The answer is", raw: nil, meta: TurnMeta(interrupted: true))
         await r.flush()
-        let window = await r.restoreWindow(limit: 80)
+        let window = await r.restoreWindow(tokens: 100_000)
         XCTAssertEqual(window.map(\.role), [.user, .assistant, .tool], "the step stays, the cut reply does not")
         XCTAssertEqual(window[1].text, "Looking.")
     }
@@ -603,7 +655,7 @@ final class MemoryToolTests: XCTestCase {
 
     /// The section of the prompt that offers the memory tool, pinned: the file is what `validation/c03-budget.sh` compares the phone's rendered section with.
     func testTheMemoryToolSectionIsPinned() throws {
-        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Resources/memory-tool-section.txt")
+        let file = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "memory-tool-section", withExtension: "txt"), "memory-tool-section.txt is missing from the test bundle")
         let golden = try String(contentsOf: file, encoding: .utf8)
         let p = VoicePipeline()
         XCTAssertEqual(Qwen35ToolFormat().systemBlock([p.memoryTool.spec]), golden)
@@ -612,7 +664,7 @@ final class MemoryToolTests: XCTestCase {
     /// With the memory tool always on offer the mood instruction carries the existing tool lead (V04d's wording, no new text). The file is what
     /// `validation/c03-budget.sh` puts back to the instruction's own wording before comparing with main's prompt.
     func testTheMoodInstructionCarriesTheExistingToolLeadWhenTheMemoryToolIsOnOffer() throws {
-        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Resources/memory-tool-lead.txt")
+        let file = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "memory-tool-lead", withExtension: "txt"), "memory-tool-lead.txt is missing from the test bundle")
         let lead = try String(contentsOf: file, encoding: .utf8)
         let instruction = MoodPrompt.instruction()
         XCTAssertTrue(instruction.contains("Begin every reply with"))

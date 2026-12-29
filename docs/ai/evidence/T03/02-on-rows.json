@@ -1,121 +1,123 @@
 {
   "cmd" : "timeline_rows",
-  "endMs" : 529948303.689583,
-  "id" : "c179822276830359",
-  "launch" : "20261225-111725-282d",
+  "endMs" : 811158844.21520805,
+  "id" : "c179850763519196",
+  "launch" : "20261228-182502-fbca",
   "ok" : true,
   "result" : {
     "count" : 12,
     "rows" : [
       {
-        "id" : "FD2E78C8-DEB9-48CC-A69E-27BF5FE65171",
+        "id" : "88BAF81C-D8FA-4EB7-B00D-4A1358880FAF",
         "role" : "user",
-        "seq" : 110,
-        "text" : "Tell me a joke.",
-        "ts" : 1798222715.47979
-      },
-      {
-        "id" : "72F0EC16-5759-4240-B0CC-B4469DCCD769",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mood" : "playful:2",
-        "raw" : "[mood:playful:2]I can't tell jokes without a laugh track, but I can tell you a story about a cat who thought he was a dog.",
-        "role" : "assistant",
-        "route" : "local",
-        "seq" : 111,
-        "text" : "I can't tell jokes without a laugh track, but I can tell you a story about a cat who thought he was a dog.",
-        "ts" : 1798222718.5668201
-      },
-      {
-        "id" : "F4EC94E7-9C37-4DA7-8E8F-7BB48211179C",
-        "role" : "user",
-        "seq" : 112,
+        "seq" : 99,
         "text" : "What's my locker combination?",
-        "ts" : 1798222724.446434
+        "ts" : 1798507575.741679
       },
       {
-        "id" : "A178EECF-DB4B-4A49-BEBB-82454436ED2E",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mood" : "curious:2",
-        "raw" : "[mood:curious:2]Your locker combination is 27 14 9, and I'll keep it safe for you.",
+        "id" : "F669397D-7770-4480-95FA-E989021B3C6F",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "smug:2",
+        "raw" : "[mood:smug] 27, 14, 9, and I've got it safe.",
         "role" : "assistant",
         "route" : "local",
-        "seq" : 113,
-        "text" : "Your locker combination is 27 14 9, and I'll keep it safe for you.",
-        "ts" : 1798222728.257139
+        "seq" : 100,
+        "text" : "27, 14, 9, and I've got it safe.",
+        "ts" : 1798507577.6824141
       },
       {
-        "id" : "D72865BE-6DB4-468E-B9FB-1B052F8CE663",
+        "id" : "14C62C26-DFC3-4E65-B461-C734F9BAE906",
         "role" : "user",
-        "seq" : 114,
+        "seq" : 101,
         "text" : "What's the capital of Australia?",
-        "ts" : 1798222733.4114509
+        "ts" : 1798507582.4210138
       },
       {
-        "id" : "56B0E210-A698-418B-86D7-4EE3C7372E74",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mood" : "curious:2",
-        "raw" : "[mood:curious:2]The capital of Australia is Canberra, and I'll keep it safe for you.",
+        "id" : "8FFA61FD-3EBE-4CE0-8795-C069484D4ADC",
+        "role" : "tool",
+        "seq" : 102,
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Canberra - Australia's capital city | australia.gov.au\", \"text\": \"Share on Google+ Canberra, in the Australian Capital Territory, is Australia's capital city. After Federation in 1901, a site for the capital was sought, and Canberra was selected.\"}, {\"title\": \"Canberra - Wikipedia\", \"text\": \"Annual rainfall: 579.5 mm (22.81 in) Canberra (\/ˈkænbrə\/ ^ⓘ KAN-brə; Ngunawal: Kanbarra) is the capital city of Australia and the largest population centre in the Australian Capital Territory.\"}]}",
+        "tool" : "knowledge_search",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798507586.234808
+      },
+      {
+        "id" : "0C8B8091-D510-4128-ACD6-7E0A20FCE069",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "happy:2",
+        "raw" : "[mood:happy] Canberra, in the Australian Capital Territory. It was chosen after Federation in 1901, so it's been safe from me.",
         "role" : "assistant",
         "route" : "local",
-        "seq" : 115,
-        "text" : "The capital of Australia is Canberra, and I'll keep it safe for you.",
-        "ts" : 1798222736.2226009
+        "seq" : 103,
+        "text" : "Canberra, in the Australian Capital Territory. It was chosen after Federation in 1901, so it's been safe from me.",
+        "ts" : 1798507597.3502159
       },
       {
-        "id" : "C6575DBF-C302-41B1-9D2E-21BC85A50F58",
+        "id" : "191739E4-F4BF-4350-8779-D0BFAAE5EF14",
         "role" : "user",
-        "seq" : 116,
+        "seq" : 104,
         "text" : "What do I call my beagle?",
-        "ts" : 1798222740.637074
+        "ts" : 1798507601.1816511
       },
       {
-        "id" : "5FDECA82-7A36-4E29-B9F5-2C9C6645F493",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mood" : "playful:2",
-        "raw" : "[mood:playful:2]Your beagle is named Biscuit, and I'll keep it safe for you.",
+        "id" : "70C1CE5E-C44D-45B3-9055-E8B9F4027776",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "love:2",
+        "raw" : "[mood:love] Biscuit, and I adore him. He's a three year old beagle, and I'll keep him safe.",
         "role" : "assistant",
         "route" : "local",
-        "seq" : 117,
-        "text" : "Your beagle is named Biscuit, and I'll keep it safe for you.",
-        "ts" : 1798222743.822314
+        "seq" : 105,
+        "text" : "Biscuit, and I adore him. He's a three year old beagle, and I'll keep him safe.",
+        "ts" : 1798507608.39256
       },
       {
-        "id" : "BAFCA2E7-32D7-41E3-831E-5234F9B13979",
+        "id" : "6EB4FDBD-6F71-4628-B626-628735F99EFD",
         "role" : "user",
-        "seq" : 118,
+        "seq" : 106,
         "text" : "What is the speed of light?",
-        "ts" : 1798222747.6551661
+        "ts" : 1798507611.5028939
       },
       {
-        "id" : "F239A06F-2519-451E-A29C-1A7684C9D923",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mood" : "curious:2",
-        "raw" : "[mood:curious:2]The speed of light is exactly 299,792,458 meters per second, and I'll keep it safe for you.",
+        "id" : "031C1F62-80FA-40C7-8893-90D12C153AB2",
+        "role" : "tool",
+        "seq" : 107,
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Speed of Light Value: 299,792,458 m\/s and CODATA Constants\", \"text\": \"By Hira Noor, mathematician Updated November 14, 2026 Speed of light value The speed of light in a vacuum, c, is exactly 299,792,458 meters per second.\"}]}",
+        "tool" : "knowledge_search",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798507617.8858881
+      },
+      {
+        "id" : "988739FE-5B12-4A7C-90C5-AD5E15396CB1",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "amazed:2",
+        "raw" : "[mood:amazed] Exactly 299,792,458 metres per second.",
         "role" : "assistant",
         "route" : "local",
-        "seq" : 119,
-        "text" : "The speed of light is exactly 299,792,458 meters per second, and I'll keep it safe for you.",
-        "ts" : 1798222754.1296902
+        "seq" : 108,
+        "text" : "Exactly 299,792,458 metres per second.",
+        "ts" : 1798507620.573813
       },
       {
-        "id" : "7D6740EE-2BEC-407B-952A-7F0437FB7E50",
+        "id" : "C4DF0B01-2C06-486B-B4DD-C2925D8BCC14",
         "role" : "user",
-        "seq" : 120,
+        "seq" : 109,
         "text" : "When is Dana getting married?",
-        "ts" : 1798222760.532733
+        "ts" : 1798507628.6125159
       },
       {
-        "id" : "7D9762C0-9A23-48D1-BD58-F76CAE5556C6",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mood" : "curious:2",
-        "raw" : "[mood:curious:2]Dana is getting married on June 14, and I'll remember that for you.",
+        "id" : "50406356-B714-4775-9F92-917CF3D4A836",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "attentive:2",
+        "raw" : "[mood:attentive] June 14, 2026. I'll keep it safe.",
         "role" : "assistant",
         "route" : "local",
-        "seq" : 121,
-        "text" : "Dana is getting married on June 14, and I'll remember that for you.",
-        "ts" : 1798222763.8408251
+        "seq" : 110,
+        "text" : "June 14, 2026. I'll keep it safe.",
+        "ts" : 1798507632.424418
       }
     ]
   },
-  "startMs" : 529948301.00337499
+  "startMs" : 811158840.12595797
 }
