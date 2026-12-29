@@ -105,6 +105,8 @@ final class CalculateToolTests: XCTestCase {
             ("12:00 PM", #"{"result": "12:00 PM"}"#),
             ("1 hour", #"{"error": "could not read the expression"}"#),
             ("9:30 AM + 90 MINUTES", #"{"result": "11:00 AM"}"#),
+            ("(4:00 PM - 2:00 PM) + 10000000000000000000000", #"{"result": "166666666666666666668 hours 40 minutes"}"#),
+            ("9:00 AM + 3 hour\u{017F}", #"{"result": "12:00 PM"}"#),
         ]
         for (e, line) in rows { XCTAssertEqual(Calculator.line(e), line, e) }
     }

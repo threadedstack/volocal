@@ -37,7 +37,7 @@ restore() {
 trap restore EXIT
 
 setup() {
-  scripts/mac-llm-server.sh status >/dev/null 2>&1 || scripts/mac-llm-server.sh start >/dev/null 2>&1
+  if [ "$WHERE" = remote ]; then scripts/mac-llm-server.sh status >/dev/null 2>&1 || scripts/mac-llm-server.sh start >/dev/null 2>&1; fi
   $D deploy > "$EV/deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
   c 00-ready wait_ready '{"timeout":240}' 260
   DEF="$(python3 -I -c "import json;d=json.load(open('Volocal/Resources/model-catalog.json'));print(d['defaultID'].split('/')[-1])")"
@@ -120,7 +120,7 @@ def numbers(s):
             v=T[w]
             if i+1<len(ws) and ws[i+1] in W and 1<=W[ws[i+1]]<=9: v+=W[ws[i+1]]; i+=1
             out.add(str(v))
-        elif w in W: out.add(str(W[w]))
+        elif w in W and w != "one": out.add(str(W[w]))
         i+=1
     return out
 calls=[c for c in o["calls"]]
@@ -169,7 +169,7 @@ def numbers(s):
             v=T[w]
             if i+1<len(ws) and ws[i+1] in W and 1<=W[ws[i+1]]<=9: v+=W[ws[i+1]]; i+=1
             out.add(str(v))
-        elif w in W: out.add(str(W[w]))
+        elif w in W and w != "one": out.add(str(W[w]))
         i+=1
     return out
 res=[x for s in o["results"] for x in s if x["tool"]=="calculate"]
@@ -192,8 +192,32 @@ print("RECORDED known miss (not asserted): expressions %s, lines %s, reply %r" %
 PY
 }
 
+# 0. The tool itself on the phone, no model: rows of the training agent's table through the tool as the loop runs it.
+toolrows() {
+  local i=0
+  while IFS='|' read -r expr line kind; do
+    i=$((i+1))
+    c "tool-$i" calculate_run "$(python3 -I -c 'import json,sys; print(json.dumps({"expression":sys.argv[1]}))' "$expr")"
+    python3 -I - "$EV/tool-$i.json" "$expr" "$line" "$kind" <<'PY' || fail=1
+import json,sys
+d=json.load(open(sys.argv[1])); r=d.get("result",d); expr,line,kind=sys.argv[2:5]
+ok=r.get("line")==line and r.get("kind")==kind
+print(("PASS " if ok else "FAIL ")+f"the tool on the phone: {expr!r} -> {r.get('line')} ({r.get('kind')})"); sys.exit(0 if ok else 1)
+PY
+  done <<'ROWS'
+15% * 84|{"result": "12.6"}|ok
+4:40 PM - 9:15 AM|{"result": "7 hours 25 minutes"}|ok
+100 / 3|{"result": "about 33.33"}|ok
+2^3^2|{"result": "512"}|ok
+1,250 + 50|{"result": "1,300"}|ok
+5 / 0|{"error": "cannot divide by zero"}|error
+two plus two|{"error": "could not read the expression"}|error
+ROWS
+}
+
 run_all() {
   setup
+  [ "$WHERE" = local ] && toolrows
   run_sums "$WHERE"
   if [ "$WHERE" = local ]; then
     c net-cut set_network '{"offline":true}'

@@ -178,9 +178,12 @@ enum Calculator {
 
         /// One of `hours?|hrs?` (case-insensitive) starting at `i`, then a word boundary: the length, or nil.
         static func matchUnit(_ t: [Unicode.Scalar], _ i: Int, hours: Bool) -> Int? {
+            // `re.I` on a str: ASCII letters fold to lower case, and `ſ` folds to `s`, `ı` and `İ` to `i`
             func lower(_ k: Int) -> UInt32? {
                 guard k < t.count else { return nil }
                 let v = t[k].value
+                if v == 0x17F { return 115 }
+                if v == 0x131 || v == 0x130 { return 105 }
                 return v >= 65 && v <= 90 ? v + 32 : v
             }
             func lit(_ s: String, at i: Int) -> Int? {
@@ -458,10 +461,12 @@ enum Calculator {
             case .clock(let m):
                 return "\((m / 60 - 1 + 12) % 12 + 1):" + (m % 60 < 10 ? "0" : "") + "\(m % 60) " + (m < 720 ? "AM" : "PM")
             case .span(let q):
-                guard !q.isNeg, q.isInt, let mins = q.n.asInt else { throw Failure(text: Calculator.couldNotRead) }
-                let h = mins / 60, m = mins % 60
+                guard !q.isNeg, q.isInt else { throw Failure(text: Calculator.couldNotRead) }
+                let (hq, mr) = q.n.quotRem(CalcInt(60), w)
+                try check()
+                let h = hq.digits(), m = mr.asInt ?? 0
                 var words: [String] = []
-                if h > 0 { words.append("\(h) hour" + (h == 1 ? "" : "s")) }
+                if !hq.isZero { words.append("\(h) hour" + (h == "1" ? "" : "s")) }
                 if m > 0 { words.append("\(m) minute" + (m == 1 ? "" : "s")) }
                 return words.isEmpty ? "0 minutes" : words.joined(separator: " ")
             case .num(let q):

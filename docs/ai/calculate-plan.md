@@ -12,7 +12,7 @@ The training agent published the exact definition, a 39-row table and a referenc
 - **The call cut-off** (section 9) is measured with `tool_decide` for every offer that holds `calculate`: the three always-on tools, and each order of the four with `look`, over the existing phrase files (`knowledge-phrases.json`, whose sums expect `calculate` here; the camera phrases of `tool-phrases.json`), the 20 sums of `calculate-phrases.json`, and "Translate hello into Spanish." (already a `none` phrase of `knowledge-phrases.json`). The constant is the rule's value on the committed table (`VolocalTests/Resources/calculate-call-calibration.json`, written by `scripts/calc-calibrate.py`); `CalculateCallThresholdTests` recomputes it.
 - **Not built, because the task does not ask for them:** the extra proposals of section 2.2 that the reference does not do.
 
-Approved in general on 2026-12-25. Nothing is built yet, and the build waits for the two things under "Starting point". Work tree `../volocal-lanes/calc`, branch `lane/calc`, holding main at `bb7735e2`.
+Approved in general on 2026-12-25. Built on `lane/calc` from main at `108387a0` (version 5 note above). Work tree `../volocal-lanes/calc`, branch `lane/calc`, holding main at `bb7735e2`.
 
 The task text is the source. Section 2 says what stays exactly as the task gives it, what the accepted proposals add, and what limits the build adds. Section 8 lists every choice made where the task is silent.
 
