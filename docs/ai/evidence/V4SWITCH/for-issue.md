@@ -32,7 +32,7 @@ Measured with the clean prompt (3.2 kB; `prompt-pet-name.txt` and `prompt-sky-bl
 |---|---|
 | 0.7673 | Tell me a fun fact about space. |
 
-## look + search_memory + knowledge_search (0.79): phrases labelled none that call (the memory-phrases.json ones are fact questions)
+## look + search_memory + knowledge_search (0.79): none-labelled phrases of tool-phrases.json that call (the 13 fact questions of memory-phrases.json that call are left out: this offer rightly sends them to knowledge_search)
 
 | p | message |
 |---|---|
