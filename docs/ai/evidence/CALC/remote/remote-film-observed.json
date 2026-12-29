@@ -1,0 +1,23 @@
+{
+ "position": "first message of the chat (reset before the turn)",
+ "user": "A film starts at 7 and runs two hours. When does it end?",
+ "calls": [
+  {
+   "tool": "calculate",
+   "args": {
+    "expression": "7 + 2 * 60"
+   }
+  }
+ ],
+ "results": [
+  [
+   {
+    "tool": "calculate",
+    "kind": "ok",
+    "line": "{\"result\": \"127\"}"
+   }
+  ]
+ ],
+ "reply": "It finishes at 127.",
+ "backend": "remote"
+}

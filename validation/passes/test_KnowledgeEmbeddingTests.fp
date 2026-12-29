@@ -1,4 +1,4 @@
-51e11798089fa291e7b29c22a50ba7ae7840949b9a53659f6828de328e36bd13
+d9e434adff8f501c55a93b51d46e47c376e52a1fc27bba34af02897d031abb2b
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -65,6 +65,9 @@ d75cd184163c3c32  Volocal/Memory/MemoryEmbedder.swift :: logger#0
 39f4ef51dac375fd  VolocalTests/KnowledgeEmbeddingTests.swift :: <rest>
 0e32368e27a219e3  VolocalTests/KnowledgeEmbeddingTests.swift :: KnowledgeEmbeddingTests.testThePhonesEmbeddingOfStoredTextIsClosestToThePassagesOwnVector#0
 bc1facfad08fb54b  VolocalTests/KnowledgeEmbeddingTests.swift :: KnowledgeEmbeddingTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>

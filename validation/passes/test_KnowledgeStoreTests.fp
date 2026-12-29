@@ -1,4 +1,4 @@
-10e7b2ff16fc09cd9808bc0808c29724309382a9d598a190690995cbfaece376
+c97d387cb9dcc50c1cfc961dc86549329720682f3271407215ae3585283aaf57
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -399,6 +399,9 @@ d45fa9a691025f90  VolocalTests/KnowledgeStoreTests.swift :: TimelineStore.markRe
 888a294e22685da6  VolocalTests/KnowledgeStoreTests.swift :: TimelineStore.simulateInterruptedInstall#0
 b512d78f6e4f03c1  VolocalTests/KnowledgeStoreTests.swift :: TimelineStore[hdr]#0
 b512d78f6e4f03c1  VolocalTests/KnowledgeStoreTests.swift :: TimelineStore[hdr]#1
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>

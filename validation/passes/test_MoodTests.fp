@@ -1,4 +1,4 @@
-c6e0a1e134baac21228289934f6794fe151fb7d49f4bddd1dab498be39aa6a64
+2a95f4f91ba9631774b29faf4c449a5b0ca83865eaf6ec5b77eab3b69e5c568d
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -510,6 +510,9 @@ b7eda1a91939232a  VolocalTests/MoodTests.swift :: MoodTests.testThirtyThreeCanon
 cd4f088376b0c674  VolocalTests/MoodTests.swift :: MoodTests.testTyposAndPrefixes#0
 a6e6a8953ccb5a26  VolocalTests/MoodTests.swift :: MoodTests.testUnknownGoesNeutral#0
 c1323e2cf8115bc7  VolocalTests/MoodTests.swift :: MoodTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>

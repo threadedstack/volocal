@@ -1,4 +1,4 @@
-c2bd1c6f1e9d939e90f026e8500f4b41624c77b078ce54596375bb1fcdca0b60
+b89944e9253e0859afa85669bfe551d0f43b4e1881cc791d70c63109ed9a02be
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -441,6 +441,9 @@ b8c3f019d2f3c0ee  VolocalTests/ContextJobTests.swift :: ContextJobTests.testAnIn
 2f3aefc188879c6e  VolocalTests/ContextJobTests.swift :: ContextJobTests.testRegrowingTheSecondContextDropsWhatTheBuildHeld#0
 3ecef9a31c1aaa9b  VolocalTests/ContextJobTests.swift :: ContextJobTests.testTheShedEntryStopsTheJobAndDropsTheBuild#0
 399247b0345aeb14  VolocalTests/ContextJobTests.swift :: ContextJobTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>

@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 838993457.16745806,
-  "id" : "c179853546625137",
-  "launch" : "20261229-020814-5c7e",
+  "endMs" : 853110364.60091603,
+  "id" : "c179854957616121",
+  "launch" : "20261229-060253-6262",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 1482.6900833286345,
+    "firstTokenMs" : 1403.5462499596179,
     "history" : 4,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 875,
-      "total" : 941
+      "reused" : 986,
+      "total" : 1388
     },
     "recall" : {
       "block" : "",
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 1465,
+      "seq" : 14,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,17 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "I don't know, I don't have that.",
+    "reply" : "That's a large tortoise with a deep, patterned shell and scaly front legs, strolling sandy ground with little green patches. Is it a visitor or a local?",
     "toolCalls" : [
-      "search_memory"
+      "look"
     ],
     "toolResults" : [
       {
-        "name" : "search_memory",
-        "text" : "[2026-12-29, user] How long do these live?\n[2026-12-29, assistant] I don't know, I don't have that."
+        "name" : "look",
+        "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
       }
     ],
-    "totalMs" : 4052.3914583027363
+    "totalMs" : 11402.300541638397
   },
-  "startMs" : 838989404.47074997
+  "startMs" : 853098961.66262496
 }

@@ -1,104 +1,104 @@
 {
   "cmd" : "timeline_rows",
-  "endMs" : 838995817.98166597,
-  "id" : "c17985354724974",
-  "launch" : "20261229-020814-5c7e",
+  "endMs" : 853112875.68829095,
+  "id" : "c179854959011829",
+  "launch" : "20261229-060253-6262",
   "ok" : true,
   "result" : {
     "count" : 10,
     "rows" : [
       {
-        "id" : "E11D18EF-0E7A-4345-86F5-59E72B12C78E",
+        "id" : "849691F3-9E58-4880-A5F3-4D858912AEEC",
+        "model" : "local",
+        "mood" : "amazed:2",
+        "raw" : "[mood:amazed] It's 0.86 metres higher than the number previously officially calculated, according to Nepal and China. Some geologists believe the 2015 earthquake may have changed it.",
+        "role" : "assistant",
+        "route" : "remote",
+        "seq" : 7,
+        "text" : "It's 0.86 metres higher than the number previously officially calculated, according to Nepal and China. Some geologists believe the 2015 earthquake may have changed it.",
+        "ts" : 1798549521.42115
+      },
+      {
+        "id" : "DA9DD9F4-FF09-4A3C-9398-09F09A01F29D",
+        "role" : "reset",
+        "seq" : 8,
+        "text" : "",
+        "ts" : 1798549544.995079
+      },
+      {
+        "id" : "64C42356-E8C9-43C4-9BC3-677E3DB1C062",
+        "role" : "user",
+        "seq" : 9,
+        "text" : "How long do these live?",
+        "ts" : 1798549546.0426979
+      },
+      {
+        "id" : "43724F6D-51E7-430D-87F5-4D755EF1BD6E",
         "role" : "tool",
-        "seq" : 1458,
-        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Mt Everest grows by nearly a metre to new height\", \"text\": \"Some geologists believe the 2015 earthquake may have changed Everest's height The world's highest mountain Mount Everest is 0.86m higher than had been previously officially calculated, Nepal and China have jointly announced.\"}, {\"title\": \"Mount Everest - Wikipedia\", \"text\": \"Kanchanjanghā, Khangchendzonga) Kangchenjunga (Kanchenjunga, Kanchanjanghā, Khangchendzonga) Mount Everest 1 Mount Everest Mount Everest The major peaks (not mountains) above 7,500 m (24,600 ft) height in Himalayas, rank identified in Himalayas alone (not the world).\"}]}",
+        "seq" : 10,
+        "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again.",
+        "tool" : "look",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798549550.3597879
+      },
+      {
+        "id" : "1D486649-49F3-457E-8EFD-EF727C6FAFBC",
+        "role" : "tool",
+        "seq" : 11,
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Tortoise Lifespan: How Long Does a Tortoise Live? | PetMojo\", \"text\": \"home Reptiles & Amphibians The average tortoise lifespan is between 50 and 150 years old, depending on the species, and some can live for more than 200 years.\"}]}",
         "tool" : "knowledge_search",
         "toolIndex" : 0,
         "toolKind" : "ok",
-        "ts" : 1798535425.0558748
+        "ts" : 1798549556.1342769
       },
       {
-        "id" : "CE9E2C0C-D545-4EC1-BE12-AE9FBFF0E18A",
-        "model" : "local",
-        "mood" : "amazed:2",
-        "raw" : "[mood:amazed] It's 0.86 metres higher than the old figure, which puts it at 8,848 metres. Some geologists believe the 2015 earthquake may have changed it further.",
-        "role" : "assistant",
-        "route" : "remote",
-        "seq" : 1459,
-        "text" : "It's 0.86 metres higher than the old figure, which puts it at 8,848 metres. Some geologists believe the 2015 earthquake may have changed it further.",
-        "ts" : 1798535426.006068
-      },
-      {
-        "id" : "12C16AC7-CB85-42CC-A79E-5D929A944567",
-        "role" : "reset",
-        "seq" : 1460,
-        "text" : "",
-        "ts" : 1798535449.688463
-      },
-      {
-        "id" : "F17ECFEE-0B07-40C7-A011-73F8468E9D90",
-        "role" : "user",
-        "seq" : 1461,
-        "text" : "How long do these live?",
-        "ts" : 1798535450.7362862
-      },
-      {
-        "id" : "B142D5B6-5DA2-41E0-95E7-E654853D327C",
-        "role" : "tool",
-        "seq" : 1462,
-        "text" : "nothing found",
-        "tool" : "search_memory",
-        "toolIndex" : 0,
-        "toolKind" : "ok",
-        "ts" : 1798535456.0041831
-      },
-      {
-        "id" : "A197CA48-FA47-47F9-8A71-4C5103E2A6C3",
+        "id" : "F4A5C86D-7477-484A-8D65-95FB4ED2A13B",
         "model" : "volocal-v4-Q4_K_S.gguf",
-        "mood" : "neutral:2",
-        "raw" : "[mood:neutral] I don't know, I don't have that.",
+        "mood" : "thinking:2",
+        "raw" : "[mood:thinking] That's a tortoise, and the average lives between 50 and 150 years, depending on the species. Some can live for more than 200.",
         "role" : "assistant",
         "route" : "local",
-        "seq" : 1463,
-        "text" : "I don't know, I don't have that.",
-        "ts" : 1798535457.0864871
+        "seq" : 12,
+        "text" : "That's a tortoise, and the average lives between 50 and 150 years, depending on the species. Some can live for more than 200.",
+        "ts" : 1798549563.8716578
       },
       {
-        "id" : "A1B06703-C7EC-434B-87C8-D292C6DB8FE9",
+        "id" : "93E851E7-855F-4889-B87C-C3B51D56E965",
         "role" : "reset",
-        "seq" : 1464,
+        "seq" : 13,
         "text" : "",
-        "ts" : 1798535465.7901201
+        "ts" : 1798549575.4683161
       },
       {
-        "id" : "A1DB5CE2-28DA-4010-9985-38C7B20F1C2D",
+        "id" : "77C73773-3020-43A2-80F0-956C7A6BD62D",
         "role" : "user",
-        "seq" : 1465,
+        "seq" : 14,
         "text" : "How long do these live?",
-        "ts" : 1798535466.857904
+        "ts" : 1798549576.5128322
       },
       {
-        "id" : "019FB6FB-82B2-4DF7-B79B-044210B0DCDC",
+        "id" : "DFFB3002-00E4-41A2-9A1C-DE291FD02CBE",
         "role" : "tool",
-        "seq" : 1466,
-        "text" : "[2026-12-29, user] How long do these live?\n[2026-12-29, assistant] I don't know, I don't have that.",
-        "tool" : "search_memory",
+        "seq" : 15,
+        "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again.",
+        "tool" : "look",
         "toolIndex" : 0,
         "toolKind" : "ok",
-        "ts" : 1798535468.029515
+        "ts" : 1798549577.066282
       },
       {
-        "id" : "2F5B4E9E-2564-47B0-9D88-EDCE2D537696",
+        "id" : "7286A74A-4EF2-4A1C-AF0F-FFF0014E80E3",
         "model" : "local",
-        "mood" : "neutral:2",
-        "raw" : "[mood:neutral] I don't know, I don't have that.",
+        "mood" : "curious:2",
+        "raw" : "[mood:thinking] That's a large tortoise with a deep, patterned shell and scaly front legs, strolling sandy ground with little green patches. [mood:curious] Is it a visitor or a local?",
         "role" : "assistant",
         "route" : "remote",
-        "seq" : 1467,
-        "text" : "I don't know, I don't have that.",
-        "ts" : 1798535468.4723811
+        "seq" : 16,
+        "text" : "That's a large tortoise with a deep, patterned shell and scaly front legs, strolling sandy ground with little green patches. Is it a visitor or a local?",
+        "ts" : 1798549578.376147
       }
     ]
   },
-  "startMs" : 838995812.75658298
+  "startMs" : 853112873.50950003
 }

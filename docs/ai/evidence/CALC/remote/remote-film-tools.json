@@ -1,0 +1,99 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 852031981.95229101,
+  "id" : "c179854850928626",
+  "launch" : "20261229-054627-5dfb",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 7,
+    "enabled" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "A film starts at 7 and runs two hours. When does it end?"
+      },
+      {
+        "calls" : [
+          "calculate"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "pGQQyGqRGnh1f7iX7272DytdlfixmUum",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "calculate",
+          "text" : "{\"result\": \"127\"}"
+        },
+        "role" : "tool",
+        "text" : "calculate expression=7 + 2 * 60 -> ok: {\"result\": \"127\"}"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "It finishes at 127."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : null,
+    "lastSteps" : [
+      {
+        "callArgs" : [
+          [
+            {
+              "key" : "expression",
+              "value" : "\"7 + 2 * 60\""
+            }
+          ]
+        ],
+        "calls" : [
+          "calculate"
+        ],
+        "results" : [
+          {
+            "callID" : "pGQQyGqRGnh1f7iX7272DytdlfixmUum",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "calculate",
+            "text" : "{\"result\": \"127\"}"
+          }
+        ]
+      }
+    ],
+    "lookActive" : false,
+    "registered" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 7,
+    "toolTurns" : 7
+  },
+  "startMs" : 852031976.27008295
+}

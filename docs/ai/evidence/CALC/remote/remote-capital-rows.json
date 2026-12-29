@@ -1,0 +1,104 @@
+{
+  "cmd" : "timeline_rows",
+  "endMs" : 851993578.83616602,
+  "id" : "c17985484708171",
+  "launch" : "20261229-054627-5dfb",
+  "ok" : true,
+  "result" : {
+    "count" : 10,
+    "rows" : [
+      {
+        "id" : "82F795D6-2BDA-488B-892E-447DD9649B15",
+        "role" : "tool",
+        "seq" : 102,
+        "text" : "{\"result\": \"12\"}",
+        "tool" : "calculate",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798548443.238312
+      },
+      {
+        "id" : "1F5951D5-F775-40F4-9AB4-DBCFCBA42200",
+        "model" : "local",
+        "mood" : "neutral:2",
+        "raw" : "[mood:neutral] You get 12.",
+        "role" : "assistant",
+        "route" : "remote",
+        "seq" : 103,
+        "text" : "You get 12.",
+        "ts" : 1798548443.5311739
+      },
+      {
+        "id" : "AAAC2CBC-A5BF-4F04-A1EF-BD156DF5E995",
+        "role" : "reset",
+        "seq" : 104,
+        "text" : "",
+        "ts" : 1798548449.195132
+      },
+      {
+        "id" : "FB3189B2-B8BB-4817-9305-401BD19FC1C1",
+        "role" : "user",
+        "seq" : 105,
+        "text" : "How long is it from 9:15 AM to 4:40 PM?",
+        "ts" : 1798548450.3709469
+      },
+      {
+        "id" : "2EA2560E-009D-4163-A915-C890A4C93341",
+        "role" : "tool",
+        "seq" : 106,
+        "text" : "{\"result\": \"7 hours 25 minutes\"}",
+        "tool" : "calculate",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798548450.9918489
+      },
+      {
+        "id" : "0489192A-37B0-4C96-BB05-9A3E9A02AB11",
+        "model" : "local",
+        "mood" : "neutral:2",
+        "raw" : "[mood:neutral] It's 7 hours 25 minutes.",
+        "role" : "assistant",
+        "route" : "remote",
+        "seq" : 107,
+        "text" : "It's 7 hours 25 minutes.",
+        "ts" : 1798548451.3753309
+      },
+      {
+        "id" : "0AD87330-584B-4EE9-BA41-ACB95EBA6577",
+        "role" : "reset",
+        "seq" : 108,
+        "text" : "",
+        "ts" : 1798548457.8494329
+      },
+      {
+        "id" : "C535A710-C10A-4ABD-8771-7E6A270D0E40",
+        "role" : "user",
+        "seq" : 109,
+        "text" : "What is the capital of Canada?",
+        "ts" : 1798548458.8157969
+      },
+      {
+        "id" : "033F9368-25D4-4E14-8225-B7157C1B9176",
+        "role" : "tool",
+        "seq" : 110,
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Canada | History, Population, Immigration, Capital, & Currency | Britannica\", \"text\": \"What is the capital city of Canada and why is it important? Ottawa is the capital of Canada. Chosen by Queen Victoria in 1857, Ottawa's location on the boundary between English-speaking Ontario and French-speaking Quebec made it an ideal compromise.\"}, {\"title\": \"Capital City of Canada: Why Ottawa? · PrepScholar\", \"text\": \"What is the capital of Canada? How did Ottawa become capital? Learn the history of the capital city of Canada and the capitals of each province.\"}, {\"title\": \"Ottawa - Wikipedia\", \"text\": \"This article is about the capital of Canada. For the namesake Indigenous people, see Odawa. Not to be confused with Ottawan, Outaouais, Oshawa, Otawa, Ottoa, or Ottumwa. For other uses, see Ottawa (disambiguation). Ottawa City and federal capital City of Ottawa Ville d'Ottawa (French)\"}]}",
+        "tool" : "knowledge_search",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798548460.4051671
+      },
+      {
+        "id" : "B32DAA8E-71B4-4194-BC65-476ED108241D",
+        "model" : "local",
+        "mood" : "neutral:2",
+        "raw" : "[mood:neutral] Ottawa. Queen Victoria chose it in 1857, right on the border between English-speaking Ontario and French-speaking Quebec.",
+        "role" : "assistant",
+        "route" : "remote",
+        "seq" : 111,
+        "text" : "Ottawa. Queen Victoria chose it in 1857, right on the border between English-speaking Ontario and French-speaking Quebec.",
+        "ts" : 1798548461.1901841
+      }
+    ]
+  },
+  "startMs" : 851993576.42216599
+}

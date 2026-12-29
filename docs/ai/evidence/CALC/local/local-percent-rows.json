@@ -1,0 +1,76 @@
+{
+  "cmd" : "timeline_rows",
+  "endMs" : 851657773.52091599,
+  "id" : "c179854813414677",
+  "launch" : "20261229-054016-490e",
+  "ok" : true,
+  "result" : {
+    "count" : 7,
+    "rows" : [
+      {
+        "id" : "EEB06033-2309-4527-89CD-CF9E3546259B",
+        "role" : "user",
+        "seq" : 1,
+        "text" : "What's seven times eight?",
+        "ts" : 1798548111.221133
+      },
+      {
+        "id" : "60D628F6-B754-442F-9FDB-7BAF730C57EC",
+        "role" : "tool",
+        "seq" : 2,
+        "text" : "{\"result\": \"56\"}",
+        "tool" : "calculate",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798548116.268038
+      },
+      {
+        "id" : "D9BA82E4-E8D0-4E11-97C1-B7B6105B80B2",
+        "model" : "volocal-v4-Q4_K_S.gguf",
+        "mood" : "happy:2",
+        "raw" : "[mood:happy] You get 56, nice and tidy.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 3,
+        "text" : "You get 56, nice and tidy.",
+        "ts" : 1798548117.2759089
+      },
+      {
+        "id" : "238F494E-F2A3-46E8-BFEE-1D55FFDD2906",
+        "role" : "reset",
+        "seq" : 4,
+        "text" : "",
+        "ts" : 1798548125.4340329
+      },
+      {
+        "id" : "53857B3D-F585-40CA-B34D-D46E38D337C4",
+        "role" : "user",
+        "seq" : 5,
+        "text" : "What's 15 percent of 80?",
+        "ts" : 1798548126.483115
+      },
+      {
+        "id" : "ADAE1856-1028-400C-B21D-A96A519D13F0",
+        "role" : "tool",
+        "seq" : 6,
+        "text" : "{\"result\": \"12\"}",
+        "tool" : "calculate",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798548129.2141161
+      },
+      {
+        "id" : "C15383DC-B66E-41FD-B705-85F6A8C777DE",
+        "model" : "volocal-v4-Q4_K_S.gguf",
+        "mood" : "happy:2",
+        "raw" : "[mood:happy] You get 12, nice and tidy.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 7,
+        "text" : "You get 12, nice and tidy.",
+        "ts" : 1798548130.2330101
+      }
+    ]
+  },
+  "startMs" : 851657771.12512505
+}

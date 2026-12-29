@@ -1,4 +1,4 @@
-183140f35184792cdfaab956b3f0c256e37389aedfde503f8ccfdb27b0b24428
+6ab8472e1247f700723e94185ac212cfe21d92778f078fa75defb84f06c8f5f9
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -186,7 +186,7 @@ b9a0c2fe4ce1dc8e  Volocal/App/SettingsStore.swift :: SettingsStore.setSampling#0
 73ab420de0de1c78  Volocal/App/SettingsStore.swift :: SettingsStore.staleSentinelAtLaunch#0
 dedc45a85dd151c9  Volocal/App/SettingsStore.swift :: SettingsStore.templateOverrideID#0
 fcf18a91d56e5e7f  Volocal/App/SettingsStore.swift :: SettingsStore.voice#0
-c857a95e4cb45cc9  Volocal/App/SettingsStore.swift :: SettingsStore[hdr]#0
+ddfa840aebb79223  Volocal/App/SettingsStore.swift :: SettingsStore[hdr]#0
 825f8d320a1fbc7e  Volocal/App/SettingsStore.swift :: VoiceSettings.CodingKeys[hdr]#0
 f9011a92556f01d3  Volocal/App/SettingsStore.swift :: VoiceSettings.eouDebounceMs#0
 e035aee08b7a1c26  Volocal/App/SettingsStore.swift :: VoiceSettings.eouRange#0
@@ -604,6 +604,9 @@ e7677bc902d8469c  VolocalTests/PersonaTests.swift :: PersonaTests.testSamplingOv
 13b9095231a4b460  VolocalTests/PersonaTests.swift :: PersonaTests.testSelectInstallsPromptAndSamplingOverridesThenReverts#0
 cecbb8797abc4e69  VolocalTests/PersonaTests.swift :: PersonaTests.testSelectMarksApplyPendingUntilApplied#0
 1284475fd8f67475  VolocalTests/PersonaTests.swift :: PersonaTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>

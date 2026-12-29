@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 824488990.86583304,
-  "id" : "c17985209608277",
-  "launch" : "20261228-220905-de69",
+  "endMs" : 852311253.64699996,
+  "id" : "c17985487806884",
+  "launch" : "20261229-055244-03af",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 2957.2769167134538,
-    "history" : 2,
+    "firstTokenMs" : 6131.8687916500494,
+    "history" : 4,
     "prefix" : {
-      "mode" : "full",
+      "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 0,
-      "total" : 769
+      "reused" : 860,
+      "total" : 929
     },
     "recall" : {
       "block" : "",
@@ -24,7 +24,7 @@
 
       ],
       "passed" : 0,
-      "query" : "Add 125 and 380.",
+      "query" : "Count to ten.",
       "rows" : [
 
       ],
@@ -49,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "The total is 505.",
+    "reply" : "10, sorted.",
     "toolCalls" : [
-
+      "calculate"
     ],
     "toolResults" : [
-
+      {
+        "name" : "calculate",
+        "text" : "{\"result\": \"10\"}"
+      }
     ],
-    "totalMs" : 5739.546374999918
+    "totalMs" : 8388.5570833226666
   },
-  "startMs" : 824483250.64237499
+  "startMs" : 852302864.48254097
 }

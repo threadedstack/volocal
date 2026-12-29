@@ -1,0 +1,23 @@
+{
+ "position": "first message of the chat (reset before the turn)",
+ "user": "How long is it from 9:15 AM to 4:40 PM?",
+ "calls": [
+  {
+   "tool": "calculate",
+   "args": {
+    "expression": "4:40 PM - 9:15 AM"
+   }
+  }
+ ],
+ "results": [
+  [
+   {
+    "tool": "calculate",
+    "kind": "ok",
+    "line": "{\"result\": \"7 hours 25 minutes\"}"
+   }
+  ]
+ ],
+ "reply": "It's 7 hours 25 minutes.",
+ "backend": "local"
+}

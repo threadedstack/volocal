@@ -1,0 +1,99 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 851968679.67566597,
+  "id" : "c179854844527522",
+  "launch" : "20261229-054627-5dfb",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 2,
+    "enabled" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "What's 15 percent of 80?"
+      },
+      {
+        "calls" : [
+          "calculate"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "KhZjq2c8BpO0A9hZP7Xr8HzkTbwvVJ3y",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "calculate",
+          "text" : "{\"result\": \"12\"}"
+        },
+        "role" : "tool",
+        "text" : "calculate expression=15% * 80 -> ok: {\"result\": \"12\"}"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "You get 12."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : null,
+    "lastSteps" : [
+      {
+        "callArgs" : [
+          [
+            {
+              "key" : "expression",
+              "value" : "\"15% * 80\""
+            }
+          ]
+        ],
+        "calls" : [
+          "calculate"
+        ],
+        "results" : [
+          {
+            "callID" : "KhZjq2c8BpO0A9hZP7Xr8HzkTbwvVJ3y",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "calculate",
+            "text" : "{\"result\": \"12\"}"
+          }
+        ]
+      }
+    ],
+    "lookActive" : false,
+    "registered" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 2,
+    "toolTurns" : 2
+  },
+  "startMs" : 851968674.30841601
+}

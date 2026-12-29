@@ -1,4 +1,4 @@
-0cb0ae37f2cf9676c5ce13a20ed65d8cf2a6a06b4b7797c27bd1f93f1c62c865
+72cfef1643035ab9fa646603b4f878ac246a55158c2a9f20b97221f21236cd13
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 eff5ebf84f551b71  Volocal/LLM/LlamaLog.swift :: <rest>
@@ -16,6 +16,9 @@ d4837681bc773bdc  Volocal/LLM/LlamaLog.swift :: logger#0
 3427deb3c0f96076  VolocalTests/LlamaLogTests.swift :: <rest>
 4e466abefe377fd8  VolocalTests/LlamaLogTests.swift :: LlamaLogTests.testErrorAndContinuationLinesReachTheAppLogAndInfoDoesNot#0
 fb7f2acbbb799a67  VolocalTests/LlamaLogTests.swift :: LlamaLogTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>

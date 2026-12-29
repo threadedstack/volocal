@@ -1,0 +1,99 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 851960993.31416595,
+  "id" : "c179854843815517",
+  "launch" : "20261229-054627-5dfb",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 1,
+    "enabled" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "What's seven times eight?"
+      },
+      {
+        "calls" : [
+          "calculate"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "oh7k39sBzI0ER3616dhCZiPck8YJFrXw",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "calculate",
+          "text" : "{\"result\": \"56\"}"
+        },
+        "role" : "tool",
+        "text" : "calculate expression=7 * 8 -> ok: {\"result\": \"56\"}"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "You get 56, nice and tidy."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : null,
+    "lastSteps" : [
+      {
+        "callArgs" : [
+          [
+            {
+              "key" : "expression",
+              "value" : "\"7 * 8\""
+            }
+          ]
+        ],
+        "calls" : [
+          "calculate"
+        ],
+        "results" : [
+          {
+            "callID" : "oh7k39sBzI0ER3616dhCZiPck8YJFrXw",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "calculate",
+            "text" : "{\"result\": \"56\"}"
+          }
+        ]
+      }
+    ],
+    "lookActive" : false,
+    "registered" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 1,
+    "toolTurns" : 1
+  },
+  "startMs" : 851960987.20520794
+}

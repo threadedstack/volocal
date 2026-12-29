@@ -1,4 +1,4 @@
-fde69bad58b487ce2675b3e75db99b1fde2d0b9ab677a34ad4dcad5476179396
+c464b3f54faa5a2915e1f92d1b879235d54ea82f6e3dfd7b27f3b4eb27fe55bb
 v2
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsLLM.swift :: <rest>
 8a2695a2a85784b0  Volocal/Debug/HarnessCommandsLLM.swift :: HarnessCommandsLLM.conversation#0
@@ -53,6 +53,7 @@ d25cf68ddb6238a5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.bargeIns
 ef78d31db19e4b5f  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.beganLog#0
 b0f006422e3084e5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.beginReply#0
 70ed12279a0925ab  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.bootLLM#0
+c770637787a61bb0  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.calculateTool#0
 907394e61c4d215b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.cancelTurnWork#0
 5a66c0f05c7ad864  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.cancellables#0
 8815f8a232c39444  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.continuationPrefix#0
@@ -99,7 +100,7 @@ af9cc47ddb1950c2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleSe
 2e7a8915a52e10a4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.historyRevision#0
 713b4e941eb5a311  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idle#0
 930fd10a2ffbb4f5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
-d1d7aee4ce7ba1ba  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
+b25f2cfcef8858ca  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
 dd5fd5f4229309bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interrupt#0
 fd65d3e00f44bfc6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interruptEvents#0
 e5d0516641c86a58  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isReady#0
@@ -239,6 +240,9 @@ b825a102ec709130  VolocalTests/MoodWiringTests.swift :: MoodWiringTests.testMalf
 da777817ab159202  VolocalTests/MoodWiringTests.swift :: MoodWiringTests.testReplyIsKeptAsWrittenForThePrompt#0
 a0e515837b7e6063  VolocalTests/MoodWiringTests.swift :: MoodWiringTests.testTagIsStrippedLoggedAndKeptRawForThePrompt#0
 0ba8425f880590d2  VolocalTests/MoodWiringTests.swift :: MoodWiringTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>

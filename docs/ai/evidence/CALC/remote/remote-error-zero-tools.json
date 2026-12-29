@@ -1,0 +1,99 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 852008017.88058305,
+  "id" : "c179854848512425",
+  "launch" : "20261229-054627-5dfb",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 5,
+    "enabled" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "What is 8 divided by 0?"
+      },
+      {
+        "calls" : [
+          "calculate"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "x0awOYQ31nJCHqWyNMzFlrJZqw43LXox",
+          "final" : false,
+          "images" : 0,
+          "kind" : "error",
+          "name" : "calculate",
+          "text" : "{\"error\": \"cannot divide by zero\"}"
+        },
+        "role" : "tool",
+        "text" : "calculate expression=8 \/ 0 -> error: {\"error\": \"cannot divide by zero\"}"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "The calculator just gives up on me, and I can't explain why. Dividing by zero has no answer, because you can't share something out into no piles at all."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : null,
+    "lastSteps" : [
+      {
+        "callArgs" : [
+          [
+            {
+              "key" : "expression",
+              "value" : "\"8 \/ 0\""
+            }
+          ]
+        ],
+        "calls" : [
+          "calculate"
+        ],
+        "results" : [
+          {
+            "callID" : "x0awOYQ31nJCHqWyNMzFlrJZqw43LXox",
+            "final" : false,
+            "images" : 0,
+            "kind" : "error",
+            "name" : "calculate",
+            "text" : "{\"error\": \"cannot divide by zero\"}"
+          }
+        ]
+      }
+    ],
+    "lookActive" : false,
+    "registered" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 5,
+    "toolTurns" : 5
+  },
+  "startMs" : 852008012.06720805
+}

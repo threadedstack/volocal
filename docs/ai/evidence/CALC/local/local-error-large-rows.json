@@ -1,0 +1,104 @@
+{
+  "cmd" : "timeline_rows",
+  "endMs" : 851762206.53983295,
+  "id" : "c179854823930841",
+  "launch" : "20261229-054016-490e",
+  "ok" : true,
+  "result" : {
+    "count" : 10,
+    "rows" : [
+      {
+        "id" : "E4E62B2E-E3AC-4CA3-9D88-890A0937B14C",
+        "role" : "tool",
+        "seq" : 26,
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Canada | History, Population, Immigration, Capital, & Currency | Britannica\", \"text\": \"What is the capital city of Canada and why is it important? Ottawa is the capital of Canada. Chosen by Queen Victoria in 1857, Ottawa's location on the boundary between English-speaking Ontario and French-speaking Quebec made it an ideal compromise.\"}, {\"title\": \"What is the capital of Canada? The confusion regarding Toronto as Canada's capital\", \"text\": \"Canada's official capital is Ottawa, located in the province of Ontario. First-time visitors to Canada often assume that Toronto is the capital—a completely understandable mistake, given that Toronto is the country's largest city and its busiest economic and financial hub.\"}, {\"title\": \"Ottawa - Wikipedia\", \"text\": \"This article is about the capital of Canada. For the namesake Indigenous people, see Odawa. Not to be confused with Ottawan, Outaouais, Oshawa, Otawa, Ottoa, or Ottumwa. For other uses, see Ottawa (disambiguation). Ottawa City and federal capital City of Ottawa Ville d'Ottawa (French)\"}]}",
+        "tool" : "knowledge_search",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798548192.0233769
+      },
+      {
+        "id" : "ED9159E8-F425-45A4-8415-145493117D94",
+        "model" : "volocal-v4-Q4_K_S.gguf",
+        "mood" : "neutral:2",
+        "raw" : "[mood:neutral] Ottawa. Queen Victoria chose it in 1857, right on the border between English-speaking Ontario and French-speaking Quebec.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 27,
+        "text" : "Ottawa. Queen Victoria chose it in 1857, right on the border between English-speaking Ontario and French-speaking Quebec.",
+        "ts" : 1798548197.0152369
+      },
+      {
+        "id" : "6DFB195C-3E7F-44C7-BDA3-FB2D94EB093F",
+        "role" : "reset",
+        "seq" : 28,
+        "text" : "",
+        "ts" : 1798548207.0947871
+      },
+      {
+        "id" : "EE0959A0-E58B-4563-9B37-59C9E7684F01",
+        "role" : "user",
+        "seq" : 29,
+        "text" : "What is 8 divided by 0?",
+        "ts" : 1798548208.0554719
+      },
+      {
+        "id" : "83B54F12-20BA-4A27-A542-80C5B2E10C8A",
+        "role" : "tool",
+        "seq" : 30,
+        "text" : "{\"error\": \"cannot divide by zero\"}",
+        "tool" : "calculate",
+        "toolIndex" : 0,
+        "toolKind" : "error",
+        "ts" : 1798548210.550741
+      },
+      {
+        "id" : "A5E7DD4A-40CB-47EB-A2AE-C275FD19C771",
+        "model" : "volocal-v4-Q4_K_S.gguf",
+        "mood" : "frustrated:2",
+        "raw" : "[mood:frustrated] The calculator just gives up on me, and I can't explain why. Dividing by zero has no answer, because you can't share something out into no piles at all.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 31,
+        "text" : "The calculator just gives up on me, and I can't explain why. Dividing by zero has no answer, because you can't share something out into no piles at all.",
+        "ts" : 1798548214.8831091
+      },
+      {
+        "id" : "08813F52-8184-4A89-A5AA-DF9C85E2B306",
+        "role" : "reset",
+        "seq" : 32,
+        "text" : "",
+        "ts" : 1798548225.8021889
+      },
+      {
+        "id" : "18A4D61F-E543-4C84-8F89-F16AB1B49C96",
+        "role" : "user",
+        "seq" : 33,
+        "text" : "What is 9 to the power of 99?",
+        "ts" : 1798548226.7535481
+      },
+      {
+        "id" : "CF154CCD-2989-4CCC-8F63-BF3560BF2A9A",
+        "role" : "tool",
+        "seq" : 34,
+        "text" : "{\"error\": \"number too large\"}",
+        "tool" : "calculate",
+        "toolIndex" : 0,
+        "toolKind" : "error",
+        "ts" : 1798548229.2441349
+      },
+      {
+        "id" : "5EB01675-BF31-4517-A91E-75918B0376DA",
+        "model" : "volocal-v4-Q4_K_S.gguf",
+        "mood" : "frustrated:2",
+        "raw" : "[mood:frustrated] The calculator gives up on me, the number is far too big to hold. I can try a smaller version, if you fancy a go.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 35,
+        "text" : "The calculator gives up on me, the number is far too big to hold. I can try a smaller version, if you fancy a go.",
+        "ts" : 1798548233.3273702
+      }
+    ]
+  },
+  "startMs" : 851762204.18200004
+}

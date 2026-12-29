@@ -1,4 +1,4 @@
-ba28748bc4e79d8f942ab438c453bb027657d1c6186a29d1fcd073d49f339c86
+a87a90a73c74b7ff528094a0f11b8fb9725f9458e11604df59f6de80430879c0
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -165,6 +165,9 @@ a26c1f8b22d5fb94  Volocal/Models/ModelSelector.swift :: logger#0
 156ce50c70e0e1d4  VolocalTests/ReplyRouteTests.swift :: ReplyRouteTests.testBackendsThatDecideTheRouteNameIt#0
 bba05c5e3b904968  VolocalTests/ReplyRouteTests.swift :: ReplyRouteTests.testTheRouterDecidesPerReply#0
 b98364afa449dc13  VolocalTests/ReplyRouteTests.swift :: ReplyRouteTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>

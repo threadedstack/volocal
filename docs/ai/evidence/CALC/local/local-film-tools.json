@@ -1,0 +1,107 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 851773059.59358299,
+  "id" : "c1798548250992",
+  "launch" : "20261229-054016-490e",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 10,
+    "enabled" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "A film starts at 7 and runs two hours. When does it end?"
+      },
+      {
+        "calls" : [
+          "calculate"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_8795e1a5",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "calculate",
+          "text" : "{\"result\": \"127\"}"
+        },
+        "role" : "tool",
+        "text" : "calculate expression=7 + 2 * 60 -> ok: {\"result\": \"127\"}"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "It finishes at 127."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "[m",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false,
+      "pOpener" : 4.2556166590657085e-06
+    },
+    "lastSteps" : [
+      {
+        "callArgs" : [
+          [
+            {
+              "key" : "expression",
+              "value" : "\"7 + 2 * 60\""
+            }
+          ]
+        ],
+        "calls" : [
+          "calculate"
+        ],
+        "results" : [
+          {
+            "callID" : "call_8795e1a5",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "calculate",
+            "text" : "{\"result\": \"127\"}"
+          }
+        ]
+      }
+    ],
+    "lookActive" : false,
+    "registered" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 10,
+    "toolTurns" : 10
+  },
+  "startMs" : 851773055.09929097
+}

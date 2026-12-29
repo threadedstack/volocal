@@ -1,4 +1,4 @@
-a5a8aa8dba2da4abfecf711bb2416d8f36d05f17714c73be8b08265e4763d0f5
+216870f7aac475724fef619593718a7f452b412c16aa6afa0ffc84245c843030
 v2
 94bccfe5f9e717b8  Volocal/Audio/SharedAudioEngine.swift :: <rest>
 0764b7948cdf7a89  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.Guarded.accumulator#0
@@ -169,6 +169,9 @@ e926cc1bcfba8205  Volocal/STT/STTManager.swift :: logger#0
 947618d3ee7ce866  VolocalTests/LiveMicStartTests.swift :: LiveMicStartTests.testStartListeningFailsBeforeModelsLoaded#0
 e517c78406eab3ef  VolocalTests/LiveMicStartTests.swift :: LiveMicStartTests.testStartListeningFailsWithoutAudioEngine#0
 1966aa928b723eea  VolocalTests/LiveMicStartTests.swift :: LiveMicStartTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>

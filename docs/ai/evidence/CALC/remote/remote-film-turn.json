@@ -1,0 +1,59 @@
+{
+  "cmd" : "timeline_turn",
+  "endMs" : 852030732.26916599,
+  "id" : "c179854850329167",
+  "launch" : "20261229-054627-5dfb",
+  "ok" : true,
+  "result" : {
+    "backend" : "remote",
+    "firstTokenMs" : 886.61170832347125,
+    "history" : 4,
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 0,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "A film starts at 7 and runs two hours. When does it end?",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 0,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 0,
+      "seq" : 121,
+      "skipped" : "off",
+      "spread" : 0,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 0,
+      "used" : 0
+    },
+    "reply" : "It finishes at 127.",
+    "toolCalls" : [
+      "calculate"
+    ],
+    "toolResults" : [
+      {
+        "name" : "calculate",
+        "text" : "{\"result\": \"127\"}"
+      }
+    ],
+    "totalMs" : 4079.4629999436438
+  },
+  "startMs" : 852026652.41733301
+}

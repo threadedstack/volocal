@@ -1,0 +1,99 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 851992636.19537497,
+  "id" : "c179854846910955",
+  "launch" : "20261229-054627-5dfb",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 4,
+    "enabled" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "What is the capital of Canada?"
+      },
+      {
+        "calls" : [
+          "knowledge_search"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "KCLgLKjUpFLlQF7mAHtxnyrv6WBUb1UR",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "knowledge_search",
+          "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Canada | History, Population, Immigration, Capital, & Currency | Britannica\", \"text\": \"What is the capital city of Canada and why is it important? Ottawa is the capital of Canada. Chosen by Queen Victoria in 1857, Ottawa's location on the boundary between English-speaking Ontario and French-speaking Quebec made it an ideal compromise.\"}, {\"title\": \"Capital City of Canada: Why Ottawa? · PrepScholar\", \"text\": \"What is the capital of Canada? How did Ottawa become capital? Learn the history of the capital city of Canada and the capitals of each province.\"}, {\"title\": \"Ottawa - Wikipedia\", \"text\": \"This article is about the capital of Canada. For the namesake Indigenous people, see Odawa. Not to be confused with Ottawan, Outaouais, Oshawa, Otawa, Ottoa, or Ottumwa. For other uses, see Ottawa (disambiguation). Ottawa City and federal capital City of Ottawa Ville d'Ottawa (French)\"}]}"
+        },
+        "role" : "tool",
+        "text" : "knowledge_search query=Canada capital city -> ok: {\"source\": \"web\", \"results\": [{\"title\": \"Canada | History, Population, Immigrati"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "Ottawa. Queen Victoria chose it in 1857, right on the border between English-speaking Ontario and French-speaking Quebec."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : null,
+    "lastSteps" : [
+      {
+        "callArgs" : [
+          [
+            {
+              "key" : "query",
+              "value" : "\"Canada capital city\""
+            }
+          ]
+        ],
+        "calls" : [
+          "knowledge_search"
+        ],
+        "results" : [
+          {
+            "callID" : "KCLgLKjUpFLlQF7mAHtxnyrv6WBUb1UR",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "knowledge_search",
+            "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Canada | History, Population, Immigration, Capital, & Currency | Britannica\", \"text\": \"What is the capital city of Canada and why is it important? Ottawa is the capital of Canada. Chosen by Queen Victoria in 1857, Ottawa's location on the boundary between English-speaking Ontario and French-speaking Quebec made it an ideal compromise.\"}, {\"title\": \"Capital City of Canada: Why Ottawa? · PrepScholar\", \"text\": \"What is the capital of Canada? How did Ottawa become capital? Learn the history of the capital city of Canada and the capitals of each province.\"}, {\"title\": \"Ottawa - Wikipedia\", \"text\": \"This article is about the capital of Canada. For the namesake Indigenous people, see Odawa. Not to be confused with Ottawan, Outaouais, Oshawa, Otawa, Ottoa, or Ottumwa. For other uses, see Ottawa (disambiguation). Ottawa City and federal capital City of Ottawa Ville d'Ottawa (French)\"}]}"
+          }
+        ]
+      }
+    ],
+    "lookActive" : false,
+    "registered" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 4,
+    "toolTurns" : 4
+  },
+  "startMs" : 851992630.75129104
+}

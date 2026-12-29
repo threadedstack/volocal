@@ -1,0 +1,107 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 851668625.89674997,
+  "id" : "c179854814517596",
+  "launch" : "20261229-054016-490e",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 3,
+    "enabled" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "How long is it from 9:15 AM to 4:40 PM?"
+      },
+      {
+        "calls" : [
+          "calculate"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_eed93c92",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "calculate",
+          "text" : "{\"result\": \"7 hours 25 minutes\"}"
+        },
+        "role" : "tool",
+        "text" : "calculate expression=4:40 PM - 9:15 AM -> ok: {\"result\": \"7 hours 25 minutes\"}"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "It's 7 hours 25 minutes."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "[m",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false,
+      "pOpener" : 1.2407110716594616e-06
+    },
+    "lastSteps" : [
+      {
+        "callArgs" : [
+          [
+            {
+              "key" : "expression",
+              "value" : "\"4:40 PM - 9:15 AM\""
+            }
+          ]
+        ],
+        "calls" : [
+          "calculate"
+        ],
+        "results" : [
+          {
+            "callID" : "call_eed93c92",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "calculate",
+            "text" : "{\"result\": \"7 hours 25 minutes\"}"
+          }
+        ]
+      }
+    ],
+    "lookActive" : false,
+    "registered" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 3,
+    "toolTurns" : 3
+  },
+  "startMs" : 851668623.28970802
+}

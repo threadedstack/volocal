@@ -1,0 +1,104 @@
+{
+  "cmd" : "timeline_rows",
+  "endMs" : 851746129.65383303,
+  "id" : "c179854822324828",
+  "launch" : "20261229-054016-490e",
+  "ok" : true,
+  "result" : {
+    "count" : 10,
+    "rows" : [
+      {
+        "id" : "585D012D-BD29-4C75-82EF-D9B9E34E411B",
+        "role" : "tool",
+        "seq" : 22,
+        "text" : "{\"result\": \"7 hours 25 minutes\"}",
+        "tool" : "calculate",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798548178.0132251
+      },
+      {
+        "id" : "6E00AC51-20E0-49CC-ADC4-50F46AE01872",
+        "model" : "volocal-v4-Q4_K_S.gguf",
+        "mood" : "neutral:2",
+        "raw" : "[mood:neutral] It's 7 hours 25 minutes.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 23,
+        "text" : "It's 7 hours 25 minutes.",
+        "ts" : 1798548179.0301828
+      },
+      {
+        "id" : "62C7729D-E645-4809-8126-42A6A7D0961A",
+        "role" : "reset",
+        "seq" : 24,
+        "text" : "",
+        "ts" : 1798548187.539664
+      },
+      {
+        "id" : "7CAB8618-5BFF-428A-BA20-3DC55EF5C788",
+        "role" : "user",
+        "seq" : 25,
+        "text" : "What is the capital of Canada?",
+        "ts" : 1798548188.6028759
+      },
+      {
+        "id" : "E4E62B2E-E3AC-4CA3-9D88-890A0937B14C",
+        "role" : "tool",
+        "seq" : 26,
+        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Canada | History, Population, Immigration, Capital, & Currency | Britannica\", \"text\": \"What is the capital city of Canada and why is it important? Ottawa is the capital of Canada. Chosen by Queen Victoria in 1857, Ottawa's location on the boundary between English-speaking Ontario and French-speaking Quebec made it an ideal compromise.\"}, {\"title\": \"What is the capital of Canada? The confusion regarding Toronto as Canada's capital\", \"text\": \"Canada's official capital is Ottawa, located in the province of Ontario. First-time visitors to Canada often assume that Toronto is the capital—a completely understandable mistake, given that Toronto is the country's largest city and its busiest economic and financial hub.\"}, {\"title\": \"Ottawa - Wikipedia\", \"text\": \"This article is about the capital of Canada. For the namesake Indigenous people, see Odawa. Not to be confused with Ottawan, Outaouais, Oshawa, Otawa, Ottoa, or Ottumwa. For other uses, see Ottawa (disambiguation). Ottawa City and federal capital City of Ottawa Ville d'Ottawa (French)\"}]}",
+        "tool" : "knowledge_search",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798548192.0233769
+      },
+      {
+        "id" : "ED9159E8-F425-45A4-8415-145493117D94",
+        "model" : "volocal-v4-Q4_K_S.gguf",
+        "mood" : "neutral:2",
+        "raw" : "[mood:neutral] Ottawa. Queen Victoria chose it in 1857, right on the border between English-speaking Ontario and French-speaking Quebec.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 27,
+        "text" : "Ottawa. Queen Victoria chose it in 1857, right on the border between English-speaking Ontario and French-speaking Quebec.",
+        "ts" : 1798548197.0152369
+      },
+      {
+        "id" : "6DFB195C-3E7F-44C7-BDA3-FB2D94EB093F",
+        "role" : "reset",
+        "seq" : 28,
+        "text" : "",
+        "ts" : 1798548207.0947871
+      },
+      {
+        "id" : "EE0959A0-E58B-4563-9B37-59C9E7684F01",
+        "role" : "user",
+        "seq" : 29,
+        "text" : "What is 8 divided by 0?",
+        "ts" : 1798548208.0554719
+      },
+      {
+        "id" : "83B54F12-20BA-4A27-A542-80C5B2E10C8A",
+        "role" : "tool",
+        "seq" : 30,
+        "text" : "{\"error\": \"cannot divide by zero\"}",
+        "tool" : "calculate",
+        "toolIndex" : 0,
+        "toolKind" : "error",
+        "ts" : 1798548210.550741
+      },
+      {
+        "id" : "A5E7DD4A-40CB-47EB-A2AE-C275FD19C771",
+        "model" : "volocal-v4-Q4_K_S.gguf",
+        "mood" : "frustrated:2",
+        "raw" : "[mood:frustrated] The calculator just gives up on me, and I can't explain why. Dividing by zero has no answer, because you can't share something out into no piles at all.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 31,
+        "text" : "The calculator just gives up on me, and I can't explain why. Dividing by zero has no answer, because you can't share something out into no piles at all.",
+        "ts" : 1798548214.8831091
+      }
+    ]
+  },
+  "startMs" : 851746124.52116597
+}

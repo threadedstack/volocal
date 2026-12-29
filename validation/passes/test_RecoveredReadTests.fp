@@ -1,4 +1,4 @@
-46da90858d8494cffae1cfdee0d4a7bd224d8db29ed6d73de1f4589edad82a66
+76ff585346f5851aa24ab213299e7f4c501a70324301baeec5a7e445361e0d4e
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 77ae27506e73ac01  Volocal/LLM/LlamaContext.swift :: <rest>
@@ -11,6 +11,9 @@ v2
 001522275cf99e5f  VolocalTests/RecoveredReadTests.swift :: RecoveredReadTests.testRetriesOnceAfterRecovery#0
 9a3cc467dc16a5de  VolocalTests/RecoveredReadTests.swift :: RecoveredReadTests.testSecondFailureIsThrownNotRetried#0
 fae4930beb912557  VolocalTests/RecoveredReadTests.swift :: RecoveredReadTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>

@@ -1,4 +1,4 @@
-610dcfac5c3b6cb80899ca189881963030708c637ef189563ed8223b6b04af2c
+2218a9a0cc08a19d97c397e002227d138ada0f1989db4d13588730f742398f31
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -90,7 +90,7 @@ ab70cc1d38e882ca  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.cmd:set
 3db30c2f5fd3db3a  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.install#0
 c23157c90d9e32bc  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.installed#0
 50cac79bd936e7a1  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.local:h#0
-471b40c7448c01d7  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.savedSampling#0
+fb9073b411224323  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.savedSampling#0
 73a7db7ea2ce47a8  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.state:audio#0
 ad8d631cebb27289  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.state:barge#0
 67c26c7ba012a557  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.state:llm#0
@@ -201,7 +201,7 @@ f6c82245fd04668d  Volocal/Debug/HarnessCommandsTools.swift :: DebugTool.timeout#
 50cac79bd936e7a1  Volocal/Debug/HarnessCommandsTools.swift :: HarnessCommandsTools.local:h#0
 c5c64bf4ac9e90c2  Volocal/Debug/HarnessCommandsTools.swift :: HarnessCommandsTools.local:tools#0
 96843329c97b29f1  Volocal/Debug/HarnessCommandsTools.swift :: HarnessCommandsTools.passJSON#0
-6b1a7e3accb3942b  Volocal/Debug/HarnessCommandsTools.swift :: HarnessCommandsTools.state#0
+9cffa4385d1a7e93  Volocal/Debug/HarnessCommandsTools.swift :: HarnessCommandsTools.state#0
 da0533c384f8033d  Volocal/Debug/HarnessCommandsTools.swift :: HarnessCommandsTools.state:tools#0
 5debc033ff5dc514  Volocal/Debug/HarnessCommandsTools.swift :: HarnessCommandsTools[hdr]#0
 55aac2c2aa641984  Volocal/Memory/EmbedderModel.swift :: <rest>
@@ -798,6 +798,7 @@ d25cf68ddb6238a5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.bargeIns
 ef78d31db19e4b5f  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.beganLog#0
 b0f006422e3084e5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.beginReply#0
 70ed12279a0925ab  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.bootLLM#0
+c770637787a61bb0  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.calculateTool#0
 907394e61c4d215b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.cancelTurnWork#0
 5a66c0f05c7ad864  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.cancellables#0
 5be3951d74aa3938  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.clearLiveWindow#0
@@ -848,7 +849,7 @@ af9cc47ddb1950c2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleSe
 2e7a8915a52e10a4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.historyRevision#0
 713b4e941eb5a311  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idle#0
 930fd10a2ffbb4f5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
-d1d7aee4ce7ba1ba  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
+b25f2cfcef8858ca  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
 dd5fd5f4229309bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interrupt#0
 fd65d3e00f44bfc6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interruptEvents#0
 e5d0516641c86a58  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isReady#0
@@ -922,7 +923,7 @@ cbd24358c6ed346f  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.remoteNo
 25b1d12fb10b3804  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.replyMeta#0
 313c8f0a3591bdd2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.replyMood#0
 cca561730ec8dadf  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.replyStream#0
-62e0a481020edf48  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.resetChat#0
+c03b0886428d03ad  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.resetChat#0
 15048ec5ece03486  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.resetMoodForTurn#0
 3ff635b96e530517  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.restartCount#0
 f93af89278957e65  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollKey#0
@@ -1278,12 +1279,17 @@ d254896b490ca49f  Volocal/Tools/MemoryTool.swift :: MemoryToolText.searchFailed#
 18f86d48c5039b41  Volocal/Tools/MemoryTool.swift :: MemoryTool[hdr]#0
 d4e926bd1647e080  Volocal/Tools/MemoryTool.swift :: logger#0
 55aac2c2aa641984  Volocal/Tools/NativeToolCalling.swift :: <rest>
-1eee3529448852f3  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calibratedThreshold#0
-af6353510b02ce37  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.knowledgeOfferThreshold#0
-98ed965067cc94d5  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.memoryOnlyThreshold#0
+40bc99b205ff6b2d  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calculateLookFirstThreshold#0
+204cb536fdc6f335  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calculateLookLastThreshold#0
+9082a8052a89e342  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calculateOfferThreshold#0
+ad5594b5f882667b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calibratedThreshold#0
+9719824ee89ba64a  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.debugOrderOfferThreshold#0
+18e8b0befc44f78e  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.knowledgeOfferThreshold#0
+3d27382fd2c23aa3  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.memoryOnlyThreshold#0
 22c048edcf1a5f4b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#0
 45330d764690db21  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#1
-473554e13f0ce1ec  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.threshold#0
+907ca54e79e19fb7  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.threeToolOfferThreshold#0
+2513a2e6b589fa1d  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.threshold#0
 15de29f31f34df63  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling[hdr]#0
 b93adce452b57858  Volocal/Tools/NativeToolCalling.swift :: NativeToolPass.calls#0
 9417d26d44566ace  Volocal/Tools/NativeToolCalling.swift :: NativeToolPass.droppedAfterCall#0
@@ -1425,5 +1431,6 @@ f0d31d2200dbf90d  Volocal/Tools/ToolTypes.swift :: ToolSpec.localDescription#0
 7a0c7cea898d0f94  Volocal/Tools/ToolTypes.swift :: ToolValue[hdr]#0
 8de673a429dc835c  Volocal/Tools/ToolTypes.swift :: Tool[hdr]#0
 429b8fc10eb8abc5  Volocal/Tools/ToolTypes.swift :: Tool[hdr]#1
-dc1324a2c08bc83a  docs/ai/evidence/T04/call-calibration.json :: <file>
-ed9f1e14076437e0  validation/t04.sh :: <file>
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+9a4f910b4caf0fa8  docs/ai/evidence/T04/call-calibration.json :: <file>
+625f9ecb3fb0af18  validation/t04.sh :: <file>

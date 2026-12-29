@@ -1,0 +1,107 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 851761258.59316599,
+  "id" : "c179854823818604",
+  "launch" : "20261229-054016-490e",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 9,
+    "enabled" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "What is 9 to the power of 99?"
+      },
+      {
+        "calls" : [
+          "calculate"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_c9891972",
+          "final" : false,
+          "images" : 0,
+          "kind" : "error",
+          "name" : "calculate",
+          "text" : "{\"error\": \"number too large\"}"
+        },
+        "role" : "tool",
+        "text" : "calculate expression=9^99 -> error: {\"error\": \"number too large\"}"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "The calculator gives up on me, the number is far too big to hold. I can try a smaller version, if you fancy a go."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "[m",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false,
+      "pOpener" : 0.00010764034959720448
+    },
+    "lastSteps" : [
+      {
+        "callArgs" : [
+          [
+            {
+              "key" : "expression",
+              "value" : "\"9^99\""
+            }
+          ]
+        ],
+        "calls" : [
+          "calculate"
+        ],
+        "results" : [
+          {
+            "callID" : "call_c9891972",
+            "final" : false,
+            "images" : 0,
+            "kind" : "error",
+            "name" : "calculate",
+            "text" : "{\"error\": \"number too large\"}"
+          }
+        ]
+      }
+    ],
+    "lookActive" : false,
+    "registered" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 9,
+    "toolTurns" : 9
+  },
+  "startMs" : 851761252.19287503
+}

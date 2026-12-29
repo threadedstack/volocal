@@ -1,4 +1,4 @@
-294d341fc5b678e2d74efb584e396201b5f1f668a3e58bffbc9b58d758975ec0
+ae1eef9cfbd5d9a6d54db31fb75d9ff3cc293e6b74cb36a7b2fa5bd50da8c749
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 2d2c844936690688  Volocal/TTS/TTSManager.swift :: <rest>
@@ -42,6 +42,9 @@ dabfc6dfe00a0d40  Volocal/TTS/TTSManager.swift :: TTSManager.speak#1
 0497620985dbf431  Volocal/TTS/TTSManager.swift :: TTSManager.willResignActive#0
 e3787169d2e38a2f  Volocal/TTS/TTSManager.swift :: TTSManager[hdr]#0
 6e9c0381c77149c4  Volocal/TTS/TTSManager.swift :: logger#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>

@@ -1,0 +1,65 @@
+{
+  "cmd" : "timeline_turn",
+  "endMs" : 851691801.44149995,
+  "id" : "c179854816218834",
+  "launch" : "20261229-054016-490e",
+  "ok" : true,
+  "result" : {
+    "backend" : "local",
+    "firstTokenMs" : 3185.8045416884124,
+    "history" : 4,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 860,
+      "total" : 939
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 0,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "What's 15 percent of 80?",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 0,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 0,
+      "seq" : 17,
+      "skipped" : "off",
+      "spread" : 0,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 0,
+      "used" : 0
+    },
+    "reply" : "You get 12, nice and tidy.",
+    "toolCalls" : [
+      "calculate"
+    ],
+    "toolResults" : [
+      {
+        "name" : "calculate",
+        "text" : "{\"result\": \"12\"}"
+      }
+    ],
+    "totalMs" : 6374.8231666395441
+  },
+  "startMs" : 851685426.27974999
+}

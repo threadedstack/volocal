@@ -1,4 +1,4 @@
-31e6863e21779b45d8c75dbf3c539acfb7f06f71f7e8dd571eb5b2e2d6d23791
+21890e3563a383dea0d0b95ef807548c68b4813b907f265fe181c9171ff2a20b
 v2
 94bccfe5f9e717b8  Volocal/Audio/SharedAudioEngine.swift :: <rest>
 0764b7948cdf7a89  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.Guarded.accumulator#0
@@ -58,6 +58,9 @@ bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: OfflineGuard.lock#0
 af2cc1bb9f751ba1  VolocalTests/PlaybackLeadTests.swift :: PlaybackLeadTests.testFastSynthesisStartsAlmostAtOnceAndLeadIsBounded#0
 44a2af1d3d1c0f24  VolocalTests/PlaybackLeadTests.swift :: PlaybackLeadTests.testLeadCoversSlowSynthesis#0
 6fa10d981e82309b  VolocalTests/PlaybackLeadTests.swift :: PlaybackLeadTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>

@@ -1,4 +1,4 @@
-f24beb0af5a0fda71997fe33edff8aa8ca0df73a4cd502f3f367225f1efcb472
+60e580737eadcd032cc528ca65cfd060cbd30480f3fa25db6bd56c76945e91c1
 v2
 94bccfe5f9e717b8  Volocal/Audio/AudioLevels.swift :: <rest>
 1e02da9d09cae474  Volocal/Audio/AudioLevels.swift :: AudibleSpanTracker.first#0
@@ -257,6 +257,9 @@ c682a564e1bf6f3b  VolocalTests/AudioLevelsTests.swift :: AudioLevelsTests.testRe
 cc1e51bb129b30d2  VolocalTests/AudioLevelsTests.swift :: AudioLevelsTests.testSessionOptionsAllowBluetoothHFP#0
 95770b36bbf9d207  VolocalTests/AudioLevelsTests.swift :: AudioLevelsTests.testStalledConsumerKeepsSampleIntegrityAndReturnsSlots#0
 e28723fe5698d6d3  VolocalTests/AudioLevelsTests.swift :: AudioLevelsTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>

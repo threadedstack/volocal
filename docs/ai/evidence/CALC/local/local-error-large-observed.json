@@ -1,0 +1,23 @@
+{
+ "position": "first message of the chat (reset before the turn)",
+ "user": "What is 9 to the power of 99?",
+ "calls": [
+  {
+   "tool": "calculate",
+   "args": {
+    "expression": "9^99"
+   }
+  }
+ ],
+ "results": [
+  [
+   {
+    "tool": "calculate",
+    "kind": "error",
+    "line": "{\"error\": \"number too large\"}"
+   }
+  ]
+ ],
+ "reply": "The calculator gives up on me, the number is far too big to hold. I can try a smaller version, if you fancy a go.",
+ "backend": "local"
+}

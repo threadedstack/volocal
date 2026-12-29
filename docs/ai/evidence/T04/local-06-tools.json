@@ -1,15 +1,16 @@
 {
   "cmd" : "tool_state",
-  "endMs" : 824490177.01291597,
-  "id" : "c179852096731843",
-  "launch" : "20261228-220905-de69",
+  "endMs" : 852312302.83158302,
+  "id" : "c17985487899494",
+  "launch" : "20261229-055244-03af",
   "ok" : true,
   "result" : {
     "blocker" : null,
-    "calls" : 0,
+    "calls" : 1,
     "enabled" : [
       "search_memory",
-      "knowledge_search"
+      "knowledge_search",
+      "calculate"
     ],
     "format" : "qwen35",
     "history" : [
@@ -19,7 +20,30 @@
         ],
         "result" : null,
         "role" : "user",
-        "text" : "Add 125 and 380."
+        "text" : "Count to ten."
+      },
+      {
+        "calls" : [
+          "calculate"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_92f26251",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "calculate",
+          "text" : "{\"result\": \"10\"}"
+        },
+        "role" : "tool",
+        "text" : "calculate expression=1 + 9 -> ok: {\"result\": \"10\"}"
       },
       {
         "calls" : [
@@ -27,34 +51,57 @@
         ],
         "result" : null,
         "role" : "assistant",
-        "text" : "The total is 505."
+        "text" : "10, sorted."
       }
     ],
     "lastCallText" : null,
     "lastPass" : {
       "calls" : 0,
-      "firstTop" : null,
-      "firstWasCall" : null,
+      "firstTop" : "[m",
+      "firstWasCall" : false,
       "format" : "qwen35",
       "grammarArmed" : true,
       "grammarTriggered" : false,
-      "pOpener" : null
+      "pOpener" : 2.2198533770279028e-05
     },
     "lastSteps" : [
-
+      {
+        "callArgs" : [
+          [
+            {
+              "key" : "expression",
+              "value" : "\"1 + 9\""
+            }
+          ]
+        ],
+        "calls" : [
+          "calculate"
+        ],
+        "results" : [
+          {
+            "callID" : "call_92f26251",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "calculate",
+            "text" : "{\"result\": \"10\"}"
+          }
+        ]
+      }
     ],
     "lookActive" : false,
     "registered" : [
       "search_memory",
       "knowledge_search",
+      "calculate",
       "echo_args",
       "slow_echo",
       "par_a",
       "par_b",
       "look"
     ],
-    "steps" : 0,
-    "toolTurns" : 0
+    "steps" : 1,
+    "toolTurns" : 1
   },
-  "startMs" : 824490171.28245795
+  "startMs" : 852312300.95591605
 }

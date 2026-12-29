@@ -3,14 +3,20 @@
  "user": "How long do these live?",
  "calls": [
   [
-   "search_memory"
+   "look"
+  ],
+  [
+   "knowledge_search"
   ]
  ],
  "results": [
   [
-   "nothing found"
+   "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
+  ],
+  [
+   "{\"source\": \"web\", \"results\": [{\"title\": \"Tortoise Lifespan: How Long Does a Tortoise Live? | PetMojo\", \"text\": \"home Reptiles & Amphibians The average tortoise lifespan is between 50 and 150 years old, depending on the species, and some can live for more than 200 years.\"}]}"
   ]
  ],
- "reply": "I don't know, I don't have that.",
+ "reply": "That's a tortoise, and the average lives between 50 and 150 years, depending on the species. Some can live for more than 200.",
  "backend": "local"
 }

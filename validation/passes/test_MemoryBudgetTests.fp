@@ -1,4 +1,4 @@
-34949a80744a43dc51caece694cdb22e9c5c8038bd85823aaa91c566d2bbe4d3
+3ae72742056c25b56bd36170fdcefecb0f3e2f7b9eb39f80b2e6a15283ac6174
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 1e0df6f8986fc915  Volocal/Models/MemoryBudget.swift :: <rest>
@@ -67,6 +67,9 @@ ae5f70b24eed2102  VolocalTests/MemoryBudgetTests.swift :: MemoryBudgetTests.test
 7b45edca9af5986c  VolocalTests/MemoryBudgetTests.swift :: MemoryBudgetTests.testSnapshotKeys#0
 de4c0ffcf31a83d9  VolocalTests/MemoryBudgetTests.swift :: MemoryBudgetTests.testSystemFootprintIsPlausible#0
 9aa525201353f324  VolocalTests/MemoryBudgetTests.swift :: MemoryBudgetTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>

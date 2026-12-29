@@ -1,0 +1,104 @@
+{
+  "cmd" : "timeline_rows",
+  "endMs" : 851774109.64491606,
+  "id" : "c179854825113230",
+  "launch" : "20261229-054016-490e",
+  "ok" : true,
+  "result" : {
+    "count" : 10,
+    "rows" : [
+      {
+        "id" : "83B54F12-20BA-4A27-A542-80C5B2E10C8A",
+        "role" : "tool",
+        "seq" : 30,
+        "text" : "{\"error\": \"cannot divide by zero\"}",
+        "tool" : "calculate",
+        "toolIndex" : 0,
+        "toolKind" : "error",
+        "ts" : 1798548210.550741
+      },
+      {
+        "id" : "A5E7DD4A-40CB-47EB-A2AE-C275FD19C771",
+        "model" : "volocal-v4-Q4_K_S.gguf",
+        "mood" : "frustrated:2",
+        "raw" : "[mood:frustrated] The calculator just gives up on me, and I can't explain why. Dividing by zero has no answer, because you can't share something out into no piles at all.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 31,
+        "text" : "The calculator just gives up on me, and I can't explain why. Dividing by zero has no answer, because you can't share something out into no piles at all.",
+        "ts" : 1798548214.8831091
+      },
+      {
+        "id" : "08813F52-8184-4A89-A5AA-DF9C85E2B306",
+        "role" : "reset",
+        "seq" : 32,
+        "text" : "",
+        "ts" : 1798548225.8021889
+      },
+      {
+        "id" : "18A4D61F-E543-4C84-8F89-F16AB1B49C96",
+        "role" : "user",
+        "seq" : 33,
+        "text" : "What is 9 to the power of 99?",
+        "ts" : 1798548226.7535481
+      },
+      {
+        "id" : "CF154CCD-2989-4CCC-8F63-BF3560BF2A9A",
+        "role" : "tool",
+        "seq" : 34,
+        "text" : "{\"error\": \"number too large\"}",
+        "tool" : "calculate",
+        "toolIndex" : 0,
+        "toolKind" : "error",
+        "ts" : 1798548229.2441349
+      },
+      {
+        "id" : "5EB01675-BF31-4517-A91E-75918B0376DA",
+        "model" : "volocal-v4-Q4_K_S.gguf",
+        "mood" : "frustrated:2",
+        "raw" : "[mood:frustrated] The calculator gives up on me, the number is far too big to hold. I can try a smaller version, if you fancy a go.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 35,
+        "text" : "The calculator gives up on me, the number is far too big to hold. I can try a smaller version, if you fancy a go.",
+        "ts" : 1798548233.3273702
+      },
+      {
+        "id" : "14154C08-BCCF-4748-848B-982A2B8AC26F",
+        "role" : "reset",
+        "seq" : 36,
+        "text" : "",
+        "ts" : 1798548241.8633409
+      },
+      {
+        "id" : "A1C57A1B-449F-4BDB-9A3D-CC2D95B1C14C",
+        "role" : "user",
+        "seq" : 37,
+        "text" : "A film starts at 7 and runs two hours. When does it end?",
+        "ts" : 1798548242.8061061
+      },
+      {
+        "id" : "9D971544-03B2-444B-8AA6-879447866A91",
+        "role" : "tool",
+        "seq" : 38,
+        "text" : "{\"result\": \"127\"}",
+        "tool" : "calculate",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798548245.6472402
+      },
+      {
+        "id" : "2BCAB618-D781-4A29-9E92-577DF7BAA6BD",
+        "model" : "volocal-v4-Q4_K_S.gguf",
+        "mood" : "happy:2",
+        "raw" : "[mood:happy] It finishes at 127.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 39,
+        "text" : "It finishes at 127.",
+        "ts" : 1798548246.5553269
+      }
+    ]
+  },
+  "startMs" : 851774107.34908295
+}

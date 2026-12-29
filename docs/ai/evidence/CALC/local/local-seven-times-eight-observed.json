@@ -1,0 +1,23 @@
+{
+ "position": "first message of the chat (reset before the turn)",
+ "user": "What's seven times eight?",
+ "calls": [
+  {
+   "tool": "calculate",
+   "args": {
+    "expression": "7 * 8"
+   }
+  }
+ ],
+ "results": [
+  [
+   {
+    "tool": "calculate",
+    "kind": "ok",
+    "line": "{\"result\": \"56\"}"
+   }
+  ]
+ ],
+ "reply": "You get 56, nice and tidy.",
+ "backend": "local"
+}

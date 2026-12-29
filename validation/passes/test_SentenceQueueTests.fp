@@ -1,4 +1,4 @@
-e4c0248d6537259cac488d731c21d560ff0590c3bff33959f4856fcfce5de78a
+697107140ec60f059b6d8ac2659ee5bb8b73d11e29bf936290cdbf649851fba2
 v2
 94bccfe5f9e717b8  Volocal/Audio/AudioLevels.swift :: <rest>
 1e02da9d09cae474  Volocal/Audio/AudioLevels.swift :: AudibleSpanTracker.first#0
@@ -337,6 +337,9 @@ ac307eb0a86786c1  Volocal/STT/ASRControl.swift :: SilenceArming.S[hdr]#0
 f61b516114eca164  Volocal/STT/ASRControl.swift :: SilenceArming.bridge#0
 13bc2350f2d0bc6d  Volocal/STT/ASRControl.swift :: SilenceArming.state#0
 f24549ea59bb66ca  Volocal/STT/ASRControl.swift :: SilenceArming[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>

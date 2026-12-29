@@ -1,0 +1,23 @@
+{
+ "position": "first message of the chat (reset before the turn)",
+ "user": "What is 8 divided by 0?",
+ "calls": [
+  {
+   "tool": "calculate",
+   "args": {
+    "expression": "8 / 0"
+   }
+  }
+ ],
+ "results": [
+  [
+   {
+    "tool": "calculate",
+    "kind": "error",
+    "line": "{\"error\": \"cannot divide by zero\"}"
+   }
+  ]
+ ],
+ "reply": "The calculator just gives up on me, and I can't explain why. Dividing by zero has no answer, because you can't share something out into no piles at all.",
+ "backend": "local"
+}

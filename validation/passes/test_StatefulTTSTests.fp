@@ -1,10 +1,13 @@
-9cf46136ee4555ea37e989094c3c40b6c91c3f991119fa116ce30cbb5e09cad3
+56cdeff9fa2d6f65afd2796513c427ad30789e0051ff328e45e16553265cfb12
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 a1d511bff463a637  Volocal/Models/ModelRegistry.swift :: <rest>
 6e041e4b9b8bc935  Volocal/Models/ModelRegistry.swift :: ModelRegistry.statefulTTSWanted#0
 094565b5e6538420  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#0
 a916254124264b5d  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#1
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>

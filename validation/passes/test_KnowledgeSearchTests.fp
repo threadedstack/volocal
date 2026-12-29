@@ -1,4 +1,4 @@
-d8d988be2d20f80ac6bff29e7d5d2e238c6e9874c8630ba7d23b6bb372d5ab73
+df935dd4d752a09455241f3fef72f6ceb479171487860e721581e1e9c394e93a
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -420,6 +420,9 @@ d82eff6ecbee7882  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeSearchTest
 93bf0eabe314f70f  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeSearchTests.testTheClosestPassageAboveTheCutIsReturnedWhateverItsFusedPlace#0
 1622e6810fbda904  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeSearchTests.testTwoPacksGiveOneRankedListAndRemovingOneLeavesTheOther#0
 bb98820424528e93  VolocalTests/KnowledgeSearchTests.swift :: KnowledgeSearchTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>

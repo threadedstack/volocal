@@ -1,0 +1,23 @@
+{
+ "position": "first message of the chat (reset before the turn)",
+ "user": "What is the capital of Canada?",
+ "calls": [
+  {
+   "tool": "knowledge_search",
+   "args": {
+    "query": "Canada capital city"
+   }
+  }
+ ],
+ "results": [
+  [
+   {
+    "tool": "knowledge_search",
+    "kind": "ok",
+    "line": "{\"source\": \"web\", \"results\": [{\"title\": \"Canada | History, Population, Immigration, Capital, & Currency | Britannica\", \"text\": \"What is the capital city of Canada and why is it important? Ottawa is the capital of Canada. Chosen by Queen Victoria in 1857, Ottawa's location on the boundary between English-speaking Ontario and French-speaking Quebec made it an ideal compromise.\"}, {\"title\": \"What is the capital of Canada? The confusion regarding Toronto as Canada's capital\", \"text\": \"Canada's official capital is Ottawa, located in the province of Ontario. First-time visitors to Canada often assume that Toronto is the capital\u2014a completely understandable mistake, given that Toronto is the country's largest city and its busiest economic and financial hub.\"}, {\"title\": \"Ottawa - Wikipedia\", \"text\": \"This article is about the capital of Canada. For the namesake Indigenous people, see Odawa. Not to be confused with Ottawan, Outaouais, Oshawa, Otawa, Ottoa, or Ottumwa. For other uses, see Ottawa (disambiguation). Ottawa City and federal capital City of Ottawa Ville d'Ottawa (French)\"}]}"
+   }
+  ]
+ ],
+ "reply": "Ottawa. Queen Victoria chose it in 1857, right on the border between English-speaking Ontario and French-speaking Quebec.",
+ "backend": "local"
+}

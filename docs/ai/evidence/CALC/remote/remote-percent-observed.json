@@ -1,0 +1,23 @@
+{
+ "position": "first message of the chat (reset before the turn)",
+ "user": "What's 15 percent of 80?",
+ "calls": [
+  {
+   "tool": "calculate",
+   "args": {
+    "expression": "15% * 80"
+   }
+  }
+ ],
+ "results": [
+  [
+   {
+    "tool": "calculate",
+    "kind": "ok",
+    "line": "{\"result\": \"12\"}"
+   }
+  ]
+ ],
+ "reply": "You get 12.",
+ "backend": "remote"
+}

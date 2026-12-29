@@ -1,0 +1,76 @@
+{
+  "cmd" : "timeline_rows",
+  "endMs" : 851969634.51429105,
+  "id" : "c17985484466992",
+  "launch" : "20261229-054627-5dfb",
+  "ok" : true,
+  "result" : {
+    "count" : 7,
+    "rows" : [
+      {
+        "id" : "AD9387CA-7568-4FF2-B89A-2C2A60246CC7",
+        "role" : "user",
+        "seq" : 97,
+        "text" : "What's seven times eight?",
+        "ts" : 1798548431.542372
+      },
+      {
+        "id" : "7C3F598E-4C1E-4183-BE35-3EA1EEC57FAC",
+        "role" : "tool",
+        "seq" : 98,
+        "text" : "{\"result\": \"56\"}",
+        "tool" : "calculate",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798548433.691376
+      },
+      {
+        "id" : "3C7672CE-E093-478C-B71E-FAB7F732E962",
+        "model" : "local",
+        "mood" : "happy:2",
+        "raw" : "[mood:happy] You get 56, nice and tidy.",
+        "role" : "assistant",
+        "route" : "remote",
+        "seq" : 99,
+        "text" : "You get 56, nice and tidy.",
+        "ts" : 1798548434.0739751
+      },
+      {
+        "id" : "63D1A786-8A02-4DC1-9913-ACCEA14CDB3E",
+        "role" : "reset",
+        "seq" : 100,
+        "text" : "",
+        "ts" : 1798548441.6166039
+      },
+      {
+        "id" : "D4871F5D-50E8-42B0-A8C0-635008504D71",
+        "role" : "user",
+        "seq" : 101,
+        "text" : "What's 15 percent of 80?",
+        "ts" : 1798548442.6702662
+      },
+      {
+        "id" : "82F795D6-2BDA-488B-892E-447DD9649B15",
+        "role" : "tool",
+        "seq" : 102,
+        "text" : "{\"result\": \"12\"}",
+        "tool" : "calculate",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798548443.238312
+      },
+      {
+        "id" : "1F5951D5-F775-40F4-9AB4-DBCFCBA42200",
+        "model" : "local",
+        "mood" : "neutral:2",
+        "raw" : "[mood:neutral] You get 12.",
+        "role" : "assistant",
+        "route" : "remote",
+        "seq" : 103,
+        "text" : "You get 12.",
+        "ts" : 1798548443.5311739
+      }
+    ]
+  },
+  "startMs" : 851969632.84254098
+}
