@@ -72,7 +72,7 @@ c 04-reset reset_chat '{}'
 for i in 0 1 2; do c "04-ask-$i" timeline_turn "{\"text\":\"${ASK[$i]}\"}" 90; c "04-body-$i" last_remote_body '{}'; done
 c 04-body last_remote_body '{}'
 c 04-state state
-c 04-rows timeline_rows '{"last":6}'
+c 04-rows timeline_rows '{"last":60}'
 c 04-off set_setting '{"key":"memory.autoRecall","value":false}'
 c 04-off-reset reset_chat '{}'
 c 04-off-ask-0 timeline_turn "{\"text\":\"${ASK[0]}\"}" 90

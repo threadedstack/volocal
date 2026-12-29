@@ -30,14 +30,14 @@ c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
 ASK=(); while IFS= read -r q; do ASK+=("$q"); done < <(python3 -I $F ask)   # one list for both paths: scripts/fixtures/recall-seed.py
 PLAIN=("Tell me a joke." "What's the capital of Australia?" "What is the speed of light?")
 BOTH="What do I call my beagle and when is Dana getting married?"
-# pass <name>: Reset chat, then plain and asking turns in turn; the prefix state after each is kept.
+# pass <name>: Reset chat (its marker row bounds the turns of this pass; knowledge_search turns add tool rows, read by role), then plain and asking turns in turn; the prefix state after each is kept.
 pass() {
   c "$1-reset" reset_chat '{}'
   for i in 0 1 2; do
     c "$1-plain-$i" timeline_turn "{\"text\":\"${PLAIN[$i]}\"}" 90
     c "$1-ask-$i" timeline_turn "{\"text\":\"${ASK[$i]}\"}" 90
   done
-  c "$1-rows" timeline_rows '{"last":12}'
+  c "$1-rows" timeline_rows '{"last":60}'
 }
 
 $D deploy > "$EV/deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }

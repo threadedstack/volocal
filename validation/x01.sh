@@ -37,8 +37,16 @@ $D push "$AIFF" Documents/x01-joke.aiff >/dev/null
 boot_offline 01 || { echo "FAIL offline boot"; exit 1; }
 st 01-boot
 ck "$EV/01-boot.json" "r['network']['offline'] and r['network']['blockedAttempts']==0 and r['network']['blockedHosts']=={}" "offline cold boot reached ready with blockedAttempts=0"
+c 01-erase timeline_erase '{}'   # a clean saved conversation: the rows read below are this turn's
 c 02-turn-text inject_transcript '{"text":"What is the capital of France?"}' && c 02-wait wait_turn '{"timeout":90}' 100
-ck "$EV/02-wait.json" "'paris' in str(r).lower()" "text turn answered offline"
+# With knowledge_search on offer, V4 looks a fact question up first; offline with no pack installed that returns nothing and the
+# model says so (docs/ai/knowledge-search-plan.md section 3). The offline criterion: the turn finishes with a spoken, non-error
+# reply and nothing touched the network (checked by blockedAttempts below and in 03-state).
+c 02-rows timeline_rows '{"last":6}'
+st 02-state
+ck "$EV/02-wait.json" "isinstance(r,str) and len(r.strip())>0" "text turn answered offline: wait_turn returned a non-empty reply (it returns \"\" when the turn ended without one) and did not time out"
+ck "$EV/02-rows.json" "[x['role'] for x in r['rows'] if x['role']!='tool'][-2:]==['user','assistant'] and 'capital of France' in [x for x in r['rows'] if x['role']=='user'][-1]['text'] and len([x for x in r['rows'] if x['role']=='assistant'][-1]['text'].strip())>0 and ('paris' in [x for x in r['rows'] if x['role']=='assistant'][-1]['text'].lower() or any(x['role']=='tool' and x.get('tool')=='knowledge_search' for x in r['rows'][[i for i,x in enumerate(r['rows']) if x['role']=='user'][-1]:]))" "the offline text turn is saved as a user row and an assistant reply that either names Paris or follows a knowledge_search tool row"
+ck "$EV/02-state.json" "r['network']['blockedAttempts']==0 and r['network']['blockedHosts']=={} and not r['tts'].get('error')" "the offline text turn made no network attempt and speech did not fail"
 c 03-turn-audio inject_audio '{"path":"x01-joke.aiff"}' 90 && c 03-wait wait_turn '{"timeout":90}' 100
 st 03-state
 ck "$EV/03-state.json" "r['network']['blockedAttempts']==0 and r['network']['blockedHosts']=={} and not r['tts'].get('error') and not r['stt'].get('error')" "STT audio turn + speech offline, blockedAttempts=0"
