@@ -1,0 +1,106 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 875416330.35549998,
+  "id" : "c17985718931341",
+  "launch" : "20261229-121245-385c",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 5,
+    "enabled" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate",
+      "slow_echo",
+      "look"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "Call slow_echo."
+      },
+      {
+        "calls" : [
+          "slow_echo"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_8c7aef83",
+          "final" : false,
+          "images" : 0,
+          "kind" : "timeout",
+          "name" : "slow_echo",
+          "text" : "timed out after 1.5 s"
+        },
+        "role" : "tool",
+        "text" : "slow_echo -> timeout: timed out after 1.5 s"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "It timed out after about 1.5 seconds, so I don't get to answer. I'm sorry, I can try again anytime."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "[m",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false,
+      "pOpener" : 0.00018059673311654478
+    },
+    "lastSteps" : [
+      {
+        "callArgs" : [
+          [
+
+          ]
+        ],
+        "calls" : [
+          "slow_echo"
+        ],
+        "results" : [
+          {
+            "callID" : "call_8c7aef83",
+            "final" : false,
+            "images" : 0,
+            "kind" : "timeout",
+            "name" : "slow_echo",
+            "text" : "timed out after 1.5 s"
+          }
+        ]
+      }
+    ],
+    "lookActive" : true,
+    "registered" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 4,
+    "toolTurns" : 4
+  },
+  "startMs" : 875416321.219208
+}

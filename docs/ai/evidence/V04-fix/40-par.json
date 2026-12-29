@@ -1,0 +1,135 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 875390885.864833,
+  "id" : "c179857186812224",
+  "launch" : "20261229-121245-385c",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 4,
+    "enabled" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "Run par_a and par_b at the same time."
+      },
+      {
+        "calls" : [
+          "par_a",
+          "par_b"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_4e2d98ef",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "par_a",
+          "text" : "par_a done"
+        },
+        "role" : "tool",
+        "text" : "par_a -> ok: par_a done"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_b8c7a859",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "par_b",
+          "text" : "par_b done"
+        },
+        "role" : "tool",
+        "text" : "par_b -> ok: par_b done"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "Both finished at the exact same second, nice and even."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "[m",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false,
+      "pOpener" : 8.9933579147327691e-05
+    },
+    "lastSteps" : [
+      {
+        "callArgs" : [
+          [
+
+          ],
+          [
+
+          ]
+        ],
+        "calls" : [
+          "par_a",
+          "par_b"
+        ],
+        "results" : [
+          {
+            "callID" : "call_4e2d98ef",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "par_a",
+            "text" : "par_a done"
+          },
+          {
+            "callID" : "call_b8c7a859",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "par_b",
+            "text" : "par_b done"
+          }
+        ]
+      }
+    ],
+    "lookActive" : true,
+    "registered" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 3,
+    "toolTurns" : 3
+  },
+  "startMs" : 875390873.76304102
+}

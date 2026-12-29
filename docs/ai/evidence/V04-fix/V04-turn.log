@@ -1,0 +1,27 @@
+== look turn
+875266878.9 20261229-121245-385c INFO [pipeline] [turn] begin rev=1
+875266970.2 20261229-121245-385c INFO [tool] [tool] format=qwen35 source=template arch=qwen35
+875274652.4 20261229-121245-385c INFO [llm] [tool] first position top="<tool_call>" p_opener=0.9994 call=true
+875274652.6 20261229-121245-385c INFO [llm] [tool] first position decided ms=0
+875275111.6 20261229-121245-385c INFO [llm] [tool] grammar armed ms=0.4
+875276565.4 20261229-121245-385c INFO [llm] [tool] pass format=qwen35 first="<tool_call>" call=true grammar=triggered calls=1 dropped_after_call=0
+875276567.2 20261229-121245-385c INFO [pipeline] [tool] calls=look
+875276613.7 20261229-121245-385c INFO [tool] [tool] look source=fixture image=BC6767C0-3A5D-4C12-8A5F-B003F8C23619 size=512x512
+875276613.9 20261229-121245-385c INFO [tool] [tool] look -> ok final=false chars=124 images=1
+875276631.8 20261229-121245-385c INFO [llm] [vision] prompt tokens=1068+256 positions=1084 images=1
+875278438.3 20261229-121245-385c INFO [vision] [vision] encode ms=1798 tokens=256 pos=16 footprint_delta_mb=0.0 thermal=2 avail_mb=2400.5 phases tok_ms=0 gpu_ms=1797 copy_ms=0 gpu=true n_threads=2 qos=25
+875280547.0 20261229-121245-385c INFO [llm] [tool] first position top="[m" p_opener=0.0002 call=false
+875280547.2 20261229-121245-385c INFO [llm] [tool] first position decided ms=0
+875280554.2 20261229-121245-385c INFO [llm] [tool] grammar armed ms=0.0
+875280732.9 20261229-121245-385c INFO [pipeline] [mood] event=playful@2 seg=0
+875283084.3 20261229-121245-385c INFO [pipeline] [mood] fire seg=0 mood=playful@2 at_ms=875283083 reason=playback
+875286267.9 20261229-121245-385c INFO [llm] [tool] pass format=qwen35 first="[m" call=false grammar=armed calls=0 dropped_after_call=0
+875289368.5 20261229-121245-385c INFO [pipeline] [turn] end reason=complete rev=1
+== follow-up
+875301097.1 20261229-121245-385c INFO [pipeline] [turn] begin rev=2
+875301210.3 20261229-121245-385c INFO [llm] [vision] prompt tokens=1107+256 positions=1123 images=1
+875302679.2 20261229-121245-385c INFO [llm] [tool] first position top="[m" p_opener=0.0036 call=false
+875302679.3 20261229-121245-385c INFO [llm] [tool] first position decided ms=0
+875302680.2 20261229-121245-385c INFO [llm] [tool] grammar armed ms=0.0
+875310462.7 20261229-121245-385c INFO [llm] [tool] pass format=qwen35 first="[m" call=false grammar=armed calls=0 dropped_after_call=0
+875312310.8 20261229-121245-385c INFO [pipeline] [turn] end reason=complete rev=2

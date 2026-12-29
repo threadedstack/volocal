@@ -1,0 +1,102 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 875313492.78841603,
+  "id" : "c179857179015915",
+  "launch" : "20261229-121245-385c",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 1,
+    "enabled" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate",
+      "look"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "what color is the thing i'm holding"
+      },
+      {
+        "calls" : [
+          "look"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_f5731095",
+          "final" : false,
+          "images" : 1,
+          "kind" : "ok",
+          "name" : "look",
+          "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
+        },
+        "role" : "tool",
+        "text" : "look -> ok"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "It's a big solid red circle, all the way to the edge. Bold choice of a red dot."
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "and what shape was it"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "A red circle, with no corners, no edges, and absolutely no corners on me. I could try to fit it."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "[m",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false,
+      "pOpener" : 0.0035905535332858562
+    },
+    "lastSteps" : [
+
+    ],
+    "lookActive" : true,
+    "registered" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 1,
+    "toolTurns" : 1
+  },
+  "startMs" : 875313481.094208
+}

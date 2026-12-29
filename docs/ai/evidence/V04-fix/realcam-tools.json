@@ -1,0 +1,105 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 875336152.68891597,
+  "id" : "c179857181324905",
+  "launch" : "20261229-121245-385c",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 2,
+    "enabled" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate",
+      "look"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "what do you see"
+      },
+      {
+        "calls" : [
+          "look"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_f536368c",
+          "final" : false,
+          "images" : 1,
+          "kind" : "ok",
+          "name" : "look",
+          "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
+        },
+        "role" : "tool",
+        "text" : "look -> ok"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "Up here I see a ceiling fan and a vent, and to the left a big bright window. Is the screen in your view, or down below?"
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "[m",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false,
+      "pOpener" : 9.6381108960486017e-06
+    },
+    "lastSteps" : [
+      {
+        "callArgs" : [
+          [
+
+          ]
+        ],
+        "calls" : [
+          "look"
+        ],
+        "results" : [
+          {
+            "callID" : "call_f536368c",
+            "final" : false,
+            "images" : 1,
+            "kind" : "ok",
+            "name" : "look",
+            "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
+          }
+        ]
+      }
+    ],
+    "lookActive" : true,
+    "registered" : [
+      "search_memory",
+      "knowledge_search",
+      "calculate",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 2,
+    "toolTurns" : 2
+  },
+  "startMs" : 875336143.74137497
+}
