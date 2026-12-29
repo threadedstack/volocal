@@ -1,0 +1,69 @@
+{
+  "cmd" : "timeline_turn",
+  "endMs" : 844462826.12508297,
+  "id" : "c179854093118175",
+  "launch" : "20261229-031337-f91c",
+  "ok" : true,
+  "result" : {
+    "backend" : "local",
+    "firstTokenMs" : 2330.6757499231026,
+    "history" : 2,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 749,
+      "total" : 940
+    },
+    "recall" : {
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-29, the user said: How many minutes did I spend with Quulndrev? Look it up in your memory.\n2026-12-29, you replied: You spent 348 minutes writing postcards with him.\n2026-11-26, the user said: Today I spent 348 minutes writing postcards with Quulndrev.\n2026-11-26, you replied: That sounds like a good use of 348 minutes with Quulndrev.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 561,
+      "cut" : 3.1549872653504707,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 561,
+      "gap" : 1.6610023780468024,
+      "gapRows" : [
+
+      ],
+      "passed" : 2,
+      "query" : "How many minutes did I spend with Quulndrev?",
+      "readSpeed" : 123.26568059606596,
+      "rows" : [
+        132,
+        133,
+        213,
+        215
+      ],
+      "rowsSearched" : 94,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 38.288041716441512,
+      "seq" : 219,
+      "spread" : 0.16459326201687854,
+      "termRows" : [
+        132,
+        133,
+        213
+      ],
+      "tokens" : 166,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 671.9376667169854,
+      "used" : 4,
+      "waitSeconds" : 60
+    },
+    "reply" : "348 minutes, all writing postcards. Lovely thing to wonder about.",
+    "toolCalls" : [
+
+    ],
+    "toolResults" : [
+
+    ],
+    "totalMs" : 8792.5838333321735
+  },
+  "startMs" : 844454032.95774996
+}

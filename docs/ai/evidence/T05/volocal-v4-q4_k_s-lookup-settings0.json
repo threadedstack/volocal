@@ -1,8 +1,8 @@
 {
   "cmd" : "get_settings",
-  "endMs" : 836938109.9885,
-  "id" : "c17985334158603",
-  "launch" : "20261229-013052-6634",
+  "endMs" : 844019216.02595794,
+  "id" : "c17985404965951",
+  "launch" : "20261229-031337-f91c",
   "ok" : true,
   "result" : {
     "activeModelID" : "volocal-v4-Q4_K_S.gguf",
@@ -24,7 +24,7 @@
     },
     "camera" : {
       "intervalMs" : 1000,
-      "mode" : "onRequest",
+      "mode" : "continuous",
       "position" : "front"
     },
     "catalogRefresh" : false,
@@ -49,7 +49,7 @@
     "lastSaveError" : null,
     "llm" : {
       "localModelID" : "volocal-v4-Q4_K_S.gguf",
-      "mode" : "localOnly",
+      "mode" : "remotePreferredWithLocalFallback",
       "remote" : {
         "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
         "contextWindow" : 0,
@@ -93,7 +93,7 @@
     "samplingByModelID" : {
 
     },
-    "saveCount" : 41,
+    "saveCount" : 49,
     "schemaVersion" : 4,
     "staleSentinelAtLaunch" : null,
     "templateOverrideID" : "",
@@ -103,5 +103,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 836938107.96037495
+  "startMs" : 844019214.01691604
 }

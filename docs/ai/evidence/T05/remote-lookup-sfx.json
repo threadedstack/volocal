@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 836821662.58633304,
-  "id" : "c17985332926300",
-  "launch" : "20261229-013052-6634",
+  "endMs" : 844676793.10841596,
+  "id" : "c17985411483700",
+  "launch" : "20261229-031337-f91c",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 1251.023416640237,
+    "firstTokenMs" : 1405.1530415890738,
     "history" : 4,
     "prefix" : {
-      "mode" : "full",
+      "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 0,
-      "total" : 1671
+      "reused" : 2526,
+      "total" : 2545
     },
     "recall" : {
       "block" : "",
@@ -32,8 +32,8 @@
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 61.067375005222857,
-      "seq" : 698,
+      "searchMs" : 74.748041690327227,
+      "seq" : 327,
       "spread" : 0,
       "termRows" : [
 
@@ -45,21 +45,21 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 61.068958370015025,
+      "totalMs" : 74.749374995008111,
       "undefined" : "fewer than two rows",
       "used" : 0
     },
-    "reply" : "I don't have that one, nothing came up. Say the word and I'll look again.",
+    "reply" : "Your locker number is 4417.",
     "toolCalls" : [
       "search_memory"
     ],
     "toolResults" : [
       {
         "name" : "search_memory",
-        "text" : "nothing found"
+        "text" : "[2026-11-25, user] My locker number is 4417, please remember it.\n[2026-11-25, assistant] Locker 4417, I'll remember it.\n[2026-12-29, user] Tell me one small thing about the number 11, in one short sentence.\n[2026-12-29, assistant] It's the only number that has a name."
       }
     ],
-    "totalMs" : 6300.6734999362379
+    "totalMs" : 5721.4407082647085
   },
-  "startMs" : 836815361.52625
+  "startMs" : 844671071.270625
 }

@@ -48,7 +48,7 @@ Checks whose failures are V4 behaviour are listed with message, tool result, rep
 
 ## Check failures with V4 (clean phone, two runs)
 
-Each check below failed in both of the two runs of Dec 29 that had the lane's build installed (`build/batch4.out` and `build/batch5.out`; k05 in `build/batch2.out` and `build/batch5.out`). Where only the last run's log is on disk, the step names come from that run. Rows R01a.10 to R01a.14 of `docs/ai/gaps.md` hold the same facts with the evidence files.
+Memory state of every run quoted here: each of these checks erases memory and resets the chat at its start (their scripts do, then plant their own data), so the runs are clean; the sequence runs of Dec 29 (`build/seq1.out`, `build/seq2.out`) also erased immediately before each check. Each check below failed in both of the two runs of Dec 29 that had the lane's build installed (`build/batch4.out` and `build/batch5.out`; k05 in `build/batch2.out` and `build/batch5.out`). Where only the last run's log is on disk, the step names come from that run. Rows R01a.10 to R01a.14 of `docs/ai/gaps.md` hold the same facts with the evidence files.
 
 ### k05, camera question with look, knowledge_search and search_memory on offer
 
@@ -82,6 +82,9 @@ Each check below failed in both of the two runs of Dec 29 that had the lane's bu
 
 ### Not listed here
 
-- t05 (day and period gates, first audio 4361 ms against the 4000 ms gate), t05-lookup and t05-lookup-remote ran once with the lane's build installed, so they are one clean run, not yet reproduced.
-- v06: the remote look step failed once and passed once; the fallback step fails in both runs but the second run's log shows the server answered and no fallback happened. Not reproduced as model behaviour.
-- r01a and r01a-remote: the runs on disk have an `Earlier:` block in the request, so they are not clean-phone runs.
+- t05 (`t05@volocal-v4-q4_k_s`): first run failed first audio 4361 ms against the 4000 ms gate, second clean run passed (687, 1057 and 1397 ms). Flaky first-audio timing, not V4 behaviour.
+- t05-lookup and t05-lookup-remote fail in both clean runs, but the failing steps differ between the runs (day and period gates, then the memory and window steps); not recorded as V4 behaviour.
+- v06: the clean run failed remote-frames (turn did not finish) and remote-realcam (the model called `search_memory` for "what do you see?" and replied "I don't know that, it's nothing I've kept."); remote-look and fallback passed. The failing steps differ in every run, so it is not recorded as V4 behaviour.
+- r01a passes on a clean phone (replies end with KUMQUAT). r01a-remote fails on a clean phone: turn 1 has the word inside the sentence, turns 2 and 3 have no word; see R01a.1.
+- t01 first-token median: a timing failure in both arms with no tool call (7427 ms against 3359 ms in the clean run; it also fails on main with v3). Open app-side, cause not established, not a model dependency.
+- au03 and v05 long replies: clean runs gave 14.9 s and 8.6 s against gates of 20 s and 10 s.

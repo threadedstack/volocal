@@ -1,0 +1,83 @@
+{
+  "cmd" : "timeline_rows",
+  "endMs" : 844446847.41433299,
+  "id" : "c179854092417556",
+  "launch" : "20261229-031337-f91c",
+  "ok" : true,
+  "result" : {
+    "count" : 8,
+    "rows" : [
+      {
+        "id" : "3E513D8D-CFDA-4D66-AB9B-1F235A27C2D2",
+        "role" : "user",
+        "seq" : 208,
+        "text" : "Look it up in your memory.",
+        "ts" : 1798540871.5857558
+      },
+      {
+        "id" : "EEB5BC3D-141A-4402-BE18-532E6C698E6B",
+        "role" : "tool",
+        "seq" : 209,
+        "text" : "[2026-11-25, user] My locker number is 4417, please remember it.\n[2026-11-25, assistant] Locker 4417, I'll remember it.\n[2026-11-25, fact] my locker number is 4417\n[2026-11-25, note] The user said her locker number is 4417.\n[2026-12-29, user] Tell me one small thing about the number 11, in one short sentence.\n[2026-12-29, assistant] It's the number of the eleventh hour, the hour of the last call.\n[2026-11-25, summary] The user said their locker number is 4417 and that they spent 371 minutes baking bread with Fnulndrev; the assistant called it a good use of the time.\n[2026-12-29, note] The user asked for one small thing about the number 11; the assistant said it's the number of the eleventh hour.",
+        "tool" : "search_memory",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798540886.1825809
+      },
+      {
+        "id" : "D80691D1-2FD9-4078-A278-CB6A522E6451",
+        "model" : "volocal-v4-Q4_K_S.gguf",
+        "mood" : "neutral:2",
+        "raw" : "[mood:neutral] Your locker number is 4417.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 210,
+        "text" : "Your locker number is 4417.",
+        "ts" : 1798540888.8532848
+      },
+      {
+        "id" : "E8BAA9DD-2D41-4331-ACE5-3F3F21E2A9EC",
+        "role" : "user",
+        "seq" : 211,
+        "text" : "A line for the long fact.",
+        "ts" : 1798540902.0693212
+      },
+      {
+        "id" : "48B8E32C-9970-4981-9300-5CCE884932D1",
+        "role" : "assistant",
+        "seq" : 212,
+        "text" : "Noted.",
+        "ts" : 1798540902.0694051
+      },
+      {
+        "id" : "6CAA6F85-1E0B-4516-85C3-C5C0A95F99E3",
+        "role" : "user",
+        "seq" : 213,
+        "text" : "How many minutes did I spend with Quulndrev? Look it up in your memory.",
+        "ts" : 1798540912.186126
+      },
+      {
+        "id" : "6BEDE445-A678-4A16-822F-9828194F41F8",
+        "role" : "tool",
+        "seq" : 214,
+        "text" : "[2026-11-26, user] Today I spent 348 minutes writing postcards with Quulndrev.\n[2026-11-26, assistant] That sounds like a good use of 348 minutes with Quulndrev.",
+        "tool" : "search_memory",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798540917.5019741
+      },
+      {
+        "id" : "D0453A3A-2E0E-4F77-8C4D-6A354CC1CC48",
+        "model" : "volocal-v4-Q4_K_S.gguf",
+        "mood" : "neutral:2",
+        "raw" : "[mood:neutral] You spent 348 minutes writing postcards with him.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 215,
+        "text" : "You spent 348 minutes writing postcards with him.",
+        "ts" : 1798540919.9561601
+      }
+    ]
+  },
+  "startMs" : 844446845.73341596
+}

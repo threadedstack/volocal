@@ -1,29 +1,29 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 837498339.64479101,
-  "id" : "c179853397531135",
-  "launch" : "20261229-013052-6634",
+  "endMs" : 843945872.50816596,
+  "id" : "c179854041932743",
+  "launch" : "20261229-031337-f91c",
   "ok" : true,
   "result" : {
     "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 9.654998779296875,
+      "lastEmbedMs" : 13.424038887023926,
       "loaded" : true,
-      "loadMs" : 367.20502376556396,
+      "loadMs" : 101.64093971252441,
       "maxTokens" : 512,
-      "meanEmbedMs" : 21.670248504733891,
-      "residentMB" : 19.899999999999999,
-      "texts" : 641,
+      "meanEmbedMs" : 27.561627396749795,
+      "residentMB" : 34.299999999999997,
+      "texts" : 218,
       "threads" : 2
     },
-    "footprintMB" : 957.5,
+    "footprintMB" : 1154.8,
     "idle" : {
       "blocker" : null,
       "break" : true,
       "breakSamples" : 4,
-      "breakSeconds" : 38.780932854162529,
+      "breakSeconds" : 75.66308908330393,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -35,21 +35,31 @@
       "lastStop" : "turn",
       "maxConcurrent" : 1,
       "paused" : false,
-      "pending" : true,
-      "running" : "notes",
+      "pending" : false,
+      "running" : null,
       "runs" : {
-        "build-read" : 5,
-        "embedding" : 48,
-        "notes" : 36,
-        "prewarm" : 34,
-        "rollup" : 8
+        "build-read" : 1,
+        "embedding" : 14,
+        "notes" : 20,
+        "prewarm" : 12,
+        "rollup" : 1
       },
       "stops" : {
-        "configuration" : 8,
-        "turn" : 9
+        "camera-pre-decode" : 1,
+        "configuration" : 4,
+        "input" : 1,
+        "reset" : 3,
+        "speech" : 4,
+        "turn" : 4
       },
       "stopStates" : {
-        "configuration" : {
+        "camera-pre-decode" : {
+          "job" : "notes"
+        },
+        "reset" : {
+          "job" : "notes"
+        },
+        "speech" : {
           "job" : "notes"
         },
         "turn" : {
@@ -58,11 +68,11 @@
       }
     },
     "job" : {
-      "cursor" : 936,
-      "embedded" : 328,
-      "embeddedEntries" : 274,
+      "cursor" : 109,
+      "embedded" : 99,
+      "embeddedEntries" : 99,
       "failed" : 0,
-      "stoppedMidText" : 1
+      "stoppedMidText" : 0
     },
     "model" : {
       "file" : "bge-small-en-v1.5-q8_0.gguf",
@@ -79,8 +89,8 @@
     },
     "seeded" : 0,
     "seededVectors" : 0,
-    "vectors" : 106,
-    "waitedMs" : 7.2459584334865212
+    "vectors" : 90,
+    "waitedMs" : 3026.27045835834
   },
-  "startMs" : 837498327.42491603
+  "startMs" : 843942840.81083298
 }

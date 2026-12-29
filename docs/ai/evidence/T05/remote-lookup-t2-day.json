@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 836864118.44550002,
-  "id" : "c179853333424570",
-  "launch" : "20261229-013052-6634",
+  "endMs" : 844755804.26783299,
+  "id" : "c179854122822744",
+  "launch" : "20261229-031337-f91c",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 2222.9500834364444,
-    "history" : 4,
+    "firstTokenMs" : 1720.5666665686294,
+    "history" : 6,
     "prefix" : {
-      "mode" : "full",
+      "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 0,
-      "total" : 1671
+      "reused" : 2526,
+      "total" : 2545
     },
     "recall" : {
       "block" : "",
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 707,
+      "seq" : 342,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "I don't have that, sorry. Give me the name again and I'll keep it for next time.",
+    "reply" : "627 minutes, at the lake.",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "[2026-12-23, user] Today I spent 627 minutes swimming at the lake with Xyumykan.\n[2026-12-23, assistant] That sounds like a good use of 627 minutes with Xyumykan."
+      }
     ],
-    "totalMs" : 7153.385250014253
+    "totalMs" : 4662.5000416534021
   },
-  "startMs" : 836856964.48170805
+  "startMs" : 844751141.464625
 }

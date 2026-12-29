@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_wait",
-  "endMs" : 836758460.25708306,
-  "id" : "c179853316031102",
-  "launch" : "20261229-013052-6634",
+  "endMs" : 844605093.291875,
+  "id" : "c17985410589073",
+  "launch" : "20261229-031337-f91c",
   "ok" : true,
   "result" : {
     "background" : {
@@ -13,6 +13,15 @@
       },
       "forced" : null,
       "inPlaceRewrites" : 0,
+      "lastBuild" : {
+        "buildTokens" : 2363,
+        "cellsRead" : 2000,
+        "footprintMB" : 1201,
+        "forced" : true,
+        "k" : null,
+        "leaving" : 2,
+        "readMs" : 12897.035168999999
+      },
       "mechanism" : 2,
       "mechanismLabel" : "second sequence in shared cells",
       "readCells" : 0,
@@ -40,17 +49,31 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "embedding" : 8,
-        "notes" : 7,
-        "prewarm" : 5,
-        "rollup" : 1
+        "build-read" : 2,
+        "embedding" : 35,
+        "notes" : 41,
+        "prewarm" : 26,
+        "rollup" : 5
       },
       "stops" : {
-        "configuration" : 4,
-        "turn" : 2
+        "camera-pre-decode" : 1,
+        "configuration" : 10,
+        "input" : 1,
+        "reset" : 6,
+        "speech" : 7,
+        "turn" : 9
       },
       "stopStates" : {
+        "camera-pre-decode" : {
+          "job" : "notes"
+        },
         "configuration" : {
+          "job" : "notes"
+        },
+        "reset" : {
+          "job" : "rollup"
+        },
+        "speech" : {
           "job" : "notes"
         },
         "turn" : {
@@ -59,7 +82,7 @@
       }
     },
     "reached" : true,
-    "waitedMs" : 75266.589045524597
+    "waitedMs" : 23760.470032691956
   },
-  "startMs" : 836683193.48279095
+  "startMs" : 844581332.61487496
 }
