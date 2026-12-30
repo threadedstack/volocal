@@ -31,6 +31,9 @@ packages:
   swift-jinja:
     url: https://github.com/huggingface/swift-jinja.git
     from: "3.0.0"
+  swift-atomics:
+    url: https://github.com/apple/swift-atomics.git
+    from: "1.2.0"
 
 targets:
   Volocal:
@@ -71,6 +74,8 @@ targets:
         product: FluidAudio
       - package: swift-jinja
         product: Jinja
+      - package: swift-atomics
+        product: Atomics
     info:
       path: Volocal/Info.plist
       properties:

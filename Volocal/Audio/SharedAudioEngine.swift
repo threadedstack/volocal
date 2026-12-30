@@ -282,9 +282,22 @@ final class SharedAudioEngine: ObservableObject {
             let c = Self.clampRate(playbackRate)
             if c != playbackRate { playbackRate = c; return }
             timePitch?.rate = Float(c)
+            timePitchB?.rate = Float(c)
         }
     }
+    /// Branch A's time-pitch (speed, +150 cents with the companion effect on); branch B's carries the harmony (+850).
     private var timePitch: AVAudioUnitTimePitch?
+    private var timePitchB: AVAudioUnitTimePitch?
+    private var companionEQ: AVAudioUnitEQ?
+    private var harmonyDelay: AVAudioUnitDelay?
+    private var companion: CompanionNodes?
+    /// Companion voice (plan 2.7): live switches, written to the units' atomics. Set from `SettingsStore.apply`.
+    var companionEffect = true {
+        didSet { companion?.control.effectOn.store(companionEffect ? 1 : 0, ordering: .relaxed); applyCompanionNodes() }
+    }
+    var breathing = true {
+        didSet { companion?.control.breathing.store(breathing ? 1 : 0, ordering: .relaxed) }
+    }
     /// The output RMS tap is installed on the main mixer (after the time-stretch, before the hardware).
     private var outputTapInstalled = false
     private var outputMeter: OutputLevelMeter?
@@ -335,6 +348,7 @@ final class SharedAudioEngine: ObservableObject {
     var isOutputTapInstalled: Bool { outputTapInstalled }
     var debugTimePitchRate: Float { timePitch?.rate ?? 0 }
     var debugTimePitchPitch: Float { timePitch?.pitch ?? 0 }
+    var debugHarmonyDelaySeconds: Double { harmonyDelay?.delayTime ?? 0 }
     var queuedBufferCount: Int { queuedBuffers }
 
     // MARK: - Permissions
@@ -397,14 +411,25 @@ final class SharedAudioEngine: ObservableObject {
             let player = AVAudioPlayerNode()
             eng.attach(player)
             let tp = AVAudioUnitTimePitch()
-            tp.rate = Float(playbackRate)
-            tp.pitch = 0
             eng.attach(tp)
-            eng.connect(player, to: tp, format: ttsFormat)
-            eng.connect(tp, to: eng.mainMixerNode, format: ttsFormat)
+            let nodes = companion ?? CompanionNodes()
+            if let nodes {
+                let tpB = AVAudioUnitTimePitch()
+                let eq = AVAudioUnitEQ(numberOfBands: 3)
+                let delay = AVAudioUnitDelay()
+                eng.attach(tpB); eng.attach(eq); eng.attach(delay)
+                eng.attach(nodes.stage); eng.attach(nodes.dual)
+                timePitchB = tpB; companionEQ = eq; harmonyDelay = delay; companion = nodes
+                Self.configureCompanionNodes(eq: eq, delay: delay, tpB: tpB)
+                nodes.control.effectOn.store(companionEffect ? 1 : 0, ordering: .relaxed)
+                nodes.control.breathing.store(breathing ? 1 : 0, ordering: .relaxed)
+            } else {
+                logger.error("[audio] companion units unavailable: speaking without the effect")
+            }
+            self.timePitch = tp
+            connectTTSGraph(eng, player: player)
 
             self.engine = eng
-            self.timePitch = tp
             self.playerNode = player
             player.volume = playbackGain
 
@@ -461,7 +486,7 @@ final class SharedAudioEngine: ObservableObject {
         engine = nil
         inputSink = nil
         playerNode = nil
-        timePitch = nil
+        timePitch = nil; timePitchB = nil; companionEQ = nil; harmonyDelay = nil; companion = nil
         bridge.levels.clearOutput()
         isRunning = false
         aecActive = false
@@ -471,6 +496,71 @@ final class SharedAudioEngine: ObservableObject {
         bridge.inputContinuation = nil
         logger.info("[audio] SharedAudioEngine stopped")
     }
+
+    // MARK: - Companion voice graph (plan 2.1)
+
+    /// Branch A: player -> CompanionStage -> time-pitch (+150 cents) -> EQ -> mixer. Branch B: player -> time-pitch (+850) ->
+    /// delay D -> DualGain -> mixer. Without the companion units the player feeds the single time-pitch node as before.
+    private func connectTTSGraph(_ eng: AVAudioEngine, player: AVAudioPlayerNode) {
+        let mixer = eng.mainMixerNode
+        guard let a = timePitch, let b = timePitchB, let eq = companionEQ, let delay = harmonyDelay, let nodes = companion else {
+            if let tp = timePitch {
+                eng.connect(player, to: tp, format: ttsFormat)
+                eng.connect(tp, to: mixer, format: ttsFormat)
+                tp.rate = Float(playbackRate)
+                tp.pitch = 0
+            } else {
+                eng.connect(player, to: mixer, format: ttsFormat)
+            }
+            return
+        }
+        eng.connect(player, to: [AVAudioConnectionPoint(node: nodes.stage, bus: 0), AVAudioConnectionPoint(node: b, bus: 0)],
+                    fromBus: 0, format: ttsFormat)
+        eng.connect(nodes.stage, to: a, format: ttsFormat)
+        eng.connect(a, to: eq, format: ttsFormat)
+        eng.connect(eq, to: mixer, format: ttsFormat)
+        eng.connect(b, to: delay, format: ttsFormat)
+        eng.connect(delay, to: nodes.dual, format: ttsFormat)
+        eng.connect(nodes.dual, to: mixer, format: ttsFormat)
+        a.rate = Float(playbackRate); b.rate = Float(playbackRate)
+        applyCompanionNodes()
+    }
+
+    /// The EQ of the prototype's `hybridGraph` (plan 2.1), the delay (feedback 0, wet 100, 12 kHz low-pass) and branch B's pitch.
+    private static func configureCompanionNodes(eq: AVAudioUnitEQ, delay: AVAudioUnitDelay, tpB: AVAudioUnitTimePitch) {
+        let bands: [(AVAudioUnitEQFilterType, Float, Float, Float)] = [(.highPass, 110, 0.7, 0), (.parametric, 4000, 1.0, 2.5), (.highShelf, 9000, 0.7, 1.5)]
+        for (i, b) in bands.enumerated() {
+            eq.bands[i].filterType = b.0; eq.bands[i].frequency = b.1; eq.bands[i].bandwidth = b.2; eq.bands[i].gain = b.3; eq.bands[i].bypass = false
+        }
+        eq.globalGain = -2.5
+        delay.delayTime = CompanionVoice.harmonyDelaySeconds
+        delay.feedback = 0
+        delay.wetDryMix = 100
+        delay.lowPassCutoff = 12_000
+        tpB.pitch = 850
+    }
+
+    /// The parts of the effect that are not in the units: pitch A and the EQ switch at once (plan 2.4). Off: pitch 0, every
+    /// band bypassed, global gain 0.
+    private func applyCompanionNodes() {
+        guard let a = timePitch, let eq = companionEQ else { return }
+        a.pitch = companionEffect ? 150 : 0
+        for band in eq.bands { band.bypass = !companionEffect }
+        eq.globalGain = companionEffect ? -2.5 : 0
+    }
+
+    /// A reply starts (plan 2.5): the effect restarts at the same point of its cycle. Called by `VoicePipeline` for the
+    /// first segment of a turn revision and by the voice preview.
+    func beginReply() { companion?.control.requestReset() }
+
+    #if DEBUG
+    /// Harness (`voice_measure_branches`): the stage's mute flag and the forced dual amount (plan 2.1), and the delay D.
+    func debugCompanionMeasure(muteStage: Bool? = nil, forceDual: UInt8? = nil) {
+        if let m = muteStage { companion?.control.mute.store(m ? 1 : 0, ordering: .relaxed) }
+        if let f = forceDual { companion?.control.forceDual.store(f, ordering: .relaxed) }
+    }
+    func debugSetHarmonyDelay(_ seconds: Double) { harmonyDelay?.delayTime = seconds }
+    #endif
 
     // MARK: - Engine (re)start
 
@@ -505,14 +595,7 @@ final class SharedAudioEngine: ObservableObject {
         }
         Self.applyPreferredIO(AVAudioSession.sharedInstance())
         // VP toggling can reset the graph: always reconnect while stopped.
-        if let tp = timePitch {
-            eng.connect(player, to: tp, format: ttsFormat)
-            eng.connect(tp, to: eng.mainMixerNode, format: ttsFormat)
-            tp.rate = Float(playbackRate)
-            tp.pitch = 0
-        } else {
-            eng.connect(player, to: eng.mainMixerNode, format: ttsFormat)
-        }
+        connectTTSGraph(eng, player: player)
         installOutputTap(eng)
         if inputCaptureActive { installInputTap(eng) }
         installPlayerTap(player)
@@ -621,8 +704,11 @@ final class SharedAudioEngine: ObservableObject {
         // re-windows them).
         let hint = AVAudioFrameCount(max(OutputLevelMeter.windowFrames(sampleRate: rate > 0 ? rate : 48_000), 256))
         let bridge = self.bridge
+        let post = PostChainCapture(sampleRate: rate > 0 ? rate : 48_000)
+        postCapture = post
         mixer.installTap(onBus: 0, bufferSize: hint, format: nil) { buffer, _ in
             guard let ch = buffer.floatChannelData else { return }
+            post.append(ch[0], frames: Int(buffer.frameLength))
             meter.process(ch[0], frames: Int(buffer.frameLength), sampleRate: buffer.format.sampleRate)
             // A02b test hook: loop the audio that is about to be heard back into the STT input at `echoGain`, from the
             // same point the output level is measured, so echo and gate reference stay time-aligned at any rate.
@@ -642,6 +728,7 @@ final class SharedAudioEngine: ObservableObject {
         if outputTapInstalled { eng.mainMixerNode.removeTap(onBus: 0) }
         outputTapInstalled = false
         outputMeter = nil
+        postCapture = nil
     }
 
     private func removeInputTap(_ eng: AVAudioEngine) {
@@ -877,7 +964,14 @@ final class SharedAudioEngine: ObservableObject {
     // MARK: - TTS (Playback)
 
     /// Schedule a TTS audio buffer for playback.
-    func scheduleTTSBuffer(_ samples: [Float]) {
+    func scheduleTTSBuffer(_ samples: [Float]) { scheduleBuffer(samples, onPlayedBack: nil) }
+
+    #if DEBUG
+    /// Harness: `onPlayedBack` runs from the buffer's `.dataPlayedBack` handler (`voice_measure_branches`).
+    func scheduleTTSBuffer(_ samples: [Float], onPlayedBack: (@MainActor () -> Void)?) { scheduleBuffer(samples, onPlayedBack: onPlayedBack) }
+    #endif
+
+    private func scheduleBuffer(_ samples: [Float], onPlayedBack: (@MainActor () -> Void)?) {
         guard !samples.isEmpty, let node = playerNode else { return }
         if !(engine?.isRunning ?? false) {
             // The engine went down (interruption without resume): bring it back before scheduling.
@@ -918,6 +1012,7 @@ final class SharedAudioEngine: ObservableObject {
         node.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { [weak self] _ in
             Task { @MainActor in
                 guard let self, self.playbackEpoch == epoch else { return }
+                onPlayedBack?()
                 self.queuedSeconds = max(self.queuedSeconds - seconds, 0)
                 self.queuedBuffers = max(self.queuedBuffers - 1, 0)
                 if self.queuedBuffers == 0 {
@@ -1013,10 +1108,15 @@ final class SharedAudioEngine: ObservableObject {
     private(set) var captureOn = false
     private var capturePCM: [Float] = []
     private var captureChunks: [(t: Double, n: Int, peak: Float)] = []
-    func startCapture() { capturePCM = []; captureChunks = []; captureOn = true }
-    func stopCapture() -> (pcm: [Float], chunks: [(t: Double, n: Int, peak: Float)]) {
+    /// The post-chain capture (what the main mixer outputs, after both branches), taken by the output tap.
+    private var postCapture: PostChainCapture?
+    func startCapture() { capturePCM = []; captureChunks = []; captureOn = true; postCapture?.start() }
+    /// `post` is the post-chain capture converted to 24 kHz, `postRate` the rate the tap ran at.
+    func stopCapture() -> (pcm: [Float], chunks: [(t: Double, n: Int, peak: Float)], post: [Float], postRate: Double) {
         captureOn = false
-        return (capturePCM, captureChunks)
+        let rate = postCapture?.sampleRate ?? 0
+        let raw = postCapture?.stop() ?? []
+        return (capturePCM, captureChunks, PostChainCapture.convert(raw, from: rate, to: ttsFormat), rate)
     }
     private func recordCapture(_ samples: [Float]) {
         guard captureOn else { return }
@@ -1037,6 +1137,9 @@ final class SharedAudioEngine: ObservableObject {
         playerNode?.stop()
         playerNode?.reset()
         timePitch?.reset()   // the stretcher holds ~200 ms of audio that would otherwise still play after the stop
+        timePitchB?.reset()
+        harmonyDelay?.reset()
+        companion?.control.requestReset()   // nothing of a stopped reply rings on in the comb, the vocoder or the phases
         outputMeter?.setMuted(false)
         bridge.levels.clearOutput()
         playbackEpoch += 1

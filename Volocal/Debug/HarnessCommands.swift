@@ -37,6 +37,7 @@ enum HarnessCommands {
         HarnessCommandsReset.install(pipeline: pipeline)
         HarnessCommandsFace.install(pipeline: pipeline)
         HarnessCommandsMood.install(pipeline: pipeline)
+        HarnessCommandsVoice.install(pipeline: pipeline)
         HarnessCommandsGallery.install()
         HarnessCommandsVision.install(pipeline: pipeline)
         HarnessCommandsCamera.install(pipeline: pipeline)
@@ -882,6 +883,24 @@ enum HarnessCommands {
                     if pipeline.state == .listening || pipeline.state == .idle { break }
                     try await Task.sleep(for: .milliseconds(200))
                 }
+            } else if (args["llm"] as? Bool) == true {
+                // The fixed `text` goes through the real reply path while the local model decodes (speech competing with decode).
+                let local = pipeline.llmManager.local
+                guard local.isModelLoaded else { throw HarnessError("llm not loaded") }
+                let savedMax = local.maxTokens
+                local.maxTokens = 400
+                let load = Task { @MainActor in
+                    for await _ in local.generate(history: [ConversationMessage(role: .user, text: "Tell me a long story about a dragon who bakes bread.")]) {}
+                }
+                pipeline.debugInjectAssistant(text, chunk: 0)
+                let start = Date()
+                try await Task.sleep(for: .milliseconds(300))
+                while Date().timeIntervalSince(start) < 90 {
+                    if pipeline.state == .listening || pipeline.state == .idle { break }
+                    try await Task.sleep(for: .milliseconds(200))
+                }
+                load.cancel()
+                local.maxTokens = savedMax
             } else {
                 await pipeline.ttsManager.speak(text)
             }
@@ -895,17 +914,12 @@ enum HarnessCommands {
                 gaps.append((cap.chunks[i].t - cap.chunks[i - 1].t) - Double(cap.chunks[i - 1].n) / sr)
             }
             let underruns = gaps.filter { $0 > 0.01 }
-            let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("harness/outbox")
-            let url = dir.appendingPathComponent("tts_capture.wav")
-            if let fmt = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: sr, channels: 1, interleaved: false),
-               let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: AVAudioFrameCount(max(cap.pcm.count, 1))) {
-                buf.frameLength = AVAudioFrameCount(cap.pcm.count)
-                cap.pcm.withUnsafeBufferPointer { buf.floatChannelData![0].update(from: $0.baseAddress!, count: cap.pcm.count) }
-                try? FileManager.default.removeItem(at: url)
-                let f = try AVAudioFile(forWriting: url, settings: fmt.settings, commonFormat: .pcmFormatFloat32, interleaved: false)
-                try f.write(from: buf)
-            }
-            return ["wallS": wall, "pcmSamples": cap.pcm.count, "audioS": Double(cap.pcm.count) / sr, "chunks": cap.chunks.count,
+            try HarnessCommandsVoice.writeWav(cap.pcm, sampleRate: sr, name: "tts_capture")
+            try HarnessCommandsVoice.writeWav(cap.post, sampleRate: sr, name: "tts_capture_post")   // the post-chain capture (24 kHz), after both branches
+            let postPeak = cap.post.reduce(Float(0)) { max($0, abs($1)) }
+            return ["postPeak": postPeak, "postSamples": cap.post.count, "postTapRate": cap.postRate,
+                    "companionEffect": a.companionEffect, "breathing": a.breathing,
+                    "wallS": wall, "pcmSamples": cap.pcm.count, "audioS": Double(cap.pcm.count) / sr, "chunks": cap.chunks.count,
                     "peak": peak, "clipped": clipped, "chunkGaps": underruns.count, "underruns": a.starvations, "pausesMs": a.silenceSeconds.map { $0 * 1000 }, "holdPausesMs": a.pauseSeconds.map { $0 * 1000 }, "starvations": a.starvations, "sentencePauses": a.sentencePauses, "worstPauseMs": a.worstPauseSeconds * 1000,
                     "text": text, "segments": pipeline.segmentsBegun, "reply": pipeline.conversationHistory.last(where: { $0.role == .assistant })?.text ?? "",
                     "firstAudioMs": ((cap.chunks.first?.t ?? t0) - t0) * 1000, "rateBusy": pipeline.ttsManager.rateBusy, "rateIdle": pipeline.ttsManager.rateIdle,

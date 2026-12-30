@@ -84,6 +84,7 @@ final class VoiceController: ObservableObject {
         defer { previewing = nil }
         do { try await tts.ensureLoaded(voice) } catch { message = "\(voice): \(error.localizedDescription)"; return }
         logger.info("[voice] preview \(voice)")
+        tts.sharedAudio?.beginReply()
         await tts.speak(Self.sample, voice: voice)
     }
 

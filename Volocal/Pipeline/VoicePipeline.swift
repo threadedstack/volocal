@@ -1707,6 +1707,7 @@ final class VoicePipeline: ObservableObject {
         guard myRevision == turnRevision, speakingTask == nil, !segmentQueue.isEmpty else { return }
         let seg = segmentQueue.removeFirst()
         guard tracker.segmentStarted(revision: myRevision) else { return }
+        if seg.index == 0 { sharedAudio.beginReply() }   // the companion effect restarts its cycle with every reply
         let epoch = speech.playbackEpoch
         segmentTickets += 1
         let ticket = segmentTickets
