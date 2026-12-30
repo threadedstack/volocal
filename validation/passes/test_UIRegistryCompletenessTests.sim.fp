@@ -1,4 +1,4 @@
-6df088f80ae23a79dde60eac685009f4403a7ecb5ac2f637365a9cad51e9a111
+69627a09b5da13d5292e401f86eba924a05e190daab631c08c78bb36cfc0db20
 v2
 6e6828d696424e58  Volocal/App/DrawerOverlay.swift :: <rest>
 85c5655c006b5776  Volocal/App/DrawerOverlay.swift :: DrawerOverlay.body#0
@@ -204,7 +204,7 @@ eab74b1d6d15ab3f  Volocal/App/SettingsStore.swift :: SettingsStore.json#0
 2c1a40fc915018b2  Volocal/App/SettingsStore.swift :: SettingsStore.keychain#0
 d8d07d558005b035  Volocal/App/SettingsStore.swift :: SettingsStore.keychainCache#0
 bdaffdf638a96bbc  Volocal/App/SettingsStore.swift :: SettingsStore.keychainReadError#0
-25ca84966d5b176c  Volocal/App/SettingsStore.swift :: SettingsStore.keys#0
+b50088c3a40fef61  Volocal/App/SettingsStore.swift :: SettingsStore.keys#0
 cccdbc5a5d0efa17  Volocal/App/SettingsStore.swift :: SettingsStore.knowledgeOffer#0
 a040271efe135baa  Volocal/App/SettingsStore.swift :: SettingsStore.lastGoodModelID#0
 6c049a37165c8dfd  Volocal/App/SettingsStore.swift :: SettingsStore.lastSaveError#0
@@ -224,7 +224,7 @@ c51a85dd5b62679f  Volocal/App/SettingsStore.swift :: SettingsStore.remoteConfigP
 848b0f15147d7694  Volocal/App/SettingsStore.swift :: SettingsStore.save#0
 b4e43176a9dda025  Volocal/App/SettingsStore.swift :: SettingsStore.saveCount#0
 0c280a7b002a5775  Volocal/App/SettingsStore.swift :: SettingsStore.saveDisabled#0
-a05c9ec01d711560  Volocal/App/SettingsStore.swift :: SettingsStore.set#0
+4eac17da346813eb  Volocal/App/SettingsStore.swift :: SettingsStore.set#0
 00699ee4f0f0c1b1  Volocal/App/SettingsStore.swift :: SettingsStore.setAutoCompact#0
 a1b2b79a915ae1bb  Volocal/App/SettingsStore.swift :: SettingsStore.setContextParams#0
 b9a0c2fe4ce1dc8e  Volocal/App/SettingsStore.swift :: SettingsStore.setSampling#0
@@ -234,11 +234,13 @@ b9a0c2fe4ce1dc8e  Volocal/App/SettingsStore.swift :: SettingsStore.setSampling#0
 dedc45a85dd151c9  Volocal/App/SettingsStore.swift :: SettingsStore.templateOverrideID#0
 fcf18a91d56e5e7f  Volocal/App/SettingsStore.swift :: SettingsStore.voice#0
 ddfa840aebb79223  Volocal/App/SettingsStore.swift :: SettingsStore[hdr]#0
-825f8d320a1fbc7e  Volocal/App/SettingsStore.swift :: VoiceSettings.CodingKeys[hdr]#0
+ad7e0e87db0e9c16  Volocal/App/SettingsStore.swift :: VoiceSettings.CodingKeys[hdr]#0
+77657940b03fcff0  Volocal/App/SettingsStore.swift :: VoiceSettings.breathing#0
+7f722a34288510ec  Volocal/App/SettingsStore.swift :: VoiceSettings.companionEffect#0
 f9011a92556f01d3  Volocal/App/SettingsStore.swift :: VoiceSettings.eouDebounceMs#0
 e035aee08b7a1c26  Volocal/App/SettingsStore.swift :: VoiceSettings.eouRange#0
 03b89b2f9e0c7a5d  Volocal/App/SettingsStore.swift :: VoiceSettings.init#0
-6f33c2c21e7e6787  Volocal/App/SettingsStore.swift :: VoiceSettings.init#1
+37f0aee04c9242f1  Volocal/App/SettingsStore.swift :: VoiceSettings.init#1
 e1a7154f01d69bb0  Volocal/App/SettingsStore.swift :: VoiceSettings.speed#0
 d26bf45518c50fba  Volocal/App/SettingsStore.swift :: VoiceSettings.speedRange#0
 1ddb0e32dc71acc6  Volocal/App/SettingsStore.swift :: VoiceSettings.voiceName#0
@@ -1491,6 +1493,7 @@ d25cf68ddb6238a5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.bargeIns
 ef78d31db19e4b5f  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.beganLog#0
 b0f006422e3084e5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.beginReply#0
 70ed12279a0925ab  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.bootLLM#0
+c770637787a61bb0  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.calculateTool#0
 907394e61c4d215b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.cancelTurnWork#0
 5a66c0f05c7ad864  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.cancellables#0
 5be3951d74aa3938  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.clearLiveWindow#0
@@ -1540,7 +1543,7 @@ af9cc47ddb1950c2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleSe
 2e7a8915a52e10a4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.historyRevision#0
 713b4e941eb5a311  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idle#0
 930fd10a2ffbb4f5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
-d1d7aee4ce7ba1ba  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
+b25f2cfcef8858ca  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
 dd5fd5f4229309bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interrupt#0
 fd65d3e00f44bfc6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interruptEvents#0
 e5d0516641c86a58  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isReady#0
@@ -1615,7 +1618,7 @@ cbd24358c6ed346f  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.remoteNo
 25b1d12fb10b3804  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.replyMeta#0
 313c8f0a3591bdd2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.replyMood#0
 cca561730ec8dadf  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.replyStream#0
-62e0a481020edf48  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.resetChat#0
+c03b0886428d03ad  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.resetChat#0
 15048ec5ece03486  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.resetMoodForTurn#0
 3ff635b96e530517  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.restartCount#0
 2c4deac69c2afec0  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.retryLLMLoad#0
@@ -2160,6 +2163,8 @@ b2069ed50646b407  Volocal/Settings/VoiceController.swift :: VoiceController.onli
 cddc597be56b470a  Volocal/Settings/VoiceController.swift :: VoiceController.refresh#0
 5b834dc9f412b0e7  Volocal/Settings/VoiceController.swift :: VoiceController.sample#0
 c7a344b35aa1a081  Volocal/Settings/VoiceController.swift :: VoiceController.select#0
+a4e98c8858406f0f  Volocal/Settings/VoiceController.swift :: VoiceController.setBreathing#0
+b359d2d11d55134b  Volocal/Settings/VoiceController.swift :: VoiceController.setCompanionEffect#0
 242972a6e8e989a8  Volocal/Settings/VoiceController.swift :: VoiceController.setEou#0
 d985eba277b6d41d  Volocal/Settings/VoiceController.swift :: VoiceController.setSpeed#0
 633a48aeaee5c1b3  Volocal/Settings/VoiceController.swift :: VoiceController.shared#0
@@ -2169,7 +2174,7 @@ d985eba277b6d41d  Volocal/Settings/VoiceController.swift :: VoiceController.setS
 d2fa00684f9814a4  Volocal/Settings/VoiceController.swift :: VoiceController[hdr]#0
 a7f2a41723debd8c  Volocal/Settings/VoiceController.swift :: logger#0
 6e6828d696424e58  Volocal/Settings/VoiceSettingsView.swift :: <rest>
-cfca8625ac7b0ff6  Volocal/Settings/VoiceSettingsView.swift :: VoiceSettingsView.body#0
+d137ba2e98e48d1e  Volocal/Settings/VoiceSettingsView.swift :: VoiceSettingsView.body#0
 e5076b0e844f31ba  Volocal/Settings/VoiceSettingsView.swift :: VoiceSettingsView.eouBinding#0
 c97b9ebedfaa26a2  Volocal/Settings/VoiceSettingsView.swift :: VoiceSettingsView.eouText#0
 547ff1f702ed0f99  Volocal/Settings/VoiceSettingsView.swift :: VoiceSettingsView.init#0
@@ -2391,9 +2396,12 @@ fe6bc2385b5564a9  Volocal/Vision/VisionImage.swift :: VisionImage.load#0
 32e715d91c1bd802  Volocal/Vision/VisionImage.swift :: VisionImageSize.request#0
 98e4c4b27268f7dc  Volocal/Vision/VisionImage.swift :: VisionImageSize[hdr]#0
 be1fbb498ea54e0f  Volocal/Vision/VisionImage.swift :: VisionImage[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

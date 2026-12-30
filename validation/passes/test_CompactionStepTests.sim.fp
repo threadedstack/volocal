@@ -1,4 +1,4 @@
-b217907329bc4c94e7e8cec4592bbad92da4de5acb14e21f47a31d9d7aaa58ef
+2dca887b7179a88c6568ea20886fd4641b675b7720c74fd06a1b271164f3a8a9
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/LLM/ContextBudget.swift :: <rest>
@@ -58,7 +58,7 @@ a094dc42dc1e3490  Volocal/LLM/WarningShedding.swift :: WarningShedding.Plan.free
 29e4b1bb09ed1aeb  Volocal/LLM/WarningShedding.swift :: WarningShedding.Plan[hdr]#0
 ab6c4159b5f7c964  Volocal/LLM/WarningShedding.swift :: WarningShedding.excess#0
 1fc5a5719c22be46  Volocal/LLM/WarningShedding.swift :: WarningShedding.excess#1
-e6e4c0683eb05df5  Volocal/LLM/WarningShedding.swift :: WarningShedding.plan#0
+abc38a1e352cc114  Volocal/LLM/WarningShedding.swift :: WarningShedding.plan#0
 1ccc04fc957c1912  Volocal/LLM/WarningShedding.swift :: WarningShedding[hdr]#0
 55aac2c2aa641984  Volocal/Memory/RollupJob.swift :: <rest>
 586cea48591873f4  Volocal/Memory/RollupJob.swift :: RollupJob.Plan.due#0
@@ -150,9 +150,12 @@ d763be2a545cbc87  VolocalTests/CompactionStepTests.swift :: CompactionStepTests.
 6826b74f793450b1  VolocalTests/CompactionStepTests.swift :: CompactionStepTests.testWithNoNotesTheTailIsTheLargestRunThatFits#0
 b93a4a3fb5899626  VolocalTests/CompactionStepTests.swift :: CompactionStepTests.testWorkedExampleOfTheRebuildPath#0
 f8ff1945d3b0b716  VolocalTests/CompactionStepTests.swift :: CompactionStepTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

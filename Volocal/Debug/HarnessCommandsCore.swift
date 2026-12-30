@@ -189,8 +189,11 @@ enum HarnessCommandsCore {
             let voices = VoiceController.shared
             if let v = args["voice"] as? String { try await voices.select(v, download: (args["download"] as? Bool) ?? false) }
             if let sp = args["speed"] { try SettingsStore.shared.set(key: "voice.speed", value: sp) }
+            if let v = args["companionEffect"] { try SettingsStore.shared.set(key: "voice.companionEffect", value: v) }
+            if let v = args["breathing"] { try SettingsStore.shared.set(key: "voice.breathing", value: v) }
             return ["voice": pipeline.ttsManager.selectedVoice, "speed": pipeline.ttsManager.speed,
-                    "playbackRate": pipeline.sharedAudio.playbackRate, "onDisk": VoiceLibrary.onDisk()]
+                    "playbackRate": pipeline.sharedAudio.playbackRate, "onDisk": VoiceLibrary.onDisk(),
+                    "companionEffect": SettingsStore.shared.voice.companionEffect, "breathing": SettingsStore.shared.voice.breathing]
         }
         // S05: end-of-utterance silence (ms), set through settings and applied to the live recognizer.
         h.register("set_eou") { args in
@@ -211,7 +214,8 @@ enum HarnessCommandsCore {
             return ["persisted": vs.voiceName, "selected": pipeline.ttsManager.selectedVoice, "speed": pipeline.ttsManager.speed,
                     "onDisk": VoiceLibrary.onDisk(), "downloading": Array(VoiceController.shared.downloading),
                     "eouDebounceMs": pipeline.sttManager.eouDebounceMs, "settingsEouDebounceMs": vs.eouDebounceMs,
-                    "eouCount": pipeline.sttManager.eouCount] as [String: Any]
+                    "eouCount": pipeline.sttManager.eouCount,
+                    "companionEffect": vs.companionEffect, "breathing": vs.breathing] as [String: Any]
         }
         h.register("inject_burst") { args in
             guard let texts = args["texts"] as? [String], !texts.isEmpty else { throw HarnessError("missing texts") }

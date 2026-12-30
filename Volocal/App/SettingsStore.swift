@@ -72,6 +72,8 @@ struct VoiceSettings: Codable, Equatable, Sendable {
     var voiceName = "alba"
     var speed = 1.0
     var eouDebounceMs = 300
+    var companionEffect = true
+    var breathing = true
 
     static let speedRange = SharedAudioEngine.rateRange
     static let eouRange = 150...1200
@@ -83,8 +85,10 @@ struct VoiceSettings: Codable, Equatable, Sendable {
         voiceName = c.lenient(String.self, .voiceName, d.voiceName)
         speed = c.lenient(Double.self, .speed, d.speed)
         eouDebounceMs = min(max(c.lenient(Int.self, .eouDebounceMs, d.eouDebounceMs), Self.eouRange.lowerBound), Self.eouRange.upperBound)
+        companionEffect = c.lenient(Bool.self, .companionEffect, d.companionEffect)
+        breathing = c.lenient(Bool.self, .breathing, d.breathing)
     }
-    private enum CodingKeys: String, CodingKey { case voiceName, speed, eouDebounceMs }
+    private enum CodingKeys: String, CodingKey { case voiceName, speed, eouDebounceMs, companionEffect, breathing }
 }
 
 /// Which way the app may be held (F08). `auto` follows the device.
@@ -736,7 +740,7 @@ final class SettingsStore: ObservableObject {
 
     static let keys: [String] = [
         "llm.mode", "llm.localModelID", "llm.remote.baseURL", "llm.remote.modelName", "llm.remote.apiKey", "llm.remote.timeoutSeconds", "llm.remote.serverType", "llm.remote.contextWindow", "llm.thinking",
-        "voice.voiceName", "voice.speed", "voice.eouDebounceMs",
+        "voice.voiceName", "voice.speed", "voice.eouDebounceMs", "voice.companionEffect", "voice.breathing",
         "face.accentHex", "face.transcript", "face.metricsOverlay", "face.sleepAfterSec", "face.idleMotion", "face.orientation",
         "camera.mode", "camera.position", "camera.intervalMs",
         "audio.preferredIOBufferMs", "audio.bargeMinWords", "audio.bargeInputFloor", "audio.bargeMargin", "audio.bargeGraceMs", "audio.bargeNearEndMs", "audio.bargeDuckGain", "audio.bargeDuckHoldMs", "debug.moodPrefill", "debug.sleepScale",
@@ -794,6 +798,8 @@ final class SettingsStore: ObservableObject {
             let n = Int(try num()); guard VoiceSettings.eouRange.contains(n) else { throw bad("150...1200") }
             voice.eouDebounceMs = n
             eouObserver?(n)
+        case "voice.companionEffect": voice.companionEffect = try bool()
+        case "voice.breathing": voice.breathing = try bool()
         case "face.accentHex":
             let s = try str()
             guard Self.isValidHex(s) else { throw bad("#RRGGBB") }

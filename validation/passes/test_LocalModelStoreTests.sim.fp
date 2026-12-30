@@ -1,4 +1,4 @@
-4fabb07e340386738eac49f6e1ebb6b60b077c2d5ed6d639082a2f0e1945b878
+5ca01fd9ef6ee020907ac4c2b74701673fc5a5251c96c3fe72eaebcb54c9ec62
 v2
 cf9e5b5c17a72cad  Volocal/Debug/GGUFFixtures.swift :: <rest>
 0e444fe7433ecd34  Volocal/Debug/GGUFFixtures.swift :: GGUFBuilder.Tensor.dims#0
@@ -320,9 +320,12 @@ a68a930717c6eebb  VolocalTests/LocalModelStoreTests.swift :: LocalModelStoreTest
 5a856b9dc24e0a59  VolocalTests/LocalModelStoreTests.swift :: LocalModelStoreTests.testSanitizeStripsTraversalAndUnsafeCharacters#0
 fc9c1e6d69a59225  VolocalTests/LocalModelStoreTests.swift :: LocalModelStoreTests.tmp#0
 b66a117d0f4093f5  VolocalTests/LocalModelStoreTests.swift :: LocalModelStoreTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

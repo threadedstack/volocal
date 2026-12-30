@@ -54,6 +54,32 @@ final class VoiceSettingsTests: XCTestCase {
         XCTAssertThrowsError(try s.set(key: "voice.voiceName", value: "george"))
     }
 
+    func testCompanionSwitchesDefaultOnAndLegacyBlobDecodesOn() throws {
+        XCTAssertTrue(VoiceSettings().companionEffect)
+        XCTAssertTrue(VoiceSettings().breathing)
+        let legacy = Data(#"{"voiceName":"marius","speed":1.2,"eouDebounceMs":400}"#.utf8)
+        let v = try JSONDecoder().decode(VoiceSettings.self, from: legacy)
+        XCTAssertTrue(v.companionEffect)
+        XCTAssertTrue(v.breathing)
+        XCTAssertEqual(v.voiceName, "marius")
+    }
+
+    func testCompanionKeysAreAllowedAndFollowSetForTheHarnessState() throws {
+        let f = FileManager.default.temporaryDirectory.appendingPathComponent("comp-\(UUID().uuidString)/settings.json")
+        let s = SettingsStore(fileURL: f, keychain: Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)"))
+        XCTAssertTrue(SettingsStore.keys.contains("voice.companionEffect"))
+        XCTAssertTrue(SettingsStore.keys.contains("voice.breathing"))
+        try s.set(key: "voice.companionEffect", value: false)
+        try s.set(key: "voice.breathing", value: "false")
+        XCTAssertFalse(s.voice.companionEffect)   // the harness `voice` state reads these fields
+        XCTAssertFalse(s.voice.breathing)
+        try s.set(key: "voice.companionEffect", value: true)
+        XCTAssertTrue(s.voice.companionEffect)
+        XCTAssertFalse(s.voice.breathing)
+        XCTAssertThrowsError(try s.set(key: "voice.companionEfect", value: true))
+        XCTAssertThrowsError(try s.set(key: "voice.breathing", value: 3))
+    }
+
     func testV1UnappliedEouDefaultMigratesTo300ButChosenValuesStay() {
         let old: [String: Any] = ["schemaVersion": 1, "voice": ["eouDebounceMs": 640]]
         XCTAssertEqual(((SettingsMigration.migrate(old).json["voice"]) as? [String: Any])?["eouDebounceMs"] as? Int, 300)

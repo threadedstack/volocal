@@ -1,4 +1,4 @@
-bfac15f3e55aeb965c650f67c5a7a522a0e16d36dd78973f4abf7f31d5050886
+1736101ab898fefe518fa5caa06e40256bd2d3288c4cef1ae205255c853b0ec1
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -155,7 +155,7 @@ eab74b1d6d15ab3f  Volocal/App/SettingsStore.swift :: SettingsStore.json#0
 2c1a40fc915018b2  Volocal/App/SettingsStore.swift :: SettingsStore.keychain#0
 d8d07d558005b035  Volocal/App/SettingsStore.swift :: SettingsStore.keychainCache#0
 bdaffdf638a96bbc  Volocal/App/SettingsStore.swift :: SettingsStore.keychainReadError#0
-25ca84966d5b176c  Volocal/App/SettingsStore.swift :: SettingsStore.keys#0
+b50088c3a40fef61  Volocal/App/SettingsStore.swift :: SettingsStore.keys#0
 cccdbc5a5d0efa17  Volocal/App/SettingsStore.swift :: SettingsStore.knowledgeOffer#0
 a040271efe135baa  Volocal/App/SettingsStore.swift :: SettingsStore.lastGoodModelID#0
 6c049a37165c8dfd  Volocal/App/SettingsStore.swift :: SettingsStore.lastSaveError#0
@@ -175,7 +175,7 @@ c51a85dd5b62679f  Volocal/App/SettingsStore.swift :: SettingsStore.remoteConfigP
 848b0f15147d7694  Volocal/App/SettingsStore.swift :: SettingsStore.save#0
 b4e43176a9dda025  Volocal/App/SettingsStore.swift :: SettingsStore.saveCount#0
 0c280a7b002a5775  Volocal/App/SettingsStore.swift :: SettingsStore.saveDisabled#0
-a05c9ec01d711560  Volocal/App/SettingsStore.swift :: SettingsStore.set#0
+4eac17da346813eb  Volocal/App/SettingsStore.swift :: SettingsStore.set#0
 00699ee4f0f0c1b1  Volocal/App/SettingsStore.swift :: SettingsStore.setAutoCompact#0
 a1b2b79a915ae1bb  Volocal/App/SettingsStore.swift :: SettingsStore.setContextParams#0
 b9a0c2fe4ce1dc8e  Volocal/App/SettingsStore.swift :: SettingsStore.setSampling#0
@@ -185,11 +185,13 @@ b9a0c2fe4ce1dc8e  Volocal/App/SettingsStore.swift :: SettingsStore.setSampling#0
 dedc45a85dd151c9  Volocal/App/SettingsStore.swift :: SettingsStore.templateOverrideID#0
 fcf18a91d56e5e7f  Volocal/App/SettingsStore.swift :: SettingsStore.voice#0
 ddfa840aebb79223  Volocal/App/SettingsStore.swift :: SettingsStore[hdr]#0
-825f8d320a1fbc7e  Volocal/App/SettingsStore.swift :: VoiceSettings.CodingKeys[hdr]#0
+ad7e0e87db0e9c16  Volocal/App/SettingsStore.swift :: VoiceSettings.CodingKeys[hdr]#0
+77657940b03fcff0  Volocal/App/SettingsStore.swift :: VoiceSettings.breathing#0
+7f722a34288510ec  Volocal/App/SettingsStore.swift :: VoiceSettings.companionEffect#0
 f9011a92556f01d3  Volocal/App/SettingsStore.swift :: VoiceSettings.eouDebounceMs#0
 e035aee08b7a1c26  Volocal/App/SettingsStore.swift :: VoiceSettings.eouRange#0
 03b89b2f9e0c7a5d  Volocal/App/SettingsStore.swift :: VoiceSettings.init#0
-6f33c2c21e7e6787  Volocal/App/SettingsStore.swift :: VoiceSettings.init#1
+37f0aee04c9242f1  Volocal/App/SettingsStore.swift :: VoiceSettings.init#1
 e1a7154f01d69bb0  Volocal/App/SettingsStore.swift :: VoiceSettings.speed#0
 d26bf45518c50fba  Volocal/App/SettingsStore.swift :: VoiceSettings.speedRange#0
 1ddb0e32dc71acc6  Volocal/App/SettingsStore.swift :: VoiceSettings.voiceName#0
@@ -864,6 +866,7 @@ d25cf68ddb6238a5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.bargeIns
 ef78d31db19e4b5f  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.beganLog#0
 b0f006422e3084e5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.beginReply#0
 70ed12279a0925ab  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.bootLLM#0
+c770637787a61bb0  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.calculateTool#0
 907394e61c4d215b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.cancelTurnWork#0
 5a66c0f05c7ad864  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.cancellables#0
 cf21bf02c9e95838  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.clearConversation#0
@@ -915,7 +918,7 @@ af9cc47ddb1950c2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleSe
 2e7a8915a52e10a4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.historyRevision#0
 713b4e941eb5a311  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idle#0
 930fd10a2ffbb4f5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
-d1d7aee4ce7ba1ba  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
+b25f2cfcef8858ca  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
 dd5fd5f4229309bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interrupt#0
 fd65d3e00f44bfc6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interruptEvents#0
 e5d0516641c86a58  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isReady#0
@@ -1455,9 +1458,12 @@ aa698da40623048f  Volocal/Vision/VisionImage.swift :: VisionImage.init#1
 32e715d91c1bd802  Volocal/Vision/VisionImage.swift :: VisionImageSize.request#0
 98e4c4b27268f7dc  Volocal/Vision/VisionImage.swift :: VisionImageSize[hdr]#0
 be1fbb498ea54e0f  Volocal/Vision/VisionImage.swift :: VisionImage[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
@@ -1530,8 +1536,9 @@ ad03c985a0c9c375  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.lookPipeline
 fa31da741d68a43a  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.loop#0
 553fe415d228d802  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.pipeline#0
 4e7380497e694bfc  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.step#0
+86bd0c884f5f6d10  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.testACalculateCallGivesTheResultLineToTheNextPassAndTheReplyIsSpoken#0
 8772e1665ea78409  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.testADeclaredLimitIsUserConfigurablePersistedAndResettable#0
-3582a11b0592b9cf  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.testALookResultDoesNotEndTheRoundsAndTheNextPassOffersTheTools#0
+2c549b1f69b6139d  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.testALookResultDoesNotEndTheRoundsAndTheNextPassOffersTheTools#0
 5d7c2177cb3784a5  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.testAParallelStepIsSavedInCallOrderAndRestoredAsOneStep#0
 47e2c1913a7bb9ad  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.testAToolWithoutADeclaredLimitHasNoLimitInForceAndIsStillCancellable#0
 6212b48716ae74b5  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.testAfterThreeRoundsOfLooksNoToolsAreOffered#0
@@ -1550,7 +1557,7 @@ a0ea8b83447f55e7  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.testLookResu
 0b8dd1fcb21b00c7  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.testLookToolCapturesThroughTheContext#0
 6c78a199220af9ac  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.testOlderImagesCollapseAndTheLookImageSurvivesTheWindow#0
 a3b6cbee25234d01  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.testParallelCallsRunTogetherAndReturnInCallOrder#0
-d466c0a102494115  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.testPipelineRunsTheStepThenContinuesTheReplyAndNothingOfItIsSpoken#0
+4372091b28769146  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.testPipelineRunsTheStepThenContinuesTheReplyAndNothingOfItIsSpoken#0
 48031cbb6f88a988  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.testPipelineSavesEachToolResultAsARowAndANewLaunchRestoresTheStep#0
 1daf21870ca086c4  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.testPromptFitterDropsAnOldToolStepWholeInsideTheNewestGroup#0
 2ff65e73d71a7e45  VolocalTests/ToolLoopTests.swift :: ToolLoopTests.testPromptFitterDropsAnOlderPlainStepBeforeTheStepHoldingAPicture#0

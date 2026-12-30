@@ -1,4 +1,4 @@
-6439ab049e6f713cb2b443c7400768c404caf67b31e7b8bc402aca9d992eb52c
+ce5543c88928c1c5de1a61b46629c34a229ddda95e39ceaed5a6d0388e2b59e1
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -162,7 +162,7 @@ c51a85dd5b62679f  Volocal/App/SettingsStore.swift :: SettingsStore.remoteConfigP
 848b0f15147d7694  Volocal/App/SettingsStore.swift :: SettingsStore.save#0
 b4e43176a9dda025  Volocal/App/SettingsStore.swift :: SettingsStore.saveCount#0
 0c280a7b002a5775  Volocal/App/SettingsStore.swift :: SettingsStore.saveDisabled#0
-a05c9ec01d711560  Volocal/App/SettingsStore.swift :: SettingsStore.set#0
+4eac17da346813eb  Volocal/App/SettingsStore.swift :: SettingsStore.set#0
 00699ee4f0f0c1b1  Volocal/App/SettingsStore.swift :: SettingsStore.setAutoCompact#0
 a1b2b79a915ae1bb  Volocal/App/SettingsStore.swift :: SettingsStore.setContextParams#0
 b9a0c2fe4ce1dc8e  Volocal/App/SettingsStore.swift :: SettingsStore.setSampling#0
@@ -172,11 +172,13 @@ b9a0c2fe4ce1dc8e  Volocal/App/SettingsStore.swift :: SettingsStore.setSampling#0
 dedc45a85dd151c9  Volocal/App/SettingsStore.swift :: SettingsStore.templateOverrideID#0
 fcf18a91d56e5e7f  Volocal/App/SettingsStore.swift :: SettingsStore.voice#0
 ddfa840aebb79223  Volocal/App/SettingsStore.swift :: SettingsStore[hdr]#0
-825f8d320a1fbc7e  Volocal/App/SettingsStore.swift :: VoiceSettings.CodingKeys[hdr]#0
+ad7e0e87db0e9c16  Volocal/App/SettingsStore.swift :: VoiceSettings.CodingKeys[hdr]#0
+77657940b03fcff0  Volocal/App/SettingsStore.swift :: VoiceSettings.breathing#0
+7f722a34288510ec  Volocal/App/SettingsStore.swift :: VoiceSettings.companionEffect#0
 f9011a92556f01d3  Volocal/App/SettingsStore.swift :: VoiceSettings.eouDebounceMs#0
 e035aee08b7a1c26  Volocal/App/SettingsStore.swift :: VoiceSettings.eouRange#0
 03b89b2f9e0c7a5d  Volocal/App/SettingsStore.swift :: VoiceSettings.init#0
-6f33c2c21e7e6787  Volocal/App/SettingsStore.swift :: VoiceSettings.init#1
+37f0aee04c9242f1  Volocal/App/SettingsStore.swift :: VoiceSettings.init#1
 e1a7154f01d69bb0  Volocal/App/SettingsStore.swift :: VoiceSettings.speed#0
 d26bf45518c50fba  Volocal/App/SettingsStore.swift :: VoiceSettings.speedRange#0
 1ddb0e32dc71acc6  Volocal/App/SettingsStore.swift :: VoiceSettings.voiceName#0
@@ -778,7 +780,7 @@ eb556c57e0eee44a  VolocalTests/RemoteToolTests.swift :: RemoteToolTests.testLive
 272323b563026a8f  VolocalTests/RemoteToolTests.swift :: RemoteToolTests.testLiveLookCoreSet#0
 3f1b985e68c9cabe  VolocalTests/RemoteToolTests.swift :: RemoteToolTests.testLiveLookHeldOutSet#0
 93c75a3c1187a176  VolocalTests/RemoteToolTests.swift :: RemoteToolTests.testLiveNoCallAfterTheLastRound#0
-9e38c3afcc4d5278  VolocalTests/RemoteToolTests.swift :: RemoteToolTests.testLiveParallelStepIsOneStepWithTwoCalls#0
+bef69efd4283695d  VolocalTests/RemoteToolTests.swift :: RemoteToolTests.testLiveParallelStepIsOneStepWithTwoCalls#0
 561425e3c27dc65d  VolocalTests/RemoteToolTests.swift :: RemoteToolTests.testLocalOnlyGetsTheTools#0
 47cddbce597fee02  VolocalTests/RemoteToolTests.swift :: RemoteToolTests.testMidReplyRestartAndContinuationKeepTools#0
 bc70dc1f40d38297  VolocalTests/RemoteToolTests.swift :: RemoteToolTests.testNestedKindsBecomeJSONSchema#0
@@ -801,9 +803,12 @@ d2d2ef35f867338a  VolocalTests/RemoteToolTests.swift :: RemoteToolTests.testStri
 b74e0361b91cd1e2  VolocalTests/RemoteToolTests.swift :: RemoteToolTests.toolHistory#0
 855019de3ea1f23e  VolocalTests/RemoteToolTests.swift :: RemoteToolTests.weatherSpec#0
 c26fcfafe4268f04  VolocalTests/RemoteToolTests.swift :: RemoteToolTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

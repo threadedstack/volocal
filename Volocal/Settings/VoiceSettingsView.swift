@@ -37,6 +37,14 @@ struct VoiceSettingsView: View {
                 }
             }
             Section {
+                Toggle("Companion effect", isOn: Binding(get: { store.voice.companionEffect }, set: { voices.setCompanionEffect($0) }))
+                    .harnessControl(id: "voice.companionEffect") { voices.setCompanionEffect(!store.voice.companionEffect) }
+                Toggle("Breathing", isOn: Binding(get: { store.voice.breathing }, set: { voices.setBreathing($0) }))
+                    .harnessControl(id: "voice.breathing") { voices.setBreathing(!store.voice.breathing) }
+                    .padding(.leading, 20)
+                    .disabled(!store.voice.companionEffect)
+            }
+            Section {
                 HStack {
                     Slider(value: eouBinding, in: Double(VoiceSettings.eouRange.lowerBound)...Double(VoiceSettings.eouRange.upperBound), step: 25)
                         .harnessControl(id: "voice.eou", text: eouText)

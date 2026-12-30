@@ -1,4 +1,4 @@
-262e996d6d15ef9734b073eb4e4306497f8546d6d444dad9479c87610377d85f
+78d01b010934e1a95db7685df979e3f40a1f15e8146b628a1b2c5815599ba799
 v2
 a88ebdbb70c9c54f  Volocal/Debug/HarnessCommandsContext.swift :: <rest>
 e49082a8ae0a3b26  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.ProbeText.adjectives#0
@@ -273,9 +273,12 @@ ec231d2070abbae4  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.test
 02bb81d91ca2a5c0  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testTriggerMovesEarlierWhenReadingIsSlowerAndNeverPastTheWindow#0
 5bb8992c2d13b5c1  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testTriggerReproducesThePlansWorkedExample#0
 f62a050d745b73c1  VolocalTests/ContextProbeTests.swift :: ContextProbeTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
