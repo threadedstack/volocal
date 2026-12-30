@@ -21,7 +21,7 @@ enum Loudness {
     /// Speech level the gain aims at, dBFS RMS, measured before the soft clip.
     static let targetDb: Float = 1.0
     /// Speech level that leaves the soft clip, dBFS RMS: what the trim steers to.
-    static let outputTargetDb: Float = -4.0
+    static let outputTargetDb: Float = -5.0
     /// The trim moves by this fraction of the level error (dB) at every speech block, within +-`trimLimitDb`.
     static let trimRate: Float = 0.03
     static let trimLimitDb: Float = 8
