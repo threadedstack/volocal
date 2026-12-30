@@ -1,4 +1,4 @@
-6ddd0ee8d83ffec932bd08acde7ddfbaed7191cd4806d2b959d203c266682173
+edcb70dbed866c995ff72e557bad14933a00d85997cf62616fd85f1a324fd53e
 v2
 6798261f7ff1f877  Volocal/App/NetworkGate.swift :: <rest>
 e59dfc90c343edc4  Volocal/App/NetworkGate.swift :: NetworkGate._checks#0
@@ -88,7 +88,7 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
-4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
+ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>

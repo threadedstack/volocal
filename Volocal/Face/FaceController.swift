@@ -13,6 +13,9 @@ final class FaceController: ObservableObject {
 
     // MARK: tunables
     static let relaxAfter: Double = 5
+    /// Seconds of waiting for the thinking look to reach full strength; it starts at `thinkingMinWeight`.
+    static let thinkingRampSec: Double = 6
+    static let thinkingMinWeight: Float = 0.45
     /// The interrupted phase is one fast blink, then back to listening.
     static let interruptedSec: Double = 0.18
     static let sleepRampSec: Double = 1.5
@@ -37,6 +40,14 @@ final class FaceController: ObservableObject {
     /// The last frame handed to the renderer (everything composed).
     private(set) var output = ExpressionParams.neutral
     private(set) var phase: PipelinePhase = .idle
+    /// L3: the thinking look being shown (nil outside the thinking phase), the one shown last, and what the utterance end decided.
+    private(set) var thinking: ThinkingExpression?
+    private(set) var lastThinking: ThinkingExpression?
+    private(set) var thinkingForm: ThinkingForm = .statement
+    private(set) var thinkingTurns = 0
+    /// The acknowledgement fired at the last utterance end: its kind, the phase the face was in, and how many have fired.
+    private(set) var lastAck: (kind: FaceReaction, phase: PipelinePhase)?
+    private(set) var ackCount = 0
     /// `CACurrentMediaTime()` of the last frame, so the harness can tell whether a canvas is drawing the face.
     private(set) var lastTickMedia: Double = 0
     private(set) var reactions = ReactionRing()
@@ -87,6 +98,10 @@ final class FaceController: ObservableObject {
     private var sacTX: Float = 0, sacTY: Float = 0
     private var levels: AudioLevels?
     private var swapThinking = false
+    private var pendingForm: ThinkingForm?
+    /// The last mood the conversation set (a mood tag or harness), which the face's relax back to neutral does not erase.
+    private var lastTagMood: Mood = .neutral
+    private var lastAckAt: Double = -10
     private var bag = Set<AnyCancellable>()
     private let log = VLog.logger("face")
 
@@ -119,6 +134,7 @@ final class FaceController: ObservableObject {
             self?.apply(mood: m.mood, intensity: m.intensity)
         }.store(in: &bag)
         pipeline.$state.removeDuplicates().sink { [weak self] s in self?.pipelineState(PipelinePhase(s)) }.store(in: &bag)
+        pipeline.utteranceEnded.sink { [weak self] text in self?.utteranceEnded(text) }.store(in: &bag)
         pipeline.interruptEvents.sink { [weak self] r in self?.interrupted(bargeIn: r == .bargeIn) }.store(in: &bag)
         // D06: while the LLM unloads/loads (a model swap), the face shows its thinking expression, then relaxes.
         ModelSelector.shared.$loadState.removeDuplicates { $0.isBusy == $1.isBusy }.sink { [weak self] st in
@@ -130,10 +146,11 @@ final class FaceController: ObservableObject {
 
     // MARK: events
 
-    func apply(mood newMood: Mood, intensity n: Int, hold: Double = 0) {
+    func apply(mood newMood: Mood, intensity n: Int, hold: Double = 0, relaxing: Bool = false) {
         let now = clock.eventNow()
         let changed = newMood != mood
         mood = newMood
+        if !relaxing { lastTagMood = newMood }
         intensity = min(max(n, 1), 3)
         target = newMood.expression(intensity: intensity)
         spring.setSettle(ms: newMood.meta.settleMs)
@@ -149,11 +166,30 @@ final class FaceController: ObservableObject {
         let prev = pipelinePhase
         pipelinePhase = p
         if p == .listening || p == .idle { relaxAt = now + Self.relaxAfter } else { relaxAt = 0 }
-        if prev == .listening, p == .thinking { trigger(.nod, at: now) }
+        // The acknowledgement normally fired at the utterance end already; a phase change with no utterance event nods here.
+        if prev == .listening, p == .thinking, now - lastAckAt > FaceReaction.nod.duration { trigger(.nod, at: now) }
         if prev != p { noteActivity(now) }
         if forcedUntil > 0 { return }
         if phase == .interrupted, p == .listening { return }   // the interrupted blink finishes first
         enter(p, now)
+    }
+
+    /// The user's utterance just ended (before the pipeline starts thinking): an immediate nod or blink, and the thinking look
+    /// is chosen from the transcript's form, the current mood and the look shown last. Local, no model call.
+    func utteranceEnded(_ text: String) {
+        utteranceEnded(form: ThinkingForm.classify(text))
+    }
+
+    func utteranceEnded(form: ThinkingForm) {
+        let now = clock.eventNow()
+        pendingForm = form
+        thinkingForm = form
+        let ack = ThinkingChooser.acknowledgement(for: form)
+        lastAck = (ack, phase)
+        ackCount += 1
+        lastAckAt = now
+        trigger(ack, at: now)
+        noteActivity(now)
     }
 
     /// The turn was cut short: the interrupted blink (and a wince for a barge-in), then back to listening.
@@ -178,7 +214,7 @@ final class FaceController: ObservableObject {
     /// Jumps straight to the target pose (no spring, no blink in progress). With a frozen clock the spring never
     /// advances, so the gallery renders every mood from exactly its pose, repeatably.
     func snap() {
-        layeredTarget = Self.layer(target, phase: phase, sleepW: 0)
+        layeredTarget = Self.layer(target, phase: phase, sleepW: 0, thinking: thinking, thinkW: thinkingWeight(0))
         current = layeredTarget
         spring.reset()
         blinkStart = -10
@@ -202,6 +238,18 @@ final class FaceController: ObservableObject {
         phase = p
         phaseSince = now
         if p == .sleepy { sleepStart = now }
+        if p == .thinking {
+            let form = pendingForm ?? .statement
+            pendingForm = nil
+            thinkingTurns += 1
+            let e = ThinkingChooser.choose(form: form, mood: lastTagMood, previous: lastThinking)
+            thinking = e
+            lastThinking = e
+            log.info("[face] thinking=\(e.rawValue) form=\(form.rawValue) mood=\(mood.rawValue)")
+        } else {
+            thinking = nil
+            pendingForm = nil
+        }
         dirty = true
     }
 
@@ -214,13 +262,18 @@ final class FaceController: ObservableObject {
     // MARK: layering
 
     /// Mood expression + the phase's pose (a pure function, tested).
-    static func layer(_ base: ExpressionParams, phase: PipelinePhase, sleepW: Float) -> ExpressionParams {
+    static func layer(_ base: ExpressionParams, phase: PipelinePhase, sleepW: Float, thinking: ThinkingExpression? = nil, thinkW: Float = 1) -> ExpressionParams {
         var p = base
         switch phase {
         case .idle: break
         case .listening:
             p.eyeH *= 1.08; p.pupil += 0.06; p.gazeX *= 0.2; p.gazeY *= 0.2
         case .thinking:
+            if let thinking {
+                thinking.pose(&p, w: thinkW)
+                p.blinkRate *= 1 + (thinking.blinkRhythm - 1) * thinkW
+                break
+            }
             p.gazeY = min(p.gazeY, 0) - 0.4; p.gazeX += 0.25; p.browY += 0.12
         case .speaking, .interrupted:
             p.gazeX *= 0.2; p.gazeY *= 0.2
@@ -249,7 +302,7 @@ final class FaceController: ObservableObject {
             log.info("[face] interrupted->listening ms=\(Int((now - phaseSince) * 1000))")
             enter(.listening, now)
         }
-        if relaxAt > 0, now >= relaxAt, mood != .neutral { apply(mood: .neutral, intensity: 2) }
+        if relaxAt > 0, now >= relaxAt, mood != .neutral { apply(mood: .neutral, intensity: 2, relaxing: true) }
 
         // Levels: exponential, fast attack, slower release.
         let (li, lo) = levelSource?() ?? (levels?.input ?? 0, levels?.output ?? 0)
@@ -261,9 +314,9 @@ final class FaceController: ObservableObject {
         if !frozen, sleepAfter > 0, forcedUntil == 0, phase == .idle || phase == .listening,
            now - lastActivity >= sleepAfter { enter(.sleepy, now) }
 
-        if dirty || phase == .sleepy {
+        if dirty || phase == .sleepy || thinking != nil {
             let w = phase == .sleepy ? Float(min(max((now - sleepStart) / Self.sleepRampSec, 0), 1)) : 0
-            layeredTarget = Self.layer(target, phase: phase, sleepW: w)
+            layeredTarget = Self.layer(target, phase: phase, sleepW: w, thinking: thinking, thinkW: thinkingWeight(now - phaseSince))
             dirty = false
         }
         spring.step(&current, target: layeredTarget, dt: dt)
@@ -300,7 +353,9 @@ final class FaceController: ObservableObject {
                 // Idle motion off: the face holds still, and a later switch-on starts from rest.
                 drift = (0, 0); sacX = 0; sacY = 0; sacTX = 0; sacTY = 0; nextSaccade = 0
             }
-            if phase == .thinking {
+            if phase == .thinking, let thinking {
+                thinking.motion(&p, t: t, w: thinkingWeight(now - phaseSince))
+            } else if phase == .thinking {
                 p.glow += 0.12 * sinf(2 * .pi * 1.2 * t)
                 p.gazeX += 0.15 * sinf(t * 0.9)
             }
@@ -328,6 +383,14 @@ final class FaceController: ObservableObject {
         if extrasOff { for f in ExpressionParams.Field.allCases where f.isExtra { p[f] = 0 } }
         output = p.clamped()
         return output
+    }
+
+    /// Seconds spent in the current phase as of the last frame.
+    var thinkingWait: Double { max(lastNow - phaseSince, 0) }
+
+    /// How strongly the thinking look is held after `waited` seconds in the phase: it grows with the wait.
+    func thinkingWeight(_ waited: Double) -> Float {
+        Self.thinkingMinWeight + (1 - Self.thinkingMinWeight) * Float(min(max(waited / Self.thinkingRampSec, 0), 1))
     }
 
     /// Exponential smoothing factor for a time constant.

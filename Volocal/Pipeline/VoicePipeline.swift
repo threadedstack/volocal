@@ -120,6 +120,8 @@ final class VoicePipeline: ObservableObject {
     let moodEvents = PassthroughSubject<(mood: Mood, intensity: Int), Never>()
     /// The turn was cut short (barge-in, user tap, audio session loss, app resign). Drops pending moods first.
     let interruptEvents = PassthroughSubject<InterruptReason, Never>()
+    /// The user's utterance ended (its final transcript), sent before the turn starts. The face chooses its thinking look from it.
+    let utteranceEnded = PassthroughSubject<String, Never>()
     private(set) var moodLog: [String] = []
     /// `[mood] fire` records of the turn: segment, mood, monotonic ms, why (`playback`, `nospeech`, `silent`, `finished`).
     struct MoodFire: Equatable { var seg: Int; var mood: String; var atMs: Double; var reason: String }
@@ -1158,6 +1160,7 @@ final class VoicePipeline: ObservableObject {
         pendingImages = []
         conversationHistory.releaseOlderImagePixels()
         currentTranscript = text
+        utteranceEnded.send(text)
 
         // Forward partial transcript
         partialTranscript = sttManager.partialResult

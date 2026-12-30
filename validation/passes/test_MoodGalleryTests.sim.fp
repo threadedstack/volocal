@@ -1,4 +1,4 @@
-3c4fe72dda62cfc26f8b4374353fc3a1afde03623236e7128b32e447b33048c1
+53184f5d4bba8654525dfee0fb6095247f14b39fd132c2deb82fd093c09062df
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -14,7 +14,7 @@ fb36ce26a45136bb  Volocal/Debug/OfflineGuard.swift :: OfflineGuard.reset#0
 29dcc6fc2b1682a3  Volocal/Debug/OfflineGuard.swift :: OfflineGuard[hdr]#0
 60e1ee3a437f9361  Volocal/Face/FaceController.swift :: <rest>
 0f2f79f1d609cc09  Volocal/Face/FaceController.swift :: FaceController.accent#0
-edd27a2381d2d1cf  Volocal/Face/FaceController.swift :: FaceController.apply#0
+a215788c31634b3a  Volocal/Face/FaceController.swift :: FaceController.apply#0
 e6bf403c732c165c  Volocal/Face/FaceController.swift :: FaceController.bag#0
 c0fbea1fd3ab1d0b  Volocal/Face/FaceController.swift :: FaceController.bindSettings#0
 90fa858adf0ce80a  Volocal/Face/FaceController.swift :: FaceController.blinkDur#0
@@ -24,7 +24,7 @@ d8c383a799a6e602  Volocal/Face/FaceController.swift :: FaceController.clock#0
 2b08ab9fca48af34  Volocal/Face/FaceController.swift :: FaceController.current#0
 5ac716d6f1541545  Volocal/Face/FaceController.swift :: FaceController.dirty#0
 e951f22327d93584  Volocal/Face/FaceController.swift :: FaceController.drift#0
-aaffe396f77ddf37  Volocal/Face/FaceController.swift :: FaceController.enter#0
+819b717130ac597b  Volocal/Face/FaceController.swift :: FaceController.enter#0
 27d53b32bde895e1  Volocal/Face/FaceController.swift :: FaceController.forcedUntil#0
 6ec9bbf35b2d7317  Volocal/Face/FaceController.swift :: FaceController.idleMotion#0
 c5e37b0e3a652248  Volocal/Face/FaceController.swift :: FaceController.init#0
@@ -33,12 +33,15 @@ c5e37b0e3a652248  Volocal/Face/FaceController.swift :: FaceController.init#0
 d1a74036351d2462  Volocal/Face/FaceController.swift :: FaceController.interruptedSec#0
 07abfe87c2c359bc  Volocal/Face/FaceController.swift :: FaceController.lastActivity#0
 954b3e511578d395  Volocal/Face/FaceController.swift :: FaceController.lastNow#0
-bf82409fd151fdd8  Volocal/Face/FaceController.swift :: FaceController.layer#0
+c00ab5279e35b6b9  Volocal/Face/FaceController.swift :: FaceController.lastTagMood#0
+ff2de6d82e174f2c  Volocal/Face/FaceController.swift :: FaceController.lastThinking#0
+9efbef145e6ae4e9  Volocal/Face/FaceController.swift :: FaceController.layer#0
 953d98c9c9be42ef  Volocal/Face/FaceController.swift :: FaceController.layeredTarget#0
 dd0faff65c942539  Volocal/Face/FaceController.swift :: FaceController.log#0
 47cecaaf9eb393bd  Volocal/Face/FaceController.swift :: FaceController.mood#0
 5ded7a3513306e37  Volocal/Face/FaceController.swift :: FaceController.noteActivity#0
 5ad1f1dbecc8fb96  Volocal/Face/FaceController.swift :: FaceController.parse#0
+b8d5315d053bc3a0  Volocal/Face/FaceController.swift :: FaceController.pendingForm#0
 72e563494a38df8b  Volocal/Face/FaceController.swift :: FaceController.phase#0
 3eda6ab90028c2a0  Volocal/Face/FaceController.swift :: FaceController.phaseSince#0
 7a69000221b65cc4  Volocal/Face/FaceController.swift :: FaceController.pipelinePhase#0
@@ -49,10 +52,15 @@ eae82b7adf7cde9d  Volocal/Face/FaceController.swift :: FaceController.rng#0
 a6c43e4d3c9dcfbf  Volocal/Face/FaceController.swift :: FaceController.shared#0
 03c7b67652988eee  Volocal/Face/FaceController.swift :: FaceController.sleepAfter#0
 860b75cc6d21aa6f  Volocal/Face/FaceController.swift :: FaceController.sleepStart#0
-d1c17d7fd4b138e0  Volocal/Face/FaceController.swift :: FaceController.snap#0
+1c24348943c3764f  Volocal/Face/FaceController.swift :: FaceController.snap#0
 a78545a12bcc52c1  Volocal/Face/FaceController.swift :: FaceController.spring#0
 4b56717516fcb3de  Volocal/Face/FaceController.swift :: FaceController.startBlink#0
 47180515d1a4c6e6  Volocal/Face/FaceController.swift :: FaceController.target#0
+815684d0d97ee757  Volocal/Face/FaceController.swift :: FaceController.thinking#0
+38a8a4e2c77033a3  Volocal/Face/FaceController.swift :: FaceController.thinkingMinWeight#0
+aea621886021adf2  Volocal/Face/FaceController.swift :: FaceController.thinkingRampSec#0
+bca689d0085f5e21  Volocal/Face/FaceController.swift :: FaceController.thinkingTurns#0
+45a1624db411c913  Volocal/Face/FaceController.swift :: FaceController.thinkingWeight#0
 4bc5cf7f97abbe65  Volocal/Face/FaceController.swift :: FaceController.trigger#0
 772166b85f0bfdc7  Volocal/Face/FaceController.swift :: FaceController[hdr]#0
 55aac2c2aa641984  Volocal/Face/Mood.swift :: <rest>
@@ -127,7 +135,7 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
-4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
+ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
