@@ -211,8 +211,10 @@ One lane, `lane/voice`, three steps, reviewed before tests:
    Thresholds come from the same analysis (`metrics.py`, `comb.py`, kept in `validation/vs01-analysis.py`) run on the
    prototype renders of that line (alba and marius, `20-hybrid-dry` and `33-breathing-deep`, measured 2026-12-29); the measured values are quoted so the margin is visible:
    - every run: 0 underruns, gap p95 ≤ 150 ms, post-chain peak < 0 dBFS, every second of the pre-effect speech is found
-     in the post-chain (at least 80 % of its 10 ms frames paired by the alignment, envelope correlation ≥ 0.5 over them),
-     and the post-chain level is within 1 dB of the pre-effect level with the effect on (0.5 dB off; 2.6).
+     in the post-chain (at least 80 % of its 10 ms frames paired by the alignment, envelope correlation ≥ 0.5 over them;
+     a loss under 200 ms inside one second is tolerated), no run of 50 ms or more of post-chain speech pairs with nothing
+     (duplicated or stray audio; chunk gaps leave runs of 10 to 30 ms, measured), and the post-chain level is within 1 dB
+     of the pre-effect level with the effect on (0.5 dB off; 2.6).
      The alignment is a dynamic time warp of the 10 ms log envelopes (each referenced to its own upper quartile, flat
      penalty for an unpaired frame), because the player inserts silence into the post-chain only when synthesis runs
      slower than playback: long holds between segments and, on a hot phone, tens of short gaps between 80 ms chunks

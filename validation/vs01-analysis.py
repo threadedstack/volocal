@@ -48,11 +48,18 @@ def match(pre, post, step_penalty=0.5):
     difference, a pre-only or post-only step costs the flat `step_penalty` (above a good match, below a mismatch, so the
     path skips inserted silence instead of pairing speech with it, and keeps real frames paired). Returns the
     frame pairs (I, J) matched one to one (diagonal steps), and per second of pre-effect speech whether that second was
-    found in the post-chain (at least 80 % of its frames paired, normalised envelope correlation over them >= 0.5)."""
+    found in the post-chain (at least 80 % of its frames paired, normalised envelope correlation over them >= 0.5), and
+    the post-chain speech frames that pair with nothing: their count and the longest run of them (duplicated or stray
+    audio; chunk gaps leave runs of 1 to 3 frames at their edges)."""
     ea, eb = env_10ms(pre), env_10ms(post)
     la, lb = np.log10(ea + 1e-4), np.log10(eb + 1e-4)
-    la = la - np.percentile(la[ea >= 0.02], 75) if (ea >= 0.02).any() else la
-    lb = lb - np.percentile(lb[eb >= 0.02 * 10 ** (np.median(lb) - np.median(la))], 75) if (eb >= 0.02).any() else lb
+    # Each envelope is referenced to the upper quartile of its own speech frames; post's speech threshold follows the
+    # median level difference between the two (the effect's gain), computed before either is shifted.
+    post_speech = eb >= 0.02 * 10 ** (np.median(lb) - np.median(la))
+    if (ea >= 0.02).any():
+        la = la - np.percentile(la[ea >= 0.02], 75)
+    if post_speech.any():
+        lb = lb - np.percentile(lb[post_speech], 75)
     n, m = len(la), len(lb)
     D = np.full((n + 1, m + 1), np.inf); D[0, 0] = 0
     step = np.zeros((n + 1, m + 1), dtype=np.int8)   # 0 diagonal, 1 pre-only (up), 2 post-only (left)
@@ -89,7 +96,15 @@ def match(pre, post, step_penalty=0.5):
             denom = np.sqrt((x ** 2).sum() * (y ** 2).sum())
             if denom > 0 and (x * y).sum() / denom >= 0.5:
                 present += 1
-    return I, J, present, seconds
+    # Post-chain speech that pairs with nothing: duplicated or stray audio (the pre-to-post direction above only guards loss).
+    # Chunk gaps leave single unpaired frames at their edges (measured runs of 1 to 3 frames); a duplicated chunk is 8+.
+    paired_post = np.zeros(m, dtype=bool); paired_post[J] = True
+    stray = post_speech & ~paired_post
+    longest = run = 0
+    for q in stray:
+        run = run + 1 if q else 0
+        longest = max(longest, run)
+    return I, J, present, seconds, int(stray.sum()), longest
 
 
 def frames(x, idx):
@@ -124,15 +139,19 @@ def band_db(x, idx, lo, hi, runs):
     return 10 * np.log10(total + 1e-12)
 
 
-def contiguous_runs(I, J, min_frames=20):
-    """(start, length) into I/J of the stretches where both indices advance by one, at least `min_frames` long."""
+def contiguous_runs(I, J, min_frames=20, max_frames=128):
+    """(start, length) into I/J of the stretches where both indices advance by one, at least `min_frames` long, cut into
+    pieces of at most `max_frames` (1.28 s, inside the 2^15-point FFT of `band_db`); a last piece shorter than `min_frames`
+    joins the piece before it."""
     runs = []; k = 0
     while k < len(I):
         e = k + 1
         while e < len(I) and I[e] == I[e - 1] + 1 and J[e] == J[e - 1] + 1:
             e += 1
         if e - k >= min_frames:
-            runs.append((k, e - k))
+            pieces = max(1, (e - k) // max_frames)
+            edges = [k + (e - k) * q // pieces for q in range(pieces + 1)]
+            runs += [(edges[q], edges[q + 1] - edges[q]) for q in range(pieces)]
         k = e
     return runs
 
@@ -180,12 +199,13 @@ def level_db(pre, post, I, J):
 
 
 def metrics(pre, post):
-    I, J, present, seconds = match(pre, post)
+    I, J, present, seconds, stray, stray_run = match(pre, post)
     runs = contiguous_runs(I, J)
     pc, npitch = pitch_cents(pre, post, I, J)
     v, nr = env_ratio_var(pre, post, I, J)
     return {
-        "matchedFrames": int(len(I)), "secondsPresent": present, "secondsOfSpeech": seconds, "ceps110Pre": comb_peak(pre), "ceps110Post": comb_peak(post),
+        "matchedFrames": int(len(I)), "secondsPresent": present, "secondsOfSpeech": seconds,
+        "strayPostFrames": stray, "strayPostRunMax": stray_run, "ceps110Pre": comb_peak(pre), "ceps110Post": comb_peak(post),
         "low40to90dB": band_db(post, J, 40, 90, runs) - band_db(pre, I, 40, 90, runs),
         "pitchCents": pc, "pitchFrames": npitch, "envRatioVar": v, "envRatioFrames": nr, "levelDb": level_db(pre, post, I, J),
         "postPeak": float(np.abs(post).max()),
@@ -217,6 +237,7 @@ def main(out):
         check(m["gapP95Ms"] <= 150, f"{label}: gap p95 <= 150 ms ({m['gapP95Ms']:.1f})")
         check(m["postPeak"] < 1.0, f"{label}: post-chain peak < 0 dBFS ({m['postPeak']:.3f})")
         check(m["secondsPresent"] == m["secondsOfSpeech"], f"{label}: every second of the pre-effect speech is found in the post-chain ({m['secondsPresent']}/{m['secondsOfSpeech']})")
+        check(m["strayPostRunMax"] < 5, f"{label}: no post-chain speech of 50 ms or more that pairs with nothing (longest {m['strayPostRunMax'] * 10} ms, {m['strayPostFrames']} frames)")
         # Plan 2.6: the effect plays as loud as the plain voice (the user heard the effect 6 dB down before the make-up gain).
         check(abs(m["levelDb"]) <= (1.0 if effect else 0.5), f"{label}: post-chain level within {'1' if effect else '0.5'} dB of the pre-effect level ({m['levelDb']:+.2f} dB)")
         check(m["state"]["companionEffect"] == effect and m["state"]["breathing"] == breathing, f"{label}: state follows the switches {m['state']}")
