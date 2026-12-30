@@ -147,7 +147,7 @@ def main(out):
         check(m["gapP95Ms"] <= 150, f"{label}: gap p95 <= 150 ms ({m['gapP95Ms']:.1f})")
         check(m["postPeak"] < 1.0, f"{label}: post-chain peak < 0 dBFS ({m['postPeak']:.3f})")
         check(abs(m["voicedSpanPct"] - 100) <= 2, f"{label}: voiced span within 2 % ({m['voicedSpanPct']:.1f} %)")
-        check(m["state"]["companionEffect"] == effect and (not effect or m["state"]["breathing"] == breathing), f"{label}: state follows the switches {m['state']}")
+        check(m["state"]["companionEffect"] == effect and m["state"]["breathing"] == breathing, f"{label}: state follows the switches {m['state']}")
         if effect:
             check(m["ceps110Post"] >= 0.03, f"{label}: cepstral peak at 110 on post >= 0.03 ({m['ceps110Post']:.4f})")
             check(m["ceps110Pre"] <= 0.015, f"{label}: cepstral peak at 110 on pre <= 0.015 ({m['ceps110Pre']:.4f})")

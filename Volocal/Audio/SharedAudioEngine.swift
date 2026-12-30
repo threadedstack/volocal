@@ -704,11 +704,15 @@ final class SharedAudioEngine: ObservableObject {
         // re-windows them).
         let hint = AVAudioFrameCount(max(OutputLevelMeter.windowFrames(sampleRate: rate > 0 ? rate : 48_000), 256))
         let bridge = self.bridge
-        let post = PostChainCapture(sampleRate: rate > 0 ? rate : 48_000)
+        #if DEBUG
+        let post: PostChainCapture? = PostChainCapture(sampleRate: rate > 0 ? rate : 48_000)   // diagnostics only: no 11 MB buffer in release
         postCapture = post
+        #else
+        let post: PostChainCapture? = nil
+        #endif
         mixer.installTap(onBus: 0, bufferSize: hint, format: nil) { buffer, _ in
             guard let ch = buffer.floatChannelData else { return }
-            post.append(ch[0], frames: Int(buffer.frameLength), sampleRate: buffer.format.sampleRate)
+            post?.append(ch[0], frames: Int(buffer.frameLength), sampleRate: buffer.format.sampleRate)
             meter.process(ch[0], frames: Int(buffer.frameLength), sampleRate: buffer.format.sampleRate)
             // A02b test hook: loop the audio that is about to be heard back into the STT input at `echoGain`, from the
             // same point the output level is measured, so echo and gate reference stay time-aligned at any rate.

@@ -47,6 +47,8 @@ enum HarnessCommandsReset {
         pipeline.ttsManager.speed = settings.voice.speed
         settings.speedObserver?(settings.voice.speed)
         settings.eouObserver?(settings.voice.eouDebounceMs)
+        settings.companionEffectObserver?(settings.voice.companionEffect)
+        settings.breathingObserver?(settings.voice.breathing)
         if pipeline.ttsManager.selectedVoice != settings.voice.voiceName {
             await attempt("voice") { try await VoiceController.shared.select(settings.voice.voiceName, download: false) }
         }
