@@ -1,4 +1,4 @@
-b15ee35c3aa1df163268115eef22cba68c25a72f696702ffec281b433dee92c9
+f52571fb1e74f872211041a102fe45881cc4b42e3c60fed8c9f3f071b9a27860
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/Face/Blend.swift :: <rest>
@@ -132,9 +132,12 @@ c2e563fdf66f3896  VolocalTests/BlendTests.swift :: BlendTests.testSpringLongRunS
 91f29a18e04454fb  VolocalTests/BlendTests.swift :: BlendTests.testSpringSettleClampedToRange#0
 64457034924cc8de  VolocalTests/BlendTests.swift :: BlendTests.testSpringStableAtLargeAndZeroDt#0
 958995fcac59bd54  VolocalTests/BlendTests.swift :: BlendTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

@@ -1,4 +1,4 @@
-4525b0972531d10c9b4b7bb86e07998b923fafe9f612f54478add4ea0c51c970
+2bc3ee143f6cd5f5282c7e0a1b2d56ee331b30eec765d36ef86fae584aa02c19
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/Face/Blend.swift :: <rest>
@@ -135,9 +135,12 @@ de25154c8566bff3  VolocalTests/MoodExpressionTests.swift :: MoodExpressionTests.
 344529cb34f8ec27  VolocalTests/MoodExpressionTests.swift :: MoodExpressionTests.testMetaIsInSpringRangeAndBlinkRateMatches#0
 08e744a9b11cd855  VolocalTests/MoodExpressionTests.swift :: MoodExpressionTests.testSignatureFeatures#0
 3d5627d892a436db  VolocalTests/MoodExpressionTests.swift :: MoodExpressionTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

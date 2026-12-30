@@ -1,4 +1,4 @@
-54afa2a12ab63c170a5265a56851b5ce3f260e98aed09b8fd43b217afdb43afd
+72217dd25e9778b7f97acb6c4e3dc9be90d52dbc5e4e6ee01cd79bfbef39b3b2
 v2
 3af21863cee00159  Volocal/Debug/HarnessCommandsMemory.swift :: <rest>
 50cac79bd936e7a1  Volocal/Debug/HarnessCommandsMemory.swift :: HarnessCommandsMemory.local:h#0
@@ -212,9 +212,12 @@ e3106bedb673ef98  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTest
 6edf224bac5f06e6  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testNoGeometryFallsBackToCoarseAllowance#0
 121e13916cb3da81  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testQwen35EstimateIsDominatedByTheLogitReserveNotKV#0
 f87cf6b26251a746  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

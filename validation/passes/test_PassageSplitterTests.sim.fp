@@ -1,4 +1,4 @@
-b2ef388441a364b1b577c9a7f23d56276bc7d3dcb7b5e94583dd42bdd0aaf683
+8a2b363bdf83fb7d49f2a74c765d5becc78b08fb08383841e935f80bf1b684dc
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/Knowledge/PassageSplitter.swift :: <rest>
@@ -28,9 +28,12 @@ c45de40208d337ec  VolocalTests/PassageSplitterTests.swift :: PassageSplitterTest
 ac165e59a685c20d  VolocalTests/PassageSplitterTests.swift :: PassageSplitterTests.Fixture[hdr]#0
 3aa55202028ff617  VolocalTests/PassageSplitterTests.swift :: PassageSplitterTests.testEveryCaseOfTheSharedFixture#0
 516b8b09db152d9b  VolocalTests/PassageSplitterTests.swift :: PassageSplitterTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

@@ -1,4 +1,4 @@
-3898c675d190fb7ad6df839a2bacb02284bb060b4a980b4a4302a0b253da26e6
+63eb7df89c47bc66dc8b960a819a8014ae4dc13713f969d9759f28fbdf0f0b35
 v2
 6f2b6420d82dd2b7  Volocal/Debug/HarnessCommandsFace.swift :: <rest>
 22491e71a1dd71ed  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.Pixels.data#0
@@ -161,9 +161,12 @@ bf5ccbc66b7941f7  VolocalTests/FaceRenderTests.swift :: <rest>
 f9de8dd298aaa2d7  VolocalTests/FaceRenderTests.swift :: FaceRenderTests.testClosedEyeIsThinLineNotBlank#0
 c2436b42a87f28ad  VolocalTests/FaceRenderTests.swift :: FaceRenderTests.testMoodsRenderBlackBackgroundGlowingEyesAndDiffer#0
 e638cd50fe288c29  VolocalTests/FaceRenderTests.swift :: FaceRenderTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

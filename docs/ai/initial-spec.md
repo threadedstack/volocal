@@ -156,7 +156,7 @@ A lock-free or throttled (~30 Hz) RMS level (`Float`, normalized to `0.0...1.0`)
 * **Brain:** LLM mode (default on-device), active on-device model, model manager (download, import, delete, show storage and RAM use), sampling settings, chat template.
 * **Persona:** list, edit, select, reset to default.
 * **Remote (optional):** Tailscale base URL (default `http://100.119.72.125:8080/v1`), model name and list, API key, timeout, Test connection, and the remote context window (`llm.remote.contextWindow`, tokens, 0 = automatic): used when the server does not report its own (`/props` per-slot size, `/v1/models`, Ollama `/api/show`, LM Studio), else the loaded local model's context size (context plan 4.1).
-* **Voice:** TTS voice and speed. STT end-of-utterance sensitivity.
+* **Voice:** TTS voice and speed. STT end-of-utterance sensitivity. Companion effect switch (`voice.companionEffect`, default on) and, indented under it, a Breathing switch (`voice.breathing`, default on, disabled when the effect is off); both apply live and old stored settings decode with both on.
 * **Face:** accent color, orientation lock (Auto / Portrait / Landscape), mood gallery, idle and sleep behavior, transcript toggle, debug metrics overlay.
 * **Camera:** mode (off / on request / continuous), interval ms, front/back, permission and vision-model status (with the projector download).
 

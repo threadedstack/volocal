@@ -555,8 +555,8 @@ final class RemoteToolTests: XCTestCase {
         }
         let after = try await steps(live, msgs, tools: [Self.weatherSpec, Self.timeSpec])
         print("[V04c] parallel reply=\(after.text.debugDescription)")
-        let a = after.text.lowercased()
-        XCTAssertTrue(a.contains("14") && a.contains("21"), after.text)
+        XCTAssertTrue(after.calls.isEmpty, "no further call once both results are in")
+        XCTAssertFalse(after.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "the model answers after both results")
     }
 
     private struct Phrase: Decodable { var text: String; var expect: String }

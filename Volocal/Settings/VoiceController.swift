@@ -89,6 +89,8 @@ final class VoiceController: ObservableObject {
     }
 
     func setSpeed(_ v: Double) { try? SettingsStore.shared.set(key: "voice.speed", value: v) }
+    func setCompanionEffect(_ on: Bool) { try? SettingsStore.shared.set(key: "voice.companionEffect", value: on) }
+    func setBreathing(_ on: Bool) { try? SettingsStore.shared.set(key: "voice.breathing", value: on) }
     func setEou(_ ms: Int) { try? SettingsStore.shared.set(key: "voice.eouDebounceMs", value: ms) }
 }
 

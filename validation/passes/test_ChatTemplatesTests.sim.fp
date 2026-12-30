@@ -1,4 +1,4 @@
-6fbda55ecae509315ba4edbfb403454a313e48434f008cf01998eba1ac79f809
+9f01de7144936ddada3fd87b608a91a07d6df483634254639b74ffba302b98db
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -400,9 +400,12 @@ c78002b6c7a0463c  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesTests.te
 6b239a1e7b53d9f3  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesTests.testThinkFilterSplitTagBoundary#0
 fc37d7f47dfc968d  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesTests.testThinkFilterUnclosedBlockDiscardedAtEndOfStream#0
 5138c31405d541b4  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesTests[hdr]#0
+62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
