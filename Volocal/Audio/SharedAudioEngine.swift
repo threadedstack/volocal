@@ -526,13 +526,13 @@ final class SharedAudioEngine: ObservableObject {
         applyCompanionNodes()
     }
 
-    /// The EQ of the prototype's `hybridGraph` (plan 2.1), the delay (feedback 0, wet 100, 12 kHz low-pass) and branch B's pitch.
+    /// The EQ of the prototype's `hybridGraph` (plan 2.1) with the make-up gain (plan 2.6), the delay (feedback 0, wet 100, 12 kHz low-pass) and branch B's pitch.
     private static func configureCompanionNodes(eq: AVAudioUnitEQ, delay: AVAudioUnitDelay, tpB: AVAudioUnitTimePitch) {
         let bands: [(AVAudioUnitEQFilterType, Float, Float, Float)] = [(.highPass, 110, 0.7, 0), (.parametric, 4000, 1.0, 2.5), (.highShelf, 9000, 0.7, 1.5)]
         for (i, b) in bands.enumerated() {
             eq.bands[i].filterType = b.0; eq.bands[i].frequency = b.1; eq.bands[i].bandwidth = b.2; eq.bands[i].gain = b.3; eq.bands[i].bypass = false
         }
-        eq.globalGain = -2.5
+        eq.globalGain = CompanionVoice.eqGlobalGainDb
         delay.delayTime = CompanionVoice.harmonyDelaySeconds
         delay.feedback = 0
         delay.wetDryMix = 100
@@ -546,7 +546,7 @@ final class SharedAudioEngine: ObservableObject {
         guard let a = timePitch, let eq = companionEQ else { return }
         a.pitch = companionEffect ? 150 : 0
         for band in eq.bands { band.bypass = !companionEffect }
-        eq.globalGain = companionEffect ? -2.5 : 0
+        eq.globalGain = companionEffect ? CompanionVoice.eqGlobalGainDb : 0
     }
 
     /// A reply starts (plan 2.5): the effect restarts at the same point of its cycle. Called by `VoicePipeline` for the

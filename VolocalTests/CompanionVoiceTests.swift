@@ -124,7 +124,7 @@ final class CompanionVoiceTests: XCTestCase {
             at += 480
             // The dual unit has just consumed every count the stage published; the formula at that count must agree.
             while reference.count < stage.speechFrames { reference.step() }
-            XCTAssertEqual(ones[479], reference.amount(peak: CompanionVoice.dualPeak), accuracy: 1e-6)
+            XCTAssertEqual(ones[479], reference.amount(peak: CompanionVoice.dualPeak) * CompanionVoice.makeupGain, accuracy: 1e-6)
         }
         XCTAssertGreaterThan(stage.speechFrames, 0)
     }
@@ -137,8 +137,21 @@ final class CompanionVoiceTests: XCTestCase {
         dual.process(&ones, frames: 480)
         var reference = PhaseIntegrator(axis: 2)
         for _ in 0..<100 { reference.step() }
-        XCTAssertEqual(ones[479], reference.amount(peak: CompanionVoice.dualPeak), accuracy: 1e-6)
+        XCTAssertEqual(ones[479], reference.amount(peak: CompanionVoice.dualPeak) * CompanionVoice.makeupGain, accuracy: 1e-6)
         XCTAssertEqual(ones[200], ones[479], accuracy: 1e-7)   // held after the 100th count
+    }
+
+    func testMakeupGainIsPlusSixDbOnBothBranches() {
+        // Plan 2.6: the effect plays as loud as the plain voice. The EQ carries -2.5 dB plus the make-up on branch A; the dual
+        // unit's fixed amount carries the same make-up on branch B, so the harmony keeps its approved share of the dry voice.
+        XCTAssertEqual(CompanionVoice.makeupGain, 2.0, accuracy: 1e-6)
+        XCTAssertEqual(CompanionVoice.eqGlobalGainDb, -2.5 + 6.02, accuracy: 0.01)
+        let control = CompanionControl()
+        control.breathing.store(0, ordering: .relaxed)
+        let dual = DualGainState(control: control)
+        var ones = [Float](repeating: 1, count: 480)
+        dual.process(&ones, frames: 480)   // no ramp is active: the first call primes the state and applies the fixed amount
+        XCTAssertEqual(ones[479], CompanionVoice.dualFixed * CompanionVoice.makeupGain, accuracy: 1e-6)
     }
 
     func testToggleRampMovesLinearlyOver20ms() {

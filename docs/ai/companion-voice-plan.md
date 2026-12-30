@@ -127,9 +127,13 @@ main thread never touches the buffers. Incremented by:
 
 ### 2.6 Level and tail
 
-No normalisation (the prototype normalised offline). The dry share is `1 − a_comb − a_voc`, the harmony adds at most
-0.18, the EQ boosts up to +2.5 dB at 4 kHz and +1.5 dB above 9 kHz; `globalGain` −2.5 dB offsets the boost. The check
-asserts the post-chain capture never clips (peak < 0 dBFS).
+The prototype normalised every render to the dry voice's peak, so the user heard the effect at the plain voice's loudness.
+Without that the chain lost 6 dB on the iPhone (2026-12-29: −6.1 dB fixed, −5.7 dB breathing; the dry share is
+`1 − a_comb − a_voc` = 0.73 at the fixed amounts, the harmony adds at most 0.18, and the EQ's `globalGain` −2.5 dB offsets
+its +2.5 dB at 4 kHz and +1.5 dB above 9 kHz). A make-up gain of 2.0 (+6 dB, `CompanionVoice.makeupGain`) sits on both
+branches: on A as the EQ's `globalGain` (−2.5 + 6.0 = +3.5 dB), on B as a factor on the dual amounts, so the harmony keeps
+its share. Effect off is unity. The check asserts the post-chain level is within 1 dB of the pre-effect level with the
+effect on (within 0.5 dB off) and that the post-chain capture never clips (peak < 0 dBFS).
 
 The harmony's extra 15 ms means the reply's tail ends 15 ms after the player's last frame. Accepted: `isSpeaking` and
 the echo window already carry ~200 ms of stretcher latency.

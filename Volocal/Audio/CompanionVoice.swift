@@ -24,6 +24,12 @@ enum CompanionVoice {
     static let combFixed: Float = 0.15, combPeak: Float = 0.30
     static let vocoderFixed: Float = 0.12, vocoderPeak: Float = 0.30
     static let dualFixed: Float = 0.10, dualPeak: Float = 0.18
+    /// Make-up gain of the effect (plan 2.6). The prototype renders were normalised to the dry voice's peak; without it the chain
+    /// played 6 dB under the plain voice on the iPhone (2026-12-29: -6.1 dB fixed, -5.7 dB breathing; dry share 0.73 and the EQ's
+    /// -2.5 dB). Both branches carry it so the harmony keeps its approved share; with the effect off it is unity.
+    static let makeupGain: Float = 2.0
+    /// The EQ's global gain with the effect on: -2.5 dB offsets the band boosts, plus the make-up.
+    static let eqGlobalGainDb: Float = -2.5 + 20 * log10(makeupGain)
     /// Pass-through of the dry voice above 4 kHz: the vocoder's peak amount, constant in time.
     static let passFixed: Float = vocoderFixed, passBreathing: Float = vocoderPeak
 
@@ -350,13 +356,13 @@ final class DualGainState {
         #if DEBUG
         let forced = control.forceDual.load(ordering: .relaxed)
         #endif
-        let fixed: Float = on ? CompanionVoice.dualFixed : 0
+        let fixed: Float = on ? CompanionVoice.dualFixed * CompanionVoice.makeupGain : 0
         var amount = lastAmount
         for i in 0..<frames {
             // This sample's count: the clock advances at most one count per sample, and holds once the span is used up.
             let wanted = c0 + min(i + 1, span)
             while phase.count < wanted { phase.step() }
-            var t = on ? (breathing ? phase.amount(peak: CompanionVoice.dualPeak) : fixed) : 0
+            var t = on ? (breathing ? phase.amount(peak: CompanionVoice.dualPeak) * CompanionVoice.makeupGain : fixed) : 0
             #if DEBUG
             if forced == 1 { t = 0 } else if forced == 2 { t = 1 }
             #endif

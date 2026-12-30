@@ -104,6 +104,16 @@ def env_ratio_var(pre, post):
     return float(np.var(r / np.mean(r))), len(r)
 
 
+def level_db(pre, post):
+    """Post-chain level against the pre-effect level, dB, over the 100 ms frames where the pre-chain RMS is above 0.02."""
+    h = int(0.1 * SR); ea, eb = [], []
+    for i in range(0, len(pre) - h, h):
+        a = np.sqrt(np.mean(pre[i:i + h] ** 2))
+        if a > 0.02:
+            ea.append(a ** 2); eb.append(np.mean(post[i:i + h] ** 2))
+    return float(10 * np.log10(np.mean(eb) / np.mean(ea)))
+
+
 def voiced_span(x):
     idx = np.nonzero(np.abs(x) > 1e-3)[0]
     return int(idx[-1] - idx[0] + 1) if len(idx) else 0
@@ -116,7 +126,7 @@ def metrics(pre_raw, post_raw):
     return {
         "lagMs": lag, "ceps110Pre": comb_peak(pre), "ceps110Post": comb_peak(post),
         "low40to90dB": band_db(post, 40, 90) - band_db(pre, 40, 90),
-        "pitchCents": pc, "pitchFrames": npitch, "envRatioVar": v, "envRatioFrames": nr,
+        "pitchCents": pc, "pitchFrames": npitch, "envRatioVar": v, "envRatioFrames": nr, "levelDb": level_db(pre, post),
         "postPeak": float(np.abs(post_raw).max()),
         "voicedSpanPct": 100 * voiced_span(post_raw) / max(voiced_span(pre_raw), 1),
     }
@@ -147,6 +157,8 @@ def main(out):
         check(m["gapP95Ms"] <= 150, f"{label}: gap p95 <= 150 ms ({m['gapP95Ms']:.1f})")
         check(m["postPeak"] < 1.0, f"{label}: post-chain peak < 0 dBFS ({m['postPeak']:.3f})")
         check(abs(m["voicedSpanPct"] - 100) <= 2, f"{label}: voiced span within 2 % ({m['voicedSpanPct']:.1f} %)")
+        # Plan 2.6: the effect plays as loud as the plain voice (the user heard the effect 6 dB down before the make-up gain).
+        check(abs(m["levelDb"]) <= (1.0 if effect else 0.5), f"{label}: post-chain level within {'1' if effect else '0.5'} dB of the pre-effect level ({m['levelDb']:+.2f} dB)")
         check(m["state"]["companionEffect"] == effect and m["state"]["breathing"] == breathing, f"{label}: state follows the switches {m['state']}")
         if effect:
             check(m["ceps110Post"] >= 0.03, f"{label}: cepstral peak at 110 on post >= 0.03 ({m['ceps110Post']:.4f})")
