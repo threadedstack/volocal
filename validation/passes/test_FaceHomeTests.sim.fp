@@ -1,4 +1,4 @@
-8f0f6fb21d90cd7e1281bac9a841fbe560ffc34fd547d879acea0a0bf042a202
+5858a1a448d65919b69492f2e5f528017d24546df8561108e0ec472869b73fea
 v2
 6e6828d696424e58  Volocal/App/FaceHomeView.swift :: <rest>
 0975495fb1e5357f  Volocal/App/FaceHomeView.swift :: FaceHomeState.drawerVisible#0
@@ -193,7 +193,7 @@ e90e05b589b64ffd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.noteWrit
 8342b07d08443683  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.pendingMood#0
 8ce3c3b48a3a06b1  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.pendingToolCalls#0
 12c9283dd3f98eec  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.phaseTrace#0
-cc1f1b3bfc2f3107  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.processNextSegment#0
+97dc9eff955d1425  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.processNextSegment#0
 387cd6428441e063  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rawResponse#0
 57e2fa34d31379f1  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rawWire#0
 79491b9c3e4a8675  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.reasoningSignals#0

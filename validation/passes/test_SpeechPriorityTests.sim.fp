@@ -1,4 +1,4 @@
-9714a8eb8024ff3656189e77637a8bf881c88739f047abee31c8d9e62780d19e
+9e2a4ee745e4d2e29086895aac39b2654c247553ef0d9331195ed9a5c62d53a1
 v2
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsLLM.swift :: <rest>
 8a2695a2a85784b0  Volocal/Debug/HarnessCommandsLLM.swift :: HarnessCommandsLLM.conversation#0
@@ -183,7 +183,7 @@ e90e05b589b64ffd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.noteWrit
 8342b07d08443683  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.pendingMood#0
 8ce3c3b48a3a06b1  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.pendingToolCalls#0
 12c9283dd3f98eec  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.phaseTrace#0
-cc1f1b3bfc2f3107  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.processNextSegment#0
+97dc9eff955d1425  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.processNextSegment#0
 387cd6428441e063  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rawResponse#0
 57e2fa34d31379f1  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rawWire#0
 79491b9c3e4a8675  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.reasoningSignals#0

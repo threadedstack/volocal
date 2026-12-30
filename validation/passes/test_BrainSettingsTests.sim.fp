@@ -1,4 +1,4 @@
-c5350be8d8607b6cc54608a51968a0a7fb3d6b92f43654cdaf849ecc68fec5d5
+82dd53daefa443c2223bca97eeeb92cb7120ea61ecb1eba65ee47e897122693c
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -139,8 +139,10 @@ ebdeb67f8afac001  Volocal/App/SettingsStore.swift :: SettingsStore.audio#0
 0c43c6a41421053f  Volocal/App/SettingsStore.swift :: SettingsStore.autoCompactOffByModelID#0
 5338b7468a90f620  Volocal/App/SettingsStore.swift :: SettingsStore.beginLoading#0
 75bf9cbb859b0e73  Volocal/App/SettingsStore.swift :: SettingsStore.beginOverrideLoad#0
+3c9f819f7cce03c9  Volocal/App/SettingsStore.swift :: SettingsStore.breathingObserver#0
 c96bc02d9bc314b4  Volocal/App/SettingsStore.swift :: SettingsStore.camera#0
 d8eef85b99c6f3c1  Volocal/App/SettingsStore.swift :: SettingsStore.catalogRefresh#0
+017b22986c0bfd6b  Volocal/App/SettingsStore.swift :: SettingsStore.companionEffectObserver#0
 f55c8af14046d90c  Volocal/App/SettingsStore.swift :: SettingsStore.contextParams#0
 82ab5768a4fd0bf4  Volocal/App/SettingsStore.swift :: SettingsStore.ctxByModelID#0
 21ff32a83ae63a1a  Volocal/App/SettingsStore.swift :: SettingsStore.debug#0
@@ -177,7 +179,7 @@ c51a85dd5b62679f  Volocal/App/SettingsStore.swift :: SettingsStore.remoteConfigP
 848b0f15147d7694  Volocal/App/SettingsStore.swift :: SettingsStore.save#0
 b4e43176a9dda025  Volocal/App/SettingsStore.swift :: SettingsStore.saveCount#0
 0c280a7b002a5775  Volocal/App/SettingsStore.swift :: SettingsStore.saveDisabled#0
-4eac17da346813eb  Volocal/App/SettingsStore.swift :: SettingsStore.set#0
+65b5e1a5ea6f78e6  Volocal/App/SettingsStore.swift :: SettingsStore.set#0
 00699ee4f0f0c1b1  Volocal/App/SettingsStore.swift :: SettingsStore.setAutoCompact#0
 a1b2b79a915ae1bb  Volocal/App/SettingsStore.swift :: SettingsStore.setContextParams#0
 b9a0c2fe4ce1dc8e  Volocal/App/SettingsStore.swift :: SettingsStore.setSampling#0
