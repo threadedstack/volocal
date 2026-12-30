@@ -37,7 +37,7 @@ Both time-pitch nodes carry the speed setting, so the branches stay the same len
 prototype: Apple's time-pitch at +850 cents (the +150 lift plus a fifth) on the dry voice, 15 ms late, at its amount,
 not coloured by the comb, vocoder or EQ.
 
-**Delay D** = 15 ms + (latency of branch A − latency of branch B), measured once in step 1 on the device with a
+**Delay D** (measured 2026-12-29 on the device: 16 ms, `docs/ai/evidence/VS01/branch-lags.json`) = 15 ms + (latency of branch A − latency of branch B), measured once in step 1 on the device with a
 gated white-noise signal in **one run** at speed 1.0 with D set to 0, pitch A +150 and pitch B +850 (the working
 pitches, so no pitch independence is assumed): the DEBUG harness command `voice_measure_branches` starts both
 captures, then schedules two buffers on the player, each three 200 ms bursts with 200 ms gaps, separated by 1 s of
@@ -72,7 +72,7 @@ Per sample, `x` the dry voice:
 | Part | Definition | Fixed amount | Breathing peak |
 |---|---|---|---|
 | Comb | delay 5 ms (120 samples), feedback 0.15: wet = `buf[w]`; then `buf[w] = x + buf[w]·0.15`, `w` advances | 0.15 | 0.30 |
-| Vocoder | 16 band-pass biquads (Q 6, constant-skirt form) log-spaced 150 Hz to 7.5 kHz on the voice and on a sawtooth carrier at 110 Hz (`2·(φ − ⌊φ + 0.5⌋)`); per band an envelope follower (attack 5 ms, release 30 ms) scales the carrier band; the sum is scaled by `min(rms_x / max(rms_sum, 1e-4), 4)` where both RMS values are per-sample one-pole averages of the squared signal with a 1 s time constant, both seeded with the first sample's square | 0.12 | 0.30 |
+| Vocoder | 16 band-pass biquads (Q 6, constant-skirt form) log-spaced 150 Hz to 7.5 kHz on the voice and on a sawtooth carrier at 110 Hz (`2·(φ − ⌊φ + 0.5⌋)`); per band an envelope follower (attack 5 ms, release 30 ms) scales the carrier band; the sum is scaled by `min(rms_x / max(rms_sum, 1e-4), 16)` where both RMS values are per-sample one-pole averages of the squared signal with a 1 s time constant, both seeded with the first sample's square (the prototype's global level match is 5.6x on speech, so a cap of 4 would sit below the approved sound; 16 only guards the first moments after silence) | 0.12 | 0.30 |
 | Pass-through | the dry voice above 4 kHz (`x` minus a 2nd-order Butterworth low-pass of `x` at 4 kHz) added at the **peak** vocoder amount (0.12 fixed, 0.30 breathing), constant in time, as in the prototype | | |
 | Mix | `y = x·(1 − a_comb − a_voc) + comb·a_comb + voc·a_voc + passthrough` | | |
 

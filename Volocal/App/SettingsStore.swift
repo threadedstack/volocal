@@ -715,6 +715,9 @@ final class SettingsStore: ObservableObject {
     var speedObserver: ((Double) -> Void)?
     /// Live end-of-utterance hook installed by `apply(to:)` (S05).
     var eouObserver: ((Int) -> Void)?
+    /// Live companion-voice hooks installed by `apply(to:)`; they write the engine's flags.
+    var companionEffectObserver: ((Bool) -> Void)?
+    var breathingObserver: ((Bool) -> Void)?
 
     // MARK: Applying to the pipeline
 
@@ -730,6 +733,10 @@ final class SettingsStore: ObservableObject {
         pipeline.ttsManager.selectedVoice = voice.voiceName
         pipeline.ttsManager.speed = voice.speed
         speedObserver = { [weak pipeline] speed in pipeline?.ttsManager.speed = speed }
+        pipeline.sharedAudio.companionEffect = voice.companionEffect
+        pipeline.sharedAudio.breathing = voice.breathing
+        companionEffectObserver = { [weak pipeline] on in pipeline?.sharedAudio.companionEffect = on }
+        breathingObserver = { [weak pipeline] on in pipeline?.sharedAudio.breathing = on }
         Task { await pipeline.sttManager.setEouDebounce(voice.eouDebounceMs) }
         eouObserver = { [weak pipeline] ms in if let stt = pipeline?.sttManager { Task { await stt.setEouDebounce(ms) } } }
         VoiceController.shared.attach(tts: pipeline.ttsManager, stt: pipeline.sttManager)
@@ -798,8 +805,8 @@ final class SettingsStore: ObservableObject {
             let n = Int(try num()); guard VoiceSettings.eouRange.contains(n) else { throw bad("150...1200") }
             voice.eouDebounceMs = n
             eouObserver?(n)
-        case "voice.companionEffect": voice.companionEffect = try bool()
-        case "voice.breathing": voice.breathing = try bool()
+        case "voice.companionEffect": voice.companionEffect = try bool(); companionEffectObserver?(voice.companionEffect)
+        case "voice.breathing": voice.breathing = try bool(); breathingObserver?(voice.breathing)
         case "face.accentHex":
             let s = try str()
             guard Self.isValidHex(s) else { throw bad("#RRGGBB") }

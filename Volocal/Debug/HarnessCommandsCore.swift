@@ -193,7 +193,7 @@ enum HarnessCommandsCore {
             if let v = args["breathing"] { try SettingsStore.shared.set(key: "voice.breathing", value: v) }
             return ["voice": pipeline.ttsManager.selectedVoice, "speed": pipeline.ttsManager.speed,
                     "playbackRate": pipeline.sharedAudio.playbackRate, "onDisk": VoiceLibrary.onDisk(),
-                    "companionEffect": SettingsStore.shared.voice.companionEffect, "breathing": SettingsStore.shared.voice.breathing]
+                    "companionEffect": pipeline.sharedAudio.companionEffect, "breathing": pipeline.sharedAudio.breathing]
         }
         // S05: end-of-utterance silence (ms), set through settings and applied to the live recognizer.
         h.register("set_eou") { args in
@@ -215,7 +215,7 @@ enum HarnessCommandsCore {
                     "onDisk": VoiceLibrary.onDisk(), "downloading": Array(VoiceController.shared.downloading),
                     "eouDebounceMs": pipeline.sttManager.eouDebounceMs, "settingsEouDebounceMs": vs.eouDebounceMs,
                     "eouCount": pipeline.sttManager.eouCount,
-                    "companionEffect": vs.companionEffect, "breathing": vs.breathing] as [String: Any]
+                    "companionEffect": pipeline.sharedAudio.companionEffect, "breathing": pipeline.sharedAudio.breathing] as [String: Any]
         }
         h.register("inject_burst") { args in
             guard let texts = args["texts"] as? [String], !texts.isEmpty else { throw HarnessError("missing texts") }

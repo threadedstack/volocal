@@ -17,6 +17,10 @@ enum CompanionVoice {
     static let speechThreshold: Float = 1e-4
     static let hangoverSamples = 2_400   // 100 ms
 
+    /// Cap of the vocoder's level match. The prototype's global match needed 5.6x on speech and 6.4x on a pure tone, so the plan's 4
+    /// made the vocoded part quieter than the approved sound (and the plan's own 1 dB level test unreachable); 16 only guards the
+    /// start of speech after silence.
+    static let vocoderGainCap: Float = 16
     static let combFixed: Float = 0.15, combPeak: Float = 0.30
     static let vocoderFixed: Float = 0.12, vocoderPeak: Float = 0.30
     static let dualFixed: Float = 0.10, dualPeak: Float = 0.18
@@ -31,8 +35,9 @@ enum CompanionVoice {
 
     /// Harmony delay D (plan 2.1): 15 ms plus the measured difference of the two branches' latencies, measured once on
     /// the iPhone with `voice_measure_branches`; the numbers are in `docs/ai/evidence/VS01/branch-lags.json`.
-    /// measured: (filled in by the device measurement)
-    static let harmonyDelaySeconds = 0.015
+    /// Measured on the iPhone 13 Pro Max, 5 runs at speed 1.0: lag of branch A minus lag of branch B = 0 to +2 ms (lags 95 to 167 ms
+    /// against the capture start, the same in both), D = 16 ms in every run.
+    static let harmonyDelaySeconds = 0.016
 
     static func fourCC(_ s: String) -> FourCharCode {
         s.utf8.reduce(0) { ($0 << 8) | FourCharCode($1) }
@@ -233,7 +238,7 @@ struct CompanionDSP {
             meanSquareSum = averaging * meanSquareSum + (1 - averaging) * sum * sum
         }
         let rmsSum = max(meanSquareSum.squareRoot(), 1e-4)
-        let voc = sum * min(meanSquareVoice.squareRoot() / rmsSum, 4)
+        let voc = sum * min(meanSquareVoice.squareRoot() / rmsSum, CompanionVoice.vocoderGainCap)
 
         let highs = x - highSplit.run(x)
         return x * (1 - aComb - aVoc) + wet * aComb + voc * aVoc + highs * aPass

@@ -44,13 +44,8 @@ final class CompanionVoiceTests: XCTestCase {
         XCTAssertEqual(y.min() ?? 1, 0)
     }
 
-    /// A 220 Hz tone with its harmonics (a sawtooth): every band has something to say, so the level match is not held back
-    /// by the 4x cap (a pure sine excites one or two of the 16 bands and the cap, by design, leaves it quieter).
     func testVocoderOfA220HzToneIsWithin1dBOfTheInputAfter2s() {
-        let x: [Float] = (0..<(3 * sr)).map { i in
-            let ph = 220.0 * Double(i) / Double(sr)
-            return 0.3 * Float(2 * (ph - (ph + 0.5).rounded(.down)))
-        }
+        let x = tone(220, seconds: 3)
         let y = runDSP(x, aComb: 0, aVoc: 1, aPass: 0)
         let last = (2 * sr)..<(3 * sr)
         let db = 20 * log10(rms(y[last]) / rms(x[last]))

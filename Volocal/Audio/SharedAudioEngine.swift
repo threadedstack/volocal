@@ -708,7 +708,7 @@ final class SharedAudioEngine: ObservableObject {
         postCapture = post
         mixer.installTap(onBus: 0, bufferSize: hint, format: nil) { buffer, _ in
             guard let ch = buffer.floatChannelData else { return }
-            post.append(ch[0], frames: Int(buffer.frameLength))
+            post.append(ch[0], frames: Int(buffer.frameLength), sampleRate: buffer.format.sampleRate)
             meter.process(ch[0], frames: Int(buffer.frameLength), sampleRate: buffer.format.sampleRate)
             // A02b test hook: loop the audio that is about to be heard back into the STT input at `echoGain`, from the
             // same point the output level is measured, so echo and gate reference stay time-aligned at any rate.
@@ -1110,6 +1110,8 @@ final class SharedAudioEngine: ObservableObject {
     private var captureChunks: [(t: Double, n: Int, peak: Float)] = []
     /// The post-chain capture (what the main mixer outputs, after both branches), taken by the output tap.
     private var postCapture: PostChainCapture?
+    /// The post-chain capture has gone quiet for `seconds`: the effect's and the time-stretch's tails have been played.
+    func postCaptureIsQuiet(lastSeconds seconds: Double) -> Bool { postCapture?.isQuiet(lastSeconds: seconds) ?? true }
     func startCapture() { capturePCM = []; captureChunks = []; captureOn = true; postCapture?.start() }
     /// `post` is the post-chain capture converted to 24 kHz, `postRate` the rate the tap ran at.
     func stopCapture() -> (pcm: [Float], chunks: [(t: Double, n: Int, peak: Float)], post: [Float], postRate: Double) {

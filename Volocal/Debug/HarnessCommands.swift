@@ -905,6 +905,9 @@ enum HarnessCommands {
                 await pipeline.ttsManager.speak(text)
             }
             let wall = CFAbsoluteTimeGetCurrent() - t0
+            // The tails of the effect and the time-stretch are still on their way to the mixer when the turn ends: capture until they have played.
+            let drainStart = Date()
+            while !a.postCaptureIsQuiet(lastSeconds: 0.4), Date().timeIntervalSince(drainStart) < 5 { try await Task.sleep(for: .milliseconds(50)) }
             let cap = a.stopCapture()
             let sr = a.ttsFormat.sampleRate
             let peak = cap.pcm.reduce(Float(0)) { max($0, abs($1)) }

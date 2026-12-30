@@ -8,7 +8,9 @@ import Foundation
 /// samples. The buffer (60 s at the tap rate) is allocated once.
 final class PostChainCapture: @unchecked Sendable {
     static let seconds = 60
-    let sampleRate: Double
+    /// The rate of the buffers the tap actually delivered (the mixer reports a rate at install time that the hardware can change).
+    var sampleRate: Double { Double(rateHz.load(ordering: .relaxed)) }
+    private let rateHz: ManagedAtomic<UInt32>
     private let capacity: Int
     private let buffer: UnsafeMutablePointer<Float>
     private let word = ManagedAtomic<UInt64>(0)
@@ -18,8 +20,8 @@ final class PostChainCapture: @unchecked Sendable {
     private static let indexMask: UInt64 = (1 << 48) - 1
 
     init(sampleRate: Double) {
-        self.sampleRate = sampleRate
-        capacity = Int(sampleRate) * Self.seconds
+        rateHz = ManagedAtomic(UInt32(sampleRate))
+        capacity = Int(max(sampleRate, 48_000)) * Self.seconds
         buffer = .allocate(capacity: capacity)
         buffer.initialize(repeating: 0, count: capacity)
     }
@@ -33,8 +35,9 @@ final class PostChainCapture: @unchecked Sendable {
     }
 
     /// Audio thread: appends channel 0 of one tap callback.
-    func append(_ samples: UnsafePointer<Float>, frames: Int) {
+    func append(_ samples: UnsafePointer<Float>, frames: Int, sampleRate rate: Double) {
         guard on.load(ordering: .acquiring) else { return }
+        rateHz.store(UInt32(rate), ordering: .relaxed)
         let w = word.load(ordering: .acquiring)
         let index = Int(w & Self.indexMask)
         let n = min(frames, capacity - index)
@@ -50,6 +53,16 @@ final class PostChainCapture: @unchecked Sendable {
         guard UInt16(truncatingIfNeeded: w >> 48) == generation else { return [] }
         let n = min(Int(w & Self.indexMask), capacity)
         return Array(UnsafeBufferPointer(start: buffer, count: n))
+    }
+
+    /// Whether the last `seconds` of the running capture are all below `floor` (the chain has drained its tail).
+    func isQuiet(lastSeconds seconds: Double, floor: Float = 1e-3) -> Bool {
+        let w = word.load(ordering: .acquiring)
+        guard UInt16(truncatingIfNeeded: w >> 48) == generation else { return true }
+        let n = Int(seconds * sampleRate), end = min(Int(w & Self.indexMask), capacity)
+        guard end >= n else { return false }
+        for i in (end - n)..<end where abs(buffer[i]) >= floor { return false }
+        return true
     }
 
     /// The captured samples converted to `format` (24 kHz mono), or as they are when the rates match.
