@@ -2,7 +2,7 @@
 """The bundled C01 calibration (Volocal/Resources/context-calibration.json) and the evidence it is built from.
 
 The calibration is a measurement record. No key writes it: each key leaves its evidence under docs/ai/evidence/C01/ (<key>-mechanism.json,
-<key>-baseline.json, <key>-override.json). This script is the one writer. It replays, in key order, the evidence of every key whose recorded iPhone
+<key>-baseline.json, <key>-override.json), and C04's <base key>-c.json gives the model's `c`. This script is the one writer. It replays, in key order, the evidence of every key whose recorded iPhone
 pass equals the key's fingerprint NOW (validation/passes/val_c01@<key>.fp == `scripts/checks.py fp val:c01@<key>`; a pass of changed code does not
 count) through the real scripts/c01-calibration.py (a copy of it, writing into a temporary tree).
 
@@ -13,6 +13,7 @@ import json, os, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVIDENCE = os.path.join(ROOT, "docs", "ai", "evidence", "C01")
+CHUNK_EVIDENCE = os.path.join(ROOT, "docs", "ai", "evidence", "C04")
 PASSES = os.path.join(ROOT, "validation", "passes")
 BUNDLED = os.path.join(ROOT, "Volocal", "Resources", "context-calibration.json")
 WRITER = os.path.join(ROOT, "scripts", "c01-calibration.py")
@@ -65,6 +66,9 @@ def replay():
             # the script merges a baseline only when the key had an engine or turns part: the evidence file then carries one
             if os.path.exists(b) and any(k in load(b) for k in ("engine", "turns")): run("baseline", base, b)
             if os.path.exists(o): run("override", base, o)
+            # `c` of the model's notes: C04's planted-fact run records the largest source a note passed with (`validation/c04.sh`, `<base>-c.json`)
+            c = os.path.join(CHUNK_EVIDENCE, f"{base}-c.json")
+            if os.path.exists(c): run("chunk", base, c)
         return untimed(json.load(open(out)))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

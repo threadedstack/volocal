@@ -123,7 +123,8 @@ python3 -I - "$EV/$KEY-ms0.json" "$EV/$KEY-c.json" "$FILE" <<'PY'
 import json,sys
 d=json.load(open(sys.argv[1])); r=d.get("result",d)
 jobs=r["noteJob"]["jobs"]; ok=[x for x in jobs if x.get("accepted")]
-c=max([x["sourceTokens"] for x in ok] or [0])
+# `c` of the LOCAL model's notes (the writer the calibration entry is read for): the remote writer's own `c` is another model's and is not shipped.
+c=int((r["noteJob"]["c"] or {}).get(sys.argv[3]) or 0)
 json.dump({"noteChunkTokens":c,"jobs":jobs,"c":r["noteJob"]["c"],"seconds":sum(x["seconds"] for x in jobs)},open(sys.argv[2],"w"),indent=1)
 print("RECORD c =",c,"tokens of source; job time %.1f s over %d jobs; rejections %s"%(sum(x["seconds"] for x in jobs),len(jobs),r["noteJob"]["rejections"]))
 PY

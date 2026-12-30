@@ -2,8 +2,8 @@
  "source": "the phone's embeddings (embed_dump) of the five-week seed of scripts/fixtures/t05-seed.py, scored by the app's rule",
  "vectors": "phone",
  "embedder": "bge-small-en-v1.5-q8_0",
- "rows": 80,
- "c": 56,
+ "rows": 96,
+ "c": 201,
  "committedCut": 3.1549872653504707,
  "atCommittedCut": {
   "positivesAccepted": 2,
@@ -11,10 +11,10 @@
   "unrelatedAccepted": 0,
   "unrelated": 20
  },
- "refitCut": null,
- "separates": false,
- "highestUnrelatedGap": 2.5402707575601045,
- "lowestPositiveGap": 1.6927217301468325,
+ "refitCut": 1.7954770156643989,
+ "separates": true,
+ "highestUnrelatedGap": 1.7891379197365214,
+ "lowestPositiveGap": 1.8018161115922764,
  "blockSize": {
   "queriesAccepted": 2,
   "rows": [
@@ -33,42 +33,42 @@
  "positives": [
   {
    "query": "What is my name?",
-   "gap": 1.6927217301468325,
+   "gap": 1.8018161115922764,
    "answerAboveDrop": true,
    "rowsAboveDrop": 2,
    "chars": 82
   },
   {
    "query": "Where do I live?",
-   "gap": 1.871038019373009,
+   "gap": 1.9823985955889751,
    "answerAboveDrop": true,
    "rowsAboveDrop": 1,
    "chars": 37
   },
   {
    "query": "What is my locker number?",
-   "gap": 4.902713321976568,
+   "gap": 5.078440775038876,
    "answerAboveDrop": true,
    "rowsAboveDrop": 2,
    "chars": 75
   },
   {
    "query": "Where are we flying in March?",
-   "gap": 3.654307796033195,
+   "gap": 3.959614640351108,
    "answerAboveDrop": true,
    "rowsAboveDrop": 2,
    "chars": 86
   },
   {
    "query": "What is my bicycle frame number?",
-   "gap": 1.1597858718282439,
+   "gap": 1.1072024252026273,
    "answerAboveDrop": false,
    "rowsAboveDrop": 1,
    "chars": 45
   },
   {
    "query": "Which gate does the Madeira ferry leave from?",
-   "gap": 2.7575626204583807,
+   "gap": 3.0524613578426845,
    "answerAboveDrop": false,
    "rowsAboveDrop": 4,
    "chars": 163
@@ -77,103 +77,103 @@
  "unrelated": [
   {
    "query": "Tell me a joke.",
-   "gap": 1.601098490101768,
+   "gap": 1.5995537948927603,
    "rowsAboveDrop": 1
   },
   {
    "query": "What's the capital of Australia?",
-   "gap": 1.229257968901846,
-   "rowsAboveDrop": 5
+   "gap": 1.7081199480088562,
+   "rowsAboveDrop": 6
   },
   {
    "query": "How do airplanes stay in the air?",
-   "gap": 1.6854180056781451,
+   "gap": 1.7104208910823133,
    "rowsAboveDrop": 2
   },
   {
    "query": "Can you count to ten?",
-   "gap": 1.797627723848892,
-   "rowsAboveDrop": 5
+   "gap": 0.6913439461802579,
+   "rowsAboveDrop": 1
   },
   {
    "query": "What should I read next?",
-   "gap": 2.0227706619622388,
-   "rowsAboveDrop": 4
+   "gap": 1.7891379197365214,
+   "rowsAboveDrop": 5
   },
   {
    "query": "Explain how a rainbow forms.",
-   "gap": 1.030870231656596,
+   "gap": 0.942081117845014,
    "rowsAboveDrop": 1
   },
   {
    "query": "Sing me a song.",
-   "gap": 0.6049568881343566,
-   "rowsAboveDrop": 4
+   "gap": 0.6998404134028088,
+   "rowsAboveDrop": 5
   },
   {
    "query": "What's two plus two?",
-   "gap": 0.6675654902056438,
-   "rowsAboveDrop": 3
+   "gap": 1.4485767308540871,
+   "rowsAboveDrop": 19
   },
   {
    "query": "Why is the sky blue?",
-   "gap": 0.7674393772062131,
+   "gap": 0.8991220010478633,
    "rowsAboveDrop": 1
   },
   {
    "query": "What time zone is Tokyo in?",
-   "gap": 1.635801926820531,
-   "rowsAboveDrop": 3
+   "gap": 0.8035844696757074,
+   "rowsAboveDrop": 2
   },
   {
    "query": "I'm bored.",
-   "gap": 0.8252626126668019,
-   "rowsAboveDrop": 4
+   "gap": 0.7238264003705669,
+   "rowsAboveDrop": 6
   },
   {
    "query": "Good morning!",
-   "gap": 2.5402707575601045,
-   "rowsAboveDrop": 11
+   "gap": 1.1039809597852703,
+   "rowsAboveDrop": 2
   },
   {
    "query": "How many legs does a spider have?",
-   "gap": 1.2364969013515719,
+   "gap": 0.48777524668217015,
    "rowsAboveDrop": 1
   },
   {
    "query": "I love sunny days.",
-   "gap": 1.012617867942357,
+   "gap": 1.0994062988447113,
    "rowsAboveDrop": 2
   },
   {
    "query": "Let's play a game.",
-   "gap": 0.4578806974089188,
+   "gap": 0.38573986433847346,
    "rowsAboveDrop": 1
   },
   {
    "query": "Do you ever get lonely?",
-   "gap": 1.0032659552361867,
+   "gap": 0.96601143795742,
    "rowsAboveDrop": 1
   },
   {
    "query": "That's really funny.",
-   "gap": 1.3648157096409863,
-   "rowsAboveDrop": 10
+   "gap": 0.8504723188673358,
+   "rowsAboveDrop": 6
   },
   {
    "query": "How do you make pancakes?",
-   "gap": 0.7789944985692666,
-   "rowsAboveDrop": 4
+   "gap": 1.1945391195344572,
+   "rowsAboveDrop": 10
   },
   {
    "query": "What is a black hole?",
-   "gap": 0.7628583701013326,
+   "gap": 0.6105198564288881,
    "rowsAboveDrop": 2
   },
   {
    "query": "I had a long day at work.",
-   "gap": 1.3970203487822346,
-   "rowsAboveDrop": 37
+   "gap": 1.5792742441141094,
+   "rowsAboveDrop": 46
   }
  ]
 }
