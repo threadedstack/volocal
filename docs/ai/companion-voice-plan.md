@@ -210,8 +210,14 @@ One lane, `lane/voice`, three steps, reviewed before tests:
    default voice: effect on + breathing on, effect on + breathing off, effect off.
    Thresholds come from the same analysis (`metrics.py`, `comb.py`, kept in `validation/vs01-analysis.py`) run on the
    prototype renders of that line (alba and marius, `20-hybrid-dry` and `33-breathing-deep`, measured 2026-12-29); the measured values are quoted so the margin is visible:
-   - every run: 0 underruns, gap p95 ≤ 150 ms, post-chain peak < 0 dBFS, after alignment the voiced span (first to last
-     sample above 1e-3) of the post-chain is within 2 % of the pre-chain's (measured 100.1 to 100.5 %);
+   - every run: 0 underruns, gap p95 ≤ 150 ms, post-chain peak < 0 dBFS, every second of the pre-effect speech is found
+     in the post-chain (at least 80 % of its 10 ms frames paired by the alignment, envelope correlation ≥ 0.5 over them),
+     and the post-chain level is within 1 dB of the pre-effect level with the effect on (0.5 dB off; 2.6).
+     The alignment is a dynamic time warp of the 10 ms log envelopes (each referenced to its own upper quartile, flat
+     penalty for an unpaired frame), because the player inserts silence into the post-chain only when synthesis runs
+     slower than playback: long holds between segments and, on a hot phone, tens of short gaps between 80 ms chunks
+     (2026-12-29: 127 gaps and holds of 0.7 to 1.1 s in one run), so no global lag fits. The per-frame metrics below use
+     the paired frames only; the 40 to 90 Hz energy uses Hann-windowed contiguous paired runs of ≥ 200 ms;
    - effect on: cepstral peak at quefrency 110 samples (5 ms comb after +150 cents) ≥ 0.03 on the post-chain and
      ≤ 0.015 on the pre-chain (measured post 0.056 to 0.083, pre 0.004); energy in 40 to 90 Hz down ≥ 6 dB
      (measured −13 to −17 dB); median voiced-frame pitch +100 to +200 cents (measured +146 to +151);

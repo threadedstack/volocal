@@ -33,25 +33,68 @@ def read_wav(path):
     return x[::ch], rate
 
 
-def env_1ms(x):
-    h = SR // 1000
+def env_10ms(x):
+    h = SR // 100
     n = len(x) // h
     return np.sqrt((x[:n * h].reshape(n, h) ** 2).mean(axis=1))
 
 
-def align(pre, post):
-    """Shifts the two so the same speech sits at the same index (xcorr of the 1 ms RMS envelopes). Returns pre, post, lag_ms."""
-    a, b = env_1ms(pre), env_1ms(post)
-    a = a - a.mean(); b = b - b.mean()
-    c = np.correlate(b, a, "full")
-    lag = int(np.argmax(c)) - (len(a) - 1)   # post is `lag` ms later than pre
-    h = SR // 1000
-    if lag > 0:
-        post = post[lag * h:]
-    elif lag < 0:
-        pre = pre[-lag * h:]
-    n = min(len(pre), len(post))
-    return pre[:n], post[:n], lag
+def match(pre, post, step_penalty=0.5):
+    """Aligns the post-chain capture to the pre-effect capture frame by frame (10 ms). While synthesis runs slower than
+    playback the player inserts silence into the post-chain only: long holds between segments and, on a hot phone, tens of
+    short gaps between 80 ms chunks (2026-12-29: 127 gaps in one run), so no single lag, and no lag per second, fits.
+    Dynamic time warping of the 10 ms log envelopes handles both: each signal's envelope is referenced to its own upper
+    quartile (so the effect's gain and its breathing do not steer the path); a matched pair costs the absolute log
+    difference, a pre-only or post-only step costs the flat `step_penalty` (above a good match, below a mismatch, so the
+    path skips inserted silence instead of pairing speech with it, and keeps real frames paired). Returns the
+    frame pairs (I, J) matched one to one (diagonal steps), and per second of pre-effect speech whether that second was
+    found in the post-chain (at least 80 % of its frames paired, normalised envelope correlation over them >= 0.5)."""
+    ea, eb = env_10ms(pre), env_10ms(post)
+    la, lb = np.log10(ea + 1e-4), np.log10(eb + 1e-4)
+    la = la - np.percentile(la[ea >= 0.02], 75) if (ea >= 0.02).any() else la
+    lb = lb - np.percentile(lb[eb >= 0.02 * 10 ** (np.median(lb) - np.median(la))], 75) if (eb >= 0.02).any() else lb
+    n, m = len(la), len(lb)
+    D = np.full((n + 1, m + 1), np.inf); D[0, 0] = 0
+    step = np.zeros((n + 1, m + 1), dtype=np.int8)   # 0 diagonal, 1 pre-only (up), 2 post-only (left)
+    for i in range(1, n + 1):
+        c = np.abs(la[i - 1] - lb); prev = D[i - 1]; row = D[i]; srow = step[i]
+        for j in range(1, m + 1):
+            d0 = prev[j - 1] + c[j - 1]; d1 = prev[j] + step_penalty; d2 = row[j - 1] + step_penalty
+            if d0 <= d1 and d0 <= d2:
+                row[j] = d0; srow[j] = 0
+            elif d1 <= d2:
+                row[j] = d1; srow[j] = 1
+            else:
+                row[j] = d2; srow[j] = 2
+    i, j = n, m; I, J = [], []
+    while i > 0 and j > 0:
+        k = step[i, j]
+        if k == 0:
+            I.append(i - 1); J.append(j - 1); i -= 1; j -= 1
+        elif k == 1:
+            i -= 1
+        else:
+            j -= 1
+    I = np.array(I[::-1], dtype=int); J = np.array(J[::-1], dtype=int)
+    # Presence per second of pre-effect speech.
+    present, seconds = 0, 0
+    for t in range(0, n, 100):
+        sel = (I >= t) & (I < t + 100)
+        if np.sqrt(np.mean(pre[t * (SR // 100):(t + 100) * (SR // 100)] ** 2)) < 0.02:
+            continue
+        seconds += 1
+        if sel.sum() >= 0.8 * min(100, n - t):   # at least 80 % of that second's frames paired (the last second is shorter)
+            x, y = la[I[sel]], lb[J[sel]]
+            x = x - x.mean(); y = y - y.mean()
+            denom = np.sqrt((x ** 2).sum() * (y ** 2).sum())
+            if denom > 0 and (x * y).sum() / denom >= 0.5:
+                present += 1
+    return I, J, present, seconds
+
+
+def frames(x, idx):
+    h = SR // 100
+    return np.stack([x[i * h:(i + 1) * h] for i in idx]) if len(idx) else np.zeros((0, h))
 
 
 def comb_peak(x, lag=110):
@@ -68,15 +111,35 @@ def comb_peak(x, lag=110):
     return float(ceps[lag - 1:lag + 2].max() - nb.mean())
 
 
-def band_db(x, lo, hi):
-    X = np.abs(np.fft.rfft(x)) ** 2
-    f = np.fft.rfftfreq(len(x), 1 / SR)
-    m = (f >= lo) & (f < hi)
-    return 10 * np.log10(X[m].sum() + 1e-12)
+def band_db(x, idx, lo, hi, runs):
+    """Energy in [lo, hi) Hz over the matched frames only, taken as Hann-windowed contiguous runs of at least 200 ms (a hold's
+    start/stop steps, and stitching non-adjacent frames, would otherwise add low-band energy). `runs` are (start, length)
+    positions into `idx`, the same for both signals."""
+    h = SR // 100; nfft = 1 << 15
+    f = np.fft.rfftfreq(nfft, 1 / SR); m = (f >= lo) & (f < hi)
+    total = 0.0
+    for start, length in runs:
+        y = x[idx[start] * h:(idx[start] + length) * h]
+        total += (np.abs(np.fft.rfft(y * np.hanning(len(y)), nfft)) ** 2)[m].sum()
+    return 10 * np.log10(total + 1e-12)
 
 
-def pitch_cents(pre, post):
-    h = int(0.03 * SR); out = []
+def contiguous_runs(I, J, min_frames=20):
+    """(start, length) into I/J of the stretches where both indices advance by one, at least `min_frames` long."""
+    runs = []; k = 0
+    while k < len(I):
+        e = k + 1
+        while e < len(I) and I[e] == I[e - 1] + 1 and J[e] == J[e - 1] + 1:
+            e += 1
+        if e - k >= min_frames:
+            runs.append((k, e - k))
+        k = e
+    return runs
+
+
+def pitch_cents(pre, post, I, J):
+    """Median pitch shift over 30 ms windows that start at three consecutively matched frames."""
+    h = SR // 100; out = []
 
     def f0(x):
         x = x - x.mean()
@@ -84,51 +147,48 @@ def pitch_cents(pre, post):
         lo, hi = int(SR / 400), int(SR / 80)
         k = lo + int(np.argmax(c[lo:hi]))
         return SR / k if c[k] > 0.3 * c[0] else None
-    for i in range(0, len(pre) - h, h):
-        a, b = pre[i:i + h], post[i:i + h]
-        if np.sqrt(np.mean(a ** 2)) < 0.02:
-            continue
-        fa, fb = f0(a), f0(b)
-        if fa and fb:
-            out.append(1200 * np.log2(fb / fa))
+    k = 0
+    while k + 2 < len(I):
+        if I[k + 2] == I[k] + 2 and J[k + 2] == J[k] + 2:
+            a, b = pre[I[k] * h:(I[k] + 3) * h], post[J[k] * h:(J[k] + 3) * h]
+            if np.sqrt(np.mean(a ** 2)) >= 0.02:
+                fa, fb = f0(a), f0(b)
+                if fa and fb:
+                    out.append(1200 * np.log2(fb / fa))
+            k += 3
+        else:
+            k += 1
     return float(np.median(out)), len(out)
 
 
-def env_ratio_var(pre, post):
-    h = int(0.1 * SR); r = []
-    for i in range(0, len(pre) - h, h):
-        ea = np.sqrt(np.mean(pre[i:i + h] ** 2)); eb = np.sqrt(np.mean(post[i:i + h] ** 2))
+def env_ratio_var(pre, post, I, J):
+    """Variance of the normalised post/pre level ratio over groups of ten matched frames (100 ms) whose pre RMS is above 0.02."""
+    a, b = frames(pre, I), frames(post, J); r = []
+    for g in range(0, len(I) - 10, 10):
+        ea = np.sqrt(np.mean(a[g:g + 10] ** 2)); eb = np.sqrt(np.mean(b[g:g + 10] ** 2))
         if ea > 0.02:
             r.append(eb / ea)
     r = np.array(r)
     return float(np.var(r / np.mean(r))), len(r)
 
 
-def level_db(pre, post):
-    """Post-chain level against the pre-effect level, dB, over the 100 ms frames where the pre-chain RMS is above 0.02."""
-    h = int(0.1 * SR); ea, eb = [], []
-    for i in range(0, len(pre) - h, h):
-        a = np.sqrt(np.mean(pre[i:i + h] ** 2))
-        if a > 0.02:
-            ea.append(a ** 2); eb.append(np.mean(post[i:i + h] ** 2))
-    return float(10 * np.log10(np.mean(eb) / np.mean(ea)))
+def level_db(pre, post, I, J):
+    """Post-chain level against the pre-effect level, dB, over the matched frames whose pre RMS is above 0.02."""
+    a, b = frames(pre, I), frames(post, J)
+    m = np.sqrt(np.mean(a ** 2, axis=1)) > 0.02
+    return float(10 * np.log10(np.mean(b[m] ** 2) / np.mean(a[m] ** 2)))
 
 
-def voiced_span(x):
-    idx = np.nonzero(np.abs(x) > 1e-3)[0]
-    return int(idx[-1] - idx[0] + 1) if len(idx) else 0
-
-
-def metrics(pre_raw, post_raw):
-    pre, post, lag = align(pre_raw, post_raw)
-    pc, npitch = pitch_cents(pre, post)
-    v, nr = env_ratio_var(pre, post)
+def metrics(pre, post):
+    I, J, present, seconds = match(pre, post)
+    runs = contiguous_runs(I, J)
+    pc, npitch = pitch_cents(pre, post, I, J)
+    v, nr = env_ratio_var(pre, post, I, J)
     return {
-        "lagMs": lag, "ceps110Pre": comb_peak(pre), "ceps110Post": comb_peak(post),
-        "low40to90dB": band_db(post, 40, 90) - band_db(pre, 40, 90),
-        "pitchCents": pc, "pitchFrames": npitch, "envRatioVar": v, "envRatioFrames": nr, "levelDb": level_db(pre, post),
-        "postPeak": float(np.abs(post_raw).max()),
-        "voicedSpanPct": 100 * voiced_span(post_raw) / max(voiced_span(pre_raw), 1),
+        "matchedFrames": int(len(I)), "secondsPresent": present, "secondsOfSpeech": seconds, "ceps110Pre": comb_peak(pre), "ceps110Post": comb_peak(post),
+        "low40to90dB": band_db(post, J, 40, 90, runs) - band_db(pre, I, 40, 90, runs),
+        "pitchCents": pc, "pitchFrames": npitch, "envRatioVar": v, "envRatioFrames": nr, "levelDb": level_db(pre, post, I, J),
+        "postPeak": float(np.abs(post).max()),
     }
 
 
@@ -156,7 +216,7 @@ def main(out):
         check(m["underruns"] == 0, f"{label}: 0 underruns ({m['underruns']})")
         check(m["gapP95Ms"] <= 150, f"{label}: gap p95 <= 150 ms ({m['gapP95Ms']:.1f})")
         check(m["postPeak"] < 1.0, f"{label}: post-chain peak < 0 dBFS ({m['postPeak']:.3f})")
-        check(abs(m["voicedSpanPct"] - 100) <= 2, f"{label}: voiced span within 2 % ({m['voicedSpanPct']:.1f} %)")
+        check(m["secondsPresent"] == m["secondsOfSpeech"], f"{label}: every second of the pre-effect speech is found in the post-chain ({m['secondsPresent']}/{m['secondsOfSpeech']})")
         # Plan 2.6: the effect plays as loud as the plain voice (the user heard the effect 6 dB down before the make-up gain).
         check(abs(m["levelDb"]) <= (1.0 if effect else 0.5), f"{label}: post-chain level within {'1' if effect else '0.5'} dB of the pre-effect level ({m['levelDb']:+.2f} dB)")
         check(m["state"]["companionEffect"] == effect and m["state"]["breathing"] == breathing, f"{label}: state follows the switches {m['state']}")
