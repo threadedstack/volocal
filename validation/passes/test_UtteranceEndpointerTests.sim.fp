@@ -1,4 +1,4 @@
-032a54ca7f618914d257d0afec529d6e9ba7e6623cfc4b306a5416f7187b9e42
+85c7d2461f00af8d1f67a8958636383789113bb19b174bf7493cc3e8fa46f178
 v2
 55aac2c2aa641984  Volocal/Audio/BargeGate.swift :: <rest>
 50573f0890ccaf01  Volocal/Audio/BargeGate.swift :: BargeGate.config#0
@@ -89,7 +89,7 @@ deb021cbd2c97fb6  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.inputCont
 67c4c32b083ce128  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge[hdr]#0
 bcf47daff3de0d70  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.MicPermission[hdr]#0
 8b2bc4f076c5d449  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.aecActive#0
-e7ba2ca31707e8f2  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.applyCompanionNodes#0
+e1899bfb856886f2  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.applyCompanionNodes#0
 3fe8a34fdc68a4ef  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.breathing#0
 8f19b947392d3ff8  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.bridge#0
 aa9415ac3ac80440  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.clampRate#0

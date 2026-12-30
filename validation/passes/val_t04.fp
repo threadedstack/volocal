@@ -1,4 +1,4 @@
-2218a9a0cc08a19d97c397e002227d138ada0f1989db4d13588730f742398f31
+63b032a4b5b15a9b5259c7b310be5294feca041948137b99bd15782a6a45725a
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -148,7 +148,7 @@ c23157c90d9e32bc  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore
 467976c39b595214  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:net#0
 4d05930937cc0da7  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:network#0
 766d275f9f5b0b08  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:ui#0
-2ee402def8bcfe69  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:voice#0
+77a4d18e62939a78  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:voice#0
 84072e67ac216a29  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore[hdr]#0
 12f6d749d3a34ade  Volocal/Debug/HarnessCommandsCore.swift :: logger#0
 b06b9c43c0cd7e8d  Volocal/Debug/HarnessCommandsSearch.swift :: <rest>
@@ -904,7 +904,7 @@ e90e05b589b64ffd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.noteWrit
 8342b07d08443683  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.pendingMood#0
 8ce3c3b48a3a06b1  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.pendingToolCalls#0
 12c9283dd3f98eec  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.phaseTrace#0
-cc1f1b3bfc2f3107  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.processNextSegment#0
+97dc9eff955d1425  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.processNextSegment#0
 387cd6428441e063  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rawResponse#0
 57e2fa34d31379f1  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rawWire#0
 79491b9c3e4a8675  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.reasoningSignals#0

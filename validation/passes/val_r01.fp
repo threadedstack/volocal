@@ -1,4 +1,4 @@
-1445c9d3c150d66827111889d62d860e0c10246c73f9b266e7734958c4077acc
+0adfef0674e045457841b9003c812676c26262bfb36c568a46f786bb7814f522
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -137,7 +137,7 @@ c23157c90d9e32bc  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore
 467976c39b595214  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:net#0
 4d05930937cc0da7  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:network#0
 766d275f9f5b0b08  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:ui#0
-2ee402def8bcfe69  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:voice#0
+77a4d18e62939a78  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:voice#0
 84072e67ac216a29  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore[hdr]#0
 12f6d749d3a34ade  Volocal/Debug/HarnessCommandsCore.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/LLMManager.swift :: <rest>

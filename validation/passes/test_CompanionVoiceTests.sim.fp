@@ -1,4 +1,4 @@
-82f70f1b58a94d3cdc48d27a55eebfc1d2d2810dbf2bd8c47424760176004187
+070388fc242eaf6ac6244638395c765f385947dd1283158c28164116b6c447b7
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -278,8 +278,10 @@ fb9059a9453772e3  Volocal/Audio/CompanionVoice.swift :: CompanionUnitBase[hdr]#0
 a9f0315a6edf91e9  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.driftDepth#0
 303272af1483aa94  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.driftHz#0
 c7a262305cc991b3  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.dualFixed#0
+ada6506b8fcb1758  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.eqGlobalGainDb#0
 1f6d6ce3a37f0488  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.fourCC#0
 7ee0e2436a5a3d3b  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.hangoverSamples#0
+61f98e62fc39ea69  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.makeupGain#0
 3f5386841a68847c  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.passFixed#0
 b63c8be2aeae66da  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.rampSamples#0
 39f2b9ca3958411e  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.sampleRate#0
@@ -293,7 +295,7 @@ e569c79a33849e32  Volocal/Audio/CompanionVoice.swift :: DualGainState.control#0
 5bdd5ceb1aadb446  Volocal/Audio/CompanionVoice.swift :: DualGainState.lastAmount#0
 e08c1405648e8a34  Volocal/Audio/CompanionVoice.swift :: DualGainState.lastOn#0
 67f8577b942ac6b2  Volocal/Audio/CompanionVoice.swift :: DualGainState.phase#0
-2a68cad5983c78ef  Volocal/Audio/CompanionVoice.swift :: DualGainState.process#0
+b64622d67515a42c  Volocal/Audio/CompanionVoice.swift :: DualGainState.process#0
 2b145087f6a857be  Volocal/Audio/CompanionVoice.swift :: DualGainState.ramp#0
 295a1c8bcb997f97  Volocal/Audio/CompanionVoice.swift :: DualGainState.seenGeneration#0
 3b63d0743ee56332  Volocal/Audio/CompanionVoice.swift :: DualGainState[hdr]#0
@@ -330,9 +332,10 @@ ffed9fe7b22ee56e  VolocalTests/CompanionVoiceTests.swift :: CompanionVoiceTests.
 2ff3f83734cce4f5  VolocalTests/CompanionVoiceTests.swift :: CompanionVoiceTests.testAGenerationBumpMakesASecondRunEqualTheFirst#0
 1c632d3d5186934e  VolocalTests/CompanionVoiceTests.swift :: CompanionVoiceTests.testBreathingAmountsStayInRangeAndThePhasesDiffer#0
 7cda7210d33a0afc  VolocalTests/CompanionVoiceTests.swift :: CompanionVoiceTests.testCombImpulseHasA5msEchoOfPointOneFive#0
-42f84b5a77dfda87  VolocalTests/CompanionVoiceTests.swift :: CompanionVoiceTests.testDualGainFollowingTheClockWordMatchesTheFormula#0
-52f21a0c51f9268c  VolocalTests/CompanionVoiceTests.swift :: CompanionVoiceTests.testDualGainHoldsTheAmountThroughASpanShorterThanTheBuffer#0
+ddeaf64b25dc7117  VolocalTests/CompanionVoiceTests.swift :: CompanionVoiceTests.testDualGainFollowingTheClockWordMatchesTheFormula#0
+cfa808cf4a6e4030  VolocalTests/CompanionVoiceTests.swift :: CompanionVoiceTests.testDualGainHoldsTheAmountThroughASpanShorterThanTheBuffer#0
 8cfe600cda5fcbc0  VolocalTests/CompanionVoiceTests.swift :: CompanionVoiceTests.testEffectOffCopiesInputToOutput#0
+3a660e501306f5f8  VolocalTests/CompanionVoiceTests.swift :: CompanionVoiceTests.testMakeupGainIsPlusSixDbOnBothBranches#0
 173977025e401f54  VolocalTests/CompanionVoiceTests.swift :: CompanionVoiceTests.testSpeechTimeStandsStillThroughSilenceAfterTheHangover#0
 e41e99ab039e3a9f  VolocalTests/CompanionVoiceTests.swift :: CompanionVoiceTests.testStageOutputIsBitExactAtBufferSizes64_256_512#0
 3390ef27469889be  VolocalTests/CompanionVoiceTests.swift :: CompanionVoiceTests.testToggleRampMovesLinearlyOver20ms#0

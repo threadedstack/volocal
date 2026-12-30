@@ -1,4 +1,4 @@
-7cc58f6b01953c7267e3b385532b0e278f351b9003722683088a6e7ffaf1fea5
+20fc0ff4e409e8128c976367db494b1b350ad339dbf0d019af6f8fe249f8c298
 v2
 94bccfe5f9e717b8  Volocal/Audio/AudioLevels.swift :: <rest>
 7495b7d0dbe78cb7  Volocal/Audio/AudioLevels.swift :: AudibleSpanTracker.feed#0
@@ -279,9 +279,11 @@ fb9059a9453772e3  Volocal/Audio/CompanionVoice.swift :: CompanionUnitBase[hdr]#0
 a9f0315a6edf91e9  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.driftDepth#0
 303272af1483aa94  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.driftHz#0
 c7a262305cc991b3  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.dualFixed#0
+ada6506b8fcb1758  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.eqGlobalGainDb#0
 1f6d6ce3a37f0488  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.fourCC#0
 7ee0e2436a5a3d3b  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.hangoverSamples#0
 ea4a1c7ac6cb31f3  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.harmonyDelaySeconds#0
+61f98e62fc39ea69  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.makeupGain#0
 3f5386841a68847c  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.passFixed#0
 b63c8be2aeae66da  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.rampSamples#0
 39f2b9ca3958411e  Volocal/Audio/CompanionVoice.swift :: CompanionVoice.sampleRate#0
@@ -295,7 +297,7 @@ e569c79a33849e32  Volocal/Audio/CompanionVoice.swift :: DualGainState.control#0
 5bdd5ceb1aadb446  Volocal/Audio/CompanionVoice.swift :: DualGainState.lastAmount#0
 e08c1405648e8a34  Volocal/Audio/CompanionVoice.swift :: DualGainState.lastOn#0
 67f8577b942ac6b2  Volocal/Audio/CompanionVoice.swift :: DualGainState.phase#0
-2a68cad5983c78ef  Volocal/Audio/CompanionVoice.swift :: DualGainState.process#0
+b64622d67515a42c  Volocal/Audio/CompanionVoice.swift :: DualGainState.process#0
 2b145087f6a857be  Volocal/Audio/CompanionVoice.swift :: DualGainState.ramp#0
 295a1c8bcb997f97  Volocal/Audio/CompanionVoice.swift :: DualGainState.seenGeneration#0
 3b63d0743ee56332  Volocal/Audio/CompanionVoice.swift :: DualGainState[hdr]#0
@@ -375,7 +377,7 @@ f568c40e61919bba  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.resetPool
 0d68bc7760f16f2b  Volocal/Audio/SharedAudioEngine.swift :: AudioEngineError[hdr]#0
 bcf47daff3de0d70  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.MicPermission[hdr]#0
 8b2bc4f076c5d449  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.aecActive#0
-e7ba2ca31707e8f2  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.applyCompanionNodes#0
+e1899bfb856886f2  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.applyCompanionNodes#0
 2b7a355461aaee53  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.applyPreferredIO#0
 e93925abdc6d130d  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.beginHoldIfDry#0
 aadc32adb59e0020  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.beginReply#0
@@ -389,7 +391,7 @@ aa9415ac3ac80440  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.cla
 529ea8caa188d616  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.companion#0
 42bcd56ac5a7c9ee  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.companionEQ#0
 c7db1a7e791ed66c  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.companionEffect#0
-48a72640c88df35b  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.configureCompanionNodes#0
+e4531ea238bc68f6  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.configureCompanionNodes#0
 9d65b7606cd36528  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.connectTTSGraph#0
 b833d89156718472  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.debounceMs#0
 d45f509dcb330ee3  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.debugFailRecoveries#0
@@ -1403,5 +1405,5 @@ afbe8e86ea956372  Volocal/TTS/VoiceLibrary.swift :: VoiceLibrary.isOnDisk#0
 7b44d7c3d0fb474c  Volocal/TTS/VoiceLibrary.swift :: VoiceLibrary.onDisk#0
 d918d4b37b75d836  Volocal/TTS/VoiceLibrary.swift :: VoiceLibrary.repoDirectory#0
 0c572efe31b15e85  Volocal/TTS/VoiceLibrary.swift :: VoiceLibrary[hdr]#0
-503eb1a00229714d  validation/vs01-analysis.py :: <file>
+4393f668f8e2cea5  validation/vs01-analysis.py :: <file>
 1cbc776bc6dd62f2  validation/vs01.sh :: <file>

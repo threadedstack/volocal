@@ -1,4 +1,4 @@
-8939a84bff63e0ae9f536cfbd0a2e087bed4279df91d891607b18630b4f4a4a4
+8771037c0fe1490ef14abf78750bcf7f21ba2e4a6f55d4dcb38ec2a8327450a0
 v2
 6e6828d696424e58  Volocal/App/VolocalApp.swift :: <rest>
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
@@ -124,7 +124,7 @@ e8c08658de3f62e7  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore
 467976c39b595214  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:net#0
 4d05930937cc0da7  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:network#0
 766d275f9f5b0b08  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:ui#0
-2ee402def8bcfe69  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:voice#0
+77a4d18e62939a78  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:voice#0
 84072e67ac216a29  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore[hdr]#0
 12f6d749d3a34ade  Volocal/Debug/HarnessCommandsCore.swift :: logger#0
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsDownload.swift :: <rest>

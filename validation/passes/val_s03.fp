@@ -1,4 +1,4 @@
-4f2afa1d78134d310f276172d4e366253b4f889ae93b38efd4d6c6466dc705a4
+1363f31dfeb30267d0249a20e55a35320f446447bb06d34bf4419a4cef00db1a
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -118,7 +118,7 @@ c23157c90d9e32bc  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore
 467976c39b595214  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:net#0
 4d05930937cc0da7  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:network#0
 766d275f9f5b0b08  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:ui#0
-2ee402def8bcfe69  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:voice#0
+77a4d18e62939a78  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:voice#0
 84072e67ac216a29  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore[hdr]#0
 12f6d749d3a34ade  Volocal/Debug/HarnessCommandsCore.swift :: logger#0
 6f2b6420d82dd2b7  Volocal/Debug/HarnessCommandsFace.swift :: <rest>
@@ -817,11 +817,13 @@ e9a148e68c5ef69a  Volocal/Settings/VoiceController.swift :: VoiceController.effe
 8e6ce8a04118c2c4  Volocal/Settings/VoiceController.swift :: VoiceController.onDisk#0
 3623945ddd2b02b4  Volocal/Settings/VoiceController.swift :: VoiceController.onDiskProvider#0
 b2069ed50646b407  Volocal/Settings/VoiceController.swift :: VoiceController.online#0
-1bacb9001b21b6bf  Volocal/Settings/VoiceController.swift :: VoiceController.preview#0
+ade310a85647f924  Volocal/Settings/VoiceController.swift :: VoiceController.preview#0
 9905bd834a8c1736  Volocal/Settings/VoiceController.swift :: VoiceController.previewing#0
 cddc597be56b470a  Volocal/Settings/VoiceController.swift :: VoiceController.refresh#0
 5b834dc9f412b0e7  Volocal/Settings/VoiceController.swift :: VoiceController.sample#0
 c7a344b35aa1a081  Volocal/Settings/VoiceController.swift :: VoiceController.select#0
+a4e98c8858406f0f  Volocal/Settings/VoiceController.swift :: VoiceController.setBreathing#0
+b359d2d11d55134b  Volocal/Settings/VoiceController.swift :: VoiceController.setCompanionEffect#0
 242972a6e8e989a8  Volocal/Settings/VoiceController.swift :: VoiceController.setEou#0
 d985eba277b6d41d  Volocal/Settings/VoiceController.swift :: VoiceController.setSpeed#0
 633a48aeaee5c1b3  Volocal/Settings/VoiceController.swift :: VoiceController.shared#0
@@ -830,7 +832,7 @@ d985eba277b6d41d  Volocal/Settings/VoiceController.swift :: VoiceController.setS
 d2fa00684f9814a4  Volocal/Settings/VoiceController.swift :: VoiceController[hdr]#0
 a7f2a41723debd8c  Volocal/Settings/VoiceController.swift :: logger#0
 6e6828d696424e58  Volocal/Settings/VoiceSettingsView.swift :: <rest>
-cfca8625ac7b0ff6  Volocal/Settings/VoiceSettingsView.swift :: VoiceSettingsView.body#0
+d137ba2e98e48d1e  Volocal/Settings/VoiceSettingsView.swift :: VoiceSettingsView.body#0
 e5076b0e844f31ba  Volocal/Settings/VoiceSettingsView.swift :: VoiceSettingsView.eouBinding#0
 c97b9ebedfaa26a2  Volocal/Settings/VoiceSettingsView.swift :: VoiceSettingsView.eouText#0
 547ff1f702ed0f99  Volocal/Settings/VoiceSettingsView.swift :: VoiceSettingsView.init#0
