@@ -1,4 +1,4 @@
-236e4c444424f4007c719c7b7eaa5edb6b8bce8c00352f2e9bef1f0bb19fe5a6
+bcdef526df68a97a2a6f862ec7edc959f71b26926bf8643cc858b91427a2c15e
 v2
 94bccfe5f9e717b8  Volocal/Audio/AudioLevels.swift :: <rest>
 1e02da9d09cae474  Volocal/Audio/AudioLevels.swift :: AudibleSpanTracker.first#0
@@ -142,7 +142,7 @@ d0e6bcf93d3c10e2  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.unsupport
 0d68bc7760f16f2b  Volocal/Audio/SharedAudioEngine.swift :: AudioEngineError[hdr]#0
 bcf47daff3de0d70  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.MicPermission[hdr]#0
 8b2bc4f076c5d449  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.aecActive#0
-e7ba2ca31707e8f2  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.applyCompanionNodes#0
+e1899bfb856886f2  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.applyCompanionNodes#0
 2b7a355461aaee53  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.applyPreferredIO#0
 e93925abdc6d130d  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.beginHoldIfDry#0
 3fe8a34fdc68a4ef  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.breathing#0
@@ -155,7 +155,7 @@ aa9415ac3ac80440  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.cla
 529ea8caa188d616  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.companion#0
 42bcd56ac5a7c9ee  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.companionEQ#0
 c7db1a7e791ed66c  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.companionEffect#0
-48a72640c88df35b  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.configureCompanionNodes#0
+e4531ea238bc68f6  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.configureCompanionNodes#0
 9d65b7606cd36528  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.connectTTSGraph#0
 b833d89156718472  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.debounceMs#0
 d45f509dcb330ee3  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.debugFailRecoveries#0
@@ -246,7 +246,7 @@ b20c962f3d187e45  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.sch
 d588cb5e895cfb80  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.voiceProcessingAllowed#0
 55e2d692fc1520de  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.vpEnabled#0
 4244d15edffe5d98  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.worstPauseSeconds#0
-4e72fadc77a30490  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine[hdr]#0
+954c23634d6def04  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine[hdr]#0
 9f468511937e3bba  Volocal/Audio/SharedAudioEngine.swift :: logger#0
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0

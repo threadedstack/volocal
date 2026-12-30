@@ -970,10 +970,8 @@ final class SharedAudioEngine: ObservableObject {
     /// Schedule a TTS audio buffer for playback.
     func scheduleTTSBuffer(_ samples: [Float]) { scheduleBuffer(samples, onPlayedBack: nil) }
 
-    #if DEBUG
-    /// Harness: `onPlayedBack` runs from the buffer's `.dataPlayedBack` handler (`voice_measure_branches`).
+    /// `onPlayedBack` runs from the buffer's `.dataPlayedBack` handler (`voice_measure_branches`, the turn flow's acknowledgement).
     func scheduleTTSBuffer(_ samples: [Float], onPlayedBack: (@MainActor () -> Void)?) { scheduleBuffer(samples, onPlayedBack: onPlayedBack) }
-    #endif
 
     private func scheduleBuffer(_ samples: [Float], onPlayedBack: (@MainActor () -> Void)?) {
         guard !samples.isEmpty, let node = playerNode else { return }

@@ -45,6 +45,7 @@ enum HarnessCommands {
         HarnessCommandsTimeline.install(pipeline: pipeline)
         HarnessCommandsSearch.install(pipeline: pipeline)
         HarnessCommandsKnowledge.install(pipeline: pipeline)
+        HarnessCommandsTurnFlow.install(pipeline: pipeline)
 
         // A06: generic settings access.
         h.register("set_setting") { args in

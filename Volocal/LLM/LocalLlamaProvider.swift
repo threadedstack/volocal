@@ -1118,6 +1118,28 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         return true
     }
     private(set) var preDecodeCount = 0
+
+    /// Turn flow: while the user is still speaking, reads the prompt with the words that are settled so far (`messages` ends with a user message holding
+    /// only those words), so the final transcript only adds the words after them: an attention model keeps the matching KV prefix, a recurrent one
+    /// restores the checkpoint taken at the end of the settled words. What the prompt says is not touched, only when it is read. Never starts beside a
+    /// turn or a pre-decode in flight; the real turn waits for it (`finishWarm`) instead of reading the same words again.
+    @discardableResult
+    func prefillPartial(messages: [ChatMessage], params: SamplingParams) -> Bool {
+        guard !isGenerating, !warming, llamaContext != nil, prefixReuseEnabled, !isInactive, !isBackgrounded else { return false }
+        warming = true
+        partialPrefillCount += 1
+        let s = startStream(messages: messages, params: params, tools: [], prefix: nil, prefillOnly: true, partialUser: true)
+        warmWaiter = Task { @MainActor [weak self] in
+            do { for try await _ in s {} } catch {}
+            self?.warming = false
+        }
+        return true
+    }
+    private(set) var partialPrefillCount = 0
+
+    /// Turn flow marks: when the model finished reading a turn's prompt and when it made its first token (monotonic ms, `FileLogSink.monotonicMs()`).
+    enum TurnMark { case prefillDone(Double), firstToken(Double) }
+    var turnMarks: ((TurnMark) -> Void)?
     private var warmWaiter: Task<Void, Never>?
     /// Waits for a hedge prefill in flight to finish, so a fallback that follows reuses it instead of aborting it.
     func finishWarm() async {
@@ -1135,7 +1157,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     }
     var supportsHedge: Bool { llamaContext?.supportsPrefixReuse == true && prefixReuseEnabled && !isInactive && !isBackgrounded }
 
-    private func startStream(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec], prefix: String?, prefillOnly: Bool, decideOnly: Bool = false) -> AsyncThrowingStream<LLMEvent, Error> {
+    private func startStream(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec], prefix: String?, prefillOnly: Bool, decideOnly: Bool = false, partialUser: Bool = false) -> AsyncThrowingStream<LLMEvent, Error> {
         llamaContext?.jobStop.set()   // a turn (or a hedge prefill) never runs beside a background job (4.4)
         turnSeq += 1
         let seq = turnSeq
@@ -1153,7 +1175,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 // ordering deterministic without blocking the caller).
                 await previous?.value
                 guard let self else { continuation.finish(); return }
-                await self.run(seq: seq, messages: messages, params: params, tools: tools, prefix: prefix, prefillOnly: prefillOnly, decideOnly: decideOnly, continuation: continuation)
+                await self.run(seq: seq, messages: messages, params: params, tools: tools, prefix: prefix, prefillOnly: prefillOnly, decideOnly: decideOnly, partialUser: partialUser, continuation: continuation)
             }
             generationTask = task
             continuation.onTermination = { [weak self] _ in
@@ -1184,7 +1206,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         #endif
     }
 
-    private func run(seq: UInt64, messages: [ChatMessage], params: SamplingParams, tools offered: [ToolSpec] = [], prefix: String? = nil, prefillOnly: Bool = false, decideOnly: Bool = false,
+    private func run(seq: UInt64, messages: [ChatMessage], params: SamplingParams, tools offered: [ToolSpec] = [], prefix: String? = nil, prefillOnly: Bool = false, decideOnly: Bool = false, partialUser: Bool = false,
                      continuation: AsyncThrowingStream<LLMEvent, Error>.Continuation) async {
         let tools = offered.map(\.forLocal)   // the wording tuned for the on-device model
         let renderTools = (tools.isEmpty ? promptTools : offered).map(\.forLocal)   // written into the prompt on every pass
@@ -1383,7 +1405,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let addSpecial = template.addSpecial(forRendered: prompt)
         lastPrompt = prompt
         if !prefillOnly { lastBudgetCapture?.prompt = prompt }
-        let hints = ctx.trimsInPlace ? PrefixHints() : Self.prefixHints(template: template, rendered: rendered, thinking: thinking, tooling: tooling)
+        let hints = ctx.trimsInPlace ? PrefixHints() : Self.prefixHints(template: template, rendered: rendered, thinking: thinking, tooling: tooling, userEnd: partialUser)
         if fit.droppedTurns > 0 || fit.personaTruncated || fit.newestTurnTruncated || fit.suffixTruncated {
             logger.warning("[llm.prefill] truncated dropped_turns=\(fit.droppedTurns) persona_truncated=\(fit.personaTruncated) newest_truncated=\(fit.newestTurnTruncated) suffix_truncated=\(fit.suffixTruncated) tokens=\(fit.tokens) n_ctx=\(ctx.contextSize)")
         }
@@ -1432,6 +1454,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             if !stats.cancelled { background.noteRead(cells: stats.tokens - stats.reused, ms: stats.ms) }   // `v` of the step arithmetic: measured from the first read
             if !stats.cancelled { measured[loadedPath ?? "", default: ReadMeasurements()].speed.add(tokens: stats.tokens - stats.reused, seconds: stats.ms / 1000) }
             if !prefillOnly { lastPrefix = stats }   // a pre-decode step is not the turn the harness reports on
+            if !prefillOnly, !stats.cancelled { turnMarks?(.prefillDone(VoicePipeline.monotonicMs())) }
             turnPrefix = stats
             if prefillOnly, !stats.cancelled {
                 await live.endGeneration(id: stats.id)
@@ -1490,7 +1513,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                     if toolPass != nil { out = toolPass!.feed(out) }
                     if flush, toolPass != nil { out += toolPass!.finish() }
                     if !out.isEmpty {
-                        if ttftMs == nil { ttftMs = (CFAbsoluteTimeGetCurrent() - turnStart) * 1000 }
+                        if ttftMs == nil { ttftMs = (CFAbsoluteTimeGetCurrent() - turnStart) * 1000; if !prefillOnly { turnMarks?(.firstToken(VoicePipeline.monotonicMs())) } }
                         continuation.yield(.token(out)); response += out
                     }
                     return pipe.stopped
@@ -1667,7 +1690,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// (persona + mood instruction = the system checkpoint) and before the LAST user turn's content (the
     /// clean-history checkpoint). Found by rendering with a marker in place of that user message, so the text is
     /// exactly what the real prompt contains. `LlamaContext` verifies each is a token-prefix of the prompt.
-    nonisolated static func prefixHints(template: ChatTemplate, rendered: [ChatMessage], thinking: ThinkingMode, tooling: ToolPrompt? = nil) -> PrefixHints {
+    nonisolated static func prefixHints(template: ChatTemplate, rendered: [ChatMessage], thinking: ThinkingMode, tooling: ToolPrompt? = nil, userEnd forceUserEnd: Bool = false) -> PrefixHints {
         let marker = "\u{E000}VLPREFIXMARK\u{E000}"
         func boundary(upTo i: Int) -> String? {
             var m = Array(rendered[0...i])
@@ -1710,7 +1733,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         // T03.1: where the last user message's text ends, for a message that carries a recall block. The turn after it restores
         // that state and reads the reply only, not the block again. A message with pictures ends where its text ends, after its media markers.
         var userEnd: String?
-        if RecallBlock.carriesBlock(lastMsg.content) {
+        if forceUserEnd || RecallBlock.carriesBlock(lastMsg.content) {
             var m = Array(rendered[0...last])
             m[last].content += marker
             let text = template.render(m, addGenerationPrompt: false, thinking: thinking, tooling: tooling)

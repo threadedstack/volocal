@@ -227,6 +227,7 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
 
     @discardableResult
     func speak(_ rawText: String, waitForPlayback: Bool = true, epoch: Int? = nil, hooks: SegmentHooks = SegmentHooks(), voice voiceOverride: String? = nil) async -> SpokenStats {
+        while let r = renderTask { r.cancel(); _ = await r.value }   // hand the engine over: the render ends (at its next step) before this call starts
         // PocketTTS gets simplified text (curly quotes, dashes, emoji, markdown); the transcript keeps the original.
         let text = TTSText.normalize(rawText)
         #if DEBUG
@@ -388,6 +389,64 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
         speakTask = task
         await task.value
         lastSpoken = stats
+        return stats
+    }
+
+    // MARK: Cached acknowledgements (turn flow)
+
+    /// The voice a speech call would use now: the selected one, or the default when its file is not on disk.
+    var effectiveVoice: String {
+        VoiceLibrary.isOnDisk(selectedVoice) ? selectedVoice : VoiceLibrary.effective(persisted: selectedVoice, onDisk: VoiceLibrary.onDisk())
+    }
+    /// The engine is loaded and speech can be made.
+    var canRender: Bool { engine != nil && !isInactive && error == nil }
+
+    /// Synthesises `rawText` to samples without playing it (a cached acknowledgement is made once per voice setting). Nil when it could not be made
+    /// or the task was cancelled; nothing is scheduled on the player and `isSynthesizing` stays false.
+    func render(_ rawText: String, voice: String) async -> [Float]? {
+        let text = TTSText.normalize(rawText)
+        guard !text.isEmpty, let engine, !isInactive, !isSynthesizing, !isSpeaking, renderTask == nil else { return nil }
+        let task = Task { @MainActor [weak self] () -> [Float]? in
+            do {
+                try await self?.ensureLoaded(voice)
+                let stream = try await engine.synthesizeStreaming(text: text, voice: voice, temperature: 0.4)
+                var out: [Float] = []
+                for try await frame in stream {
+                    if Task.isCancelled { return nil }
+                    out.append(contentsOf: frame.samples)
+                }
+                return Task.isCancelled || out.isEmpty ? nil : out
+            } catch {
+                logger.info("[tts] render failed: \(error.localizedDescription)")
+                return nil
+            }
+        }
+        renderTask = task
+        // A cancelled caller (a turn began) ends the render too.
+        let result = await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
+        renderTask = nil
+        return result
+    }
+    /// The acknowledgement render in flight: a speech call ends it first, so speech always has the engine.
+    private var renderTask: Task<[Float]?, Never>?
+
+    /// Plays rendered samples behind whatever is queued on the player. Returns once they are scheduled (the next sentence is synthesised while they play).
+    @discardableResult
+    func playRendered(_ samples: [Float], epoch: Int?, hooks: SegmentHooks, onPlayedBack: (@MainActor () -> Void)?) async -> SpokenStats {
+        var stats = SpokenStats()
+        guard !samples.isEmpty, let sharedAudio, !isInactive else { return stats }
+        if let epoch, sharedAudio.playbackEpoch != epoch { return stats }
+        isSpeaking = true
+        sharedAudio.playbackRate = speed
+        stats.speed = sharedAudio.playbackRate
+        sharedAudio.bridge.levels.beginAudibleSpan()
+        let lead = sharedAudio.leadSeconds, wasPlaying = sharedAudio.isPlayerRunning
+        let scheduledAt = CFAbsoluteTimeGetCurrent()
+        sharedAudio.scheduleTTSBuffer(samples, onPlayedBack: onPlayedBack)
+        stats.chunks = 1
+        stats.audioMs = Double(samples.count) / sharedAudio.ttsFormat.sampleRate * 1000
+        hooks.onBegan()
+        watchAudible(hooks.onAudible, lead: lead, wasPlaying: wasPlaying, scheduledAt: scheduledAt)
         return stats
     }
 

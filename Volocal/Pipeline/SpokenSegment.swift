@@ -13,6 +13,8 @@ struct SpokenSegment: Equatable, Sendable {
     let index: Int
     let text: String
     let moodAtStart: MoodCue?
+    /// A cached acknowledgement (turn flow): already synthesised, played as it is. Its `index` is -1 and it carries no mood.
+    var rendered: [Float]? = nil
 }
 
 /// What the speech output reports about one segment (decision 2 / R3-12).
@@ -34,6 +36,9 @@ protocol SegmentSpeaker: AnyObject {
     func speak(_ text: String, waitForPlayback: Bool, epoch: Int?, hooks: SegmentHooks) async -> TTSManager.SpokenStats
     /// Resolves once everything scheduled so far has played (true), or as soon as `interrupt` returns true (false).
     func finishPlayback(until interrupt: (@MainActor () -> Bool)?) async -> Bool
+    /// Plays audio that was synthesised earlier (a cached acknowledgement): scheduled on the player behind whatever is queued, returns once scheduled.
+    /// `onPlayedBack` runs when its last sample has played (never after a stop).
+    func playRendered(_ samples: [Float], epoch: Int?, hooks: SegmentHooks, onPlayedBack: (@MainActor () -> Void)?) async -> TTSManager.SpokenStats
     /// True while a sentence is being synthesized.
     var isSynthesizing: Bool { get }
     /// Seconds of audio queued ahead of the playhead.
@@ -45,6 +50,7 @@ protocol SegmentSpeaker: AnyObject {
 }
 
 extension SegmentSpeaker {
+    func playRendered(_ samples: [Float], epoch: Int?, hooks: SegmentHooks, onPlayedBack: (@MainActor () -> Void)?) async -> TTSManager.SpokenStats { TTSManager.SpokenStats() }
     func finishPlayback() async { _ = await finishPlayback(until: nil) }
 }
 

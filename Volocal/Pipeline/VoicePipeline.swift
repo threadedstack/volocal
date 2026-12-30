@@ -57,6 +57,7 @@ final class VoicePipeline: ObservableObject {
                 state = tracker.phase
                 notePhase(String(describing: state))
                 sttManager.silenceArming.setListening(state == .listening)
+                if state == .listening { prepareBackchannels() }
             }
         }
     }
@@ -166,6 +167,12 @@ final class VoicePipeline: ObservableObject {
         sttManager.$partialResult
             .receive(on: DispatchQueue.main)
             .assign(to: &$partialTranscript)
+        // Turn flow: the words settled so far are read by the model while the user is still speaking.
+        sttManager.$partialResult
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] text in self?.partialChanged(text) }
+            .store(in: &cancellables)
+        llmManager.local.turnMarks = { [weak self] mark in self?.noteLLMMark(mark) }
     }
 
     var metrics: SystemMetrics?
@@ -731,6 +738,7 @@ final class VoicePipeline: ObservableObject {
         speakingTask?.cancel()
         speakingTask = nil
         segmentInWork = nil
+        speakingBackchannel = false
         segmentQueue.removeAll()
         pendingMood = nil
         actionFilter.reset()
@@ -902,6 +910,7 @@ final class VoicePipeline: ObservableObject {
 
     /// First partial of an utterance: remember whether the assistant was (or just had been) speaking.
     private func noteFirstPartial() {
+        backchannelTask?.cancel(); backchannelTask = nil   // rendering gives way to the user's words
         idle.speechStarted(playbackActive: sharedAudio.isSpeaking || tracker.phase == .speaking)
         llmManager.prewarmRemote()
         rollTick()
@@ -1082,6 +1091,10 @@ final class VoicePipeline: ObservableObject {
     /// `fromASR`: a real end-of-utterance. The echo guard (R3-10) may drop it; injected text bypasses it.
     private func handleUtterance(_ rawText: String, fromASR: Bool = false) {
         idle.turnStarted()
+        // Turn flow clock: the final transcript is here now; the utterance ended when the recogniser decided so (an injected one ends now).
+        let finalAt = Self.monotonicMs()
+        let eouAt = sttManager.takeEouAtMs()
+        let endAt = fromASR && eouAt > 0 && eouAt <= finalAt ? eouAt : finalAt
         var text = rawText
         if fromASR {
             // Words decoded before the interrupting voice began are the assistant's echo, not part of the turn.
@@ -1127,8 +1140,18 @@ final class VoicePipeline: ObservableObject {
         let row = timeline?.recordUser(text, image: !pendingImages.isEmpty)
         let merging = conversationHistory.last?.role == .user
         let frames = continuousFrames.takeTurnFrames(merging: merging, rollKey: pendingImages.isEmpty ? rollKey : nil)
-        // A roll step in flight is cancelled: the turn does not wait for it.
-        if llmManager.local.warming { llmManager.local.cancelWarm() }
+        // A roll step in flight is cancelled: the turn does not wait for it. A read of the settled words is the turn's own work: it is waited for
+        // (below, beside the recall) instead of read again from the start.
+        let awaitingPrefill = partialPrefillRunning && llmManager.fixedRoute == "local"
+        if llmManager.local.warming, !awaitingPrefill { llmManager.local.cancelWarm() }
+        backchannelTask?.cancel(); backchannelTask = nil
+        partialPrefillPending = nil
+        var latency = TurnLatency(turn: tracker.turnsBegun + 1, text: text, endAt: endAt)
+        latency.finalAt = finalAt
+        latency.partialPrefill = partialPrefillRuns > partialPrefillRunsAtLastTurn
+        partialPrefillRunsAtLastTurn = partialPrefillRuns
+        pendingLatency = latency
+        partialPrefilledWords = 0
         conversationHistory.appendUserMessage(text, images: pendingImages + frames, frameCount: frames.count, row: row)
         countTokens(rowText: text, seq: row?.seq)
         if let row { lastUserRow = (row.seq, text) }
@@ -1143,8 +1166,207 @@ final class VoicePipeline: ObservableObject {
         sttManager.resetForNextUtterance()
 
         // The prompt is built after recall has had its say, so the block is in this turn's request.
-        beginReply(prepare: { [self] in await recall(for: row) }) { [weak self] offerTools in self?.replyStream(offerTools: offerTools) ?? AsyncThrowingStream { $0.finish() } }
+        let local = llmManager.local
+        beginReply(prepare: { [self] in
+            async let prefilled: Void = { if awaitingPrefill { await local.finishWarm() } }()
+            await recall(for: row)
+            await prefilled
+        }) { [weak self] offerTools in self?.replyStream(offerTools: offerTools) ?? AsyncThrowingStream { $0.finish() } }
+        startBackchannel(for: text, revision: turnRevision)
     }
+
+    // MARK: - Turn flow (conversation-feel plan, L4)
+
+    /// The measured turns, newest last (harness `turn_latency`).
+    private(set) var turnLatencies: [TurnLatency] = []
+    private var pendingLatency: TurnLatency?
+    private var latencyRevision: Int?
+    /// Recent first-token latencies: what decides whether the wait is long enough for an acknowledgement.
+    var latencyPredictor = LatencyPredictor()
+    private var chooser = BackchannelChooser()
+    var backchannelCache = BackchannelCache()
+    private var backchannelTask: Task<Void, Never>?
+    private var backchannelTicket = 0
+    private var turnHasBackchannel = false
+    /// The segment being spoken is the acknowledgement: a restart of the reply leaves it playing.
+    private var speakingBackchannel = false
+    /// Harness switch (on in the app): the read of the settled partial transcript, for the check that compares a turn with it to one without.
+    var partialPrefillEnabled = true
+    /// Words of the partial transcript the model has read (the last word is never read: it may still change), whether one is being read, and the
+    /// settled words that arrived meanwhile.
+    private(set) var partialPrefilledWords = 0
+    private var partialPrefillTask: Task<Void, Never>?
+    private var partialPrefillRunning: Bool { partialPrefillTask != nil }
+    private var partialPrefillPending: (text: String, words: Int)?
+    private(set) var partialPrefillRuns = 0
+    private var partialPrefillRunsAtLastTurn = 0
+
+    private func updateLatency(revision: Int, _ change: (inout TurnLatency) -> Void) {
+        guard latencyRevision == revision, revision == turnRevision, !turnLatencies.isEmpty else { return }
+        change(&turnLatencies[turnLatencies.count - 1])
+    }
+
+    private func noteLLMMark(_ mark: LocalLlamaProvider.TurnMark) {
+        switch mark {
+        case .prefillDone(let at): updateLatency(revision: turnRevision) { if $0.prefillDoneAt == nil { $0.prefillDoneAt = at } }
+        case .firstToken(let at): noteFirstToken(at: at)
+        }
+    }
+
+    private func noteFirstToken(at: Double) {
+        var sample: Double?
+        updateLatency(revision: turnRevision) {
+            guard $0.firstTokenAt == nil else { return }
+            $0.firstTokenAt = at
+            $0.route = activeRoute
+            sample = at - $0.endAt
+        }
+        if let sample { latencyPredictor.add(sample) }
+    }
+
+    private func noteSpeechStart(revision: Int) {
+        updateLatency(revision: revision) { t in
+            guard t.speechStartAt == nil else { return }
+            t.speechStartAt = Self.monotonicMs()
+            func ms(_ x: Double?) -> String { x.map { String(Int(($0 - t.endAt).rounded())) } ?? "-" }
+            let afterFinal = t.firstTokenAt.flatMap { f in t.finalAt.map { String(Int((f - $0).rounded())) } } ?? "-"
+            logger.info("[turn.latency] turn=\(t.turn) final=\(ms(t.finalAt)) prefill=\(ms(t.prefillDoneAt)) first_token=\(ms(t.firstTokenAt)) first_audio=\(ms(t.firstAudioAt)) speech_start=\(ms(t.speechStartAt)) first_token_after_final=\(afterFinal) partial_prefill=\(t.partialPrefill) route=\(t.route) backchannel=\(t.backchannel ?? "-") predicted=\(t.predictedWaitMs.map { String(Int($0)) } ?? "-")")
+        }
+    }
+
+    // MARK: Acknowledgements
+
+    func backchannelKey(_ phrase: String, voice: String? = nil) -> BackchannelKey {
+        BackchannelKey(voice: voice ?? ttsManager.effectiveVoice, effect: sharedAudio.companionEffect, breathing: sharedAudio.breathing, model: ttsManager.modelKind, phrase: phrase)
+    }
+
+    /// Seconds each rendered acknowledgement plays for at the current speed.
+    func backchannelDurations() -> [String: Double] {
+        var out: [String: Double] = [:]
+        let rate = SharedAudioEngine.clampRate(ttsManager.speed)
+        for p in BackchannelForm.allPhrases {
+            if let samples = backchannelCache.samples(for: backchannelKey(p)) {
+                out[p] = SharedAudioEngine.playbackDuration(frames: samples.count, sampleRate: sharedAudio.ttsFormat.sampleRate, rate: rate)
+            }
+        }
+        return out
+    }
+
+    /// Renders the acknowledgements the current voice settings do not have yet. Only between turns, and it gives way to a turn (cancelled at the
+    /// first word of the next utterance).
+    func prepareBackchannels() {
+        guard backchannelTask == nil, ttsManager.canRender, !tracker.isTurnActive, !speechHasWork else { return }
+        let voice = ttsManager.effectiveVoice
+        let missing = BackchannelForm.allPhrases.filter { !backchannelCache.has(backchannelKey($0, voice: voice)) }
+        guard !missing.isEmpty else { return }
+        let keys = missing.map { backchannelKey($0, voice: voice) }
+        backchannelTicket += 1
+        let ticket = backchannelTicket
+        backchannelTask = Task { @MainActor [weak self] in
+            for key in keys {
+                guard let self, !Task.isCancelled, !self.tracker.isTurnActive else { break }
+                guard let samples = await self.ttsManager.render(key.phrase, voice: key.voice) else { break }
+                guard !Task.isCancelled else { break }
+                self.backchannelCache.store(samples, for: key)
+                logger.info("[backchannel] rendered \(key.phrase) voice=\(key.voice) ms=\(Int(Double(samples.count) / self.sharedAudio.ttsFormat.sampleRate * 1000))")
+            }
+            if self?.backchannelTicket == ticket { self?.backchannelTask = nil }
+        }
+    }
+
+    #if DEBUG
+    /// Harness: renders what is missing and returns when it is all there (or could not be made).
+    func debugRenderBackchannels() async {
+        backchannelTask?.cancel()
+        await backchannelTask?.value
+        backchannelTask = nil
+        prepareBackchannels()
+        await backchannelTask?.value
+    }
+    #endif
+
+    /// Right after the utterance ended and the reply was started: when the wait the recent turns predict is longer than an acknowledgement of this
+    /// form plays for, it is queued ahead of the reply in the speech queue.
+    private func startBackchannel(for text: String, revision: Int) {
+        let form = BackchannelForm.classify(text)
+        var predicted: Double?
+        updateLatency(revision: revision) { predicted = latencyPredictor.predictedWait(elapsedMs: Self.monotonicMs() - $0.endAt); $0.predictedWaitMs = predicted }
+        let (phrase, skip) = chooser.choose(form: form, predictedMs: predicted, durations: backchannelDurations(), pick: { Int.random(in: 0..<$0) })
+        guard let phrase, let samples = backchannelCache.samples(for: backchannelKey(phrase)) else {
+            updateLatency(revision: revision) { $0.backchannelSkip = skip?.rawValue }
+            return
+        }
+        let seconds = SharedAudioEngine.playbackDuration(frames: samples.count, sampleRate: sharedAudio.ttsFormat.sampleRate, rate: SharedAudioEngine.clampRate(ttsManager.speed))
+        updateLatency(revision: revision) { $0.backchannel = phrase; $0.backchannelMs = seconds * 1000 }
+        guard tracker.segmentQueued(revision: revision) else { return }
+        turnHasBackchannel = true
+        segmentQueue.append(SpokenSegment(index: -1, text: phrase, moodAtStart: nil, rendered: samples))
+        logger.info("[backchannel] queued \(phrase) form=\(form.rawValue) predicted_ms=\(Int(predicted ?? 0)) ms=\(Int(seconds * 1000))")
+        processNextSegment(revision: revision)
+    }
+
+    // MARK: Read of the settled words
+
+    /// Whether a read of the words so far may start: nothing else is using the model, the words are the user's, and the turn will be built from
+    /// exactly this history plus them.
+    private var partialPrefillAllowed: Bool {
+        let local = llmManager.local
+        guard partialPrefillEnabled, isReady, local.isReady, !tracker.isTurnActive, generatingRevision == nil, !local.isGenerating,
+              conversationHistory.last?.role != .user, !continuousFrames.active, pendingImages.isEmpty else { return false }
+        if let ctx = utteranceContext, ctx.startedDuringSpeech, !bargeConfirmed { return false }
+        return true
+    }
+
+    private func partialChanged(_ raw: String) {
+        if raw.isEmpty { partialPrefilledWords = 0; partialPrefillPending = nil; return }
+        guard partialPrefillEnabled else { return }
+        let words = STTManager.strip(raw, prefix: sttManager.echoPrefix).split(whereSeparator: \.isWhitespace)
+        // The last word may still change: the words in front of it are settled.
+        let settled = words.count - 1
+        guard settled >= 1, settled > partialPrefilledWords else { return }
+        let text = words.dropLast().joined(separator: " ")
+        if partialPrefillRunning { partialPrefillPending = (text, settled); return }
+        startPartialPrefill(text, words: settled)
+    }
+
+    private func startPartialPrefill(_ text: String, words: Int) {
+        guard partialPrefillAllowed else { return }
+        let local = llmManager.local
+        let messages = (conversationHistory + [ConversationMessage(role: .user, text: text)]).chatMessages
+        guard local.prefillPartial(messages: messages, params: local.sampling) else { return }
+        partialPrefilledWords = words
+        partialPrefillRuns += 1
+        logger.info("[prefill.partial] start words=\(words)")
+        partialPrefillTask = Task { @MainActor [weak self] in
+            await local.finishWarm()
+            guard let self else { return }
+            var next = self.partialPrefillPending
+            self.partialPrefillPending = nil
+            while let n = next, n.words > self.partialPrefilledWords, self.partialPrefillAllowed, !Task.isCancelled {
+                guard local.prefillPartial(messages: (self.conversationHistory + [ConversationMessage(role: .user, text: n.text)]).chatMessages, params: local.sampling) else { break }
+                self.partialPrefilledWords = n.words
+                self.partialPrefillRuns += 1
+                logger.info("[prefill.partial] start words=\(n.words)")
+                await local.finishWarm()
+                next = self.partialPrefillPending
+                self.partialPrefillPending = nil
+            }
+            self.partialPrefillTask = nil
+        }
+    }
+
+    #if DEBUG
+    /// Harness: forgets the last spoken acknowledgement and the measured turns.
+    func debugResetTurnFlow() { chooser.reset(); turnLatencies = []; pendingLatency = nil; latencyRevision = nil }
+
+    /// Harness: one partial transcript of the recogniser, handled at once (the published value reaches `partialChanged` through the main queue, later),
+    /// then returns when no read of the settled words is running.
+    func debugPartial(_ text: String) async {
+        sttManager.partialResult = text
+        partialChanged(text)
+        await partialPrefillTask?.value
+    }
+    #endif
 
     // MARK: - Automatic recall (context plan 4.10)
 
@@ -1354,6 +1576,14 @@ final class VoicePipeline: ObservableObject {
     private func beginReply(prepare: (@MainActor () async -> Void)? = nil, _ makeStream: @escaping @MainActor (_ offerTools: Bool) -> AsyncThrowingStream<LLMEvent, Error>) {
         let myRevision = tracker.beginTurn()
         idle.turnStarted()
+        if let p = pendingLatency {
+            turnLatencies.append(p)
+            latencyRevision = myRevision
+            pendingLatency = nil
+        } else {
+            latencyRevision = nil
+        }
+        turnHasBackchannel = false
         bargeConfirmed = false
         eventsApplied = 0
         gapPending = false
@@ -1459,6 +1689,7 @@ final class VoicePipeline: ObservableObject {
         case .token(let token):
             if pendingToolCalls != nil { logger.info("[tool] token after calls dropped"); return }
             passTokens += 1
+            if activeRoute != "local" { noteFirstToken(at: Self.monotonicMs()) }   // the local model's first token is marked by the provider itself
             isReasoning = false
             if lastRawStream.count < 4000 { lastRawStream += token }
             rawWire += token
@@ -1492,7 +1723,7 @@ final class VoicePipeline: ObservableObject {
             // The segment already handed to TTS is void too (R3-12): cancel its synthesis task and stop playback
             // (the epoch moves, so a frame still in flight is never scheduled), then release its tracker slot.
             var dropped = segmentQueue.count
-            if speakingTask != nil {
+            if speakingTask != nil, !speakingBackchannel {
                 speakingTask?.cancel()
                 speakingTask = nil
                 segmentInWork = nil
@@ -1670,6 +1901,7 @@ final class VoicePipeline: ObservableObject {
         guard revision == turnRevision else { return }
         segmentsBegun += 1
         let now = Self.monotonicMs()
+        updateLatency(revision: revision) { if $0.firstAudioAt == nil { $0.firstAudioAt = now } }
         beganLog.append((seg.index, now))
         logger.info("[tts] start seg=\(seg.index) begun=\(segmentsBegun)")
         if gapPending {
@@ -1706,15 +1938,26 @@ final class VoicePipeline: ObservableObject {
     private func processNextSegment(revision myRevision: Int) {
         guard myRevision == turnRevision, speakingTask == nil, !segmentQueue.isEmpty else { return }
         let seg = segmentQueue.removeFirst()
-        guard tracker.segmentStarted(revision: myRevision) else { return }
-        if seg.index == 0 { sharedAudio.beginReply() }   // the companion effect restarts its cycle with every reply
+        speakingBackchannel = seg.index < 0
+        // The acknowledgement is spoken while the reply is still being thought: the phase stays `processing` (the face keeps thinking) until the reply's first segment.
+        guard seg.index < 0 ? tracker.isTurnActive : tracker.segmentStarted(revision: myRevision) else { return }
+        if seg.index < 0 || (seg.index == 0 && !turnHasBackchannel) { sharedAudio.beginReply() }   // the companion effect restarts its cycle with every reply (an acknowledgement before it is part of it)
         let epoch = speech.playbackEpoch
         segmentTickets += 1
         let ticket = segmentTickets
         segmentInWork = ticket
         speakingTask = Task {
             let alive: @MainActor () -> Bool = { [unowned self] in if Task.isCancelled { return false }; return myRevision == self.turnRevision }
-            if TTSText.normalize(seg.text).isEmpty {
+            if let rendered = seg.rendered {
+                // A cached acknowledgement: scheduled as it is behind whatever is queued, so the reply that follows it queues after it and never cuts it.
+                let hooks = SegmentHooks(
+                    onBegan: { [weak self] in self?.updateLatency(revision: myRevision) { $0.backchannelBeganAt = Self.monotonicMs() } },
+                    onAudible: { [weak self] in self?.updateLatency(revision: myRevision) { $0.backchannelAudibleAt = Self.monotonicMs() } })
+                _ = await speech.playRendered(rendered, epoch: epoch, hooks: hooks,
+                                              onPlayedBack: { [weak self] in self?.updateLatency(revision: myRevision) { $0.backchannelPlayedBackAt = Self.monotonicMs() } })
+                if segmentInWork == ticket { segmentInWork = nil }
+                guard alive() else { return }
+            } else if TTSText.normalize(seg.text).isEmpty {
                 // Nothing to say (a trailing tag, `*sighs*`, emoji only): its mood fires when the audio before it is done.
                 logger.info("[tts] skip seg=\(seg.index) reason=no-speakable-text")
                 if segmentInWork == ticket { segmentInWork = nil }
@@ -1724,7 +1967,10 @@ final class VoicePipeline: ObservableObject {
             } else {
                 let hooks = SegmentHooks(
                     onBegan: { [weak self] in self?.segmentBegan(seg, revision: myRevision) },
-                    onAudible: { [weak self] in self?.fireMood(seg, revision: myRevision, reason: "playback") })
+                    onAudible: { [weak self] in
+                        self?.fireMood(seg, revision: myRevision, reason: "playback")
+                        self?.noteSpeechStart(revision: myRevision)
+                    })
                 // Synthesis runs ahead of playback: with more sentences queued, return as soon as this one is
                 // generated so the next is synthesized while this one plays (no per-sentence gap). The LLM decodes while
                 // this runs and yields to it while the queued audio is short (`SpeechPriority`). The last sentence waits for playback.

@@ -1,0 +1,107 @@
+{
+  "cmd" : "turn_latency",
+  "endMs" : 968557616.31720805,
+  "id" : "c179866503329388",
+  "launch" : "20261230-140824-fdc8",
+  "ok" : true,
+  "result" : {
+    "state" : {
+      "cacheFiles" : [
+        "alba-fx1b1-stateful-3fb820a83fbdcb11.f32",
+        "alba-fx1b1-stateful-458b5173b637af41.f32",
+        "alba-fx1b1-stateful-49d7f487f8e4348e.f32",
+        "alba-fx1b1-stateful-9acf7fade953e586.f32"
+      ],
+      "llmPartialPrefillCount" : 22,
+      "partialPrefill" : true,
+      "partialPrefillRuns" : 22,
+      "phrases" : [
+        "Good question.",
+        "Let me think.",
+        "One moment.",
+        "Mm-hm."
+      ],
+      "predictor" : {
+        "median" : 6000,
+        "samples" : [
+          6000,
+          6000,
+          6000,
+          637.54850006103516
+        ]
+      },
+      "renderedMs" : {
+        "Good question." : 1040,
+        "Let me think." : 1040,
+        "Mm-hm." : 1280,
+        "One moment." : 1120
+      }
+    },
+    "turns" : [
+      {
+        "backchannel" : "Good question.",
+        "backchannelAudibleMs" : 7.5,
+        "backchannelBeganMs" : 7,
+        "backchannelMs" : 1040,
+        "backchannelPlayedBackMs" : 1151.2,
+        "backchannelSkip" : null,
+        "firstTokenAfterFinalMs" : 1351.8,
+        "partialPrefill" : false,
+        "predictedWaitMs" : 5998.6000000000004,
+        "route" : "local",
+        "stagesMs" : {
+          "finalTranscript" : 0,
+          "firstAudio" : 3314.4000000000001,
+          "firstToken" : 1351.8,
+          "prefillDone" : 1338.0999999999999,
+          "speechStart" : 4634.6000000000004
+        },
+        "text" : "I have been thinking about learning to play the piano for a long time now, mostly because my grandmother played every evening when I was little, and I would like to understand how a beginner in their thirties with only a few free hours each week should plan the first three months of practice, which exercises matter most, and how to keep going when progress feels slow?",
+        "turn" : 2
+      },
+      {
+        "backchannel" : null,
+        "backchannelAudibleMs" : null,
+        "backchannelBeganMs" : null,
+        "backchannelMs" : null,
+        "backchannelPlayedBackMs" : null,
+        "backchannelSkip" : "wait-not-longer-than-phrase",
+        "firstTokenAfterFinalMs" : 620.39999999999998,
+        "partialPrefill" : true,
+        "predictedWaitMs" : 48.700000000000003,
+        "route" : "local",
+        "stagesMs" : {
+          "finalTranscript" : 0,
+          "firstAudio" : 1843,
+          "firstToken" : 620.39999999999998,
+          "prefillDone" : 604.5,
+          "speechStart" : 2343.1999999999998
+        },
+        "text" : "I have been wondering about taking up gardening on my small balcony for quite a while now, mostly because my uncle grew tomatoes every summer when I was young, and I would like to know how a complete beginner with only a little sunlight and a few free weekends should plan the first season of planting, which vegetables matter most, and how to keep them alive when the weather turns cold?",
+        "turn" : 3
+      },
+      {
+        "backchannel" : "Let me think.",
+        "backchannelAudibleMs" : 9,
+        "backchannelBeganMs" : 8.8000000000000007,
+        "backchannelMs" : 1040,
+        "backchannelPlayedBackMs" : 1158.8,
+        "backchannelSkip" : null,
+        "firstTokenAfterFinalMs" : 637.5,
+        "partialPrefill" : true,
+        "predictedWaitMs" : 5998.3999999999996,
+        "route" : "local",
+        "stagesMs" : {
+          "finalTranscript" : 0,
+          "firstAudio" : 1611.0999999999999,
+          "firstToken" : 637.5,
+          "prefillDone" : 625,
+          "speechStart" : 1958.0999999999999
+        },
+        "text" : "I have been dreaming about learning to paint with watercolors for many months now, mostly because my aunt painted by the window every morning when I was a child, and I would like to learn how a beginner in their forties with only a couple of free evenings each week should plan the first three months of lessons, which techniques matter most, and how to continue when results feel disappointing?",
+        "turn" : 4
+      }
+    ]
+  },
+  "startMs" : 968557606.34816599
+}

@@ -64,6 +64,10 @@ final class STTManager: ObservableObject {
     private(set) var eouDebounceMs = VoiceSettings().eouDebounceMs
     /// Utterances finalized by an end-of-utterance since launch (harness `state.voice.eouCount`).
     private(set) var eouCount = 0
+    /// Monotonic ms (`VoicePipeline.monotonicMs()`) at which the recogniser last decided an utterance ended; 0 = none yet.
+    private(set) var lastEouAtMs = 0.0
+    /// The end-of-utterance time of the transcript being handled, once: a later transcript that did not come from the recogniser has none.
+    func takeEouAtMs() -> Double { defer { lastEouAtMs = 0 }; return lastEouAtMs }
     private var hasFiredSpeechDetected = false
     private var speechPending = false
     private var isStopping = false
@@ -113,11 +117,13 @@ final class STTManager: ObservableObject {
             await manager.setEouCallback { [weak self] text in
                 // Inside `process`: flag the reset now so the loop resets before the next buffer.
                 control.noteEOU()
+                let endedAt = Double(DispatchTime.now().uptimeNanoseconds) / 1_000_000   // same clock as VoicePipeline.monotonicMs(): the recogniser decided the utterance ended (before the hop to the main actor)
                 Task { @MainActor in
                     guard let self, !self.isStopping else { return }
                     let finalText = text.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !finalText.isEmpty else { return }
                     self.eouCount += 1
+                    self.lastEouAtMs = endedAt
                     logger.info("[stt] eou text=\(finalText)")
                     self.transcript = finalText
                     self.partialResult = ""
