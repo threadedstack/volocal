@@ -213,7 +213,8 @@ One lane, `lane/voice`, three steps, reviewed before tests:
    - every run: 0 underruns, gap p95 ≤ 150 ms, post-chain peak < 0 dBFS, every second of the pre-effect speech is found
      in the post-chain (at least 80 % of its 10 ms frames paired by the alignment, envelope correlation ≥ 0.5 over them;
      a loss under 200 ms inside one second is tolerated), no run of 50 ms or more of post-chain speech pairs with nothing
-     (duplicated or stray audio; chunk gaps leave runs of 10 to 30 ms, measured), and the post-chain level is within 1 dB
+     (duplicated or stray audio of 50 ms or more; a duplicate under about 200 ms is partly paired by the warp and can slip
+     through; chunk gaps leave runs of 10 to 30 ms, measured), and the post-chain level is within 1 dB
      of the pre-effect level with the effect on (0.5 dB off; 2.6).
      The alignment is a dynamic time warp of the 10 ms log envelopes (each referenced to its own upper quartile, flat
      penalty for an unpaired frame), because the player inserts silence into the post-chain only when synthesis runs

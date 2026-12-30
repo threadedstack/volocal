@@ -149,7 +149,7 @@ def contiguous_runs(I, J, min_frames=20, max_frames=128):
         while e < len(I) and I[e] == I[e - 1] + 1 and J[e] == J[e - 1] + 1:
             e += 1
         if e - k >= min_frames:
-            pieces = max(1, (e - k) // max_frames)
+            pieces = -(-(e - k) // max_frames)   # ceiling: every piece at most max_frames
             edges = [k + (e - k) * q // pieces for q in range(pieces + 1)]
             runs += [(edges[q], edges[q + 1] - edges[q]) for q in range(pieces)]
         k = e
