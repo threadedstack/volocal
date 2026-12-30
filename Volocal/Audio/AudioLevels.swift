@@ -88,12 +88,12 @@ final class AudioLevels: @unchecked Sendable {
     // MARK: Writers (audio thread)
 
     /// Publishes one sub-block's RMS. `sampleTimeSec` is the sub-block's start in sample time.
-    func publishInput(rms: Float, sampleTimeSec: Double, wallSec: Double = CFAbsoluteTimeGetCurrent()) {
+    func publishInput(rms: Float, gateRMS: Float? = nil, sampleTimeSec: Double, wallSec: Double = CFAbsoluteTimeGetCurrent()) {
         let ok: Bool? = state.withLockIfAvailable { s in
             s.snap.inputRMS = rms
             s.snap.input = Self.normalized(rms: rms)
             s.snap.inputUpdates &+= 1
-            s.inputPeaks.record(s.snap.input, at: wallSec)
+            s.inputPeaks.record(gateRMS.map { Self.normalized(rms: $0) } ?? s.snap.input, at: wallSec)
             if s.lastLevelSampleSec >= 0 {
                 let gap = (sampleTimeSec - s.lastLevelSampleSec) * 1000
                 if gap > 0, gap < 1000 {
@@ -164,6 +164,12 @@ final class AudioLevels: @unchecked Sendable {
     /// Peak-hold of the output (TTS) level (0...1) over the trailing `window` seconds ending at `now`.
     func outputPeak(window: Double, at now: Double = CFAbsoluteTimeGetCurrent()) -> Float {
         state.withLock { $0.outputPeaks.peak(window: window, at: now) }
+    }
+    /// The newest output meter level (what is playing now), nil when a reader holds the lock.
+    func outputNowIfAvailable() -> Float? { state.withLockIfAvailable { $0.snap.output } }
+    /// Output peak-hold for the audio thread: nil when a reader holds the lock (the caller keeps its last value).
+    func outputPeakIfAvailable(window: Double, at now: Double) -> Float? {
+        state.withLockIfAvailable { $0.outputPeaks.peak(window: window, at: now) }
     }
     /// Gate measurement (A02b): the input moment in the trailing `window` that best clears the gate, with the output
     /// peak-held over `hold` seconds before that same moment (see `PeakHoldRing.alignedPeak`).

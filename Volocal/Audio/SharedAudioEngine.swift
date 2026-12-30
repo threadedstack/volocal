@@ -20,6 +20,8 @@ final class AudioBridge: @unchecked Sendable {
         var accumulator: PooledAudio?   // partially filled STT chunk (audio thread only; cleared on pool reset)
         var lastPlaybackEndAt: CFAbsoluteTime = 0  // mirror of the engine's lastSpeechEndAt for the STT thread
         var echoGain: Float?     // DEBUG harness: playback is looped back into the STT input at this gain
+        var suppression: ResidualEchoSuppressor.Settings?   // nil: off (no canceller running, or the engine is down)
+        var duckDrop: Float = 0   // how far the playback gain (ducking) sits under unity, on the level map (0 = not ducked)
     }
     private let guarded = OSAllocatedUnfairLock(initialState: Guarded())
 
@@ -43,6 +45,32 @@ final class AudioBridge: @unchecked Sendable {
     var echoGain: Float? {
         get { guarded.withLock { $0.echoGain } }
         set { guarded.withLock { $0.echoGain = newValue } }
+    }
+
+    /// The residual echo suppressor's settings (nil = off), set by the engine whenever the canceller or the gate changes.
+    var echoSuppression: ResidualEchoSuppressor.Settings? {
+        get { guarded.withLock { $0.suppression } }
+        set { guarded.withLock { $0.suppression = newValue } }
+    }
+    /// The playback gain (0...1) as a level-map drop, for the suppressor's reference while the assistant is ducked.
+    func setDuckDrop(forPlaybackGain g: Float) {
+        let drop = g >= 1 ? 0 : -20 * log10f(max(g, 1e-3)) / (AudioLevels.ceilingDB - AudioLevels.floorDB)
+        guarded.withLock { $0.duckDrop = drop }
+    }
+    private var suppressor = ResidualEchoSuppressor()   // audio thread only
+    private var lastDuckDrop: Float = 0
+    private var lastSuppression: ResidualEchoSuppressor.Settings?
+    private var lastSpeaking = false
+    private var lastHeld: Float = 0
+    private var lastOutputNow: Float = 0
+
+    /// The suppressor's threshold for the callback at `nowSec` (audio thread): nil when nothing is to be suppressed.
+    private func suppressionThreshold(nowSec: Double) -> Float? {
+        if let g = guarded.withLockIfAvailable({ ($0.suppression, $0.isSpeaking, $0.duckDrop) }) { lastSuppression = g.0; lastSpeaking = g.1; lastDuckDrop = g.2 }
+        guard let settings = lastSuppression else { suppressor.reset(); return nil }   // canceller off: the mic is the mic
+        if let held = levels.outputPeakIfAvailable(window: settings.holdSeconds, at: nowSec) { lastHeld = held }
+        if let now = levels.outputNowIfAvailable() { lastOutputNow = now }
+        return ResidualEchoSuppressor.threshold(held: lastHeld, queued: lastSpeaking, audibleNow: lastOutputNow >= 0.05, duckDrop: lastDuckDrop, settings: settings)
     }
 
     /// STT buffer continuation: set by STTManager on MainActor, yielded from the audio thread.
@@ -197,17 +225,24 @@ final class AudioBridge: @unchecked Sendable {
 
     /// Per-sub-block RMS -> levels (input estimator and its peak-hold). Shared by the mic tap and by harness-injected
     /// audio, so the barge-in gate sees the same estimator whichever way audio arrives (A02b).
-    private func publishLevels(_ ch0: UnsafePointer<Float>, frames: Int, rate: Double, sampleTime: Double?, nowSec: Double, silent: Bool = false) {
+    private func publishLevels(_ ch0: UnsafeMutablePointer<Float>, frames: Int, rate: Double, sampleTime: Double?, nowSec: Double, silent: Bool = false, suppress: Bool = true) {
         let n = AudioLevels.subBlockCount(frames: frames, sampleRate: rate)
         guard n > 0 else { return }
         let per = frames / n
         let base = (sampleTime ?? nowSec * rate) / rate
+        let threshold = silent || !suppress ? nil : suppressionThreshold(nowSec: nowSec)
         for i in 0..<n {
             let start = i * per
             let len = i == n - 1 ? frames - start : per
-            let r = silent ? 0 : AudioLevels.rms(ch0 + start, count: len)
+            var r = silent ? 0 : AudioLevels.rms(ch0 + start, count: len)
+            // The barge-in gate's detectors (peak rings, echo return) read the block as the canceller delivered it; the
+            // recogniser and the published level read it after the residual echo suppressor (a detector before the gate).
+            let detected = r
+            if !silent, suppress, lastSuppression != nil, suppressor.process(ch0 + start, frames: len, sampleRate: rate, level: AudioLevels.normalized(rms: r), threshold: threshold) {
+                r = AudioLevels.rms(ch0 + start, count: len)
+            }
             // Each sub-block at its own moment (the buffer ends at `nowSec`), so a long buffer fills every level bucket it spans.
-            levels.publishInput(rms: r, sampleTimeSec: base + Double(start) / rate, wallSec: nowSec - Double(frames - start - len) / rate)
+            levels.publishInput(rms: r, gateRMS: detected, sampleTimeSec: base + Double(start) / rate, wallSec: nowSec - Double(frames - start - len) / rate)
             inputRMS = r
         }
     }
@@ -218,7 +253,7 @@ final class AudioBridge: @unchecked Sendable {
         if let ch = buffer.floatChannelData, buffer.frameLength > 0 {
             // Injected buffers arrive when they start, mic buffers when they end.
             publishLevels(ch[0], frames: Int(buffer.frameLength), rate: buffer.format.sampleRate, sampleTime: nil,
-                          nowSec: CFAbsoluteTimeGetCurrent() + Double(buffer.frameLength) / buffer.format.sampleRate)
+                          nowSec: CFAbsoluteTimeGetCurrent() + Double(buffer.frameLength) / buffer.format.sampleRate, suppress: false)
         }
         if yieldToSTT, let c = guarded.withLock({ $0.inputContinuation }) { c.yield(PooledAudio(buffer)) }
     }
@@ -438,9 +473,17 @@ final class SharedAudioEngine: ObservableObject {
         }
     }
 
+    /// The residual echo suppressor runs while the canceller does, with the barge-in gate's floor and margin (see `ResidualEchoSuppressor`).
+    private func refreshEchoSuppression() {
+        let gate = SettingsStore.shared.audio.bargeConfig
+        bridge.echoSuppression = aecActive
+            ? ResidualEchoSuppressor.Settings(floor: gate.inputFloor, margin: gate.margin, holdSeconds: gate.outputWindowMs / 1000)
+            : nil
+    }
+
     /// Playback gain (0...1) applied on the player node, i.e. upstream of the output tap and the AEC reference, so the
     /// level meter and the canceller see exactly what is heard. 1 = normal.
-    private(set) var playbackGain: Float = 1
+    private(set) var playbackGain: Float = 1 { didSet { bridge.setDuckDrop(forPlaybackGain: playbackGain) } }
     private var gainRamp: Task<Void, Never>?
 
     /// Ramps the playback gain to `target` over `rampMs` (0 = immediately). Used to duck the assistant while the user
@@ -484,6 +527,7 @@ final class SharedAudioEngine: ObservableObject {
         bridge.levels.clearOutput()
         isRunning = false
         aecActive = false
+        refreshEchoSuppression()
         queuedBuffers = 0
         playbackEpoch += 1
         bridge.isSpeaking = false
@@ -588,6 +632,7 @@ final class SharedAudioEngine: ObservableObject {
         if running && vpEnabled && inputCaptureActive { primeEchoCanceller() }
         isRunning = running
         aecActive = running && vpEnabled
+        refreshEchoSuppression()
         needsRestart = !running
         if countsAsRestart { restartCount += 1 }
         lastRestartAt = CFAbsoluteTimeGetCurrent()   // no barge-in for `graceMs` after every (re)start / VP toggle
@@ -960,6 +1005,7 @@ final class SharedAudioEngine: ObservableObject {
             }
         }
 
+        if queuedBuffers == 0 { refreshEchoSuppression() }   // the gate settings in force when a reply starts
         if queuedBuffers == 0 {   // speech onset from silence: 5 ms ramp, no step into the canceller
             let ramp = min(Int(0.005 * ttsFormat.sampleRate), samples.count)
             if let d = buffer.floatChannelData?[0] { for i in 0..<ramp { d[i] *= Float(i) / Float(ramp) } }
