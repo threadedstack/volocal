@@ -82,6 +82,21 @@ final class LoudnessStageTests: XCTestCase {
         XCTAssertEqual(a, b); XCTAssertEqual(b, c)
     }
 
+    func testLevelEstimateIgnoresGapsBetweenChunks() {
+        // The same speech, once whole and once cut into pieces with silent gaps of odd lengths between them (a synthesizer that
+        // runs slower than real time): blocks that are partly gap hold only part of the energy and must not enter the estimate.
+        let x = speechLike(seconds: 8, rms: 0.123)
+        var y: [Float] = []
+        var at = 0, k = 0
+        while at < x.count {
+            let n = min(1_200 + 37 * (k % 5), x.count - at)
+            y += x[at..<(at + n)]; y += [Float](repeating: 0, count: 101 + 53 * (k % 7)); at += n; k += 1
+        }
+        let whole = run(x).stats, gapped = run(y).stats
+        XCTAssertEqual(gapped.levelDb, whole.levelDb, accuracy: 0.3, "estimates \(gapped.levelDb) and \(whole.levelDb) dB")
+        XCTAssertEqual(gapped.maxGainDb, whole.maxGainDb, accuracy: 1.0)
+    }
+
     func testPeaksBelowTheKneeAreUntouchedExceptForTheGain() {
         // A quiet tone below the gate: the gain is the prior's and nothing is clipped.
         let x = (0..<12_000).map { 0.004 * Float(sin(2 * Double.pi * 300 * Double($0) / 24_000)) }

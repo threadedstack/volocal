@@ -868,6 +868,7 @@ enum HarnessCommands {
         // handed to the player node; writes Documents/harness/tts_capture.wav (24 kHz mono f32) and reports stats.
         h.register("tts_capture") { args in
             guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
+            if let b = args["loudnessBypass"] as? Bool { pipeline.sharedAudio.debugLoudnessBypass = b }
             let text = (args["text"] as? String) ?? "The quick brown fox jumps over the lazy dog while the sun sets slowly behind the hills."
             let a = pipeline.sharedAudio
             pipeline.debugSerialTTS = (args["serial"] as? Bool) ?? false
@@ -925,7 +926,7 @@ enum HarnessCommands {
                                            "totalSamples": ls.totalSamples, "maxReductionDb": ls.maxReductionDb, "minGainDb": ls.minGainDb,
                                            "maxGainDb": ls.maxGainDb, "levelDb": ls.levelDb, "peak": ls.peak, "targetDb": Loudness.targetDb,
                                            "limiterCeiling": Loudness.limiterCeiling]
-            return ["loudness": loudness, "chainSamples": cap.chain.count, "postPeak": postPeak, "postSamples": cap.post.count, "postTapRate": cap.postRate,
+            return ["loudness": loudness, "loudnessRender": a.debugLoudnessRender, "loudnessBypass": a.debugLoudnessBypass, "thermal": metrics.thermalStateLabel, "chainSamples": cap.chain.count, "postPeak": postPeak, "postSamples": cap.post.count, "postTapRate": cap.postRate,
                     "companionEffect": a.companionEffect, "breathing": a.breathing,
                     "wallS": wall, "pcmSamples": cap.pcm.count, "audioS": Double(cap.pcm.count) / sr, "chunks": cap.chunks.count,
                     "peak": peak, "clipped": clipped, "chunkGaps": underruns.count, "underruns": a.starvations, "pausesMs": a.silenceSeconds.map { $0 * 1000 }, "holdPausesMs": a.pauseSeconds.map { $0 * 1000 }, "starvations": a.starvations, "sentencePauses": a.sentencePauses, "worstPauseMs": a.worstPauseSeconds * 1000,

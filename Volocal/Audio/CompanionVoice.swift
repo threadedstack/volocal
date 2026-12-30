@@ -60,6 +60,10 @@ final class CompanionControl: @unchecked Sendable {
     #if DEBUG
     /// The loudness stage's input (the chain's output at unity level, 24 kHz), captured while a harness capture runs.
     let chainCapture = PostChainCapture(sampleRate: CompanionVoice.sampleRate)
+    /// Harness: the loudness stage passes the audio through untouched (the A/B against the stage in the same session).
+    let loudnessBypass = ManagedAtomic<UInt8>(0)
+    /// Harness: what the stage's render cost since `loudnessStatsReset` (nanoseconds inside the stage, the worst call, calls, frames).
+    let renderNs = ManagedAtomic<Int>(0), renderMaxNs = ManagedAtomic<Int>(0), renderCalls = ManagedAtomic<Int>(0), renderFrames = ManagedAtomic<Int>(0)
     #endif
 
     func publishLoudness(_ s: LoudnessStats) {

@@ -1151,6 +1151,21 @@ final class SharedAudioEngine: ObservableObject {
     }
     /// What the loudness stage did since the capture started (plan 2.5).
     var loudnessStats: LoudnessStats { companion?.control.loudnessSnapshot() ?? LoudnessStats() }
+    #if DEBUG
+    /// Harness: the loudness stage passes the audio through untouched while set.
+    var debugLoudnessBypass: Bool {
+        get { (companion?.control.loudnessBypass.load(ordering: .relaxed) ?? 0) != 0 }
+        set { companion?.control.loudnessBypass.store(newValue ? 1 : 0, ordering: .relaxed) }
+    }
+    /// Harness: the stage's render cost since the stats were reset (the capture start resets them).
+    var debugLoudnessRender: [String: Any] {
+        guard let c = companion?.control else { return [:] }
+        let ns = c.renderNs.load(ordering: .relaxed), calls = c.renderCalls.load(ordering: .relaxed), frames = c.renderFrames.load(ordering: .relaxed)
+        let audioNs = Double(frames) / CompanionVoice.sampleRate * 1e9
+        return ["calls": calls, "frames": frames, "meanUsPerCall": calls > 0 ? Double(ns) / Double(calls) / 1000 : 0,
+                "maxUsPerCall": Double(c.renderMaxNs.load(ordering: .relaxed)) / 1000, "cpuFractionOfAudioTime": audioNs > 0 ? Double(ns) / audioNs : 0]
+    }
+    #endif
     private func recordCapture(_ samples: [Float]) {
         guard captureOn else { return }
         capturePCM.append(contentsOf: samples)

@@ -191,6 +191,7 @@ enum HarnessCommandsCore {
             if let sp = args["speed"] { try SettingsStore.shared.set(key: "voice.speed", value: sp) }
             if let v = args["companionEffect"] { try SettingsStore.shared.set(key: "voice.companionEffect", value: v) }
             if let v = args["breathing"] { try SettingsStore.shared.set(key: "voice.breathing", value: v) }
+            if let v = args["loudnessBypass"] as? Bool { pipeline.sharedAudio.debugLoudnessBypass = v }
             return ["voice": pipeline.ttsManager.selectedVoice, "speed": pipeline.ttsManager.speed,
                     "playbackRate": pipeline.sharedAudio.playbackRate, "onDisk": VoiceLibrary.onDisk(),
                     "companionEffect": pipeline.sharedAudio.companionEffect, "breathing": pipeline.sharedAudio.breathing]
