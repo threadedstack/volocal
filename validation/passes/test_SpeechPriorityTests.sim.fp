@@ -1,4 +1,4 @@
-9e2a4ee745e4d2e29086895aac39b2654c247553ef0d9331195ed9a5c62d53a1
+1fb878dfa9c78fcfa7b838f0966d44285f1acdb7b13723c2224246faf5419df3
 v2
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsLLM.swift :: <rest>
 8a2695a2a85784b0  Volocal/Debug/HarnessCommandsLLM.swift :: HarnessCommandsLLM.conversation#0
@@ -280,7 +280,7 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
-4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
+ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>

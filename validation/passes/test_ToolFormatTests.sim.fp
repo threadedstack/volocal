@@ -1,4 +1,4 @@
-a632d61354cffe63281791792fe4aab677a64a6ee022864fbce9837154236035
+ab26ef64f54257cf7047ba3bcdd0a83e95159cc5a756d0e165d16a409f3816f0
 v2
 55aac2c2aa641984  Volocal/App/RouteStatus.swift :: <rest>
 8debac6f3b58d741  Volocal/App/RouteStatus.swift :: RouteStatus.Kind[hdr]#0
@@ -657,7 +657,7 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
-4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
+ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>

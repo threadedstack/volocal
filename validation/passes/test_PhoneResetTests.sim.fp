@@ -1,4 +1,4 @@
-ea649f96ec7d9bbbc44caba886d55e1d37e9ebb42f84657e4956ae5899ef5f69
+220199bf0e36c33f0776569d26b84274b0810dfb1d9ef0b68e871794f88f3603
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -724,7 +724,7 @@ d940532de3eacee8  Volocal/Persona/PromptComposer.swift :: PromptComposer.Compose
 a62e3a7a65a019b3  Volocal/Persona/PromptComposer.swift :: PromptComposer.composeFitted#0
 ef607919326ab2f0  Volocal/Persona/PromptComposer.swift :: PromptComposer.debugLead#0
 d1eae26c1e0e7694  Volocal/Persona/PromptComposer.swift :: PromptComposer.defaultPersonaName#0
-e9163c61097a44de  Volocal/Persona/PromptComposer.swift :: PromptComposer.defaultPersonaText#0
+9201792a8453addf  Volocal/Persona/PromptComposer.swift :: PromptComposer.defaultPersonaText#0
 b319b9fbbe224459  Volocal/Persona/PromptComposer.swift :: PromptComposer.personaTokenLimit#0
 a020856f1785213b  Volocal/Persona/PromptComposer.swift :: PromptComposer.render#0
 a1311516a0e58559  Volocal/Persona/PromptComposer.swift :: PromptComposer.sanitizePersona#0
@@ -1044,7 +1044,7 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
-4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
+ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
