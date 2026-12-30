@@ -53,19 +53,18 @@ final class CompanionVoiceTests: XCTestCase {
     }
 
     func testBreathingAmountsStayInRangeAndThePhasesDiffer() {
-        var comb = PhaseIntegrator(axis: 0), voc = PhaseIntegrator(axis: 1), dual = PhaseIntegrator(axis: 2)
+        var comb = PhaseIntegrator(axis: 0), voc = PhaseIntegrator(axis: 1)
         var seen = Set<Int>()
         for i in 0..<(sr * 30) {
-            comb.step(); voc.step(); dual.step()
+            comb.step(); voc.step()
             if i % 2_400 == 0 {
-                let a = comb.amount(peak: 0.30), b = voc.amount(peak: 0.30), c = dual.amount(peak: 0.18)
-                XCTAssertTrue((0...0.30).contains(a) && (0...0.30).contains(b) && (0...0.18).contains(c))
-                seen.insert(Int(a / 0.30 * 100) * 10_000 + Int(b / 0.30 * 100) * 100 + Int(c / 0.18 * 100))
+                let a = comb.amount(peak: 0.30), b = voc.amount(peak: 0.30)
+                XCTAssertTrue((0...0.30).contains(a) && (0...0.30).contains(b))
+                seen.insert(Int(a / 0.30 * 100) * 100 + Int(b / 0.30 * 100))
             }
         }
-        XCTAssertGreaterThan(seen.count, 100)   // the three axes do not move together
-        let start = (PhaseIntegrator(axis: 0).phi, PhaseIntegrator(axis: 1).phi, PhaseIntegrator(axis: 2).phi)
-        XCTAssertNotEqual(start.0, start.1); XCTAssertNotEqual(start.1, start.2); XCTAssertNotEqual(start.0, start.2)
+        XCTAssertGreaterThan(seen.count, 100)   // the two axes do not move together
+        XCTAssertNotEqual(PhaseIntegrator(axis: 0).phi, PhaseIntegrator(axis: 1).phi)
     }
 
     func testSpeechTimeStandsStillThroughSilenceAfterTheHangover() {
@@ -88,7 +87,7 @@ final class CompanionVoiceTests: XCTestCase {
         var second = input
         second.withUnsafeMutableBufferPointer { stage.process($0.baseAddress!, frames: $0.count) }
         XCTAssertEqual(first, second)
-        XCTAssertEqual(CompanionClock.generation(control.clock.load(ordering: .acquiring)), 1)
+        XCTAssertEqual(stage.generation, 1)
     }
 
     func testStageOutputIsBitExactAtBufferSizes64_256_512() {
@@ -106,52 +105,6 @@ final class CompanionVoiceTests: XCTestCase {
         XCTAssertEqual(outputs[0], outputs[1])
         XCTAssertEqual(outputs[1], outputs[2])
         XCTAssertNotEqual(outputs[0], input)
-    }
-
-    func testDualGainFollowingTheClockWordMatchesTheFormula() {
-        let control = CompanionControl()
-        let stage = CompanionStageState(control: control)
-        let dual = DualGainState(control: control)
-        let input = speechLike(seconds: 4)
-        var reference = PhaseIntegrator(axis: 2)
-        var ones = [Float](repeating: 1, count: 480)
-        var at = 0
-        while at + 480 <= input.count {
-            var chunk = Array(input[at..<(at + 480)])
-            chunk.withUnsafeMutableBufferPointer { stage.process($0.baseAddress!, frames: $0.count) }
-            ones = [Float](repeating: 1, count: 480)
-            dual.process(&ones, frames: 480)
-            at += 480
-            // The dual unit has just consumed every count the stage published; the formula at that count must agree.
-            while reference.count < stage.speechFrames { reference.step() }
-            XCTAssertEqual(ones[479], reference.amount(peak: CompanionVoice.dualPeak) * CompanionVoice.makeupGain, accuracy: 1e-6)
-        }
-        XCTAssertGreaterThan(stage.speechFrames, 0)
-    }
-
-    func testDualGainHoldsTheAmountThroughASpanShorterThanTheBuffer() {
-        let control = CompanionControl()
-        control.clock.store(CompanionClock.pack(generation: 0, count: 100), ordering: .releasing)
-        let dual = DualGainState(control: control)
-        var ones = [Float](repeating: 1, count: 480)
-        dual.process(&ones, frames: 480)
-        var reference = PhaseIntegrator(axis: 2)
-        for _ in 0..<100 { reference.step() }
-        XCTAssertEqual(ones[479], reference.amount(peak: CompanionVoice.dualPeak) * CompanionVoice.makeupGain, accuracy: 1e-6)
-        XCTAssertEqual(ones[200], ones[479], accuracy: 1e-7)   // held after the 100th count
-    }
-
-    func testMakeupGainIsPlusSixDbOnBothBranches() {
-        // Plan 2.6: the effect plays as loud as the plain voice. The EQ carries -2.5 dB plus the make-up on branch A; the dual
-        // unit's fixed amount carries the same make-up on branch B, so the harmony keeps its approved share of the dry voice.
-        XCTAssertEqual(CompanionVoice.makeupGain, 2.0, accuracy: 1e-6)
-        XCTAssertEqual(CompanionVoice.eqGlobalGainDb, -2.5 + 6.02, accuracy: 0.01)
-        let control = CompanionControl()
-        control.breathing.store(0, ordering: .relaxed)
-        let dual = DualGainState(control: control)
-        var ones = [Float](repeating: 1, count: 480)
-        dual.process(&ones, frames: 480)   // no ramp is active: the first call primes the state and applies the fixed amount
-        XCTAssertEqual(ones[479], CompanionVoice.dualFixed * CompanionVoice.makeupGain, accuracy: 1e-6)
     }
 
     func testToggleRampMovesLinearlyOver20ms() {

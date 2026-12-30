@@ -1,0 +1,25 @@
+validation/vs01-fx.swift:146:24: warning: 'connect(_:to:format:)' was deprecated in macOS 27.0 [#DeprecatedDeclaration]
+144 | func chain(_ e: AVAudioEngine, from src: AVAudioNode, _ nodes: [AVAudioNode], fmt: AVAudioFormat) -> AVAudioNode {
+145 |     var prev = src
+146 |     for n in nodes { e.connect(prev, to: n, format: fmt); prev = n }
+    |                        `- warning: 'connect(_:to:format:)' was deprecated in macOS 27.0 [#DeprecatedDeclaration]
+147 |     return prev
+148 | }
+
+validation/vs01-fx.swift:177:7: warning: 'connect(_:to:format:)' was deprecated in macOS 27.0 [#DeprecatedDeclaration]
+175 |     let player = AVAudioPlayerNode(); e.attach(player)
+176 |     let last = build(e, player, fmt)
+177 |     e.connect(last, to: e.mainMixerNode, format: fmt)
+    |       `- warning: 'connect(_:to:format:)' was deprecated in macOS 27.0 [#DeprecatedDeclaration]
+178 |     try e.start()
+179 |     let inBuf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: AVAudioFrameCount(x.count))!
+
+validation/vs01-fx.swift:186:12: warning: 'play()' was deprecated in macOS 27.0 [#DeprecatedDeclaration]
+184 |     }
+185 |     player.scheduleBuffer(inBuf, completionHandler: nil)
+186 |     player.play()
+    |            `- warning: 'play()' was deprecated in macOS 27.0 [#DeprecatedDeclaration]
+187 |     let total = x.count + Int(sr)
+188 |     var out = [Float](); out.reserveCapacity(total)
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>

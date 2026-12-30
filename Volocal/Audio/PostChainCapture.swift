@@ -2,7 +2,7 @@ import AVFoundation
 import Atomics
 import Foundation
 
-/// The post-chain capture (plan 2.7): the main mixer's channel 0, written by the output tap on the audio thread, read by
+/// The post-chain capture (plan 2.6): the main mixer's channel 0, written by the output tap on the audio thread, read by
 /// the harness. One 64-bit word holds the capture generation (high 16 bits) and the write index (low 48 bits); the tap
 /// publishes with a compare-exchange against the word it read, so a `start` that lands meanwhile drops the callback's
 /// samples. The buffer (60 s at the tap rate) is allocated once.
@@ -71,6 +71,7 @@ final class PostChainCapture: @unchecked Sendable {
               let inFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: rate, channels: 1, interleaved: false),
               let converter = AVAudioConverter(from: inFormat, to: format),
               let src = AVAudioPCMBuffer(pcmFormat: inFormat, frameCapacity: AVAudioFrameCount(samples.count)) else { return samples }
+        converter.sampleRateConverterQuality = AVAudioQuality.max.rawValue   // the measurement must not add its own roll-off below Nyquist
         src.frameLength = AVAudioFrameCount(samples.count)
         samples.withUnsafeBufferPointer { src.floatChannelData![0].update(from: $0.baseAddress!, count: samples.count) }
         let outCapacity = AVAudioFrameCount(Double(samples.count) * format.sampleRate / rate) + 1024

@@ -37,7 +37,6 @@ enum HarnessCommands {
         HarnessCommandsReset.install(pipeline: pipeline)
         HarnessCommandsFace.install(pipeline: pipeline)
         HarnessCommandsMood.install(pipeline: pipeline)
-        HarnessCommandsVoice.install(pipeline: pipeline)
         HarnessCommandsGallery.install()
         HarnessCommandsVision.install(pipeline: pipeline)
         HarnessCommandsCamera.install(pipeline: pipeline)
@@ -918,9 +917,15 @@ enum HarnessCommands {
             }
             let underruns = gaps.filter { $0 > 0.01 }
             try HarnessCommandsVoice.writeWav(cap.pcm, sampleRate: sr, name: "tts_capture")
-            try HarnessCommandsVoice.writeWav(cap.post, sampleRate: sr, name: "tts_capture_post")   // the post-chain capture (24 kHz), after both branches
+            try HarnessCommandsVoice.writeWav(cap.post, sampleRate: sr, name: "tts_capture_post")   // the post-chain capture (24 kHz), after the chain
+            try HarnessCommandsVoice.writeWav(cap.chain, sampleRate: sr, name: "tts_capture_chain")   // the loudness stage's input: the chain at unity level (24 kHz)
             let postPeak = cap.post.reduce(Float(0)) { max($0, abs($1)) }
-            return ["postPeak": postPeak, "postSamples": cap.post.count, "postTapRate": cap.postRate,
+            let ls = a.loudnessStats
+            let loudness: [String: Any] = ["speechBlocks": ls.speechBlocks, "limitedSamples": ls.limitedSamples, "clippedSamples": ls.clippedSamples,
+                                           "totalSamples": ls.totalSamples, "maxReductionDb": ls.maxReductionDb, "minGainDb": ls.minGainDb,
+                                           "maxGainDb": ls.maxGainDb, "levelDb": ls.levelDb, "peak": ls.peak, "targetDb": Loudness.targetDb,
+                                           "limiterCeiling": Loudness.limiterCeiling]
+            return ["loudness": loudness, "chainSamples": cap.chain.count, "postPeak": postPeak, "postSamples": cap.post.count, "postTapRate": cap.postRate,
                     "companionEffect": a.companionEffect, "breathing": a.breathing,
                     "wallS": wall, "pcmSamples": cap.pcm.count, "audioS": Double(cap.pcm.count) / sr, "chunks": cap.chunks.count,
                     "peak": peak, "clipped": clipped, "chunkGaps": underruns.count, "underruns": a.starvations, "pausesMs": a.silenceSeconds.map { $0 * 1000 }, "holdPausesMs": a.pauseSeconds.map { $0 * 1000 }, "starvations": a.starvations, "sentencePauses": a.sentencePauses, "worstPauseMs": a.worstPauseSeconds * 1000,
