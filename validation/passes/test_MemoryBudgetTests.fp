@@ -1,4 +1,4 @@
-3ae72742056c25b56bd36170fdcefecb0f3e2f7b9eb39f80b2e6a15283ac6174
+f0ee7dd7d53a27484aa0ffc094d92a5317709f763c1bcf59c141ae7a3271bd96
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 1e0df6f8986fc915  Volocal/Models/MemoryBudget.swift :: <rest>
@@ -72,7 +72,7 @@ de4c0ffcf31a83d9  VolocalTests/MemoryBudgetTests.swift :: MemoryBudgetTests.test
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

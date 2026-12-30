@@ -1,4 +1,4 @@
-d83b852bb76274d17d86a7df4ad3bc8e554b306ec84491e48f53fb7d423ec9bd
+4503fa3c56b01b51234bbd1367f8091be7d720bc165f7c65883d4be480d0d53f
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -134,11 +134,13 @@ fc21e338edef1bc7  Volocal/App/SettingsStore.swift :: SettingsStore.accountAPIKey
 29b400d8c96aec76  Volocal/App/SettingsStore.swift :: SettingsStore.activeModelID#0
 f5aec8bfd5db12d8  Volocal/App/SettingsStore.swift :: SettingsStore.activePersonaID#0
 22c1ea06cf2079a4  Volocal/App/SettingsStore.swift :: SettingsStore.activeTemplateOverride#0
-c8e3a2c6fed8cb8d  Volocal/App/SettingsStore.swift :: SettingsStore.apply#0
+ebed2468171d4b67  Volocal/App/SettingsStore.swift :: SettingsStore.apply#0
 ebdeb67f8afac001  Volocal/App/SettingsStore.swift :: SettingsStore.audio#0
 0c43c6a41421053f  Volocal/App/SettingsStore.swift :: SettingsStore.autoCompactOffByModelID#0
+3c9f819f7cce03c9  Volocal/App/SettingsStore.swift :: SettingsStore.breathingObserver#0
 c96bc02d9bc314b4  Volocal/App/SettingsStore.swift :: SettingsStore.camera#0
 d8eef85b99c6f3c1  Volocal/App/SettingsStore.swift :: SettingsStore.catalogRefresh#0
+017b22986c0bfd6b  Volocal/App/SettingsStore.swift :: SettingsStore.companionEffectObserver#0
 f55c8af14046d90c  Volocal/App/SettingsStore.swift :: SettingsStore.contextParams#0
 82ab5768a4fd0bf4  Volocal/App/SettingsStore.swift :: SettingsStore.ctxByModelID#0
 21ff32a83ae63a1a  Volocal/App/SettingsStore.swift :: SettingsStore.debug#0
@@ -154,7 +156,7 @@ eab74b1d6d15ab3f  Volocal/App/SettingsStore.swift :: SettingsStore.json#0
 2c1a40fc915018b2  Volocal/App/SettingsStore.swift :: SettingsStore.keychain#0
 d8d07d558005b035  Volocal/App/SettingsStore.swift :: SettingsStore.keychainCache#0
 bdaffdf638a96bbc  Volocal/App/SettingsStore.swift :: SettingsStore.keychainReadError#0
-25ca84966d5b176c  Volocal/App/SettingsStore.swift :: SettingsStore.keys#0
+b50088c3a40fef61  Volocal/App/SettingsStore.swift :: SettingsStore.keys#0
 cccdbc5a5d0efa17  Volocal/App/SettingsStore.swift :: SettingsStore.knowledgeOffer#0
 a040271efe135baa  Volocal/App/SettingsStore.swift :: SettingsStore.lastGoodModelID#0
 6c049a37165c8dfd  Volocal/App/SettingsStore.swift :: SettingsStore.lastSaveError#0
@@ -174,7 +176,7 @@ c51a85dd5b62679f  Volocal/App/SettingsStore.swift :: SettingsStore.remoteConfigP
 848b0f15147d7694  Volocal/App/SettingsStore.swift :: SettingsStore.save#0
 b4e43176a9dda025  Volocal/App/SettingsStore.swift :: SettingsStore.saveCount#0
 0c280a7b002a5775  Volocal/App/SettingsStore.swift :: SettingsStore.saveDisabled#0
-a05c9ec01d711560  Volocal/App/SettingsStore.swift :: SettingsStore.set#0
+65b5e1a5ea6f78e6  Volocal/App/SettingsStore.swift :: SettingsStore.set#0
 00699ee4f0f0c1b1  Volocal/App/SettingsStore.swift :: SettingsStore.setAutoCompact#0
 a1b2b79a915ae1bb  Volocal/App/SettingsStore.swift :: SettingsStore.setContextParams#0
 b9a0c2fe4ce1dc8e  Volocal/App/SettingsStore.swift :: SettingsStore.setSampling#0
@@ -184,11 +186,13 @@ b9a0c2fe4ce1dc8e  Volocal/App/SettingsStore.swift :: SettingsStore.setSampling#0
 dedc45a85dd151c9  Volocal/App/SettingsStore.swift :: SettingsStore.templateOverrideID#0
 fcf18a91d56e5e7f  Volocal/App/SettingsStore.swift :: SettingsStore.voice#0
 ddfa840aebb79223  Volocal/App/SettingsStore.swift :: SettingsStore[hdr]#0
-825f8d320a1fbc7e  Volocal/App/SettingsStore.swift :: VoiceSettings.CodingKeys[hdr]#0
+ad7e0e87db0e9c16  Volocal/App/SettingsStore.swift :: VoiceSettings.CodingKeys[hdr]#0
+77657940b03fcff0  Volocal/App/SettingsStore.swift :: VoiceSettings.breathing#0
+7f722a34288510ec  Volocal/App/SettingsStore.swift :: VoiceSettings.companionEffect#0
 f9011a92556f01d3  Volocal/App/SettingsStore.swift :: VoiceSettings.eouDebounceMs#0
 e035aee08b7a1c26  Volocal/App/SettingsStore.swift :: VoiceSettings.eouRange#0
 03b89b2f9e0c7a5d  Volocal/App/SettingsStore.swift :: VoiceSettings.init#0
-6f33c2c21e7e6787  Volocal/App/SettingsStore.swift :: VoiceSettings.init#1
+37f0aee04c9242f1  Volocal/App/SettingsStore.swift :: VoiceSettings.init#1
 e1a7154f01d69bb0  Volocal/App/SettingsStore.swift :: VoiceSettings.speed#0
 d26bf45518c50fba  Volocal/App/SettingsStore.swift :: VoiceSettings.speedRange#0
 1ddb0e32dc71acc6  Volocal/App/SettingsStore.swift :: VoiceSettings.voiceName#0
@@ -828,7 +832,7 @@ c57fdafa54f58772  VolocalTests/KnowledgeSettingsTests.swift :: KnowledgeSettings
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

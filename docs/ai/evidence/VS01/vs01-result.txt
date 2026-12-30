@@ -1,0 +1,31 @@
+-- on+breathing: lagMs=1197, ceps110Pre=0.002379, ceps110Post=0.07592, low40to90dB=-17.71, pitchCents=147.4, pitchFrames=257, envRatioVar=0.02921, envRatioFrames=110, postPeak=0.343, voicedSpanPct=99.97, underruns=0, gapP95Ms=47.55
+ok   on+breathing: 0 underruns (0)
+ok   on+breathing: gap p95 <= 150 ms (47.6)
+ok   on+breathing: post-chain peak < 0 dBFS (0.343)
+ok   on+breathing: voiced span within 2 % (100.0 %)
+ok   on+breathing: state follows the switches {'companionEffect': True, 'breathing': True}
+ok   on+breathing: cepstral peak at 110 on post >= 0.03 (0.0759)
+ok   on+breathing: cepstral peak at 110 on pre <= 0.015 (0.0024)
+ok   on+breathing: 40-90 Hz down >= 6 dB (-17.7)
+ok   on+breathing: median pitch +100..+200 cents (147)
+-- on+fixed: lagMs=448, ceps110Pre=0.003592, ceps110Post=0.07644, low40to90dB=-18.03, pitchCents=145.7, pitchFrames=249, envRatioVar=0.008404, envRatioFrames=107, postPeak=0.328, voicedSpanPct=99.84, underruns=0, gapP95Ms=9.494
+ok   on+fixed: 0 underruns (0)
+ok   on+fixed: gap p95 <= 150 ms (9.5)
+ok   on+fixed: post-chain peak < 0 dBFS (0.328)
+ok   on+fixed: voiced span within 2 % (99.8 %)
+ok   on+fixed: state follows the switches {'companionEffect': True, 'breathing': False}
+ok   on+fixed: cepstral peak at 110 on post >= 0.03 (0.0764)
+ok   on+fixed: cepstral peak at 110 on pre <= 0.015 (0.0036)
+ok   on+fixed: 40-90 Hz down >= 6 dB (-18.0)
+ok   on+fixed: median pitch +100..+200 cents (146)
+-- off: lagMs=456, ceps110Pre=0.002318, ceps110Post=0.002617, low40to90dB=-0.0002763, pitchCents=0, pitchFrames=251, envRatioVar=0.0004315, envRatioFrames=109, postPeak=0.6311, voicedSpanPct=99.98, underruns=0, gapP95Ms=8.052
+ok   off: 0 underruns (0)
+ok   off: gap p95 <= 150 ms (8.1)
+ok   off: post-chain peak < 0 dBFS (0.631)
+ok   off: voiced span within 2 % (100.0 %)
+ok   off: state follows the switches {'companionEffect': False, 'breathing': True}
+ok   off: pitch within 20 cents (0)
+ok   off: 40-90 Hz within 2 dB (-0.0)
+ok   off: cepstral peak at 110 <= 0.015 (0.0026)
+ok   breathing on vs off: envelope-ratio variance 3.48x >= 1.5x
+VS01 analysis PASS
