@@ -140,6 +140,7 @@
 		389E0B8E87335CB774458C35 /* AudioLevels.swift in CopyFiles */ = {isa = PBXBuildFile; fileRef = 7BD63D947CFB9934EED68FC0 /* AudioLevels.swift */; };
 		38B40C1F8623547B684D9546 /* HarnessCommandsMemory.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7004108603541DA54FA6210 /* HarnessCommandsMemory.swift */; };
 		38B700E337B729BFB562AAD5 /* HarnessCommandsCatalog.swift in CopyFiles */ = {isa = PBXBuildFile; fileRef = 073A87FD39687BABDF66EBE7 /* HarnessCommandsCatalog.swift */; };
+		391BF87F68395FE48D9CD8F0 /* ResidualEchoSuppressorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0649A3C4D420357799283253 /* ResidualEchoSuppressorTests.swift */; };
 		3986BC58B25A10F4CA3A04AA /* LoadEstimateReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C39C0BF37937D7BD73959753 /* LoadEstimateReport.swift */; };
 		39D9A8887DC0530121F13F6B /* GGUFValidator.swift in CopyFiles */ = {isa = PBXBuildFile; fileRef = 3B184454DC14F7D2296E3439 /* GGUFValidator.swift */; };
 		3A51E167D597A7275F46DF24 /* ContextSizingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D90CAECA374A5377432A3D6 /* ContextSizingTests.swift */; };
@@ -371,6 +372,7 @@
 		8EFC8A4794B9825BC8EFCD8E /* LFM2ToolFormat.swift in CopyFiles */ = {isa = PBXBuildFile; fileRef = B58055882F873239BA37C3D0 /* LFM2ToolFormat.swift */; };
 		900AFE51C10E904E39B6C329 /* ToolLimitsSection.swift in CopyFiles */ = {isa = PBXBuildFile; fileRef = 2214DC59BB1D127E54A6F06C /* ToolLimitsSection.swift */; };
 		90630E492F2096043B8C9D54 /* FrameWindow.swift in CopyFiles */ = {isa = PBXBuildFile; fileRef = 970BB4980AE2B8EF0359720E /* FrameWindow.swift */; };
+		90AB373979ED65825A82D658 /* ResidualEchoSuppressor.swift in CopyFiles */ = {isa = PBXBuildFile; fileRef = AA77FB08124B18A45AC0C126 /* ResidualEchoSuppressor.swift */; };
 		90B70B918B17302E8D8D29C8 /* VisionModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA3C7CF73F113FB7B32558C3 /* VisionModelTests.swift */; };
 		91304267999C29FCD88B2AE7 /* FluidAudio in Frameworks */ = {isa = PBXBuildFile; productRef = 85D4C9D7DD1C1EDD76869C82 /* FluidAudio */; };
 		916C0907797B5E91F9BBA4AE /* FaceHomeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B437175F521F1A2892A3EBD1 /* FaceHomeTests.swift */; };
@@ -631,6 +633,7 @@
 		FEF50953EE9EF5BAE36A114C /* Persona.swift in CopyFiles */ = {isa = PBXBuildFile; fileRef = 1CA1291478D6EF8195E861C2 /* Persona.swift */; };
 		FF6181F1DA771849F0A10109 /* model-catalog.json in Resources */ = {isa = PBXBuildFile; fileRef = 1D0BB10D4F1271D08D6C36A3 /* model-catalog.json */; };
 		FF7DE626D483CA92D18E5577 /* HarnessCommandsRollup.swift in CopyFiles */ = {isa = PBXBuildFile; fileRef = 6056AEB1918B5133E130BBF0 /* HarnessCommandsRollup.swift */; };
+		FFE60303FF3CFBE432C09251 /* ResidualEchoSuppressor.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA77FB08124B18A45AC0C126 /* ResidualEchoSuppressor.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -654,20 +657,20 @@
 		1AC32C4677AC7616C49E9C0E /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = K02;
+			dstPath = K01;
 			dstSubfolderSpec = 7;
 			files = (
-				6D6F2BCF61A99A8238D73FD5 /* calibration.json in CopyFiles */,
+				44ACBA87509E7C8FEF9A0383 /* calibration.json in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		467FE644B975779AA60F2652 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = K01;
+			dstPath = K02;
 			dstSubfolderSpec = 7;
 			files = (
-				44ACBA87509E7C8FEF9A0383 /* calibration.json in CopyFiles */,
+				6D6F2BCF61A99A8238D73FD5 /* calibration.json in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -845,6 +848,7 @@
 				EE38C36DC556A6A5F76BBC24 /* RemoteOpenAIProvider.swift in CopyFiles */,
 				E77A71D125FB0081DE27D5E6 /* RemoteSettingsView.swift in CopyFiles */,
 				A180C8FDC54B6EF3A9A33CEA /* RemoteUsage.swift in CopyFiles */,
+				90AB373979ED65825A82D658 /* ResidualEchoSuppressor.swift in CopyFiles */,
 				981348AC7CECCD0C16180D3C /* RobotFaceView.swift in CopyFiles */,
 				26F5C577CB2FDE24D592C25E /* RollupJob.swift in CopyFiles */,
 				1960B60A32F7ACD00D078F15 /* RollupPlanner.swift in CopyFiles */,
@@ -919,6 +923,7 @@
 		03C5E741C6956CD2ED663DE5 /* FaceControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceControllerTests.swift; sourceTree = "<group>"; };
 		0524DC54101E7BA6A6DC80BE /* FaceLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceLayout.swift; sourceTree = "<group>"; };
 		0592819822241A56401D161B /* RollupJob.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RollupJob.swift; sourceTree = "<group>"; };
+		0649A3C4D420357799283253 /* ResidualEchoSuppressorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResidualEchoSuppressorTests.swift; sourceTree = "<group>"; };
 		06C5B3D573D9EF475DD1019A /* HFModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HFModels.swift; sourceTree = "<group>"; };
 		06E814908C021FDB0D0D3679 /* LocalModelStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModelStoreTests.swift; sourceTree = "<group>"; };
 		073A87FD39687BABDF66EBE7 /* HarnessCommandsCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandsCatalog.swift; sourceTree = "<group>"; };
@@ -1180,6 +1185,7 @@
 		A867DD20485FBC7F6361788B /* bartowski_Qwen_Qwen3.5-2B-GGUF.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "bartowski_Qwen_Qwen3.5-2B-GGUF.json"; sourceTree = "<group>"; };
 		A8EE90ECFB595023456851D7 /* FaceHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceHomeView.swift; sourceTree = "<group>"; };
 		A918218232116D40609D95E8 /* ChatTemplates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTemplates.swift; sourceTree = "<group>"; };
+		AA77FB08124B18A45AC0C126 /* ResidualEchoSuppressor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResidualEchoSuppressor.swift; sourceTree = "<group>"; };
 		AB5FD120A3CBA2651D6E615E /* HarnessCommandsPerf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandsPerf.swift; sourceTree = "<group>"; };
 		AB70BFC45C0FA054AB5EFED9 /* CompactionJobTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactionJobTests.swift; sourceTree = "<group>"; };
 		AC631403312360B0A47A7879 /* HarnessCommandsCompact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandsCompact.swift; sourceTree = "<group>"; };
@@ -1584,6 +1590,7 @@
 				77B27BB3E9B1CA3ED7E1FD3D /* RemoteToolTests.swift */,
 				DCEE19EE262008D555D0919B /* RemoteVisionTests.swift */,
 				F4A73B52594697B3F55ECBB3 /* ReplyRouteTests.swift */,
+				0649A3C4D420357799283253 /* ResidualEchoSuppressorTests.swift */,
 				5290F6A2FCB1207333F4A349 /* RollupTests.swift */,
 				3A781E3107A958B5BED2003C /* RuleMemoryTests.swift */,
 				AD89ECB89E05DC5C10B523D2 /* RuleTests.swift */,
@@ -2005,6 +2012,7 @@
 				242B2171A1236B62F7B9F3EC /* BargeGate.swift */,
 				486BC71B1D2BCDFD04F1FDC8 /* CompanionVoice.swift */,
 				3FA9CDD364D1FDF90C919D5B /* PostChainCapture.swift */,
+				AA77FB08124B18A45AC0C126 /* ResidualEchoSuppressor.swift */,
 				F47F3DB48C0E4495EEF5445E /* SharedAudioEngine.swift */,
 			);
 			path = Audio;
@@ -2323,6 +2331,7 @@
 				9B3465A0EE6A6D17A75D72EE /* RemoteToolTests.swift in Sources */,
 				5B40D683B8E843460BD5A098 /* RemoteVisionTests.swift in Sources */,
 				E36AE4E1DAF28AF20F818552 /* ReplyRouteTests.swift in Sources */,
+				391BF87F68395FE48D9CD8F0 /* ResidualEchoSuppressorTests.swift in Sources */,
 				48ED30E74F79244C595517F1 /* RollupTests.swift in Sources */,
 				6F5B468F751ED313968BFD5B /* RuleMemoryTests.swift in Sources */,
 				1CCF04CAB64F7AED56A415BB /* RuleTests.swift in Sources */,
@@ -2535,6 +2544,7 @@
 				CBBCA1656C1A58A5ADA0DF16 /* RemoteOpenAIProvider.swift in Sources */,
 				4DDBFC9972870D830EE41799 /* RemoteSettingsView.swift in Sources */,
 				6328DCC22CB456E46203362F /* RemoteUsage.swift in Sources */,
+				FFE60303FF3CFBE432C09251 /* ResidualEchoSuppressor.swift in Sources */,
 				D50C48BDA5BC8373E879E727 /* RobotFaceView.swift in Sources */,
 				B3967E42F26279A8C5E66A46 /* RollupJob.swift in Sources */,
 				2617711BCC64347238A10948 /* RollupPlanner.swift in Sources */,
