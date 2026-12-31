@@ -1,4 +1,4 @@
-8f4e952fe643bb5de51a1629f84945d5f6c11fa1cba84c40d1a4c2b7b4167a4c
+52b67d35d62c1ec3f5dbfe1a04ce7fd6c61d319b27e63a29fe161566f65744e5
 v2
 94bccfe5f9e717b8  Volocal/Audio/AudioLevels.swift :: <rest>
 7495b7d0dbe78cb7  Volocal/Audio/AudioLevels.swift :: AudibleSpanTracker.feed#0
@@ -296,7 +296,7 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
-4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
+ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
