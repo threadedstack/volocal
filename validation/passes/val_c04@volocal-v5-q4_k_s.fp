@@ -1,4 +1,4 @@
-241c45c7d99e56a3f27e6c546e4e4d64aabd8ae5746056ab48581b4e2279a53d
+663f7ec7d84c380a6f800de60df237891c9e3ffb7381c59dd890db5f003d98ee
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -372,7 +372,7 @@ b93629b84d56da23  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsC
 4dabe2b5184f87d0  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.runVision#0
 cf871eba444ccf64  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.section#0
 6ba6ed5cf1d92835  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.segments#0
-fc0b7383d1d82912  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.spokenTurn#0
+78a1eea96dd630d0  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.spokenTurn#0
 aabcdc9cf66801b1  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.sttEnded#0
 45a0cb0e19b955ba  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.sttRequest#0
 1329b11ea48551e6  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.sttStarted#0
@@ -1622,9 +1622,9 @@ bf63d0a3629799d7  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.vision#0
 d342a4e54996ced5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.writtenReply#0
 48ae5f1d26262ae5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline[hdr]#0
 c0765959b4ffd08f  Volocal/Pipeline/VoicePipeline.swift :: logger#0
-71453906db56ce8b  Volocal/Resources/context-calibration.json :: <file>
+cd7a2da303cbc6a6  Volocal/Resources/context-calibration.json :: <file>
 cf91b5433cabea8f  scripts/c01-install-check.sh :: <file>
 bcbfa31f132a32b4  scripts/c01-lib.sh :: <file>
 61040a3ebaf39f52  scripts/c01-model.py :: <file>
 29c4d75fb982fb0a  scripts/make-utterance.sh :: <file>
-198b0ca407cc567a  validation/c04.sh :: <file>
+4063153e4555edc4  validation/c04.sh :: <file>

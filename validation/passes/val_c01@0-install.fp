@@ -1,4 +1,4 @@
-424ff36266fd7b27f9b85adc582166daf275822c8da0cfc3c1daece39d48e1b9
+25a203860f37890b8df6c742304c8a0171c5198242ef7553d9f8f3216ad44da5
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -154,7 +154,7 @@ b93629b84d56da23  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsC
 4dabe2b5184f87d0  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.runVision#0
 cf871eba444ccf64  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.section#0
 6ba6ed5cf1d92835  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.segments#0
-fc0b7383d1d82912  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.spokenTurn#0
+78a1eea96dd630d0  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.spokenTurn#0
 aabcdc9cf66801b1  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.sttEnded#0
 45a0cb0e19b955ba  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.sttRequest#0
 1329b11ea48551e6  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.sttStarted#0
@@ -407,7 +407,7 @@ c90fd3b9b5301888  Volocal/LLM/ContextProbe.swift :: SwapWay[hdr]#1
 791fc73115d37d8f  Volocal/LLM/ContextSizing.swift :: ContextSizing.automatic#0
 3036f6d6c113be87  Volocal/LLM/ContextSizing.swift :: ContextSizing.effective#0
 f0741845bbd51443  Volocal/LLM/ContextSizing.swift :: ContextSizing.granularity#0
-ebed49cd69a235bc  Volocal/LLM/ContextSizing.swift :: ContextSizing.headroomBytes#0
+7776e6e26a20bb9d  Volocal/LLM/ContextSizing.swift :: ContextSizing.headroomBytes#0
 02ca735427351d74  Volocal/LLM/ContextSizing.swift :: ContextSizing.otherModelsBytes#0
 1e58f4ba552522d9  Volocal/LLM/ContextSizing.swift :: ContextSizing[hdr]#0
 77ae27506e73ac01  Volocal/LLM/LlamaContext.swift :: <rest>
