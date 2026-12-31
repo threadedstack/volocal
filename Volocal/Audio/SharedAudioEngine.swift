@@ -988,7 +988,8 @@ final class SharedAudioEngine: ObservableObject {
     // MARK: - TTS (Playback)
 
     /// Schedule a TTS audio buffer for playback.
-    func scheduleTTSBuffer(_ samples: [Float]) {
+    /// `onPlayedBack` runs from the buffer's `.dataPlayedBack` handler (the turn flow's acknowledgement), never after a stop.
+    func scheduleTTSBuffer(_ samples: [Float], onPlayedBack: (@MainActor () -> Void)? = nil) {
         guard !samples.isEmpty, let node = playerNode else { return }
         if !(engine?.isRunning ?? false) {
             // The engine went down (interruption without resume): bring it back before scheduling.
@@ -1030,6 +1031,7 @@ final class SharedAudioEngine: ObservableObject {
         node.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { [weak self] _ in
             Task { @MainActor in
                 guard let self, self.playbackEpoch == epoch else { return }
+                onPlayedBack?()
                 self.queuedSeconds = max(self.queuedSeconds - seconds, 0)
                 self.queuedBuffers = max(self.queuedBuffers - 1, 0)
                 if self.queuedBuffers == 0 {
