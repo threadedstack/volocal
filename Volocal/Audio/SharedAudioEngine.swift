@@ -21,6 +21,7 @@ final class AudioBridge: @unchecked Sendable {
         var lastPlaybackEndAt: CFAbsoluteTime = 0  // mirror of the engine's lastSpeechEndAt for the STT thread
         var echoGain: Float?     // DEBUG harness: playback is looped back into the STT input at this gain
         var suppression: ResidualEchoSuppressor.Settings?   // nil: off (no canceller running, or the engine is down)
+        var duckDrop: Float = 0   // how far the playback gain (ducking) sits under unity, on the level map (0 = not ducked)
     }
     private let guarded = OSAllocatedUnfairLock(initialState: Guarded())
 
@@ -51,17 +52,25 @@ final class AudioBridge: @unchecked Sendable {
         get { guarded.withLock { $0.suppression } }
         set { guarded.withLock { $0.suppression = newValue } }
     }
+    /// The playback gain (0...1) as a level-map drop, for the suppressor's reference while the assistant is ducked.
+    func setDuckDrop(forPlaybackGain g: Float) {
+        let drop = g >= 1 ? 0 : -20 * log10f(max(g, 1e-3)) / (AudioLevels.ceilingDB - AudioLevels.floorDB)
+        guarded.withLock { $0.duckDrop = drop }
+    }
     private var suppressor = ResidualEchoSuppressor()   // audio thread only
+    private var lastDuckDrop: Float = 0
     private var lastSuppression: ResidualEchoSuppressor.Settings?
     private var lastSpeaking = false
     private var lastHeld: Float = 0
+    private var lastOutputNow: Float = 0
 
     /// The suppressor's threshold for the callback at `nowSec` (audio thread): nil when nothing is to be suppressed.
     private func suppressionThreshold(nowSec: Double) -> Float? {
-        if let g = guarded.withLockIfAvailable({ ($0.suppression, $0.isSpeaking) }) { lastSuppression = g.0; lastSpeaking = g.1 }
+        if let g = guarded.withLockIfAvailable({ ($0.suppression, $0.isSpeaking, $0.duckDrop) }) { lastSuppression = g.0; lastSpeaking = g.1; lastDuckDrop = g.2 }
         guard let settings = lastSuppression else { suppressor.reset(); return nil }   // canceller off: the mic is the mic
         if let held = levels.outputPeakIfAvailable(window: settings.holdSeconds, at: nowSec) { lastHeld = held }
-        return ResidualEchoSuppressor.threshold(held: lastHeld, queued: lastSpeaking, audibleNow: lastHeld >= settings.floor, settings: settings)
+        if let now = levels.outputNowIfAvailable() { lastOutputNow = now }
+        return ResidualEchoSuppressor.threshold(held: lastHeld, queued: lastSpeaking, audibleNow: lastOutputNow >= 0.05, duckDrop: lastDuckDrop, settings: settings)
     }
 
     /// STT buffer continuation: set by STTManager on MainActor, yielded from the audio thread.
@@ -308,16 +317,13 @@ final class SharedAudioEngine: ObservableObject {
             let c = Self.clampRate(playbackRate)
             if c != playbackRate { playbackRate = c; return }
             timePitch?.rate = Float(c)
-            timePitchB?.rate = Float(c)
         }
     }
-    /// Branch A's time-pitch (speed, +150 cents with the companion effect on); branch B's carries the harmony (+850).
+    /// The time-pitch (speed, +150 cents with the companion effect on).
     private var timePitch: AVAudioUnitTimePitch?
-    private var timePitchB: AVAudioUnitTimePitch?
     private var companionEQ: AVAudioUnitEQ?
-    private var harmonyDelay: AVAudioUnitDelay?
     private var companion: CompanionNodes?
-    /// Companion voice (plan 2.7): live switches, written to the units' atomics. Set from `SettingsStore.apply`.
+    /// Companion voice (plan 2.6): live switches, written to the units' atomics. Set from `SettingsStore.apply`.
     var companionEffect = true {
         didSet { companion?.control.effectOn.store(companionEffect ? 1 : 0, ordering: .relaxed); applyCompanionNodes() }
     }
@@ -374,7 +380,6 @@ final class SharedAudioEngine: ObservableObject {
     var isOutputTapInstalled: Bool { outputTapInstalled }
     var debugTimePitchRate: Float { timePitch?.rate ?? 0 }
     var debugTimePitchPitch: Float { timePitch?.pitch ?? 0 }
-    var debugHarmonyDelaySeconds: Double { harmonyDelay?.delayTime ?? 0 }
     var queuedBufferCount: Int { queuedBuffers }
 
     // MARK: - Permissions
@@ -440,13 +445,11 @@ final class SharedAudioEngine: ObservableObject {
             eng.attach(tp)
             let nodes = companion ?? CompanionNodes()
             if let nodes {
-                let tpB = AVAudioUnitTimePitch()
                 let eq = AVAudioUnitEQ(numberOfBands: 3)
-                let delay = AVAudioUnitDelay()
-                eng.attach(tpB); eng.attach(eq); eng.attach(delay)
-                eng.attach(nodes.stage); eng.attach(nodes.dual)
-                timePitchB = tpB; companionEQ = eq; harmonyDelay = delay; companion = nodes
-                Self.configureCompanionNodes(eq: eq, delay: delay, tpB: tpB)
+                eng.attach(eq)
+                eng.attach(nodes.stage); eng.attach(nodes.loudness)
+                companionEQ = eq; companion = nodes
+                Self.configureCompanionNodes(eq: eq)
                 nodes.control.effectOn.store(companionEffect ? 1 : 0, ordering: .relaxed)
                 nodes.control.breathing.store(breathing ? 1 : 0, ordering: .relaxed)
             } else {
@@ -480,7 +483,7 @@ final class SharedAudioEngine: ObservableObject {
 
     /// Playback gain (0...1) applied on the player node, i.e. upstream of the output tap and the AEC reference, so the
     /// level meter and the canceller see exactly what is heard. 1 = normal.
-    private(set) var playbackGain: Float = 1
+    private(set) var playbackGain: Float = 1 { didSet { bridge.setDuckDrop(forPlaybackGain: playbackGain) } }
     private var gainRamp: Task<Void, Never>?
 
     /// Ramps the playback gain to `target` over `rampMs` (0 = immediately). Used to duck the assistant while the user
@@ -520,7 +523,7 @@ final class SharedAudioEngine: ObservableObject {
         engine = nil
         inputSink = nil
         playerNode = nil
-        timePitch = nil; timePitchB = nil; companionEQ = nil; harmonyDelay = nil; companion = nil
+        timePitch = nil; companionEQ = nil; companion = nil
         bridge.levels.clearOutput()
         isRunning = false
         aecActive = false
@@ -534,11 +537,11 @@ final class SharedAudioEngine: ObservableObject {
 
     // MARK: - Companion voice graph (plan 2.1)
 
-    /// Branch A: player -> CompanionStage -> time-pitch (+150 cents) -> EQ -> mixer. Branch B: player -> time-pitch (+850) ->
-    /// delay D -> DualGain -> mixer. Without the companion units the player feeds the single time-pitch node as before.
+    /// player -> CompanionStage -> time-pitch (+150 cents) -> EQ -> loudness stage (plan 2.5) -> mixer. Without the companion
+    /// units the player feeds the single time-pitch node as before.
     private func connectTTSGraph(_ eng: AVAudioEngine, player: AVAudioPlayerNode) {
         let mixer = eng.mainMixerNode
-        guard let a = timePitch, let b = timePitchB, let eq = companionEQ, let delay = harmonyDelay, let nodes = companion else {
+        guard let a = timePitch, let eq = companionEQ, let nodes = companion else {
             if let tp = timePitch {
                 eng.connect(player, to: tp, format: ttsFormat)
                 eng.connect(tp, to: mixer, format: ttsFormat)
@@ -549,53 +552,34 @@ final class SharedAudioEngine: ObservableObject {
             }
             return
         }
-        eng.connect(player, to: [AVAudioConnectionPoint(node: nodes.stage, bus: 0), AVAudioConnectionPoint(node: b, bus: 0)],
-                    fromBus: 0, format: ttsFormat)
+        eng.connect(player, to: nodes.stage, format: ttsFormat)
         eng.connect(nodes.stage, to: a, format: ttsFormat)
         eng.connect(a, to: eq, format: ttsFormat)
-        eng.connect(eq, to: mixer, format: ttsFormat)
-        eng.connect(b, to: delay, format: ttsFormat)
-        eng.connect(delay, to: nodes.dual, format: ttsFormat)
-        eng.connect(nodes.dual, to: mixer, format: ttsFormat)
-        a.rate = Float(playbackRate); b.rate = Float(playbackRate)
+        eng.connect(eq, to: nodes.loudness, format: ttsFormat)
+        eng.connect(nodes.loudness, to: mixer, format: ttsFormat)
+        a.rate = Float(playbackRate)
         applyCompanionNodes()
     }
 
-    /// The EQ of the prototype's `hybridGraph` (plan 2.1) with the make-up gain (plan 2.6), the delay (feedback 0, wet 100, 12 kHz low-pass) and branch B's pitch.
-    private static func configureCompanionNodes(eq: AVAudioUnitEQ, delay: AVAudioUnitDelay, tpB: AVAudioUnitTimePitch) {
+    /// The EQ of the prototype's `hybridGraph` (plan 2.1).
+    private static func configureCompanionNodes(eq: AVAudioUnitEQ) {
         let bands: [(AVAudioUnitEQFilterType, Float, Float, Float)] = [(.highPass, 110, 0.7, 0), (.parametric, 4000, 1.0, 2.5), (.highShelf, 9000, 0.7, 1.5)]
         for (i, b) in bands.enumerated() {
             eq.bands[i].filterType = b.0; eq.bands[i].frequency = b.1; eq.bands[i].bandwidth = b.2; eq.bands[i].gain = b.3; eq.bands[i].bypass = false
         }
-        eq.globalGain = CompanionVoice.eqGlobalGainDb
-        delay.delayTime = CompanionVoice.harmonyDelaySeconds
-        delay.feedback = 0
-        delay.wetDryMix = 100
-        delay.lowPassCutoff = 12_000
-        tpB.pitch = 850
     }
 
-    /// The parts of the effect that are not in the units: pitch A and the EQ switch at once (plan 2.4). Off: pitch 0, every
-    /// band bypassed, global gain 0.
+    /// The parts of the effect that are not in the units: pitch A and the EQ switch at once (plan 2.3). Off: pitch 0, every
+    /// band bypassed.
     private func applyCompanionNodes() {
         guard let a = timePitch, let eq = companionEQ else { return }
         a.pitch = companionEffect ? 150 : 0
         for band in eq.bands { band.bypass = !companionEffect }
-        eq.globalGain = companionEffect ? CompanionVoice.eqGlobalGainDb : 0
     }
 
-    /// A reply starts (plan 2.5): the effect restarts at the same point of its cycle. Called by `VoicePipeline` for the
+    /// A reply starts (plan 2.4): the effect restarts at the same point of its cycle. Called by `VoicePipeline` for the
     /// first segment of a turn revision and by the voice preview.
     func beginReply() { companion?.control.requestReset() }
-
-    #if DEBUG
-    /// Harness (`voice_measure_branches`): the stage's mute flag and the forced dual amount (plan 2.1), and the delay D.
-    func debugCompanionMeasure(muteStage: Bool? = nil, forceDual: UInt8? = nil) {
-        if let m = muteStage { companion?.control.mute.store(m ? 1 : 0, ordering: .relaxed) }
-        if let f = forceDual { companion?.control.forceDual.store(f, ordering: .relaxed) }
-    }
-    func debugSetHarmonyDelay(_ seconds: Double) { harmonyDelay?.delayTime = seconds }
-    #endif
 
     // MARK: - Engine (re)start
 
@@ -1004,12 +988,7 @@ final class SharedAudioEngine: ObservableObject {
     // MARK: - TTS (Playback)
 
     /// Schedule a TTS audio buffer for playback.
-    func scheduleTTSBuffer(_ samples: [Float]) { scheduleBuffer(samples, onPlayedBack: nil) }
-
-    /// `onPlayedBack` runs from the buffer's `.dataPlayedBack` handler (`voice_measure_branches`, the turn flow's acknowledgement).
-    func scheduleTTSBuffer(_ samples: [Float], onPlayedBack: (@MainActor () -> Void)?) { scheduleBuffer(samples, onPlayedBack: onPlayedBack) }
-
-    private func scheduleBuffer(_ samples: [Float], onPlayedBack: (@MainActor () -> Void)?) {
+    func scheduleTTSBuffer(_ samples: [Float]) {
         guard !samples.isEmpty, let node = playerNode else { return }
         if !(engine?.isRunning ?? false) {
             // The engine went down (interruption without resume): bring it back before scheduling.
@@ -1051,7 +1030,6 @@ final class SharedAudioEngine: ObservableObject {
         node.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { [weak self] _ in
             Task { @MainActor in
                 guard let self, self.playbackEpoch == epoch else { return }
-                onPlayedBack?()
                 self.queuedSeconds = max(self.queuedSeconds - seconds, 0)
                 self.queuedBuffers = max(self.queuedBuffers - 1, 0)
                 if self.queuedBuffers == 0 {
@@ -1147,18 +1125,47 @@ final class SharedAudioEngine: ObservableObject {
     private(set) var captureOn = false
     private var capturePCM: [Float] = []
     private var captureChunks: [(t: Double, n: Int, peak: Float)] = []
-    /// The post-chain capture (what the main mixer outputs, after both branches), taken by the output tap.
+    /// The post-chain capture (what the main mixer outputs, after the chain), taken by the output tap.
     private var postCapture: PostChainCapture?
     /// The post-chain capture has gone quiet for `seconds`: the effect's and the time-stretch's tails have been played.
     func postCaptureIsQuiet(lastSeconds seconds: Double) -> Bool { postCapture?.isQuiet(lastSeconds: seconds) ?? true }
-    func startCapture() { capturePCM = []; captureChunks = []; captureOn = true; postCapture?.start() }
-    /// `post` is the post-chain capture converted to 24 kHz, `postRate` the rate the tap ran at.
-    func stopCapture() -> (pcm: [Float], chunks: [(t: Double, n: Int, peak: Float)], post: [Float], postRate: Double) {
+    func startCapture() {
+        capturePCM = []; captureChunks = []; captureOn = true; postCapture?.start()
+        #if DEBUG
+        companion?.control.loudnessStatsReset.wrappingIncrement(ordering: .releasing)
+        companion?.control.chainCapture.start()
+        #endif
+    }
+    /// `post` is the post-chain capture converted to 24 kHz, `postRate` the rate the tap ran at; `chain` is the loudness
+    /// stage's input (the chain's output at unity level, 24 kHz, DEBUG builds only).
+    func stopCapture() -> (pcm: [Float], chunks: [(t: Double, n: Int, peak: Float)], post: [Float], postRate: Double, chain: [Float]) {
         captureOn = false
         let rate = postCapture?.sampleRate ?? 0
         let raw = postCapture?.stop() ?? []
-        return (capturePCM, captureChunks, PostChainCapture.convert(raw, from: rate, to: ttsFormat), rate)
+        #if DEBUG
+        let chain = companion?.control.chainCapture.stop() ?? []
+        #else
+        let chain: [Float] = []
+        #endif
+        return (capturePCM, captureChunks, PostChainCapture.convert(raw, from: rate, to: ttsFormat), rate, chain)
     }
+    /// What the loudness stage did since the capture started (plan 2.5).
+    var loudnessStats: LoudnessStats { companion?.control.loudnessSnapshot() ?? LoudnessStats() }
+    #if DEBUG
+    /// Harness: the loudness stage passes the audio through untouched while set.
+    var debugLoudnessBypass: Bool {
+        get { (companion?.control.loudnessBypass.load(ordering: .relaxed) ?? 0) != 0 }
+        set { companion?.control.loudnessBypass.store(newValue ? 1 : 0, ordering: .relaxed) }
+    }
+    /// Harness: the stage's render cost since the stats were reset (the capture start resets them).
+    var debugLoudnessRender: [String: Any] {
+        guard let c = companion?.control else { return [:] }
+        let ns = c.renderNs.load(ordering: .relaxed), calls = c.renderCalls.load(ordering: .relaxed), frames = c.renderFrames.load(ordering: .relaxed)
+        let audioNs = Double(frames) / CompanionVoice.sampleRate * 1e9
+        return ["calls": calls, "frames": frames, "meanUsPerCall": calls > 0 ? Double(ns) / Double(calls) / 1000 : 0,
+                "maxUsPerCall": Double(c.renderMaxNs.load(ordering: .relaxed)) / 1000, "cpuFractionOfAudioTime": audioNs > 0 ? Double(ns) / audioNs : 0]
+    }
+    #endif
     private func recordCapture(_ samples: [Float]) {
         guard captureOn else { return }
         capturePCM.append(contentsOf: samples)
@@ -1178,9 +1185,7 @@ final class SharedAudioEngine: ObservableObject {
         playerNode?.stop()
         playerNode?.reset()
         timePitch?.reset()   // the stretcher holds ~200 ms of audio that would otherwise still play after the stop
-        timePitchB?.reset()
-        harmonyDelay?.reset()
-        companion?.control.requestReset()   // nothing of a stopped reply rings on in the comb, the vocoder or the phases
+        companion?.control.requestReset()   // nothing of a stopped reply rings on in the comb, the vocoder, the phases or the limiter
         outputMeter?.setMuted(false)
         bridge.levels.clearOutput()
         playbackEpoch += 1

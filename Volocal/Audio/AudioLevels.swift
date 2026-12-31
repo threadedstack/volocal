@@ -165,6 +165,8 @@ final class AudioLevels: @unchecked Sendable {
     func outputPeak(window: Double, at now: Double = CFAbsoluteTimeGetCurrent()) -> Float {
         state.withLock { $0.outputPeaks.peak(window: window, at: now) }
     }
+    /// The newest output meter level (what is playing now), nil when a reader holds the lock.
+    func outputNowIfAvailable() -> Float? { state.withLockIfAvailable { $0.snap.output } }
     /// Output peak-hold for the audio thread: nil when a reader holds the lock (the caller keeps its last value).
     func outputPeakIfAvailable(window: Double, at now: Double) -> Float? {
         state.withLockIfAvailable { $0.outputPeaks.peak(window: window, at: now) }

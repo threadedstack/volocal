@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """VS01 analysis (docs/ai/companion-voice-plan.md section 3, step 3): metrics.py / comb.py of the prototype, applied to the
-post-chain capture and the pre-effect capture of each run, and the plan's thresholds.
+captures of each run, and the plan's thresholds. Three captures per run: `pre` (the PCM handed to the player), `chain` (the
+effect chain's output at unity level, the loudness stage's input) and `post` (the main mixer's output, what the speaker plays).
+The effect's own criteria (comb, pitch, low band, breathing) and the match with the offline prototype render use `chain`; the
+loudness criteria (level, peak, the same level for every run) use `post`.
 
-usage: vs01-analysis.py <evidence dir> | vs01-analysis.py --metrics <pre.wav> <post.wav>   (the second form prints the
-metrics of one pair, used to check the thresholds against the prototype renders)
+usage: vs01-analysis.py <evidence dir> | vs01-analysis.py --metrics <pre.wav> <chain.wav> <post.wav>   (the second form prints the
+metrics of one triple)
 """
 import json, struct, sys
 import numpy as np
@@ -198,17 +201,69 @@ def level_db(pre, post, I, J):
     return float(10 * np.log10(np.mean(b[m] ** 2) / np.mean(a[m] ** 2)))
 
 
-def metrics(pre, post):
-    I, J, present, seconds, stray, stray_run = match(pre, post)
+def speech_db(x):
+    """Speech level, dBFS: power over the 10 ms frames whose RMS is at least 0.02 (the speech-frame rule of the matching)."""
+    h = SR // 100; n = len(x) // h
+    f = x[:n * h].reshape(n, h); s = np.sqrt((f ** 2).mean(axis=1)) >= 0.02
+    return float(10 * np.log10((f[s] ** 2).mean() + 1e-12))
+
+
+def effect_metrics(pre, chain):
+    """What the effect does to the voice, measured on the chain's output at unity level."""
+    I, J, _, _, _, _ = match(pre, chain)
     runs = contiguous_runs(I, J)
-    pc, npitch = pitch_cents(pre, post, I, J)
-    v, nr = env_ratio_var(pre, post, I, J)
+    pc, npitch = pitch_cents(pre, chain, I, J)
+    v, nr = env_ratio_var(pre, chain, I, J)
     return {
+        "ceps110Pre": comb_peak(pre), "ceps110Chain": comb_peak(chain),
+        "low40to90dB": band_db(chain, J, 40, 90, runs) - band_db(pre, I, 40, 90, runs),
+        "pitchCents": pc, "pitchFrames": npitch, "envRatioVar": v, "envRatioFrames": nr,
+        "bandProfileDb": band_profile(pre, chain, I, J, runs).tolist(), "chainLevelDb": level_db(pre, chain, I, J),
+    }
+
+
+def metrics(pre, chain, post):
+    I, J, present, seconds, stray, stray_run = match(pre, post)
+    m = effect_metrics(pre, chain)
+    m.update({
         "matchedFrames": int(len(I)), "secondsPresent": present, "secondsOfSpeech": seconds,
-        "strayPostFrames": stray, "strayPostRunMax": stray_run, "ceps110Pre": comb_peak(pre), "ceps110Post": comb_peak(post),
-        "low40to90dB": band_db(post, J, 40, 90, runs) - band_db(pre, I, 40, 90, runs),
-        "pitchCents": pc, "pitchFrames": npitch, "envRatioVar": v, "envRatioFrames": nr, "levelDb": level_db(pre, post, I, J),
-        "postPeak": float(np.abs(post).max()),
+        "strayPostFrames": stray, "strayPostRunMax": stray_run, "levelDb": level_db(pre, post, I, J),
+        "postSpeechDb": speech_db(post), "postPeak": float(np.abs(post).max()),
+    })
+    return m
+
+
+# Bands of the match with the offline prototype render (Hz): the comb, the voice body, the vocoder and the top octave.
+BAND_EDGES = [100, 300, 600, 1200, 2400, 4000, 6000, 9000, 12000]
+
+
+def band_profile(pre, x, I, J, runs):
+    """Level of each band of `x` against the same band of `pre` over the matched frames, dB."""
+    return np.array([band_db(x, J, lo, hi, runs) - band_db(pre, I, lo, hi, runs) for lo, hi in zip(BAND_EDGES[:-1], BAND_EDGES[1:])])
+
+
+# Tolerances of the match, about twice the largest difference measured between the phone's chain and the render (2026-12-30:
+# bands within 1.5 dB, comb peak within 0.01, pitch within 3 cents, low band within 3.1 dB (the band with the least energy), ratio variance
+# within 6 %).
+MATCH_BAND_DB, MATCH_CEPS, MATCH_PITCH_CENTS, MATCH_LOW_DB, MATCH_VAR_RATIO = 2.0, 0.03, 30, 4.0, 2.0
+
+
+def render_match(pre, chain, render):
+    """The phone's chain against the offline render of the same dry capture. The render is peak-normalised, so the bands, the
+    low band and the level are compared with their own mean/level taken out."""
+    e = effect_metrics(pre, chain)
+    I, J, _, _, _, _ = match(pre, render); runs = contiguous_runs(I, J)
+    pr = band_profile(pre, render, I, J, runs); ph = np.array(e["bandProfileDb"])
+    pc, _ = pitch_cents(pre, render, I, J)
+    lev = level_db(pre, render, I, J)
+    low = band_db(render, J, 40, 90, runs) - band_db(pre, I, 40, 90, runs)
+    v, _ = env_ratio_var(pre, render, I, J)
+    return {
+        "bandDiffDb": ((ph - ph.mean()) - (pr - pr.mean())).tolist(),
+        "cepsChain": e["ceps110Chain"], "cepsRender": comb_peak(render),
+        "pitchChain": e["pitchCents"], "pitchRender": pc,
+        "lowChainDb": e["low40to90dB"] - e["chainLevelDb"], "lowRenderDb": low - lev,
+        "varChain": e["envRatioVar"], "varRender": v,
     }
 
 
@@ -227,39 +282,58 @@ def main(out):
     for tag, (label, effect, breathing) in runs.items():
         j = json.load(open(f"{out}/capture-{tag}.json")); j = j.get("result", j)
         st = json.load(open(f"{out}/state-{tag}.json")); st = st.get("result", st)
-        pre, _ = read_wav(f"{out}/pre-{tag}.wav"); post, _ = read_wav(f"{out}/post-{tag}.wav")
-        m = metrics(pre, post)
-        m["underruns"] = j["underruns"]; m["gapP95Ms"] = p95(j["gapsMs"])
+        pre, _ = read_wav(f"{out}/pre-{tag}.wav"); chain, _ = read_wav(f"{out}/chain-{tag}.wav"); post, _ = read_wav(f"{out}/post-{tag}.wav")
+        m = metrics(pre, chain, post)
+        m["underruns"] = j["underruns"]; m["gapP95Ms"] = p95(j["gapsMs"]); m["loudness"] = ld = j["loudness"]
         m["state"] = {"companionEffect": st["voice"]["companionEffect"], "breathing": st["voice"]["breathing"]}
         res[tag] = m
-        print(f"-- {label}: " + ", ".join(f"{k}={v:.4g}" if isinstance(v, float) else f"{k}={v}" for k, v in m.items() if k != "state"))
+        print(f"-- {label}: " + ", ".join(f"{k}={v:.4g}" if isinstance(v, float) else f"{k}={v}" for k, v in m.items() if k not in ("state", "bandProfileDb", "loudness")))
+        print(f"   loudness stage: {ld}")
         check(m["underruns"] == 0, f"{label}: 0 underruns ({m['underruns']})")
         check(m["gapP95Ms"] <= 150, f"{label}: gap p95 <= 150 ms ({m['gapP95Ms']:.1f})")
-        check(m["postPeak"] < 1.0, f"{label}: post-chain peak < 0 dBFS ({m['postPeak']:.3f})")
         check(m["secondsPresent"] == m["secondsOfSpeech"], f"{label}: every second of the pre-effect speech is found in the post-chain ({m['secondsPresent']}/{m['secondsOfSpeech']})")
         check(m["strayPostRunMax"] < 5, f"{label}: no post-chain speech of 50 ms or more that pairs with nothing (longest {m['strayPostRunMax'] * 10} ms, {m['strayPostFrames']} frames)")
-        # Plan 2.6: the effect plays as loud as the plain voice (the user heard the effect 6 dB down before the make-up gain).
-        check(abs(m["levelDb"]) <= (1.0 if effect else 0.5), f"{label}: post-chain level within {'1' if effect else '0.5'} dB of the pre-effect level ({m['levelDb']:+.2f} dB)")
+        # Plan 2.5: the speaker plays the speech at least 12 dB louder than the synthesizer made it, without clipping.
+        check(m["levelDb"] >= 12.0, f"{label}: post-chain speech at least 12 dB above the pre-effect speech ({m['levelDb']:+.2f} dB)")
+        check(0.8 <= m["postPeak"] < 1.0, f"{label}: post-chain peak under full scale and using the headroom, 0.8 <= peak < 1.0 ({m['postPeak']:.3f})")
+        check(ld["peak"] <= ld["limiterCeiling"] + 1e-6 and ld["speechBlocks"] > 0,
+              f"{label}: the loudness stage held its ceiling {ld['limiterCeiling']} (peak {ld['peak']:.3f}; limiter reduced up to {ld['maxReductionDb']:.1f} dB on {ld['limitedSamples']} samples, soft clip bent {ld['clippedSamples']} of {ld['totalSamples']})")
         check(m["state"]["companionEffect"] == effect and m["state"]["breathing"] == breathing, f"{label}: state follows the switches {m['state']}")
         if effect:
-            check(m["ceps110Post"] >= 0.03, f"{label}: cepstral peak at 110 on post >= 0.03 ({m['ceps110Post']:.4f})")
+            check(m["ceps110Chain"] >= 0.03, f"{label}: cepstral peak at 110 on the chain >= 0.03 ({m['ceps110Chain']:.4f})")
             check(m["ceps110Pre"] <= 0.015, f"{label}: cepstral peak at 110 on pre <= 0.015 ({m['ceps110Pre']:.4f})")
             check(m["low40to90dB"] <= -6, f"{label}: 40-90 Hz down >= 6 dB ({m['low40to90dB']:.1f})")
             check(100 <= m["pitchCents"] <= 200, f"{label}: median pitch +100..+200 cents ({m['pitchCents']:.0f})")
         else:
             check(abs(m["pitchCents"]) <= 20, f"{label}: pitch within 20 cents ({m['pitchCents']:.0f})")
             check(abs(m["low40to90dB"]) <= 2, f"{label}: 40-90 Hz within 2 dB ({m['low40to90dB']:.1f})")
-            check(m["ceps110Post"] <= 0.015, f"{label}: cepstral peak at 110 <= 0.015 ({m['ceps110Post']:.4f})")
+            check(m["ceps110Chain"] <= 0.015, f"{label}: cepstral peak at 110 <= 0.015 ({m['ceps110Chain']:.4f})")
+    levels = [res[t]["postSpeechDb"] for t in runs]
+    res["postSpeechSpreadDb"] = max(levels) - min(levels)
+    check(res["postSpeechSpreadDb"] <= 1.0, f"plain voice and effect play at the same level: post-chain speech levels {', '.join(f'{v:.1f}' for v in levels)} dBFS, spread {res['postSpeechSpreadDb']:.2f} dB <= 1 dB")
     ratio = res["on_breathing"]["envRatioVar"] / max(res["on_fixed"]["envRatioVar"], 1e-12)
     res["breathingVarianceRatio"] = ratio
     check(ratio >= 1.5, f"breathing on vs off: envelope-ratio variance {ratio:.2f}x >= 1.5x")
+    # The phone's chain against the offline render of the approved recipe, from the same dry capture.
+    for tag, recipe in (("on_fixed", "20-hybrid-dry"), ("on_breathing", "33-breathing-deep")):
+        pre, _ = read_wav(f"{out}/pre-{tag}.wav"); chain, _ = read_wav(f"{out}/chain-{tag}.wav")
+        render, _ = read_wav(f"{out}/proto/pre-{tag}__{recipe}.wav")
+        r = render_match(pre, chain, render); res[f"match_{recipe}"] = r
+        print(f"-- match {tag} vs {recipe}: " + json.dumps({k: (np.round(v, 3).tolist() if isinstance(v, list) else round(v, 4)) for k, v in r.items()}))
+        worst = max(abs(d) for d in r["bandDiffDb"])
+        check(worst <= MATCH_BAND_DB, f"{recipe}: every band within {MATCH_BAND_DB} dB of the render (worst {worst:.2f} dB; bands {BAND_EDGES} Hz)")
+        check(abs(r["cepsChain"] - r["cepsRender"]) <= MATCH_CEPS, f"{recipe}: comb peak at 110 within {MATCH_CEPS} of the render ({r['cepsChain']:.4f} vs {r['cepsRender']:.4f})")
+        check(abs(r["pitchChain"] - r["pitchRender"]) <= MATCH_PITCH_CENTS, f"{recipe}: pitch shift within {MATCH_PITCH_CENTS} cents of the render ({r['pitchChain']:.0f} vs {r['pitchRender']:.0f})")
+        check(abs(r["lowChainDb"] - r["lowRenderDb"]) <= MATCH_LOW_DB, f"{recipe}: 40-90 Hz (against the level) within {MATCH_LOW_DB} dB of the render ({r['lowChainDb']:.1f} vs {r['lowRenderDb']:.1f})")
+        vr = r["varChain"] / max(r["varRender"], 1e-12)
+        check(1 / MATCH_VAR_RATIO <= vr <= MATCH_VAR_RATIO, f"{recipe}: envelope-ratio variance within a factor {MATCH_VAR_RATIO} of the render ({r['varChain']:.4f} vs {r['varRender']:.4f})")
     json.dump(res, open(f"{out}/vs01-analysis.json", "w"), indent=1)
     print("VS01 analysis", "FAIL" if fails else "PASS")
     return 1 if fails else 0
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 4 and sys.argv[1] == "--metrics":
-        a, _ = read_wav(sys.argv[2]); b, _ = read_wav(sys.argv[3])
-        print(json.dumps(metrics(a, b), indent=1)); sys.exit(0)
+    if len(sys.argv) == 5 and sys.argv[1] == "--metrics":
+        a, _ = read_wav(sys.argv[2]); b, _ = read_wav(sys.argv[3]); c, _ = read_wav(sys.argv[4])
+        print(json.dumps(metrics(a, b, c), indent=1)); sys.exit(0)
     sys.exit(main(sys.argv[1]))

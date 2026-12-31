@@ -132,7 +132,7 @@ final class OutputLevelTests: XCTestCase {
         defer { engine.stop() }
         engine.playbackRate = 1.3
         XCTAssertEqual(engine.debugTimePitchRate, 1.3, accuracy: 1e-4)
-        XCTAssertEqual(engine.debugTimePitchPitch, 150, accuracy: 1e-4)   // the companion effect lifts branch A by 150 cents
+        XCTAssertEqual(engine.debugTimePitchPitch, 150, accuracy: 1e-4)   // the companion effect lifts the voice by 150 cents
         engine.companionEffect = false
         XCTAssertEqual(engine.debugTimePitchPitch, 0, accuracy: 1e-4)     // effect off: pitch preserved
         engine.companionEffect = true

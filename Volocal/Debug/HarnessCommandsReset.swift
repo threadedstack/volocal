@@ -68,6 +68,7 @@ enum HarnessCommandsReset {
         // Debug switches of the harness.
         FaceDebugPause.shared.paused = false                // face_pause
         pipeline.sharedAudio.bridge.micIsolated = false     // mic_isolate
+        pipeline.sharedAudio.debugLoudnessBypass = false    // set_voice / tts_capture {loudnessBypass}
         OfflineGuard.shared.setEnabled(false)               // set_network
         OfflineGuard.shared.reset()
         pipeline.idle.debugHeld = []                        // idle_hold

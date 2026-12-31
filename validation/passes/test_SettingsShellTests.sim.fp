@@ -1,5 +1,6 @@
-4eea745e0991dfefb96a8a968feead245527a43e37efa47b5268804c31a9fe49
+c0bbf447d6c7b81f6e4285dd3efb2e9ba5538fdf7e3006ffb15feb424137206b
 v2
+55aac2c2aa641984  Volocal/Audio/ResidualEchoSuppressor.swift :: <rest>
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
 02113841f33bddeb  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.shared#0

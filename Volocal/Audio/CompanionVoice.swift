@@ -3,17 +3,16 @@ import AudioToolbox
 import Atomics
 import Foundation
 
-// The companion voice (docs/ai/companion-voice-plan.md): a short comb resonance, a channel vocoder and a quiet
-// harmony a fifth higher, whose three amounts either stay fixed or "breathe" on their own drifting sine waves.
-// `CompanionStage` (comb + vocoder + pass-through, on the dry voice) and `DualGain` (the harmony branch's amount) are
-// the two audio units; the DSP lives in plain structs so the Simulator tests can run it on buffers.
+// The companion voice (docs/ai/companion-voice-plan.md): a short comb resonance and a channel vocoder, whose two amounts
+// either stay fixed or "breathe" on their own drifting sine waves. `CompanionStage` (comb + vocoder + pass-through, on the
+// dry voice) is the audio unit; the DSP lives in plain structs so the Simulator tests can run it on buffers.
 
-/// The numbers of plan 2.2 to 2.4. Nothing else in the app reads them.
+/// The numbers of plan 2.2 to 2.3. Nothing else in the app reads them.
 enum CompanionVoice {
     static let sampleRate = 24_000.0
-    /// 20 ms toggle ramp (plan 2.4).
+    /// 20 ms toggle ramp (plan 2.3).
     static let rampSamples = 480
-    /// A sample at or above this magnitude, or within `hangoverSamples` after one, advances speech time (plan 2.4).
+    /// A sample at or above this magnitude, or within `hangoverSamples` after one, advances speech time (plan 2.3).
     static let speechThreshold: Float = 1e-4
     static let hangoverSamples = 2_400   // 100 ms
 
@@ -23,27 +22,14 @@ enum CompanionVoice {
     static let vocoderGainCap: Float = 16
     static let combFixed: Float = 0.15, combPeak: Float = 0.30
     static let vocoderFixed: Float = 0.12, vocoderPeak: Float = 0.30
-    static let dualFixed: Float = 0.10, dualPeak: Float = 0.18
-    /// Make-up gain of the effect (plan 2.6). The prototype renders were normalised to the dry voice's peak; without it the chain
-    /// played 6 dB under the plain voice on the iPhone (2026-12-29: -6.1 dB fixed, -5.7 dB breathing; dry share 0.73 and the EQ's
-    /// -2.5 dB). Both branches carry it so the harmony keeps its approved share; with the effect off it is unity.
-    static let makeupGain: Float = 2.0
-    /// The EQ's global gain with the effect on: -2.5 dB offsets the band boosts, plus the make-up.
-    static let eqGlobalGainDb: Float = -2.5 + 20 * log10(makeupGain)
     /// Pass-through of the dry voice above 4 kHz: the vocoder's peak amount, constant in time.
     static let passFixed: Float = vocoderFixed, passBreathing: Float = vocoderPeak
 
-    /// Breathing axes (plan 2.4): 0 comb, 1 vocoder, 2 dual. Base speed f (Hz), drift speed g (Hz), start phase (rad).
-    static func baseHz(_ k: Int) -> Double { k == 0 ? 0.25 : (k == 1 ? 0.18 : 0.30) }
-    static func driftHz(_ k: Int) -> Double { k == 0 ? 0.050 : (k == 1 ? 0.035 : 0.065) }
-    static func startPhase(_ k: Int) -> Double { k == 0 ? 0 : (k == 1 ? 2.1 : 4.2) }
+    /// Breathing axes (plan 2.3): 0 comb, 1 vocoder. Base speed f (Hz), drift speed g (Hz), start phase (rad).
+    static func baseHz(_ k: Int) -> Double { k == 0 ? 0.25 : 0.18 }
+    static func driftHz(_ k: Int) -> Double { k == 0 ? 0.050 : 0.035 }
+    static func startPhase(_ k: Int) -> Double { k == 0 ? 0 : 2.1 }
     static let driftDepth = 0.7
-
-    /// Harmony delay D (plan 2.1): 15 ms plus the measured difference of the two branches' latencies, measured once on
-    /// the iPhone with `voice_measure_branches`; the numbers are in `docs/ai/evidence/VS01/branch-lags.json`.
-    /// Measured on the iPhone 13 Pro Max, 5 runs at speed 1.0: lag of branch A minus lag of branch B = 0 to +2 ms (lags 95 to 167 ms
-    /// against the capture start, the same in both), D = 16 ms in every run.
-    static let harmonyDelaySeconds = 0.016
 
     static func fourCC(_ s: String) -> FourCharCode {
         s.utf8.reduce(0) { ($0 << 8) | FourCharCode($1) }
@@ -54,30 +40,49 @@ enum CompanionVoice {
     }
 }
 
-// MARK: - Clock word and shared flags
+// MARK: - Shared flags
 
-/// One 64-bit word: reset generation in the high 16 bits, speech-time frame count in the low 48 (plan 2.4).
-enum CompanionClock {
-    static let countMask: UInt64 = (1 << 48) - 1
-    static func pack(generation: UInt8, count: Int) -> UInt64 { (UInt64(generation) << 48) | (UInt64(count) & countMask) }
-    static func generation(_ word: UInt64) -> UInt8 { UInt8(truncatingIfNeeded: word >> 48) }
-    static func count(_ word: UInt64) -> Int { Int(word & countMask) }
-}
-
-/// Everything the main thread and the two units share. Every field is an atomic read once per render.
+/// Everything the main thread and the units share. Every field is an atomic read once per render.
 final class CompanionControl: @unchecked Sendable {
-    let clock = ManagedAtomic<UInt64>(0)
     let effectOn = ManagedAtomic<UInt8>(1)
     let breathing = ManagedAtomic<UInt8>(1)
-    /// Incremented by the main thread; `CompanionStage` zeroes its state when it changes (plan 2.5).
+    /// Incremented by the main thread; `CompanionStage` zeroes its state when it changes (plan 2.4).
     let resetGeneration = ManagedAtomic<UInt8>(0)
-    #if DEBUG
-    /// `voice_measure_branches` only: the stage writes zeros, and the dual amount is forced (0 none, 1 -> 0, 2 -> 1).
-    let mute = ManagedAtomic<UInt8>(0)
-    let forceDual = ManagedAtomic<UInt8>(0)
-    #endif
 
     func requestReset() { resetGeneration.wrappingIncrement(ordering: .releasing) }
+
+    // The loudness stage (LoudnessStage.swift): the harness clears its counters by bumping `loudnessStatsReset`, the stage
+    // publishes them once per render. Floats travel as their bit patterns.
+    let loudnessStatsReset = ManagedAtomic<UInt8>(0)
+    private let lSpeechBlocks = ManagedAtomic<Int>(0), lLimited = ManagedAtomic<Int>(0), lClipped = ManagedAtomic<Int>(0), lTotal = ManagedAtomic<Int>(0)
+    private let lMaxReduction = ManagedAtomic<UInt32>(0), lMinGain = ManagedAtomic<UInt32>(0), lMaxGain = ManagedAtomic<UInt32>(0)
+    private let lLevel = ManagedAtomic<UInt32>(0), lPeak = ManagedAtomic<UInt32>(0)
+    #if DEBUG
+    /// The loudness stage's input (the chain's output at unity level, 24 kHz), captured while a harness capture runs.
+    let chainCapture = PostChainCapture(sampleRate: CompanionVoice.sampleRate)
+    /// Harness: the loudness stage passes the audio through untouched (the A/B against the stage in the same session).
+    let loudnessBypass = ManagedAtomic<UInt8>(0)
+    /// Harness: what the stage's render cost since `loudnessStatsReset` (nanoseconds inside the stage, the worst call, calls, frames).
+    let renderNs = ManagedAtomic<Int>(0), renderMaxNs = ManagedAtomic<Int>(0), renderCalls = ManagedAtomic<Int>(0), renderFrames = ManagedAtomic<Int>(0)
+    #endif
+
+    func publishLoudness(_ s: LoudnessStats) {
+        lSpeechBlocks.store(s.speechBlocks, ordering: .relaxed); lLimited.store(s.limitedSamples, ordering: .relaxed)
+        lClipped.store(s.clippedSamples, ordering: .relaxed); lTotal.store(s.totalSamples, ordering: .relaxed)
+        lMaxReduction.store(s.maxReductionDb.bitPattern, ordering: .relaxed); lMinGain.store(s.minGainDb.bitPattern, ordering: .relaxed)
+        lMaxGain.store(s.maxGainDb.bitPattern, ordering: .relaxed); lLevel.store(s.levelDb.bitPattern, ordering: .relaxed)
+        lPeak.store(s.peak.bitPattern, ordering: .relaxed)
+    }
+
+    func loudnessSnapshot() -> LoudnessStats {
+        var s = LoudnessStats()
+        s.speechBlocks = lSpeechBlocks.load(ordering: .relaxed); s.limitedSamples = lLimited.load(ordering: .relaxed)
+        s.clippedSamples = lClipped.load(ordering: .relaxed); s.totalSamples = lTotal.load(ordering: .relaxed)
+        s.maxReductionDb = Float(bitPattern: lMaxReduction.load(ordering: .relaxed)); s.minGainDb = Float(bitPattern: lMinGain.load(ordering: .relaxed))
+        s.maxGainDb = Float(bitPattern: lMaxGain.load(ordering: .relaxed)); s.levelDb = Float(bitPattern: lLevel.load(ordering: .relaxed))
+        s.peak = Float(bitPattern: lPeak.load(ordering: .relaxed))
+        return s
+    }
 }
 
 // MARK: - Breathing
@@ -106,7 +111,7 @@ struct PhaseIntegrator {
     func amount(peak: Float) -> Float { peak * Float(0.5 + 0.5 * sin(phi)) }
 }
 
-/// Speech time (plan 2.4): counts samples at or above 1e-4, and the 100 ms after one.
+/// Speech time (plan 2.3): counts samples at or above 1e-4, and the 100 ms after one.
 struct SpeechTimer {
     private(set) var hang = 0
     mutating func reset() { hang = 0 }
@@ -293,9 +298,6 @@ final class CompanionStageState {
             lastOn = on; lastBreathing = breathing
             rampComb.retarget(); rampVoc.retarget(); rampPass.retarget()
         }
-        #if DEBUG
-        let muted = control.mute.load(ordering: .relaxed) != 0
-        #endif
         let tPass: Float = on ? (breathing ? CompanionVoice.passBreathing : CompanionVoice.passFixed) : 0
         for i in 0..<frames {
             let x = buf[i]
@@ -307,70 +309,13 @@ final class CompanionStageState {
             let aVoc = rampVoc.next(on ? (breathing ? breathVoc : CompanionVoice.vocoderFixed) : 0)
             let aPass = rampPass.next(tPass)
             let y = dsp.process(x, aComb: aComb, aVoc: aVoc, aPass: aPass)
-            #if DEBUG
-            buf[i] = muted ? 0 : y
-            #else
             buf[i] = y
-            #endif
         }
-        control.clock.store(CompanionClock.pack(generation: seenGeneration, count: comb.count), ordering: .releasing)
     }
 
     /// Test seam: the unit's state in the plan's terms.
     var speechFrames: Int { comb.count }
     var generation: UInt8 { seenGeneration }
-}
-
-/// `DualGain`'s state and routine (plan 2.3, 2.4): multiplies the harmony branch by `a_dual`, integrating the dual
-/// phase from the stage's clock word.
-final class DualGainState {
-    let control: CompanionControl
-    private var phase = PhaseIntegrator(axis: 2)
-    private var ramp = AmountRamp()
-    private var seenGeneration: UInt8
-    private var lastOn = true, lastBreathing = true, primed = false
-
-    init(control: CompanionControl) {
-        self.control = control
-        seenGeneration = control.resetGeneration.load(ordering: .relaxed)
-    }
-
-    /// The amount of the last sample of the last render (test seam).
-    private(set) var lastAmount: Float = 0
-
-    @_optimize(speed)
-    func process(_ buf: UnsafeMutablePointer<Float>, frames: Int) {
-        let word = control.clock.load(ordering: .acquiring)
-        let generation = CompanionClock.generation(word)
-        if generation != seenGeneration { phase.reset(); seenGeneration = generation }
-        let target = CompanionClock.count(word)
-        let c0 = phase.count
-        let span = max(target - c0, 0)
-        let on = control.effectOn.load(ordering: .relaxed) != 0
-        let breathing = control.breathing.load(ordering: .relaxed) != 0
-        if !primed { lastOn = on; lastBreathing = breathing; primed = true }
-        else if on != lastOn || breathing != lastBreathing {
-            lastOn = on; lastBreathing = breathing
-            ramp.retarget()
-        }
-        #if DEBUG
-        let forced = control.forceDual.load(ordering: .relaxed)
-        #endif
-        let fixed: Float = on ? CompanionVoice.dualFixed * CompanionVoice.makeupGain : 0
-        var amount = lastAmount
-        for i in 0..<frames {
-            // This sample's count: the clock advances at most one count per sample, and holds once the span is used up.
-            let wanted = c0 + min(i + 1, span)
-            while phase.count < wanted { phase.step() }
-            var t = on ? (breathing ? phase.amount(peak: CompanionVoice.dualPeak) * CompanionVoice.makeupGain : fixed) : 0
-            #if DEBUG
-            if forced == 1 { t = 0 } else if forced == 2 { t = 1 }
-            #endif
-            amount = ramp.next(t)
-            buf[i] *= amount
-        }
-        lastAmount = amount
-    }
 }
 
 // MARK: - Audio units
@@ -444,33 +389,25 @@ final class CompanionStageUnit: CompanionUnitBase {
     }()
 }
 
-final class DualGainUnit: CompanionUnitBase {
-    static let subType = "dulg"
-    static let registered: Bool = {
-        AUAudioUnit.registerSubclass(DualGainUnit.self, as: CompanionVoice.description(subType: subType), name: "Volocal: DualGain", version: 1)
-        return true
-    }()
-}
-
-/// The two effect nodes of the companion voice, created once and retained (plan 2.7).
+/// The effect nodes of the companion voice, created once and retained (plan 2.6).
 @MainActor
 final class CompanionNodes {
     let control = CompanionControl()
     let stage: AVAudioUnitEffect
-    let dual: AVAudioUnitEffect
+    let loudness: AVAudioUnitEffect
     private let stageState: CompanionStageState
-    private let dualState: DualGainState
+    private let loudnessState: LoudnessState
 
     init?() {
         _ = CompanionStageUnit.registered
-        _ = DualGainUnit.registered
+        _ = LoudnessUnit.registered
         let stageNode = AVAudioUnitEffect(audioComponentDescription: CompanionVoice.description(subType: CompanionStageUnit.subType))
-        let dualNode = AVAudioUnitEffect(audioComponentDescription: CompanionVoice.description(subType: DualGainUnit.subType))
-        guard let s = stageNode.auAudioUnit as? CompanionStageUnit, let d = dualNode.auAudioUnit as? DualGainUnit else { return nil }
-        let ss = CompanionStageState(control: control), ds = DualGainState(control: control)
+        let loudNode = AVAudioUnitEffect(audioComponentDescription: CompanionVoice.description(subType: Loudness.subType))
+        guard let s = stageNode.auAudioUnit as? CompanionStageUnit, let l = loudNode.auAudioUnit as? LoudnessUnit else { return nil }
+        let ss = CompanionStageState(control: control), ls = LoudnessState(control: control)
         s.processor = { ss.process($0, frames: $1) }
-        d.processor = { ds.process($0, frames: $1) }
-        stage = stageNode; dual = dualNode
-        stageState = ss; dualState = ds
+        l.processor = { ls.process($0, frames: $1) }
+        stage = stageNode; loudness = loudNode
+        stageState = ss; loudnessState = ls
     }
 }

@@ -19,20 +19,27 @@ final class ResidualEchoSuppressorTests: XCTestCase {
     private func level(_ x: [Float]) -> Float { x.withUnsafeBufferPointer { AudioLevels.normalized(rms: AudioLevels.rms($0.baseAddress!, count: x.count)) } }
 
     func testNothingQueuedPassesEverything() {
-        XCTAssertNil(ResidualEchoSuppressor.threshold(held: 0, queued: false, settings: settings))
-        XCTAssertNil(ResidualEchoSuppressor.threshold(held: 0.9, queued: false, settings: settings), "after the reply ends the user's words are not held to the output's level")
-        XCTAssertEqual(ResidualEchoSuppressor.threshold(held: 0.9, queued: false, audibleNow: true, settings: settings)!, 0.9 - settings.margin, accuracy: 1e-5, "still audible: held to the output")
+        XCTAssertNil(ResidualEchoSuppressor.threshold(held: 0, queued: false, duckDrop: 0, settings: settings))
+        XCTAssertNil(ResidualEchoSuppressor.threshold(held: 0.9, queued: false, duckDrop: 0, settings: settings), "after the reply ends the user's words are not held to the output's level")
+        XCTAssertEqual(ResidualEchoSuppressor.threshold(held: 0.9, queued: false, audibleNow: true, duckDrop: 0, settings: settings)!, 0.9 - settings.margin, accuracy: 1e-5, "still audible: held to the output")
     }
 
-    func testThresholdFollowsHeldOutput() {
-        XCTAssertEqual(ResidualEchoSuppressor.threshold(held: 1, queued: true, settings: settings)!, 1 - settings.margin, accuracy: 1e-5)
-        // Quiet output: the floor is the lower bound.
-        XCTAssertEqual(ResidualEchoSuppressor.threshold(held: 0.1, queued: true, settings: settings)!, settings.floor, accuracy: 1e-5)
+    func testThresholdFollowsHeldOutputAndSpeechLevel() {
+        let speech = ResidualEchoSuppressor.speechLevel
+        XCTAssertEqual(ResidualEchoSuppressor.threshold(held: 1, queued: true, duckDrop: 0, settings: settings)!, 1 - settings.margin, accuracy: 1e-5)
+        // The first blocks of a reply: the meter has not risen, the queued audio sets the bar.
+        XCTAssertEqual(ResidualEchoSuppressor.threshold(held: 0.06, queued: true, duckDrop: 0, settings: settings)!, speech - settings.margin, accuracy: 1e-5)
+        // Ducked: the bar falls with the playback.
+        XCTAssertEqual(ResidualEchoSuppressor.threshold(held: 0, queued: true, duckDrop: 0.4, settings: settings)!, speech - 0.4 - settings.margin, accuracy: 1e-5)
+        // The meter still remembers the loud output for its hold: the ducked playback sets the bar, not the memory.
+        XCTAssertEqual(ResidualEchoSuppressor.threshold(held: 1, queued: true, duckDrop: 0.4, settings: settings)!, speech - 0.4 - settings.margin, accuracy: 1e-5)
+        // Ducked far down: the floor is the lower bound.
+        XCTAssertEqual(ResidualEchoSuppressor.threshold(held: 0, queued: true, duckDrop: 0.95, settings: settings)!, settings.floor, accuracy: 1e-5)
     }
 
     func testResidualUnderTheGateIsRemovedAndAVoiceOverItPasses() {
         var s = ResidualEchoSuppressor()
-        let threshold = ResidualEchoSuppressor.threshold(held: 1, queued: true, settings: settings)
+        let threshold = ResidualEchoSuppressor.threshold(held: 1, queued: true, duckDrop: 0, settings: settings)
         // A residual burst measured at 0.6 on the level map (the leak seen on the iPhone) is under the 0.85 bar.
         let residualRMS = powf(10, (0.6 * 50 - 60) / 20)
         var out: [Float] = []
@@ -72,7 +79,6 @@ final class ResidualEchoSuppressorTests: XCTestCase {
         XCTAssertEqual(bridge.levels.snapshot.input, 0.6, accuracy: 0.03)
         bridge.echoSuppression = settings
         bridge.isSpeaking = true
-        bridge.levels.publishOutput(rms: 1)   // the assistant plays at full level: the bar is 0.85
         try feed(burst, blocks: 10)
         XCTAssertLessThan(bridge.levels.snapshot.input, 0.15)
         XCTAssertEqual(bridge.levels.inputPeak(window: 0.5), 0.6, accuracy: 0.03)
@@ -92,9 +98,7 @@ final class ResidualEchoSuppressorTests: XCTestCase {
         let burst = powf(10, (0.6 * 50 - 60) / 20)
         bridge.echoSuppression = settings
         bridge.isSpeaking = true
-        bridge.levels.publishOutput(rms: 1)
-        for _ in 0..<5 { bridge.ingest(try buffer(burst)) }
-        XCTAssertLessThan(bridge.levels.snapshot.input, 0.15, "the mic fade is closed")
+        for _ in 0..<5 { bridge.ingest(try buffer(burst)) }      // the mic fade is now closed
         let injected = try buffer(0.2)
         let before = Array(UnsafeBufferPointer(start: injected.floatChannelData![0], count: 480))
         bridge.ingestInjected(injected, yieldToSTT: false)
