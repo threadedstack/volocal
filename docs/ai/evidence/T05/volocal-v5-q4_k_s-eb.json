@@ -1,29 +1,29 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 1002856154.788125,
-  "id" : "c179869932814508",
-  "launch" : "20261230-233618-97ad",
+  "endMs" : 1006005001.7165411,
+  "id" : "c17987024792990",
+  "launch" : "20261231-002908-0344",
   "ok" : true,
   "result" : {
     "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 6.5349340438842773,
+      "lastEmbedMs" : 6.8299770355224609,
       "loaded" : true,
-      "loadMs" : 209.96999740600586,
+      "loadMs" : 100.70598125457764,
       "maxTokens" : 512,
-      "meanEmbedMs" : 23.158080081649238,
-      "residentMB" : 20.399999999999999,
-      "texts" : 197,
+      "meanEmbedMs" : 19.29888429991696,
+      "residentMB" : 31,
+      "texts" : 218,
       "threads" : 2
     },
-    "footprintMB" : 1216.2,
+    "footprintMB" : 960.79999999999995,
     "idle" : {
       "blocker" : null,
       "break" : true,
       "breakSamples" : 4,
-      "breakSeconds" : 49.628638583322754,
+      "breakSeconds" : 30.084837208356475,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -39,39 +39,28 @@
       "running" : null,
       "runs" : {
         "build-read" : 1,
-        "embedding" : 8,
-        "notes" : 13,
-        "prewarm" : 7,
+        "embedding" : 12,
+        "notes" : 16,
+        "prewarm" : 13,
         "rollup" : 1
       },
       "stops" : {
         "configuration" : 2,
-        "input" : 2,
-        "reset" : 1,
-        "speech" : 2,
-        "turn" : 6
+        "model-load" : 1,
+        "turn" : 8
       },
       "stopStates" : {
-        "input" : {
-          "job" : "notes"
-        },
-        "reset" : {
-          "job" : "notes"
-        },
-        "speech" : {
-          "job" : "notes"
-        },
         "turn" : {
           "job" : "notes"
         }
       }
     },
     "job" : {
-      "cursor" : 117,
-      "embedded" : 94,
-      "embeddedEntries" : 95,
+      "cursor" : 345,
+      "embedded" : 120,
+      "embeddedEntries" : 86,
       "failed" : 0,
-      "stoppedMidText" : 1
+      "stoppedMidText" : 0
     },
     "model" : {
       "file" : "bge-small-en-v1.5-q8_0.gguf",
@@ -88,8 +77,8 @@
     },
     "seeded" : 0,
     "seededVectors" : 0,
-    "vectors" : 88,
-    "waitedMs" : 4029.8333750106394
+    "vectors" : 114,
+    "waitedMs" : 2024.2925833445042
   },
-  "startMs" : 1002852123.7759579
+  "startMs" : 1006002972.967458
 }
