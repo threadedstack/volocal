@@ -80,7 +80,7 @@ final class LLMManager: ObservableObject {
             MainActor.assumeIsolated { self?.router.resetBreaker() }
         }
         // The suffix carries the perception paragraph only in perception mode: a mode change re-applies the prompt.
-        NotificationCenter.default.addObserver(forName: .llmModeChanged, object: nil, queue: .main) { [weak self] _ in
+        NotificationCenter.default.addObserver(forName: .llmModeChanged, object: nil, queue: nil) { [weak self] _ in
             MainActor.assumeIsolated { guard let self else { return }; self.applyPrompt(self.composed) }
         }
         local.onResidency = { [weak self] e in

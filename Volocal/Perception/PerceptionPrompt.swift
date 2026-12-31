@@ -34,7 +34,7 @@ enum PerceptionPrompt {
 /// report has one shape:
 ///
 /// ```
-/// Situation: Wednesday 2026-12-31 7:05 pm. Last exchange 2 h 10 min ago.
+/// Situation: Thursday 2026-12-31 7:05 pm. Last exchange 2 h 10 min ago.
 /// Overheard since the last report:
 /// [6:58 pm] Lance: I'll call her after dinner.
 /// Last glance (6:59 pm): Lance at the kitchen table with a laptop.
@@ -123,7 +123,7 @@ struct SituationReport: Equatable, Sendable {
     var text: String {
         var lines = ["\(PerceptionPrompt.reportLead): \(Self.dateTime(now, timeZone)). \(sinceLast)"]
         lines.append(Self.overheardHeader)
-        lines += overheard.isEmpty ? [Self.none] : overheard.map { "[\(Self.clock($0.time, timeZone))] \($0.speaker): \(Self.oneLine($0.text))" }
+        lines += overheard.isEmpty ? [Self.none] : overheard.map { "[\(Self.clock($0.time, timeZone))] \(Self.oneLine($0.speaker)): \(Self.oneLine($0.text))" }
         lines.append(glance.map { "\(Self.glanceLabel) (\(Self.clock($0.time, timeZone))): \(Self.oneLine($0.text))" } ?? "\(Self.glanceLabel): \(Self.none)")
         lines.append(Self.sensesHeader)
         lines += senses.isEmpty ? [Self.none] : senses.map { "- \($0.name): \(Self.oneLine($0.text))" }
@@ -149,7 +149,7 @@ struct SituationReport: Equatable, Sendable {
         }
     }
 
-    /// `2 d 3 h`, `2 h 10 min`, `12 min`, `40 s`: the two largest units that are not zero.
+    /// `2 d 3 h`, `2 h 10 min`, `12 min`, `40 s`: the largest unit that is not zero, with the unit below it when that is not zero.
     static func elapsed(_ seconds: TimeInterval) -> String {
         let s = max(0, Int(seconds.rounded()))
         let parts = [(s / 86400, "d"), (s % 86400 / 3600, "h"), (s % 3600 / 60, "min"), (s % 60, "s")]
@@ -159,7 +159,7 @@ struct SituationReport: Equatable, Sendable {
         return out.joined(separator: " ")
     }
 
-    /// `Wednesday 2026-12-31 7:05 pm`
+    /// `Thursday 2026-12-31 7:05 pm`
     static func dateTime(_ d: Date, _ tz: TimeZone) -> String { "\(weekday(d, tz)) \(day(d, tz)) \(clock(d, tz))" }
     /// `7:05 pm`
     static func clock(_ d: Date, _ tz: TimeZone) -> String {
@@ -191,7 +191,7 @@ enum ReflectionPrompt {
 
     Reply with one JSON object and nothing else, in exactly this form:
     {"intentions": [{"what": "...", "when": "...", "why": "..."}], "facts": ["..."], "questions_i_am_curious_about": ["..."]}
-    "intentions" is the whole agenda from now on, at most 5, kept items included and finished or stale ones left out. "facts" are new lasting \
+    "intentions" is the whole agenda from now on, kept items included and finished or stale ones left out. "facts" are new lasting \
     facts about the user that Known facts does not have yet, in the user's own words. "questions_i_am_curious_about" are things the companion \
     would like to learn about the user. Any list may be empty.
     """
@@ -214,16 +214,23 @@ enum ReflectionPrompt {
         case overheard(Date, speaker: String, String)
         /// An unprompted act and its outcome.
         case act(Date, SituationReport.Act.Kind, SituationReport.Act.Outcome)
+
+        var time: Date {
+            switch self {
+            case .user(let t, _), .assistant(let t, _), .overheard(let t, _, _), .act(let t, _, _): return t
+            }
+        }
     }
 
-    /// The user message: the time, the memory block (its text as the system prompt shows it, "" with none), the agenda and the events.
+    /// The user message: the time, the memory block (its text as the system prompt shows it, "" with none), the agenda and the events, which
+    /// are printed in time order whatever order they come in (equal times keep their given order).
     static func userMessage(now: Date, memory: String, agenda: [SituationReport.AgendaItem], events: [Event], timeZone: TimeZone = .current) -> String {
         var lines = ["\(nowLabel) \(SituationReport.dateTime(now, timeZone))."]
         if !memory.isEmpty { lines.append(memory) }
         lines.append(agendaHeader)
         lines += agenda.isEmpty ? [none] : agenda.map { "- \(SituationReport.oneLine($0.what)), when \(SituationReport.oneLine($0.when))" }
         lines.append(sinceHeader)
-        lines += events.isEmpty ? [none] : events.map { line($0, timeZone) }
+        lines += events.isEmpty ? [none] : events.enumerated().sorted { ($0.element.time, $0.offset) < ($1.element.time, $1.offset) }.map { line($0.element, timeZone) }
         return lines.joined(separator: "\n")
     }
 
@@ -231,7 +238,7 @@ enum ReflectionPrompt {
         switch e {
         case .user(let t, let s): return "[\(stamp(t, tz))] \(userLabel) \(SituationReport.oneLine(s))"
         case .assistant(let t, let s): return "[\(stamp(t, tz))] \(assistantLabel) \(SituationReport.oneLine(s))"
-        case .overheard(let t, let who, let s): return "[\(stamp(t, tz))] \(overheardLabel) \(who): \(SituationReport.oneLine(s))"
+        case .overheard(let t, let who, let s): return "[\(stamp(t, tz))] \(overheardLabel) \(SituationReport.oneLine(who)): \(SituationReport.oneLine(s))"
         case .act(let t, let k, let o): return "[\(stamp(t, tz))] \(act(k)) \(SituationReport.outcomeArrow) \(o.rawValue)"
         }
     }
@@ -255,19 +262,19 @@ enum ReflectionPrompt {
         struct Intention: Equatable, Sendable { var what: String; var when: String; var why: String }
     }
 
-    /// The JSON object in `text` (the first `{` to the last `}`), nil when there is none or it is not the form above.
+    /// The JSON object in `text` (the first `{` to the last `}`), nil when there is none or it has no `intentions` list (not the form above).
+    /// An intention without `what` and `when` is dropped; a list entry that is not a string is dropped.
     static func parse(_ text: String) -> Output? {
         guard let open = text.firstIndex(of: "{"), let close = text.lastIndex(of: "}"), open < close,
-              let obj = try? JSONSerialization.jsonObject(with: Data(text[open...close].utf8)) as? [String: Any] else { return nil }
+              let obj = try? JSONSerialization.jsonObject(with: Data(text[open...close].utf8)) as? [String: Any],
+              let items = obj["intentions"] as? [Any] else { return nil }
         var out = Output()
-        if let items = obj["intentions"] as? [[String: Any]] {
-            out.intentions = items.compactMap { i in
-                guard let what = i["what"] as? String, let when = i["when"] as? String else { return nil }
-                return Output.Intention(what: what, when: when, why: (i["why"] as? String) ?? "")
-            }
+        out.intentions = items.compactMap { i in
+            guard let i = i as? [String: Any], let what = i["what"] as? String, let when = i["when"] as? String else { return nil }
+            return Output.Intention(what: what, when: when, why: (i["why"] as? String) ?? "")
         }
-        out.facts = (obj["facts"] as? [String]) ?? []
-        out.questions = (obj["questions_i_am_curious_about"] as? [String]) ?? []
+        out.facts = ((obj["facts"] as? [Any]) ?? []).compactMap { $0 as? String }
+        out.questions = ((obj["questions_i_am_curious_about"] as? [Any]) ?? []).compactMap { $0 as? String }
         return out
     }
 }

@@ -154,6 +154,8 @@ final class PerceptionPromptTests: XCTestCase {
     func testTheReflectionPromptIsPinned() throws {
         XCTAssertEqual(ReflectionPrompt.systemPrompt, try resource("reflection-prompt.txt"))
         XCTAssertEqual(reflectionInput(), try resource("reflection-input.txt"))
+        let lines = reflectionInput().components(separatedBy: "Since the last planning step:\n")[1].components(separatedBy: "\n")
+        XCTAssertTrue(lines.contains { $0.hasPrefix("[2026-12-31 5:32 pm] I said:") } && lines[2].hasPrefix("[2026-12-31 5:32 pm]"), "events are printed in time order whatever order they were given: \(lines)")
     }
 
     func testAnEmptyReflectionInputSaysNone() {
@@ -178,23 +180,8 @@ final class PerceptionPromptTests: XCTestCase {
         XCTAssertEqual(ReflectionPrompt.parse(#"{"intentions": [], "facts": [], "questions_i_am_curious_about": []}"#), ReflectionPrompt.Output())
         XCTAssertNil(ReflectionPrompt.parse("no json here"))
         XCTAssertNil(ReflectionPrompt.parse("{broken"))
+        XCTAssertNil(ReflectionPrompt.parse(#"{"foo": 1}"#), "an object without the intentions list is not the form")
+        XCTAssertEqual(ReflectionPrompt.parse(#"{"intentions": [], "facts": ["a", 1, "b"]}"#)?.facts, ["a", "b"], "a non-string entry is dropped, not the list")
         XCTAssertEqual(ReflectionPrompt.parse(#"{"intentions": [{"what": "x"}]}"#)?.intentions, [], "an intention without its condition is dropped")
-    }
-
-    // MARK: Samples for the training machine (printed by the run; the pinned resources hold the same text)
-
-    func testPrintSamples() throws {
-        var c = PromptComposer.compose(); c.perception = true
-        c.memory = PromptComposer.separator + (try resource("memory-block.txt"))
-        let tools: [any Tool] = [LookTool(), MemoryTool(sources: .init(search: { _, _, _, _ in [] }, freeCells: { nil }, readSpeed: { nil }, longestWait: { nil }, tokens: { _ in 0 })),
-                                 KnowledgeTool(sources: .init(webReady: { false }, web: { _ in [] }, offline: { _ in nil })), CalculateTool()]
-        let specs = tools.map { $0.spec.forLocal }
-        let system = PromptComposer.suffix(c.full, tools: specs)
-        let toolsJSON = "[" + specs.map { ToolJSON.dumps($0.openAIFunction) }.joined(separator: ",") + "]"
-        print("<<<SAMPLE system>>>\n\(system)\n<<<END>>>")
-        print("<<<SAMPLE tools>>>\n\(toolsJSON)\n<<<END>>>")
-        print("<<<SAMPLE report>>>\n\(fullReport().text)\n<<<END>>>")
-        print("<<<SAMPLE reflection-system>>>\n\(ReflectionPrompt.systemPrompt)\n<<<END>>>")
-        print("<<<SAMPLE reflection-input>>>\n\(reflectionInput())\n<<<END>>>")
     }
 }

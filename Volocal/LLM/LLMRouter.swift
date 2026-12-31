@@ -42,7 +42,7 @@ struct RouteHooks {
 
 /// Chooses the backend by `LLMMode` (R02): `.localOnly` never touches the network (the remote provider is not even
 /// constructed); `.remotePreferredWithLocalFallback` races the remote against a first-content budget, hedges with a
-/// local prefill, and falls back to the local model before or in the middle of a reply; `.remoteOnly` surfaces errors.
+/// local prefill, and falls back to the local model before or in the middle of a reply; `.remoteOnly` and `.perception` surface errors.
 @MainActor
 final class LLMRouter: LLMBackend {
     nonisolated var backendID: String { "router" }
