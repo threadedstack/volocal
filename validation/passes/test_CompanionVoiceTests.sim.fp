@@ -1,4 +1,4 @@
-420719d2b8f6f2bcb86d268ff83840156213d3bc4825be42452bf71801130cfd
+fac3da0301162dfd00b509b7062ac9a68032f6ed06f2e04b85bd050bdcc68680
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -206,8 +206,9 @@ b2123194b37b6697  Volocal/Audio/CompanionVoice.swift :: CompanionBiquad.lowPass#
 100ee098dd8e1f8e  Volocal/Audio/CompanionVoice.swift :: CompanionControl.lLevel#0
 88b109dadbce04a0  Volocal/Audio/CompanionVoice.swift :: CompanionControl.lMaxReduction#0
 f3ac7f1308d635cb  Volocal/Audio/CompanionVoice.swift :: CompanionControl.lSpeechBlocks#0
+2fcd6dabde43eadc  Volocal/Audio/CompanionVoice.swift :: CompanionControl.loudnessBypass#0
 cf476580856ae396  Volocal/Audio/CompanionVoice.swift :: CompanionControl.loudnessStatsReset#0
-6c48210d44fa3940  Volocal/Audio/CompanionVoice.swift :: CompanionControl.loudnessUnity#0
+1798c47c141e35ca  Volocal/Audio/CompanionVoice.swift :: CompanionControl.renderNs#0
 7fc93f7d8724880b  Volocal/Audio/CompanionVoice.swift :: CompanionControl.requestReset#0
 06f3b2ec62f94be8  Volocal/Audio/CompanionVoice.swift :: CompanionControl.resetGeneration#0
 3cf271654e3b940a  Volocal/Audio/CompanionVoice.swift :: CompanionControl[hdr]#0

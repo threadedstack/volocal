@@ -1,4 +1,4 @@
-ea649f96ec7d9bbbc44caba886d55e1d37e9ebb42f84657e4956ae5899ef5f69
+9d271d3c210bc6cce18de55663c29ae094551201c731bac3c07b874627b1fee3
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -200,7 +200,7 @@ d26bf45518c50fba  Volocal/App/SettingsStore.swift :: VoiceSettings.speedRange#0
 e4f0856200e74eb4  Volocal/App/SettingsStore.swift :: VoiceSettings[hdr]#0
 f660884847aa9fbd  Volocal/App/SettingsStore.swift :: logger#0
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsReset.swift :: <rest>
-104a837514238946  Volocal/Debug/HarnessCommandsReset.swift :: HarnessCommandsReset.reset#0
+290074cd6c9d87a5  Volocal/Debug/HarnessCommandsReset.swift :: HarnessCommandsReset.reset#0
 ba08d9c2c0c2a310  Volocal/Debug/HarnessCommandsReset.swift :: HarnessCommandsReset[hdr]#0
 12f6d749d3a34ade  Volocal/Debug/HarnessCommandsReset.swift :: logger#0
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>

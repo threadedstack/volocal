@@ -1,4 +1,4 @@
-5cc88568d1b953fae9e63c7b80ce88bb772a7335115c866b53a610299c117f50
+11ad7edacb2b9866d80865bf1375e840214237df4ab09b91b44e0520c024eee7
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -126,7 +126,7 @@ fcd818d7546d0f67  Volocal/LLM/LlamaContext.swift :: LlamaContext.checkpointBytes
 e3af38a4f58b7c89  Volocal/LLM/LlamaContext.swift :: LlamaContext.checkpointSummary#0
 4b193eee38ea31c5  Volocal/LLM/LlamaContext.swift :: LlamaContext.chunkSize#0
 7e96f6da9745a90f  Volocal/LLM/LlamaContext.swift :: LlamaContext.clear#0
-082f57d685922329  Volocal/LLM/LlamaContext.swift :: LlamaContext.completionInit#0
+4c1ce8929e4e3cb2  Volocal/LLM/LlamaContext.swift :: LlamaContext.completionInit#0
 41fcf969289b6633  Volocal/LLM/LlamaContext.swift :: LlamaContext.completionLoop#0
 82decb2076b5865f  Volocal/LLM/LlamaContext.swift :: LlamaContext.context#0
 28e2d0e8eff59f3b  Volocal/LLM/LlamaContext.swift :: LlamaContext.contextSize#0
@@ -422,7 +422,7 @@ de8bc9b5d2e86ce4  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.ren
 bbd1e10fd650f652  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.response#0
 5f4ede713fdeff9a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.retainedID#0
 40f946142dd178ab  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.ruleSelection#0
-cf4694b094a484b3  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.run#0
+d797682d03eaac8e  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.run#0
 001f4963db96a96c  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.runDeferredWarning#0
 a0633984101d4090  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.sampling#0
 496518316ceb89c7  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.samplingIsUserSet#0
@@ -552,7 +552,7 @@ ff6735bbd9155302  VolocalTests/LLMBackgroundTests.swift :: LLMBackgroundTests.te
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>

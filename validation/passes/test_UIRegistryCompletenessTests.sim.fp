@@ -1,4 +1,4 @@
-6ce73c40167f4c5ed8cc2f05a6f757405f29e8c2227492ac113860c266359b79
+3c00797652d9941cff70700a08c393c6fb250d1a90d76c8f9cf5154d9c9f64af
 v2
 6e6828d696424e58  Volocal/App/DrawerOverlay.swift :: <rest>
 85c5655c006b5776  Volocal/App/DrawerOverlay.swift :: DrawerOverlay.body#0
@@ -248,6 +248,16 @@ d26bf45518c50fba  Volocal/App/SettingsStore.swift :: VoiceSettings.speedRange#0
 1ddb0e32dc71acc6  Volocal/App/SettingsStore.swift :: VoiceSettings.voiceName#0
 e4f0856200e74eb4  Volocal/App/SettingsStore.swift :: VoiceSettings[hdr]#0
 f660884847aa9fbd  Volocal/App/SettingsStore.swift :: logger#0
+55aac2c2aa641984  Volocal/Audio/ResidualEchoSuppressor.swift :: <rest>
+99e03cd7fb094561  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.Settings.floor#0
+d14f04fff13722aa  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.Settings.holdSeconds#0
+bbb13e6a08170025  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.Settings.margin#0
+7d6877568ae14e2c  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.Settings[hdr]#0
+54a99b758f6659d2  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.gain#0
+c556c1ac3b400127  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.reset#0
+bdcb8a14a0f0b9a9  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.speechLevel#0
+f49cdf6df2ad89d4  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.threshold#0
+9887be0934a103ae  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor[hdr]#0
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
 9b76acef22b7f653  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.denied#0
