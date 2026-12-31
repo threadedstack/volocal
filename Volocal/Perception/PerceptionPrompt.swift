@@ -82,7 +82,7 @@ struct SituationReport: Equatable, Sendable {
         }
         /// What came of the act. `answered`: the user spoke to it afterwards. `ignored`: nobody answered. `toldToStop`: the user told it to
         /// be quiet. `pending`: too soon to tell (the newest act).
-        enum Outcome: String, Equatable, Sendable, CaseIterable {
+        enum Outcome: String, Equatable, Sendable, CaseIterable, Codable {
             case answered, ignored
             case toldToStop = "told to stop"
             case pending
