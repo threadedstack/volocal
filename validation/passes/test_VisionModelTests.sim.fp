@@ -1,4 +1,4 @@
-7e86b8b1dd794288d7fc418ec5b1121637b83d9c4edf41d7c88d4536d2953ca7
+90c27ca4d051a62dbefc99d2c7ba9ae4bd4f8df5042ff7156c404eb01dc7d0e3
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -899,7 +899,7 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
-4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
+ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
