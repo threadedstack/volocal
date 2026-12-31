@@ -21,7 +21,14 @@ enum ContextSizing {
     /// 1188.6 MB), that total is: other models 280 + projector and encoder buffer 653.3 + weights 1188.6 + non-KV
     /// buffers 100.5 + KV 432.0 = 2654.4 MB, so the headroom is 4096 - 2654.4 = 1441.6 MB, rounded down to 1441. The default model
     /// then gets the measured size (evidence file above).
-    static let headroomBytes: UInt64 = 1441 * 1_048_576
+    ///
+    /// Volocal v5 (the default from 2026-12-30; weights 1030.9 MB, anchor 123.2 MB): with that 1441 MB the formula gave 50,432 tokens, where
+    /// the phone failed twice (`docs/ai/evidence/V5SWITCH/`): the reload after a background unload took 3,450 ms against the 3,000 ms budget
+    /// (D05), and the C01 engine baseline with a second full-window context drew memory warnings at a 2,690 MB footprint and a Metal
+    /// command-buffer failure (`decode(-3)`). Measured reloads by size (`reload-<n>.json`): 45,056 tokens 2,826 ms, 36,864 tokens 2,124 ms.
+    /// The headroom is re-derived at the largest size that stays inside the reload budget, 45,056: the room the formula needs there is
+    /// (50,432 - 45,056) x 12,288 bytes = 63 MiB less, so 1441 + 63 = 1504 MB. The default model then gets 45,056 (`ContextSizingTests`).
+    static let headroomBytes: UInt64 = 1504 * 1_048_576
 
     /// What fits: the KV cache gets what is left of the launch limit after the headroom, the other models, the projector
     /// (`reserveBytes`), the weights and the fixed costs, divided by the KV bytes per token. All of it is a fixed number or comes from

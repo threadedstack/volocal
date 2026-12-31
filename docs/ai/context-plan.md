@@ -94,7 +94,7 @@ What follows from these numbers:
 ## 2a. What changed from rev 6 because the window grew
 
 Rev 6 was written when the history window was 600 tokens and the contexts offered were 1,024 to 8,192. The automatic
-context is now per model, 36,864 for Volocal v4 and 50,432 for the default Volocal v5, so the decisions that assumed the small window are redone.
+context is now per model, 36,864 for Volocal v4 and 45,056 for the default Volocal v5, so the decisions that assumed the small window are redone.
 
 | Decision | Rev 6 assumed (a 600-token window, contexts up to 8,192) | Now (a window of tens of thousands of tokens) |
 |---|---|---|

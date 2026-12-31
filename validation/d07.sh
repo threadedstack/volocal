@@ -34,7 +34,7 @@ ck "$EV/00-state.json" 'r["ui"]["brain"]["loadState"]=="ready" and r["ui"]["brai
 $D cmd reset_chat >/dev/null
 
 # Two spoken turns: synthesized speech fed into the live STT path, as the mic would carry it. `segmentsBegun` counts the speech segments handed to
-# playback since launch, so each turn is judged by its growth over the turn.
+# playback in the current turn (reset when a turn starts), so each turn is judged by its own count after the turn.
 speak() {   # name text
   scripts/make-utterance.sh "$2" --gap-ms 300 --rate 150 --out "build/utterances/d07-$1.aiff" >/dev/null
   $D put "build/utterances/d07-$1.aiff" "Documents/d07-$1.aiff" >/dev/null 2>&1
@@ -48,9 +48,9 @@ spoke() {   # name -> PASS/FAIL that the turn added a user entry and the reply w
 import json,sys
 a=json.load(open(sys.argv[1])); a=a.get("result",a); b=json.load(open(sys.argv[2])); b=b.get("result",b)
 users=lambda s: sum(1 for m in s["pipeline"]["history"] if m["role"]=="user")
-grew=b["pipeline"]["segmentsBegun"]-a["pipeline"]["segmentsBegun"]
-ok=users(b)==users(a)+1 and grew>=1
-print(("PASS " if ok else "FAIL ")+"the spoken words were heard as one user turn and the reply was spoken (%d speech segment(s) this turn)"%grew); sys.exit(0 if ok else 1)
+segs=b["pipeline"]["segmentsBegun"]
+ok=users(b)==users(a)+1 and segs>=1
+print(("PASS " if ok else "FAIL ")+"the spoken words were heard as one user turn and the reply was spoken (%d speech segment(s) this turn)"%segs); sys.exit(0 if ok else 1)
 PY
 }
 c 01-listen toggle_listening '{}'; LISTEN=1

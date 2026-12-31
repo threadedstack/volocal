@@ -55,7 +55,7 @@ final class MemoryEstimatorTests: XCTestCase {
         // Three cold launches of Volocal v5 at n_ctx 2048 grew 143.2 / 131.9 / 161.3 MB (docs/ai/evidence/V5SWITCH/v5-cold2048-*.log): the anchor
         // 123.2 MB + 20 MB sits on their median.
         XCTAssertLessThanOrEqual(abs(MemoryEstimator.errorPercent(estimateBytes: cold.footprintBytes, actualBytes: UInt64(143.2 * 1_048_576)) ?? 100), 3)
-        // Three cold launches of Volocal v5 at its automatic n_ctx 50,432 (n_ubatch 128): the logged growth of the load (MB,
+        // Three cold launches of Volocal v5 at n_ctx 50,432 (the formula's size before the headroom was re-derived; n_ubatch 128): the logged growth of the load (MB,
         // docs/ai/evidence/V5SWITCH/v5-auto-*.log), 688.4 / 723.4 / 713.3 against the estimate 709.3 (+3.0 / -1.9 / -0.6%): the estimate is within 3% of the
         // median run and, since the runs themselves spread 5% (688 to 723), within 5% of every run; the per-run bound is 5% here, not v4's 3%, for that spread.
         var big = p; big.nCtx = 50_432; big.nUBatch = 128

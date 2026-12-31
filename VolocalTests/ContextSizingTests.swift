@@ -30,15 +30,15 @@ final class ContextSizingTests: XCTestCase {
 
     func testDefaultModelWithItsProjectorLandsOnTheMeasuredPoint() throws {
         // Volocal v4 measured on the phone: 36864 tokens with every model and the projector up was the largest size at which it kept the voice
-        // model in memory while speaking with the camera on (47872 paged all the time). Volocal v5 (165 MB smaller weights, anchor 123.2 MB) lands
-        // at 50432, the size the phone reports as its automatic one (docs/ai/evidence/V5SWITCH/v5-auto-*.log), where three cold launches grew
-        // 688 / 723 / 713 MB against the estimate 709 MB.
+        // model in memory while speaking with the camera on (47872 paged all the time). Volocal v5 (165 MB smaller weights, anchor 123.2 MB):
+        // 45056, the largest size whose reload after a background unload stays inside the 3 s budget (2826 ms; 50432 took 3450 ms and failed the
+        // full-window baseline with a second context), the headroom re-derived there (ContextSizing.headroomBytes, docs/ai/evidence/V5SWITCH/).
         // The inputs the app passes for the default model: the catalog's file size and projector (plus the encoder buffer) and its measured anchor.
         let e = try XCTUnwrap(ModelCatalog.bundled.entries.first { $0.hfFilename == "volocal-v5-Q4_K_S.gguf" })
         let projector = try XCTUnwrap(e.mmproj).sizeBytes
         let n = auto(try XCTUnwrap(e.geometry), trained: try XCTUnwrap(try XCTUnwrap(e.geometry).contextLength), weights: UInt64(e.sizeBytes),
                      anchor: e.measuredLoadMB, reserve: UInt64(projector) + MemoryEstimator.visionEncoderBufferBytes)
-        XCTAssertEqual(Double(n), 50_432, accuracy: Double(ContextSizing.granularity))
+        XCTAssertEqual(Double(n), 45_056, accuracy: Double(ContextSizing.granularity))
     }
 
     func testABiggerLimitGivesABiggerContext() {

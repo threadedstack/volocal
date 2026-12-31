@@ -1,104 +1,104 @@
 {
   "cmd" : "timeline_rows",
-  "endMs" : 851746129.65383303,
-  "id" : "c179854822324828",
-  "launch" : "20261229-054016-490e",
+  "endMs" : 999899579.00866604,
+  "id" : "c179869637532159",
+  "launch" : "20261230-224936-61c4",
   "ok" : true,
   "result" : {
     "count" : 10,
     "rows" : [
       {
-        "id" : "585D012D-BD29-4C75-82EF-D9B9E34E411B",
+        "id" : "EE2F22F3-82DE-4166-9CD4-90366C4A4A2A",
         "role" : "tool",
-        "seq" : 22,
+        "seq" : 232,
         "text" : "{\"result\": \"7 hours 25 minutes\"}",
         "tool" : "calculate",
         "toolIndex" : 0,
         "toolKind" : "ok",
-        "ts" : 1798548178.0132251
+        "ts" : 1798696340.5076461
       },
       {
-        "id" : "6E00AC51-20E0-49CC-ADC4-50F46AE01872",
-        "model" : "volocal-v4-Q4_K_S.gguf",
+        "id" : "B22DB7AF-B915-467E-A6E2-78716C5C757A",
+        "model" : "volocal-v5-Q4_K_S.gguf",
         "mood" : "neutral:2",
         "raw" : "[mood:neutral] It's 7 hours 25 minutes.",
         "role" : "assistant",
         "route" : "local",
-        "seq" : 23,
+        "seq" : 233,
         "text" : "It's 7 hours 25 minutes.",
-        "ts" : 1798548179.0301828
+        "ts" : 1798696341.480428
       },
       {
-        "id" : "62C7729D-E645-4809-8126-42A6A7D0961A",
+        "id" : "E1E7533B-ED80-458C-A33B-49F38377329A",
         "role" : "reset",
-        "seq" : 24,
+        "seq" : 234,
         "text" : "",
-        "ts" : 1798548187.539664
+        "ts" : 1798696349.3496099
       },
       {
-        "id" : "7CAB8618-5BFF-428A-BA20-3DC55EF5C788",
+        "id" : "2DCEE8D4-0AA4-417E-AE84-5BF26CB17AED",
         "role" : "user",
-        "seq" : 25,
+        "seq" : 235,
         "text" : "What is the capital of Canada?",
-        "ts" : 1798548188.6028759
+        "ts" : 1798696350.402595
       },
       {
-        "id" : "E4E62B2E-E3AC-4CA3-9D88-890A0937B14C",
+        "id" : "1B889307-F91A-4110-8F59-5E43805BC1DD",
         "role" : "tool",
-        "seq" : 26,
-        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Canada | History, Population, Immigration, Capital, & Currency | Britannica\", \"text\": \"What is the capital city of Canada and why is it important? Ottawa is the capital of Canada. Chosen by Queen Victoria in 1857, Ottawa's location on the boundary between English-speaking Ontario and French-speaking Quebec made it an ideal compromise.\"}, {\"title\": \"What is the capital of Canada? The confusion regarding Toronto as Canada's capital\", \"text\": \"Canada's official capital is Ottawa, located in the province of Ontario. First-time visitors to Canada often assume that Toronto is the capital—a completely understandable mistake, given that Toronto is the country's largest city and its busiest economic and financial hub.\"}, {\"title\": \"Ottawa - Wikipedia\", \"text\": \"This article is about the capital of Canada. For the namesake Indigenous people, see Odawa. Not to be confused with Ottawan, Outaouais, Oshawa, Otawa, Ottoa, or Ottumwa. For other uses, see Ottawa (disambiguation). Ottawa City and federal capital City of Ottawa Ville d'Ottawa (French)\"}]}",
+        "seq" : 236,
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}",
         "tool" : "knowledge_search",
         "toolIndex" : 0,
-        "toolKind" : "ok",
-        "ts" : 1798548192.0233769
+        "toolKind" : "error",
+        "ts" : 1798696352.6390991
       },
       {
-        "id" : "ED9159E8-F425-45A4-8415-145493117D94",
-        "model" : "volocal-v4-Q4_K_S.gguf",
-        "mood" : "neutral:2",
-        "raw" : "[mood:neutral] Ottawa. Queen Victoria chose it in 1857, right on the border between English-speaking Ontario and French-speaking Quebec.",
+        "id" : "E8FE5E69-BB7F-4229-A0DD-C4D152A3FE27",
+        "model" : "volocal-v5-Q4_K_S.gguf",
+        "mood" : "frustrated:2",
+        "raw" : "[mood:frustrated] I couldn't reach my knowledge, so I don't know. A map or a travel guide would settle it quickly.",
         "role" : "assistant",
         "route" : "local",
-        "seq" : 27,
-        "text" : "Ottawa. Queen Victoria chose it in 1857, right on the border between English-speaking Ontario and French-speaking Quebec.",
-        "ts" : 1798548197.0152369
+        "seq" : 237,
+        "text" : "I couldn't reach my knowledge, so I don't know. A map or a travel guide would settle it quickly.",
+        "ts" : 1798696355.5315561
       },
       {
-        "id" : "6DFB195C-3E7F-44C7-BDA3-FB2D94EB093F",
+        "id" : "6626E99B-1428-42F8-8250-26BD22C6D1A5",
         "role" : "reset",
-        "seq" : 28,
+        "seq" : 238,
         "text" : "",
-        "ts" : 1798548207.0947871
+        "ts" : 1798696363.8110321
       },
       {
-        "id" : "EE0959A0-E58B-4563-9B37-59C9E7684F01",
+        "id" : "7EAF7D03-4DAB-43AE-B248-B8602AACF699",
         "role" : "user",
-        "seq" : 29,
+        "seq" : 239,
         "text" : "What is 8 divided by 0?",
-        "ts" : 1798548208.0554719
+        "ts" : 1798696364.764091
       },
       {
-        "id" : "83B54F12-20BA-4A27-A542-80C5B2E10C8A",
+        "id" : "87491F4F-FB33-4D59-B193-736F904C513B",
         "role" : "tool",
-        "seq" : 30,
+        "seq" : 240,
         "text" : "{\"error\": \"cannot divide by zero\"}",
         "tool" : "calculate",
         "toolIndex" : 0,
         "toolKind" : "error",
-        "ts" : 1798548210.550741
+        "ts" : 1798696367.0612102
       },
       {
-        "id" : "A5E7DD4A-40CB-47EB-A2AE-C275FD19C771",
-        "model" : "volocal-v4-Q4_K_S.gguf",
-        "mood" : "frustrated:2",
-        "raw" : "[mood:frustrated] The calculator just gives up on me, and I can't explain why. Dividing by zero has no answer, because you can't share something out into no piles at all.",
+        "id" : "F7256D1E-F5A3-458A-B6D2-0EC12E6EED50",
+        "model" : "volocal-v5-Q4_K_S.gguf",
+        "mood" : "confused:2",
+        "raw" : "[mood:confused] Dividing by zero simply has no answer, because you can't share something among nobody.",
         "role" : "assistant",
         "route" : "local",
-        "seq" : 31,
-        "text" : "The calculator just gives up on me, and I can't explain why. Dividing by zero has no answer, because you can't share something out into no piles at all.",
-        "ts" : 1798548214.8831091
+        "seq" : 241,
+        "text" : "Dividing by zero simply has no answer, because you can't share something among nobody.",
+        "ts" : 1798696369.63956
       }
     ]
   },
-  "startMs" : 851746124.52116597
+  "startMs" : 999899577.03420806
 }

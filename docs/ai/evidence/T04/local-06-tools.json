@@ -1,12 +1,12 @@
 {
   "cmd" : "tool_state",
-  "endMs" : 852312302.83158302,
-  "id" : "c17985487899494",
-  "launch" : "20261229-055244-03af",
+  "endMs" : 1000440399.056625,
+  "id" : "c179869691619275",
+  "launch" : "20261230-230127-5da4",
   "ok" : true,
   "result" : {
     "blocker" : null,
-    "calls" : 1,
+    "calls" : 0,
     "enabled" : [
       "search_memory",
       "knowledge_search",
@@ -24,70 +24,25 @@
       },
       {
         "calls" : [
-          "calculate"
-        ],
-        "result" : null,
-        "role" : "assistant",
-        "text" : ""
-      },
-      {
-        "calls" : [
-
-        ],
-        "result" : {
-          "callID" : "call_92f26251",
-          "final" : false,
-          "images" : 0,
-          "kind" : "ok",
-          "name" : "calculate",
-          "text" : "{\"result\": \"10\"}"
-        },
-        "role" : "tool",
-        "text" : "calculate expression=1 + 9 -> ok: {\"result\": \"10\"}"
-      },
-      {
-        "calls" : [
 
         ],
         "result" : null,
         "role" : "assistant",
-        "text" : "10, sorted."
+        "text" : "One, two, three, four, five, six, seven, eight, nine, ten."
       }
     ],
     "lastCallText" : null,
     "lastPass" : {
       "calls" : 0,
-      "firstTop" : "[m",
+      "firstTop" : "<tool_call>",
       "firstWasCall" : false,
       "format" : "qwen35",
       "grammarArmed" : true,
       "grammarTriggered" : false,
-      "pOpener" : 2.2198533770279028e-05
+      "pOpener" : 0.64266330003738403
     },
     "lastSteps" : [
-      {
-        "callArgs" : [
-          [
-            {
-              "key" : "expression",
-              "value" : "\"1 + 9\""
-            }
-          ]
-        ],
-        "calls" : [
-          "calculate"
-        ],
-        "results" : [
-          {
-            "callID" : "call_92f26251",
-            "final" : false,
-            "images" : 0,
-            "kind" : "ok",
-            "name" : "calculate",
-            "text" : "{\"result\": \"10\"}"
-          }
-        ]
-      }
+
     ],
     "lookActive" : false,
     "registered" : [
@@ -100,8 +55,8 @@
       "par_b",
       "look"
     ],
-    "steps" : 1,
-    "toolTurns" : 1
+    "steps" : 0,
+    "toolTurns" : 0
   },
-  "startMs" : 852312300.95591605
+  "startMs" : 1000440395.57925
 }
