@@ -121,6 +121,18 @@ final class PerceptionPromptTests: XCTestCase {
         XCTAssertEqual(SituationReport.Act.Outcome.allWords, ["answered", "ignored", "told to stop", "pending"])
     }
 
+    func testAStampFromAnotherDayNamesTheDay() {
+        let now = at(0, 20, day: 1, month: 1, year: 2027)
+        XCTAssertEqual(SituationReport.stamp(at(0, 5, day: 1, month: 1, year: 2027), now: now, tz), "12:05 am")
+        XCTAssertEqual(SituationReport.stamp(at(23, 40), now: now, tz), "yesterday 11:40 pm")
+        XCTAssertEqual(SituationReport.stamp(at(23, 40, day: 29), now: now, tz), "2026-12-29 11:40 pm")
+        let r = SituationReport(now: now, overheard: [.init(time: at(23, 59), speaker: "Lance", text: "night")], glance: .init(time: at(23, 40, day: 29), text: "dark"),
+                                acts: [.init(time: at(23, 50), kind: .said("Sleep well."), outcome: .answered)], timeZone: tz)
+        XCTAssertTrue(r.text.contains("[yesterday 11:59 pm] Lance: night"))
+        XCTAssertTrue(r.text.contains("Last glance (2026-12-29 11:40 pm): dark"))
+        XCTAssertTrue(r.text.contains("- [yesterday 11:50 pm] said: Sleep well. -> answered"))
+    }
+
     func testTimeWording() {
         XCTAssertEqual(SituationReport.elapsed(40), "40 s")
         XCTAssertEqual(SituationReport.elapsed(12 * 60), "12 min")

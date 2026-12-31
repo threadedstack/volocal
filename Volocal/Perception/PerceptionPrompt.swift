@@ -35,6 +35,7 @@ enum PerceptionPrompt {
 ///
 /// ```
 /// Situation: Thursday 2026-12-31 7:05 pm. Last exchange 2 h 10 min ago.
+/// (every `[time]` in a report is a clock time for the report's day, `yesterday 11:40 pm` for the day before, `2026-12-29 11:40 pm` earlier)
 /// Overheard since the last report:
 /// [6:58 pm] Lance: I'll call her after dinner.
 /// Last glance (6:59 pm): Lance at the kitchen table with a laptop.
@@ -123,16 +124,26 @@ struct SituationReport: Equatable, Sendable {
     var text: String {
         var lines = ["\(PerceptionPrompt.reportLead): \(Self.dateTime(now, timeZone)). \(sinceLast)"]
         lines.append(Self.overheardHeader)
-        lines += overheard.isEmpty ? [Self.none] : overheard.map { "[\(Self.clock($0.time, timeZone))] \(Self.oneLine($0.speaker)): \(Self.oneLine($0.text))" }
-        lines.append(glance.map { "\(Self.glanceLabel) (\(Self.clock($0.time, timeZone))): \(Self.oneLine($0.text))" } ?? "\(Self.glanceLabel): \(Self.none)")
+        lines += overheard.isEmpty ? [Self.none] : overheard.map { "[\(stamp($0.time))] \(Self.oneLine($0.speaker)): \(Self.oneLine($0.text))" }
+        lines.append(glance.map { "\(Self.glanceLabel) (\(stamp($0.time))): \(Self.oneLine($0.text))" } ?? "\(Self.glanceLabel): \(Self.none)")
         lines.append(Self.sensesHeader)
         lines += senses.isEmpty ? [Self.none] : senses.map { "- \($0.name): \(Self.oneLine($0.text))" }
         lines.append(Self.agendaHeader)
         lines += agenda.isEmpty ? [Self.none] : agenda.map { "- \(Self.oneLine($0.what)), when \(Self.oneLine($0.when))" }
         lines.append(Self.actsHeader)
-        lines += acts.isEmpty ? [Self.none] : acts.map { "- [\(Self.clock($0.time, timeZone))] \(Self.act($0.kind)) \(Self.outcomeArrow) \($0.outcome.rawValue)" }
+        lines += acts.isEmpty ? [Self.none] : acts.map { "- [\(stamp($0.time))] \(Self.act($0.kind)) \(Self.outcomeArrow) \($0.outcome.rawValue)" }
         return lines.joined(separator: "\n")
     }
+
+    /// A time in the report, relative to the report's day: `7:05 pm` today, `yesterday 11:40 pm` the day before, `2026-12-29 11:40 pm` earlier.
+    func stamp(_ d: Date) -> String { Self.stamp(d, now: now, timeZone) }
+    static func stamp(_ d: Date, now: Date, _ tz: TimeZone) -> String {
+        let today = day(now, tz), that = day(d, tz)
+        if that == today { return clock(d, tz) }
+        if let y = calendar(tz).date(byAdding: .day, value: -1, to: now), day(y, tz) == that { return "\(yesterday) \(clock(d, tz))" }
+        return "\(that) \(clock(d, tz))"
+    }
+    static let yesterday = "yesterday"
 
     /// `Last exchange 2 h 10 min ago.`, `Last exchange 40 s ago.`, or `No exchange yet.`
     var sinceLast: String {

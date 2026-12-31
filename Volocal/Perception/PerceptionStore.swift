@@ -42,8 +42,6 @@ final class PerceptionStore: ObservableObject {
         var glance: Glance?
         var acts: [Act] = []
         var agenda: [AgendaItem] = []
-        /// What the reflection step was curious about, kept for the next reflection and the harness; not shown in a report.
-        var questions: [String] = []
         /// When the last report was built (the overheard log of the next one starts here).
         var lastReport: Date?
         /// When the reflection step last ran (its next input starts here).
@@ -84,22 +82,21 @@ final class PerceptionStore: ObservableObject {
         for i in snapshot.acts.indices where snapshot.acts[i].outcome == .pending { snapshot.acts[i].outcome = outcome; changed = true }
         if changed { save() }
     }
-    /// The reflection step's answer: the agenda is replaced whole, the questions kept.
-    func reflected(_ out: ReflectionPrompt.Output, at: Date = Date()) {
+    /// The reflection step's answer: the agenda is replaced whole.
+    func reflected(_ out: ReflectionPrompt.Output, at: Date = Date(), timeZone: TimeZone = .current) {
         snapshot.agenda = out.intentions.map { AgendaItem(what: $0.what, when: $0.when, why: $0.why) }
-        snapshot.questions = out.questions
         snapshot.lastReflection = at
+        prune(now: at, timeZone: timeZone)
         save()
-        prune(now: at)
     }
-    func reportBuilt(at: Date, timeZone: TimeZone = .current) { snapshot.lastReport = at; save(); prune(now: at, timeZone: timeZone) }
+    func reportBuilt(at: Date, timeZone: TimeZone = .current) { snapshot.lastReport = at; prune(now: at, timeZone: timeZone); save() }
     /// A fresh install's state (the harness `phone_reset`).
     func reset() { snapshot = Snapshot(); save() }
 
     // MARK: Reads
 
     /// The report for `now`: the overheard lines since the last report, the readings in the spec's order (unknown senses after them, by name),
-    /// the agenda, and the acts of the last `actWindow` (the companion's "recent" acts: the ones a person would still remember, the current day's).
+    /// the agenda, and the current day's acts (the companion's "recent" acts).
     func report(now: Date, lastExchange: Date?, timeZone: TimeZone = .current) -> SituationReport {
         let since = snapshot.lastReport ?? .distantPast
         let order = Self.senseOrder
@@ -141,21 +138,19 @@ final class PerceptionStore: ObservableObject {
     // MARK: Persistence
 
     private func load() {
-        guard let data = try? Data(contentsOf: fileURL) else { return }
-        do { snapshot = try JSONDecoder().decode(Snapshot.self, from: data) }
+        guard FileManager.default.fileExists(atPath: fileURL.path) else { return }
+        do { snapshot = try JSONDecoder().decode(Snapshot.self, from: try Data(contentsOf: fileURL)) }
         catch { logger.error("[perception] store unreadable, starting empty: \(error.localizedDescription)") }
     }
-    /// What no read can reach any more goes: overheard lines and acts before both the last report and the last reflection (the report reads
-    /// since the last report, the reflection since the last reflection), acts also only once they are before the current day (the report
-    /// shows the day's acts).
-    func prune(now: Date = Date(), timeZone: TimeZone = .current) {
-        let readPoint = min(snapshot.lastReport ?? .distantPast, snapshot.lastReflection ?? .distantPast)
+    /// What no read can reach any more goes. Overheard lines are read since the last report and since the last reflection, so a line at or
+    /// before both goes. Acts are read from the start of the current day (the report) and since the last reflection (the reflection), so an
+    /// act before the day and at or before the last reflection goes. The callers save.
+    private func prune(now: Date, timeZone: TimeZone) {
+        let lastReport = snapshot.lastReport ?? .distantPast, lastReflection = snapshot.lastReflection ?? .distantPast
         var cal = Calendar(identifier: .gregorian); cal.timeZone = timeZone
         let dayStart = cal.startOfDay(for: now)
-        let before = (snapshot.overheard.count, snapshot.acts.count)
-        snapshot.overheard.removeAll { $0.time <= readPoint }
-        snapshot.acts.removeAll { $0.time <= readPoint && $0.time < dayStart }
-        if before != (snapshot.overheard.count, snapshot.acts.count) { save() }
+        snapshot.overheard.removeAll { $0.time <= min(lastReport, lastReflection) }
+        snapshot.acts.removeAll { $0.time <= lastReflection && $0.time < dayStart }
     }
 
     private func save() {

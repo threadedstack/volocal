@@ -52,12 +52,12 @@ final class PerceptionStoreTests: XCTestCase {
         XCTAssertEqual(s.report(now: at(9, 0), lastExchange: nil, timeZone: tz).acts.first?.outcome, .ignored, "a settled act stays settled")
     }
 
-    func testReflectionReplacesTheAgendaWholeAndKeepsTheQuestions() {
+    func testReflectionReplacesTheAgendaWhole() {
         let s = PerceptionStore(fileURL: url())
         s.reflected(.init(intentions: [.init(what: "a", when: "w1", why: "y")], facts: [], questions: ["q1"]), at: at(22, 0))
         s.reflected(.init(intentions: [.init(what: "b", when: "w2", why: "")], facts: ["f"], questions: []), at: at(23, 0))
         XCTAssertEqual(s.agendaItems, [.init(what: "b", when: "w2")])
-        XCTAssertEqual(s.snapshot.questions, [])
+        XCTAssertEqual(s.snapshot.agenda, [.init(what: "b", when: "w2", why: "")])
         XCTAssertEqual(s.snapshot.lastReflection, at(23, 0))
     }
 
@@ -74,9 +74,13 @@ final class PerceptionStoreTests: XCTestCase {
         let u = url()
         let s = PerceptionStore(fileURL: u)
         s.observe("phone", "charging", at: at(9, 0)); s.glanced("a lit room", at: at(9, 1)); s.overheard("hi", speaker: "Lance", at: at(9, 2))
-        s.acted(.said("hello"), at: at(9, 3)); s.reflected(.init(intentions: [.init(what: "a", when: "w", why: "y")], facts: [], questions: ["q"]), at: at(9, 4))
+        s.acted(.said("hello"), at: at(9, 3)); s.acted(.face("curious"), at: at(9, 4)); s.acted(.looked, at: at(9, 5)); s.acted(.noted("n"), at: at(9, 6))
+        s.settlePendingActs(.toldToStop); s.acted(.said("again"), at: at(9, 7)); s.settlePendingActs(.answered); s.acted(.said("once more"), at: at(9, 8)); s.settlePendingActs(.ignored)
+        s.acted(.looked, at: at(9, 9))
+        s.reflected(.init(intentions: [.init(what: "a", when: "w", why: "y")], facts: [], questions: ["q"]), at: at(9, 10), timeZone: tz)
         let again = PerceptionStore(fileURL: u)
         XCTAssertEqual(again.snapshot, s.snapshot)
+        XCTAssertEqual(again.snapshot.acts.map(\.outcome), [.toldToStop, .toldToStop, .toldToStop, .toldToStop, .answered, .ignored, .pending])
         again.reset()
         XCTAssertEqual(again.snapshot, PerceptionStore.Snapshot())
         XCTAssertEqual(PerceptionStore(fileURL: u).snapshot, PerceptionStore.Snapshot(), "the reset is on disk")
@@ -88,8 +92,24 @@ final class PerceptionStoreTests: XCTestCase {
         s.acted(.looked, at: at(6, 0, day: 30)); s.acted(.looked, at: at(7, 30))
         s.reportBuilt(at: at(8, 0), timeZone: tz)
         XCTAssertEqual(s.snapshot.overheard.map(\.text), ["a", "b"], "the reflection has not read yet: nothing goes")
-        s.reflected(.init(), at: at(8, 30))
+        XCTAssertEqual(s.snapshot.acts.count, 2, "a report never frees an act: only the reflection reads acts from before the day")
+        s.reflected(.init(), at: at(8, 30), timeZone: tz)
         XCTAssertEqual(s.snapshot.overheard.map(\.text), ["b"], "read by both: the line before the earlier point goes")
-        XCTAssertEqual(s.snapshot.acts.map(\.time), [at(7, 30)], "yesterday's act goes once both have read it; today's stays for the report")
+        XCTAssertEqual(s.snapshot.acts.map(\.time), [at(7, 30)], "yesterday's act goes once the reflection has read it; today's stays for the report")
+        let only = PerceptionStore(fileURL: url())
+        only.acted(.looked, at: at(6, 0, day: 30)); only.overheard("x", speaker: "x", at: at(6, 0, day: 30))
+        only.reflected(.init(), at: at(8, 0), timeZone: tz)
+        XCTAssertEqual(only.snapshot.acts.count, 0, "read by the reflection and before the day: gone")
+        XCTAssertEqual(only.snapshot.overheard.count, 1, "no report has read the line yet: kept")
+    }
+
+    func testAnUnreadableFileStartsEmpty() throws {
+        let u = url()
+        try FileManager.default.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("not json".utf8).write(to: u)
+        let s = PerceptionStore(fileURL: u)
+        XCTAssertEqual(s.snapshot, PerceptionStore.Snapshot())
+        s.observe("phone", "charging", at: at(9, 0))
+        XCTAssertEqual(PerceptionStore(fileURL: u).snapshot.readings["phone"]?.text, "charging", "and writes over it")
     }
 }
