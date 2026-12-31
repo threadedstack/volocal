@@ -1,4 +1,4 @@
-14f8b03ff23265d41c1c6a2afcbcf368e004f1f7331e7b5a660edccf1189f39e
+ecd237010b6941f843d891cbd58ed01486922cb1de71621f5e6b5ea5b127fcc6
 v2
 a88ebdbb70c9c54f  Volocal/Debug/HarnessCommandsContext.swift :: <rest>
 e49082a8ae0a3b26  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.ProbeText.adjectives#0
@@ -293,11 +293,16 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
+74987f8045e886b0  VolocalTests/Resources/perception-instruction.txt :: <file>
 ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
+4b16c78f194fe117  VolocalTests/Resources/reflection-input.txt :: <file>
+e12a98c61f1ef320  VolocalTests/Resources/reflection-prompt.txt :: <file>
 7ac2be4511318c88  VolocalTests/Resources/rules-memory-block.txt :: <file>
+c740d89a2a915fb8  VolocalTests/Resources/situation-report-quiet.txt :: <file>
+eb5811e7172ef60c  VolocalTests/Resources/situation-report.txt :: <file>
 9087f86a8a41bf9e  VolocalTests/Resources/tool-golden/tool-golden-templates.json :: <file>
 0276ae1d7250b121  VolocalTests/Resources/tool-golden/tool-golden.json :: <file>
 44c2f46b715f585c  VolocalTests/Resources/tool-golden/tool-vocab-qwen2.gguf :: <file>

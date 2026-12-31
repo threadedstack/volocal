@@ -1,4 +1,4 @@
-d111f0bce5296688099e2f35a43e5283b5c38eb24fe7dfc9e79f872fd7dee260
+8064f8b97b47501d59c8e6c6c6552e0bd5425916a84dab37632dd4fd19a37c2b
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/LLM/ContextAssembler.swift :: <rest>
@@ -51,10 +51,11 @@ e29dae25f09be5eb  Volocal/Memory/MemoryTypes.swift :: MemoryFact.text#0
 55aac2c2aa641984  Volocal/Persona/PromptComposer.swift :: <rest>
 21f21ec04764cafc  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.instruction#0
 bc14ca6a799f901b  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.memory#0
+eeff19d376526c75  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.perception#0
 cfa506f62268af19  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.persona#0
 baa79e2f1d8dee73  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.personaName#0
 6a7f5a622f272064  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.rules#0
-787d913d30292cb0  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.suffix#0
+f7ae40821e2d857c  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.suffix#0
 958b1d6e82e10a24  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed[hdr]#0
 ef607919326ab2f0  Volocal/Persona/PromptComposer.swift :: PromptComposer.debugLead#0
 a020856f1785213b  Volocal/Persona/PromptComposer.swift :: PromptComposer.render#0
@@ -105,11 +106,16 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
+74987f8045e886b0  VolocalTests/Resources/perception-instruction.txt :: <file>
 ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
+4b16c78f194fe117  VolocalTests/Resources/reflection-input.txt :: <file>
+e12a98c61f1ef320  VolocalTests/Resources/reflection-prompt.txt :: <file>
 7ac2be4511318c88  VolocalTests/Resources/rules-memory-block.txt :: <file>
+c740d89a2a915fb8  VolocalTests/Resources/situation-report-quiet.txt :: <file>
+eb5811e7172ef60c  VolocalTests/Resources/situation-report.txt :: <file>
 9087f86a8a41bf9e  VolocalTests/Resources/tool-golden/tool-golden-templates.json :: <file>
 0276ae1d7250b121  VolocalTests/Resources/tool-golden/tool-golden.json :: <file>
 44c2f46b715f585c  VolocalTests/Resources/tool-golden/tool-vocab-qwen2.gguf :: <file>

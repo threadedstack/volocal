@@ -1,4 +1,4 @@
-466e2cbbc6ef0f33aab388b3054cc3d90fd795f1e618b59a1f13e55c45a885ed
+7db01b41a6b12c07b9c2f5e3e4742138d2b330b8c5366634ee6525d899dc5d9e
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -54,7 +54,7 @@ f926b62db0346292  Volocal/App/SettingsStore.swift :: LLMConfig.remote#0
 65a0479d63f2b6f5  Volocal/App/SettingsStore.swift :: LLMConfig.sampling#0
 ca6572884a77b322  Volocal/App/SettingsStore.swift :: LLMConfig.thinking#0
 38a96de45240b757  Volocal/App/SettingsStore.swift :: LLMConfig[hdr]#0
-a4274f0cd27b4d7d  Volocal/App/SettingsStore.swift :: LLMMode[hdr]#0
+1c12f9dac2e096c5  Volocal/App/SettingsStore.swift :: LLMMode[hdr]#0
 42b8b90ecd18b56f  Volocal/App/SettingsStore.swift :: LenientDictionary.Box.init#0
 395ff3a357ef728d  Volocal/App/SettingsStore.swift :: LenientDictionary.Box.value#0
 5764280d9c891c62  Volocal/App/SettingsStore.swift :: LenientDictionary.Box[hdr]#0
@@ -73,6 +73,8 @@ fea85f7cf0a31bdf  Volocal/App/SettingsStore.swift :: MemorySettings.init#1
 a58cc5c03ca3e572  Volocal/App/SettingsStore.swift :: MemorySettings.longestWaitSeconds#0
 f49d14dab57cf5be  Volocal/App/SettingsStore.swift :: MemorySettings.summariseEvery#0
 d39da40e3be6ce9d  Volocal/App/SettingsStore.swift :: MemorySettings[hdr]#0
+2e16cd7d9cd9ebe2  Volocal/App/SettingsStore.swift :: Name.llmModeChanged#0
+c933c0a95d6c6b82  Volocal/App/SettingsStore.swift :: Name[hdr]#0
 dfd421323b3231a4  Volocal/App/SettingsStore.swift :: OrientationLock[hdr]#0
 f6955fb86bb78cf6  Volocal/App/SettingsStore.swift :: OverrideMarker.modelID#0
 04479846f886ca90  Volocal/App/SettingsStore.swift :: OverrideMarker.value#0
@@ -150,7 +152,7 @@ cccdbc5a5d0efa17  Volocal/App/SettingsStore.swift :: SettingsStore.knowledgeOffe
 a040271efe135baa  Volocal/App/SettingsStore.swift :: SettingsStore.lastGoodModelID#0
 6c049a37165c8dfd  Volocal/App/SettingsStore.swift :: SettingsStore.lastSaveError#0
 11288a364110863c  Volocal/App/SettingsStore.swift :: SettingsStore.llm#0
-105285acb56149ae  Volocal/App/SettingsStore.swift :: SettingsStore.llmChanged#0
+9ef6f3b7cabbc7b0  Volocal/App/SettingsStore.swift :: SettingsStore.llmChanged#0
 7fad6fa5c5898bf2  Volocal/App/SettingsStore.swift :: SettingsStore.loadedVersion#0
 4a5a09fa135d9fda  Volocal/App/SettingsStore.swift :: SettingsStore.loading#0
 645c51a3b975e9f4  Volocal/App/SettingsStore.swift :: SettingsStore.loadingModelSentinel#0
@@ -321,11 +323,16 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
+74987f8045e886b0  VolocalTests/Resources/perception-instruction.txt :: <file>
 ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
+4b16c78f194fe117  VolocalTests/Resources/reflection-input.txt :: <file>
+e12a98c61f1ef320  VolocalTests/Resources/reflection-prompt.txt :: <file>
 7ac2be4511318c88  VolocalTests/Resources/rules-memory-block.txt :: <file>
+c740d89a2a915fb8  VolocalTests/Resources/situation-report-quiet.txt :: <file>
+eb5811e7172ef60c  VolocalTests/Resources/situation-report.txt :: <file>
 9087f86a8a41bf9e  VolocalTests/Resources/tool-golden/tool-golden-templates.json :: <file>
 0276ae1d7250b121  VolocalTests/Resources/tool-golden/tool-golden.json :: <file>
 44c2f46b715f585c  VolocalTests/Resources/tool-golden/tool-vocab-qwen2.gguf :: <file>

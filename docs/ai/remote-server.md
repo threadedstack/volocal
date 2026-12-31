@@ -15,7 +15,9 @@ Mac serves an OpenAI-compatible endpoint with `llama-server` (llama.cpp).
 - `status` prints the `/v1/models` JSON (exit 1 with `{"ok":false,...}` when down).
 - Env: `VOLOCAL_LLM_HOST` (default `tailscale ip -4`, else `100.119.72.125`), `VOLOCAL_LLM_PORT`, `VOLOCAL_LLM_GGUF`,
   `VOLOCAL_LLM_ALIAS`, `VOLOCAL_LLM_CTX`, `VOLOCAL_LLM_MMPROJ` (a projector path, or `none`). The projector is on by
-  default; `VOLOCAL_LLM_GGUF` alone starts without one. The server uses the chat template inside the GGUF (`--jinja`,
+  default; `VOLOCAL_LLM_GGUF` alone starts without one. `VOLOCAL_LLM_PROFILE=perception` serves perception mode's model instead of V5: Qwen3.5-9B Q4_K_M
+  (`unsloth/Qwen3.5-9B-GGUF`, cached in `~/.cache/volocal-9b`, sha256-verified) with its `mmproj-F16.gguf` projector, a 32,768 context
+  in two slots (`VOLOCAL_LLM_CTX` still overrides it), the same host, port and alias; unset, the V5 profile starts exactly as before. The server uses the chat template inside the GGUF (`--jinja`,
   no template override).
 - Phone settings: base URL `http://100.119.72.125:8080/v1`, model `local`, no API key.
   Cleartext HTTP is permitted by `NSAllowsArbitraryLoads` in `project.yml` (tailnet traffic is WireGuard-encrypted).

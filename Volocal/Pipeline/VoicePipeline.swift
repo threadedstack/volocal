@@ -200,7 +200,7 @@ final class VoicePipeline: ObservableObject {
         // (a hedged turn the local answer won included) to the local model. With no reply row to say, the mode does.
         let remote = route.map { $0 == "remote" } ?? (SettingsStore.shared.llm.mode != .localOnly)
         if remote { out.append(remoteNoteWriter) }
-        if llmManager.local.isReady { out.append(localNoteWriter) }
+        if llmManager.local.isReady && LocalModelPolicy.shouldLoad(mode: SettingsStore.shared.llm.mode) { out.append(localNoteWriter) }
         return out
     }
 

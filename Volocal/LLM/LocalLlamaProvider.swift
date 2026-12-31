@@ -527,6 +527,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         ggufMeta = nil
         templateSelection = nil
         loadedPath = nil
+        parkedForBackground = false   // nothing is left to reload
         lastBudgetCapture = nil
     }
 

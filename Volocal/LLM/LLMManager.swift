@@ -81,7 +81,7 @@ final class LLMManager: ObservableObject {
         }
         // The suffix carries the perception paragraph only in perception mode: a mode change re-applies the prompt.
         NotificationCenter.default.addObserver(forName: .llmModeChanged, object: nil, queue: nil) { [weak self] _ in
-            MainActor.assumeIsolated { guard let self else { return }; self.applyPrompt(self.composed) }
+            MainActor.assumeIsolated { guard let self else { return }; self.applyPrompt(self.composed); self.followMode() }
         }
         local.onResidency = { [weak self] e in
             guard let self else { return }
@@ -170,7 +170,42 @@ final class LLMManager: ObservableObject {
     private(set) var pendingModelID: String?
     /// The model the LLM is on or is about to be on. `loadedModelID` alone is stale while a swap is running, so a
     /// request that compares against it (persona revert) would wrongly conclude the old model is still wanted.
-    var effectiveModelID: String? { pendingModelID ?? loadedModelID }
+    var effectiveModelID: String? {
+        if let p = pendingModelID ?? loadedModelID { return p }
+        // Perception mode loads nothing: the selected model is the one a switch out of the mode loads.
+        return LocalModelPolicy.shouldLoad(mode: SettingsStore.shared.llm.mode) ? nil : wanted.map { ($0.path as NSString).lastPathComponent }
+    }
+
+    /// The model last asked for, loaded or not (perception mode skips the load): what a switch out of perception loads.
+    private var wanted: (path: String, trusted: Bool)?
+    /// The mode `followMode` last saw: a load follows only a change out of perception, not every mode change.
+    private var lastMode = SettingsStore.shared.llm.mode
+
+    /// The model was removed from the phone: there is nothing left for a switch out of perception to load.
+    func forgetWanted() { wanted = nil }
+
+    /// The mode changed (`.llmModeChanged`): into perception the model and projector are freed, out of it the selected model loads
+    /// the way a launch would.
+    private func followMode() {
+        let mode = SettingsStore.shared.llm.mode
+        defer { lastMode = mode }
+        guard mode != lastMode else { return }
+        let holds = local.isModelLoaded || local.parkedForBackground || pendingModelID != nil
+        switch LocalModelPolicy.onModeChange(from: lastMode, to: mode, holdsModel: holds, wanted: wanted != nil) {
+        case .unload: unloadModel()
+        case .load:
+            guard let w = wanted else { return }
+            Task { @MainActor in
+                do {
+                    prepareLoad(modelID: (w.path as NSString).lastPathComponent)   // the model's own context and sampling, as a select does
+                    try await swapModel(path: w.path, trusted: w.trusted)
+                    _ = await PersonaStore.shared.applyActive(switchModel: false)   // fitted to the context now resident
+                } catch is CancellationError {}
+                catch { logger.error("[model] load after mode change failed: \(error.localizedDescription)") }
+            }
+        case .none: break
+        }
+    }
 
     func swapModel(path: String, trusted: Bool = true) async throws {
         logger.info("[llm.local] swap to=\((path as NSString).lastPathComponent) from=\(local.isModelLoaded ? "resident" : "none")")
@@ -182,6 +217,11 @@ final class LLMManager: ObservableObject {
 
     private func trackedLoad(path: String, verb: String, trusted: Bool) async throws {
         let id = (path as NSString).lastPathComponent
+        wanted = (path, trusted)
+        guard LocalModelPolicy.shouldLoad(mode: SettingsStore.shared.llm.mode) else {
+            logger.info("[model] load skipped id=\(id) via=\(verb) mode=perception")
+            return
+        }
         pendingModelID = id
         loadSeq += 1
         let mySeq = loadSeq
@@ -202,10 +242,20 @@ final class LLMManager: ObservableObject {
         let t0 = CFAbsoluteTimeGetCurrent()
         do {
             try await local.loadModel(path: path, trusted: trusted)
+            // A switch into perception while this load ran freed the context: nothing is resident to record.
+            guard local.isModelLoaded else {
+                loadState = .idle
+                if mySeq == loadSeq { SettingsStore.shared.endOverrideLoad() }
+                return
+            }
             loadedModelID = id
             loadState = .ready(id)
             let ms = Int((CFAbsoluteTimeGetCurrent() - t0) * 1000)
             logger.info("[model] load id=\(id) ms=\(ms) via=\(verb) size_mb=\(MemoryBudget.mb(local.modelSizeBytes))")
+        } catch is CancellationError where !LocalModelPolicy.shouldLoad(mode: SettingsStore.shared.llm.mode) {
+            loadState = .idle   // superseded by the switch into perception: not a failure
+            if mySeq == loadSeq { SettingsStore.shared.endOverrideLoad() }
+            throw CancellationError()
         } catch {
             loadState = local.isModelLoaded ? .ready(loadedModelID ?? id) : .failed("\(error.localizedDescription)")
             logger.error("[model] load id=\(id) failed via=\(verb): \(error.localizedDescription)")

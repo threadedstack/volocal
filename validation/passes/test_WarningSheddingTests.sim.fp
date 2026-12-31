@@ -1,4 +1,4 @@
-0adf524aaa21348abf061ecf1555a062e100830e9141756068a56a6c2b46d1a3
+47ef76e24a757575d7f852e4c8360fe743325650ca8f1f2c03dcae24fa34534c
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -162,7 +162,7 @@ df1bce55d5f47b2f  Volocal/LLM/ContextInitParams.swift :: ResidentMeasurements.va
 791fc73115d37d8f  Volocal/LLM/ContextSizing.swift :: ContextSizing.automatic#0
 3036f6d6c113be87  Volocal/LLM/ContextSizing.swift :: ContextSizing.effective#0
 f0741845bbd51443  Volocal/LLM/ContextSizing.swift :: ContextSizing.granularity#0
-ebed49cd69a235bc  Volocal/LLM/ContextSizing.swift :: ContextSizing.headroomBytes#0
+7776e6e26a20bb9d  Volocal/LLM/ContextSizing.swift :: ContextSizing.headroomBytes#0
 02ca735427351d74  Volocal/LLM/ContextSizing.swift :: ContextSizing.otherModelsBytes#0
 1e58f4ba552522d9  Volocal/LLM/ContextSizing.swift :: ContextSizing[hdr]#0
 55aac2c2aa641984  Volocal/LLM/LocalLlamaProvider+Memory.swift :: <rest>
@@ -816,7 +816,7 @@ c8b0bcf0b4b88dd2  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.au
 8fe01eba2d594b8a  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.mb#0
 a68454105d1fc7bc  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.qwen#0
 cfeb62a22f45d31d  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.testABiggerLimitGivesABiggerContext#0
-9b1d44e78e7aa683  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.testDefaultModelWithItsProjectorLandsOnTheMeasuredPoint#0
+4a9900a9e1f4ccb2  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.testDefaultModelWithItsProjectorLandsOnTheMeasuredPoint#0
 c97eebbcb9166851  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.testFewAttentionLayersMakeALongContextCheap#0
 59420c2d39cd1788  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.testGeometryReadsTheTrainedLength#0
 517ff3d1b45361ef  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.testNeverAboveTheTrainedLengthAndNeverBelowOnePaddingUnit#0
@@ -863,11 +863,16 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
+74987f8045e886b0  VolocalTests/Resources/perception-instruction.txt :: <file>
 ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
+4b16c78f194fe117  VolocalTests/Resources/reflection-input.txt :: <file>
+e12a98c61f1ef320  VolocalTests/Resources/reflection-prompt.txt :: <file>
 7ac2be4511318c88  VolocalTests/Resources/rules-memory-block.txt :: <file>
+c740d89a2a915fb8  VolocalTests/Resources/situation-report-quiet.txt :: <file>
+eb5811e7172ef60c  VolocalTests/Resources/situation-report.txt :: <file>
 9087f86a8a41bf9e  VolocalTests/Resources/tool-golden/tool-golden-templates.json :: <file>
 0276ae1d7250b121  VolocalTests/Resources/tool-golden/tool-golden.json :: <file>
 44c2f46b715f585c  VolocalTests/Resources/tool-golden/tool-vocab-qwen2.gguf :: <file>

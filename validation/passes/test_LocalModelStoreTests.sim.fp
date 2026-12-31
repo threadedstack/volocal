@@ -1,4 +1,4 @@
-3b6b2df0de4647b77c69ddb50b145df4b34ef99fadd2ed603311014b70e00cf0
+7cbca955b3e10818af02dcccb89e7bec0c88f97c96f4c5ad7b7e777d1eb33209
 v2
 cf9e5b5c17a72cad  Volocal/Debug/GGUFFixtures.swift :: <rest>
 0e444fe7433ecd34  Volocal/Debug/GGUFFixtures.swift :: GGUFBuilder.Tensor.dims#0
@@ -217,7 +217,7 @@ bc188c26e4499dd0  Volocal/Models/LocalModelStore.swift :: CancelFlag.lock#0
 5d43ac5118d06ef7  Volocal/Models/LocalModelStore.swift :: CancelFlag[hdr]#0
 7e58aec3ef2f3c38  Volocal/Models/LocalModelStore.swift :: LLMManager.activate#0
 a276ff5e403361b5  Volocal/Models/LocalModelStore.swift :: LLMManager.activeModelFile#0
-64691e3c20765c05  Volocal/Models/LocalModelStore.swift :: LLMManager.unloadActive#0
+c3ad8f4c58129504  Volocal/Models/LocalModelStore.swift :: LLMManager.unloadActive#0
 f1118e3ee6ec55a1  Volocal/Models/LocalModelStore.swift :: LLMManager[hdr]#0
 21e313968b269beb  Volocal/Models/LocalModelStore.swift :: LocalModelStore.DeleteOutcome.fellBackTo#0
 6b249d6169450310  Volocal/Models/LocalModelStore.swift :: LocalModelStore.DeleteOutcome.freedBytes#0
@@ -340,11 +340,16 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
+74987f8045e886b0  VolocalTests/Resources/perception-instruction.txt :: <file>
 ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
+4b16c78f194fe117  VolocalTests/Resources/reflection-input.txt :: <file>
+e12a98c61f1ef320  VolocalTests/Resources/reflection-prompt.txt :: <file>
 7ac2be4511318c88  VolocalTests/Resources/rules-memory-block.txt :: <file>
+c740d89a2a915fb8  VolocalTests/Resources/situation-report-quiet.txt :: <file>
+eb5811e7172ef60c  VolocalTests/Resources/situation-report.txt :: <file>
 9087f86a8a41bf9e  VolocalTests/Resources/tool-golden/tool-golden-templates.json :: <file>
 0276ae1d7250b121  VolocalTests/Resources/tool-golden/tool-golden.json :: <file>
 44c2f46b715f585c  VolocalTests/Resources/tool-golden/tool-vocab-qwen2.gguf :: <file>

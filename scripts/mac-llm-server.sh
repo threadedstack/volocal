@@ -8,6 +8,8 @@
 #        VOLOCAL_LLM_MMPROJ (path to a vision projector GGUF; "none" = start without one; default: the
 #        Qwen3.5 2B projector, which pairs with Volocal v5; downloaded and sha256-verified). Images need
 #        llama-server (the Ollama path serves text only and says so, and runs qwen3:1.7b, an untuned model).
+#        VOLOCAL_LLM_PROFILE (unset = the V5 profile above; "perception" = perception mode's model: Qwen3.5-9B Q4_K_M with its F16
+#        vision projector, 32768 context in 2 slots; same host, port and alias). VOLOCAL_LLM_CTX still overrides the context.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # One server serves every worktree (port 8080), so its pidfile and log live in the main repo's build dir,
@@ -26,8 +28,22 @@ FILE_SHA="6bd9e236caeb7b7244accd440f5a5a644d2a5fe796f8f61443f36241b4820679"
 PROJ_URL="https://huggingface.co/bartowski/Qwen_Qwen3.5-2B-GGUF/resolve/main/mmproj-Qwen_Qwen3.5-2B-f16.gguf"
 PROJ_FILE="mmproj-Qwen_Qwen3.5-2B-f16.gguf"
 PROJ_SHA="044a0ea136cca70711ae16e23b24d754b44eab6f2462d187aee4d7c7a9503d36"
+DEFAULT_CTX=8192
+case "${VOLOCAL_LLM_PROFILE:-}" in
+  "") ;;
+  perception)
+    CACHE="$HOME/.cache/volocal-9b"
+    MODEL_URL="https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_K_M.gguf"
+    FILE="Qwen3.5-9B-Q4_K_M.gguf"
+    FILE_SHA="03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+    PROJ_URL="https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/main/mmproj-F16.gguf"
+    PROJ_FILE="mmproj-F16.gguf"
+    PROJ_SHA="f70dc3509053962b0d0d3ee8a7eacebf5d60aa560cad78254ae8698516ae029f"
+    DEFAULT_CTX=32768 ;;
+  *) echo "unknown VOLOCAL_LLM_PROFILE '${VOLOCAL_LLM_PROFILE}' (use perception, or leave it unset)" >&2; exit 2 ;;
+esac
 ALIAS="${VOLOCAL_LLM_ALIAS:-local}"
-CTX="${VOLOCAL_LLM_CTX:-8192}"
+CTX="${VOLOCAL_LLM_CTX:-$DEFAULT_CTX}"
 mkdir -p "$ROOT/build/evidence" "$CACHE"
 
 tailnet_ip() {
@@ -73,7 +89,7 @@ ensure_mmproj() {
     "") ;;
     *) echo "$VOLOCAL_LLM_MMPROJ"; return ;;
   esac
-  # a custom model (VOLOCAL_LLM_GGUF) without its own projector gets none: the default one pairs with Volocal v5 only
+  # a custom model (VOLOCAL_LLM_GGUF) without its own projector gets none: the default one pairs with the profile's own model only
   if [ -n "${VOLOCAL_LLM_GGUF:-}" ]; then return; fi
   local path="$CACHE/$PROJ_FILE"
   if [ ! -s "$path" ] || [ -f "$path.part" ]; then

@@ -147,7 +147,7 @@ struct VolocalApp: App {
                             }
                             await pipeline.configure(llmModelPath: boot.path ?? modelManager.llmModelPath, trusted: boot.trusted)
                             if let err = pipeline.currentError, !pipeline.isReady { selector.recordBootFailure(id: modelID, reason: err) }
-                            else if pipeline.isReady, boot.path != nil { settings.lastGoodModelID = modelID }
+                            else if pipeline.isReady, boot.path != nil, pipeline.llmManager.isModelLoaded { settings.lastGoodModelID = modelID }
                             if pipeline.isReady { Self.logBootReady() }
                             // Re-apply with the model resident: fitted to its n_ctx, GGUF sampling base, persona default model.
                             await personas.applyActive()

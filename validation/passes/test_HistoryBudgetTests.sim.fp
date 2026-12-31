@@ -1,4 +1,4 @@
-ce93190ef492c015c63bf594884d2fc1c30b57f003ded6618691d35573dc4412
+4e860c1de094815e7b0310da930e7e73220065e8bae2be1541b7e8eb4fd7d1f7
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -197,16 +197,18 @@ e37d9817265a57a7  Volocal/LLM/LLMBackend.swift :: LLMBackend[hdr]#1
 382510688559c35f  Volocal/LLM/LLMBackend.swift :: ResetReason[hdr]#0
 55aac2c2aa641984  Volocal/LLM/LLMManager.swift :: <rest>
 0f8cadc73f7f1d7e  Volocal/LLM/LLMManager.swift :: LLMManager.alwaysRules#0
-70f09b9045de942a  Volocal/LLM/LLMManager.swift :: LLMManager.applyPrompt#0
+3d1317c4678b2da4  Volocal/LLM/LLMManager.swift :: LLMManager.applyPrompt#0
 9e8be14abf692734  Volocal/LLM/LLMManager.swift :: LLMManager.backend#0
 77b0fb729686fa61  Volocal/LLM/LLMManager.swift :: LLMManager.backendOverride#0
 5c5ee1307b2e2a2a  Volocal/LLM/LLMManager.swift :: LLMManager.cancel#0
 eaeb02e66f745b80  Volocal/LLM/LLMManager.swift :: LLMManager.composed#0
-80fe20bd3193d558  Volocal/LLM/LLMManager.swift :: LLMManager.effectiveBackendID#0
-2d18555cf29e4983  Volocal/LLM/LLMManager.swift :: LLMManager.effectiveModelID#0
+97941abcd9050dcc  Volocal/LLM/LLMManager.swift :: LLMManager.effectiveBackendID#0
+9488a46e210c4db1  Volocal/LLM/LLMManager.swift :: LLMManager.effectiveModelID#0
 b841d24c40e6a600  Volocal/LLM/LLMManager.swift :: LLMManager.fixedRoute#0
-9e067580aa844aed  Volocal/LLM/LLMManager.swift :: LLMManager.init#0
+9112101edde953c5  Volocal/LLM/LLMManager.swift :: LLMManager.followMode#0
+ec0ca71d517e85d5  Volocal/LLM/LLMManager.swift :: LLMManager.init#0
 b73c63d33b20a26e  Volocal/LLM/LLMManager.swift :: LLMManager.isModelLoaded#0
+72c82b62b07badf2  Volocal/LLM/LLMManager.swift :: LLMManager.lastMode#0
 1139ecd382ed9726  Volocal/LLM/LLMManager.swift :: LLMManager.lastToolCallText#0
 33b60034419221f8  Volocal/LLM/LLMManager.swift :: LLMManager.loadModel#0
 b67a134f871d698f  Volocal/LLM/LLMManager.swift :: LLMManager.loadSeq#0
@@ -230,7 +232,9 @@ cd88291f1edec6dd  Volocal/LLM/LLMManager.swift :: LLMManager.shownMemory#0
 de65a60bf147d8de  Volocal/LLM/LLMManager.swift :: LLMManager.streamResponse#0
 83a7bdb97208c69d  Volocal/LLM/LLMManager.swift :: LLMManager.swapModel#0
 921a118364c4b9d6  Volocal/LLM/LLMManager.swift :: LLMManager.systemPrompt#0
-ee25182f6b542fca  Volocal/LLM/LLMManager.swift :: LLMManager.trackedLoad#0
+cf8d642471003c87  Volocal/LLM/LLMManager.swift :: LLMManager.trackedLoad#0
+49a6d556275302da  Volocal/LLM/LLMManager.swift :: LLMManager.unloadModel#0
+92d53b8803188e23  Volocal/LLM/LLMManager.swift :: LLMManager.wanted#0
 4b87aaadec974bd6  Volocal/LLM/LLMManager.swift :: LLMManager[hdr]#0
 c53f2f6281522d61  Volocal/LLM/LLMManager.swift :: logger#0
 eff5ebf84f551b71  Volocal/LLM/LlamaContext+Jobs.swift :: <rest>
@@ -760,6 +764,7 @@ b81b1c4dba08e766  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.tra
 559f14bd2cae927c  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.turnMarks#0
 1627e835ebdff012  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.turnSeq#0
 464e77fcc052f844  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.turnStarting#0
+13ae2d38cdb5a617  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.unloadModel#0
 177fbf84830a60d6  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.userTemplateID#0
 bc22917054f8d0e0  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.vision#0
 3e44a19e3d7e5822  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.visionDropPending#0
@@ -1108,18 +1113,19 @@ a26c1f8b22d5fb94  Volocal/Models/ModelSelector.swift :: logger#0
 0e13a98c2c01402f  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.full#0
 21f21ec04764cafc  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.instruction#0
 bc14ca6a799f901b  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.memory#0
+eeff19d376526c75  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.perception#0
 cfa506f62268af19  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.persona#0
 baa79e2f1d8dee73  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.personaName#0
 d940532de3eacee8  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.personaSide#0
 6a7f5a622f272064  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.rules#0
-787d913d30292cb0  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.suffix#0
+f7ae40821e2d857c  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.suffix#0
 958b1d6e82e10a24  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed[hdr]#0
-2153f9f44f67bc40  Volocal/Persona/PromptComposer.swift :: PromptComposer.compose#0
+282ea1d1a368e6bc  Volocal/Persona/PromptComposer.swift :: PromptComposer.compose#0
 ef607919326ab2f0  Volocal/Persona/PromptComposer.swift :: PromptComposer.debugLead#0
 d1eae26c1e0e7694  Volocal/Persona/PromptComposer.swift :: PromptComposer.defaultPersonaName#0
 9201792a8453addf  Volocal/Persona/PromptComposer.swift :: PromptComposer.defaultPersonaText#0
 a020856f1785213b  Volocal/Persona/PromptComposer.swift :: PromptComposer.render#0
-a1311516a0e58559  Volocal/Persona/PromptComposer.swift :: PromptComposer.sanitizePersona#0
+91bd91f227c8f9b3  Volocal/Persona/PromptComposer.swift :: PromptComposer.sanitizePersona#0
 d7805f9943c5f091  Volocal/Persona/PromptComposer.swift :: PromptComposer.separator#0
 dd7b79280d1bf545  Volocal/Persona/PromptComposer.swift :: PromptComposer.suffix#0
 f5c51784d74f0dc3  Volocal/Persona/PromptComposer.swift :: PromptComposer[hdr]#0
@@ -1263,7 +1269,7 @@ e8086be788ee1beb  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.nearEnd#
 4b2a96e328b8b511  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.notePhase#0
 b526826fbc20725f  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.noteSpeechStart#0
 03b67a17daed4e9f  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.noteTokens#0
-e90e05b589b64ffd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.noteWriters#0
+03639052761e845f  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.noteWriters#0
 1e2fcbdf480e3f50  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.notesWritten#0
 83b981837974309b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.onParserReset#0
 ee1dad4d1d5a5a0a  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.partialChanged#0
@@ -1420,7 +1426,7 @@ c8a0a0d77a36b963  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.last
 c18021bbfe861be3  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.local#0
 c61225d5e466f0eb  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.loop#0
 66376351727d399d  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.measuredTokens#0
-140fccdf34eeb82b  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.nextRoll#0
+ae5163323d02df28  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.nextRoll#0
 d1b868ac0f1dc8dd  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.observeScene#0
 aed5f4155356e950  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.onFrameEncoded#0
 dc14be595de3286a  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.pending#0
@@ -1428,8 +1434,8 @@ efb14e5e5a19b370  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.pend
 0d89ca046081c961  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.pinMode#0
 e704f5f795946645  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.position#0
 8cc11cf987998dd2  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.ready#0
-74308ba03fc09e50  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.received#0
-8b4c1a792241fcf7  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.receivedFrame#0
+2d3b1ed2ee139a2c  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.received#0
+863e016964dc7b31  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.receivedFrame#0
 d37bf0c730e5ae7e  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.remoteConverting#0
 9abd6d61a6768da3  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.replyEnded#0
 b6aad5bbe53b18a1  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.reset#0
@@ -1442,7 +1448,7 @@ fa6f52ab6126c68d  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.setF
 7a91102da4a97f78  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.speechBusy#0
 d9727ae5babf08e0  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.startDelivery#0
 4ce91bf6482de428  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.stats#0
-7b1137122aa747ae  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.takeTurnFrames#0
+5c44922dd79d78f8  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.takeTurnFrames#0
 7073529cccd7dd91  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.tokensPerFrame#0
 acbdb7d30a54be90  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.transition#0
 04482beea5b36b5d  Volocal/Vision/ContinuousFrames.swift :: ContinuousFrames.turnOpen#0
@@ -1502,11 +1508,16 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
+74987f8045e886b0  VolocalTests/Resources/perception-instruction.txt :: <file>
 ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
+4b16c78f194fe117  VolocalTests/Resources/reflection-input.txt :: <file>
+e12a98c61f1ef320  VolocalTests/Resources/reflection-prompt.txt :: <file>
 7ac2be4511318c88  VolocalTests/Resources/rules-memory-block.txt :: <file>
+c740d89a2a915fb8  VolocalTests/Resources/situation-report-quiet.txt :: <file>
+eb5811e7172ef60c  VolocalTests/Resources/situation-report.txt :: <file>
 9087f86a8a41bf9e  VolocalTests/Resources/tool-golden/tool-golden-templates.json :: <file>
 0276ae1d7250b121  VolocalTests/Resources/tool-golden/tool-golden.json :: <file>
 44c2f46b715f585c  VolocalTests/Resources/tool-golden/tool-vocab-qwen2.gguf :: <file>

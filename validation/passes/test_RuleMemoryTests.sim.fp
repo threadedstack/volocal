@@ -1,4 +1,4 @@
-b897e04a52820c69edf971974e5544c8a947d2d9eee69788cbf58435041b02f9
+be3d1f529e387fc59b696b9b7f93ac9652cad1b8a14c52c4845508823c4953a3
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -203,14 +203,17 @@ f0a9af58c66b9a43  Volocal/LLM/ContextBudgetReader.swift :: RemoteWindowLookup[hd
 c53f2f6281522d61  Volocal/LLM/ContextBudgetReader.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/LLMManager.swift :: <rest>
 0f8cadc73f7f1d7e  Volocal/LLM/LLMManager.swift :: LLMManager.alwaysRules#0
-70f09b9045de942a  Volocal/LLM/LLMManager.swift :: LLMManager.applyPrompt#0
+3d1317c4678b2da4  Volocal/LLM/LLMManager.swift :: LLMManager.applyPrompt#0
 9e8be14abf692734  Volocal/LLM/LLMManager.swift :: LLMManager.backend#0
 77b0fb729686fa61  Volocal/LLM/LLMManager.swift :: LLMManager.backendOverride#0
 5c5ee1307b2e2a2a  Volocal/LLM/LLMManager.swift :: LLMManager.cancel#0
 eaeb02e66f745b80  Volocal/LLM/LLMManager.swift :: LLMManager.composed#0
-2d18555cf29e4983  Volocal/LLM/LLMManager.swift :: LLMManager.effectiveModelID#0
-9e067580aa844aed  Volocal/LLM/LLMManager.swift :: LLMManager.init#0
+9488a46e210c4db1  Volocal/LLM/LLMManager.swift :: LLMManager.effectiveModelID#0
+9112101edde953c5  Volocal/LLM/LLMManager.swift :: LLMManager.followMode#0
+3bda0d528704bbbb  Volocal/LLM/LLMManager.swift :: LLMManager.forgetWanted#0
+ec0ca71d517e85d5  Volocal/LLM/LLMManager.swift :: LLMManager.init#0
 b73c63d33b20a26e  Volocal/LLM/LLMManager.swift :: LLMManager.isModelLoaded#0
+72c82b62b07badf2  Volocal/LLM/LLMManager.swift :: LLMManager.lastMode#0
 33b60034419221f8  Volocal/LLM/LLMManager.swift :: LLMManager.loadModel#0
 b67a134f871d698f  Volocal/LLM/LLMManager.swift :: LLMManager.loadSeq#0
 1064f7a1f500a755  Volocal/LLM/LLMManager.swift :: LLMManager.loadState#0
@@ -228,8 +231,9 @@ eb38d0d30f0c217d  Volocal/LLM/LLMManager.swift :: LLMManager.router#0
 6754226739afedbc  Volocal/LLM/LLMManager.swift :: LLMManager.setAlwaysRules#0
 83a7bdb97208c69d  Volocal/LLM/LLMManager.swift :: LLMManager.swapModel#0
 921a118364c4b9d6  Volocal/LLM/LLMManager.swift :: LLMManager.systemPrompt#0
-ee25182f6b542fca  Volocal/LLM/LLMManager.swift :: LLMManager.trackedLoad#0
+cf8d642471003c87  Volocal/LLM/LLMManager.swift :: LLMManager.trackedLoad#0
 49a6d556275302da  Volocal/LLM/LLMManager.swift :: LLMManager.unloadModel#0
+92d53b8803188e23  Volocal/LLM/LLMManager.swift :: LLMManager.wanted#0
 4b87aaadec974bd6  Volocal/LLM/LLMManager.swift :: LLMManager[hdr]#0
 c53f2f6281522d61  Volocal/LLM/LLMManager.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: <rest>
@@ -576,7 +580,7 @@ bc188c26e4499dd0  Volocal/Models/LocalModelStore.swift :: CancelFlag.lock#0
 5d43ac5118d06ef7  Volocal/Models/LocalModelStore.swift :: CancelFlag[hdr]#0
 7e58aec3ef2f3c38  Volocal/Models/LocalModelStore.swift :: LLMManager.activate#0
 a276ff5e403361b5  Volocal/Models/LocalModelStore.swift :: LLMManager.activeModelFile#0
-64691e3c20765c05  Volocal/Models/LocalModelStore.swift :: LLMManager.unloadActive#0
+c3ad8f4c58129504  Volocal/Models/LocalModelStore.swift :: LLMManager.unloadActive#0
 f1118e3ee6ec55a1  Volocal/Models/LocalModelStore.swift :: LLMManager[hdr]#0
 21e313968b269beb  Volocal/Models/LocalModelStore.swift :: LocalModelStore.DeleteOutcome.fellBackTo#0
 6b249d6169450310  Volocal/Models/LocalModelStore.swift :: LocalModelStore.DeleteOutcome.freedBytes#0
@@ -644,6 +648,7 @@ a0df74f00cbf02e9  Volocal/Models/ModelSelector.swift :: <rest>
 9fb42573441a8122  Volocal/Models/ModelSelector.swift :: BootDecision.trusted#0
 c38f560a633b7b67  Volocal/Models/ModelSelector.swift :: BootDecision[hdr]#0
 fe161bf212d58a01  Volocal/Models/ModelSelector.swift :: LLMManager.activate#0
+fd0d753f492d99ee  Volocal/Models/ModelSelector.swift :: LLMManager.prepareLoad#0
 d01f08f729e70184  Volocal/Models/ModelSelector.swift :: LLMManager[hdr]#0
 9cfdac1785674650  Volocal/Models/ModelSelector.swift :: ModelBoot.decide#0
 a98d491da3c21bab  Volocal/Models/ModelSelector.swift :: ModelBoot[hdr]#0
@@ -671,6 +676,7 @@ af40d10f30a53c3d  Volocal/Models/ModelSelector.swift :: ModelSelector.superseded
 42d94a0caa2b5daf  Volocal/Models/ModelSelector.swift :: ModelSelector[hdr]#0
 9b212b1ec24d5641  Volocal/Models/ModelSelector.swift :: ModelSwapHost.activate#0
 0a042c14350a4103  Volocal/Models/ModelSelector.swift :: ModelSwapHost.modelSizeBytes#0
+23b93b20673caa54  Volocal/Models/ModelSelector.swift :: ModelSwapHost.prepareLoad#0
 6ecb9dcbe1f23e0e  Volocal/Models/ModelSelector.swift :: ModelSwapHost[hdr]#0
 cb62b5f7a59bd41b  Volocal/Models/ModelSelector.swift :: SelectOutcome.json#0
 ab4689b4ce779d97  Volocal/Models/ModelSelector.swift :: SelectOutcome.name#0
@@ -999,11 +1005,16 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
+74987f8045e886b0  VolocalTests/Resources/perception-instruction.txt :: <file>
 ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
+4b16c78f194fe117  VolocalTests/Resources/reflection-input.txt :: <file>
+e12a98c61f1ef320  VolocalTests/Resources/reflection-prompt.txt :: <file>
 7ac2be4511318c88  VolocalTests/Resources/rules-memory-block.txt :: <file>
+c740d89a2a915fb8  VolocalTests/Resources/situation-report-quiet.txt :: <file>
+eb5811e7172ef60c  VolocalTests/Resources/situation-report.txt :: <file>
 9087f86a8a41bf9e  VolocalTests/Resources/tool-golden/tool-golden-templates.json :: <file>
 0276ae1d7250b121  VolocalTests/Resources/tool-golden/tool-golden.json :: <file>
 44c2f46b715f585c  VolocalTests/Resources/tool-golden/tool-vocab-qwen2.gguf :: <file>

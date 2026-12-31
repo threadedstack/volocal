@@ -19,7 +19,7 @@ protocol ActiveModelHost: AnyObject {
 
 extension LLMManager: ActiveModelHost {
     var activeModelFile: String? { effectiveModelID }
-    func unloadActive() { unloadModel() }
+    func unloadActive() { unloadModel(); forgetWanted() }
     func activate(path: String) async throws { try await swapModel(path: path) }
 }
 
