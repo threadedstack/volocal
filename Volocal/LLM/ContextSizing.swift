@@ -28,6 +28,8 @@ enum ContextSizing {
     /// command-buffer failure (`decode(-3)`). Measured reloads by size (`reload-<n>.json`): 45,056 tokens 2,826 ms, 36,864 tokens 2,124 ms.
     /// The headroom is re-derived at the largest size that stays inside the reload budget, 45,056: the room the formula needs there is
     /// (50,432 - 45,056) x 12,288 bytes = 63 MiB less, so 1441 + 63 = 1504 MB. The default model then gets 45,056 (`ContextSizingTests`).
+    /// The same headroom bounds the background build budget (`MemoryEstimator.buildBudget`) and the other catalog models' automatic sizes, which
+    /// lose the same 63 MiB of room.
     static let headroomBytes: UInt64 = 1504 * 1_048_576
 
     /// What fits: the KV cache gets what is left of the launch limit after the headroom, the other models, the projector
