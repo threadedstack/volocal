@@ -73,8 +73,8 @@ def estimates(key):
 def all_keys():
     out = {}
     for k in keys:
-        if k.split("-q")[0] not in ("volocal-v4", "qwen3-1.7b", "llama-3.2-1b"): continue
-        if k not in ("volocal-v4-q4_k_s", "qwen3-1.7b-q4_k_m", "llama-3.2-1b-q4_k_m"): continue
+        if k.split("-q")[0] not in ("volocal-v5", "qwen3-1.7b", "llama-3.2-1b"): continue
+        if k not in ("volocal-v5-q4_k_s", "qwen3-1.7b-q4_k_m", "llama-3.2-1b-q4_k_m"): continue
         for suffix, secs in estimates(k).items(): out[k + suffix] = secs
     return out
 

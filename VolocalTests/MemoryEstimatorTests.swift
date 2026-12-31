@@ -7,7 +7,7 @@ final class MemoryEstimatorTests: XCTestCase {
     private let mb: UInt64 = 1_048_576
 
     private func qwen35() throws -> CatalogEntry {
-        try XCTUnwrap(ModelCatalog.bundled.entries.first { $0.hfFilename == "volocal-v4-Q4_K_S.gguf" })
+        try XCTUnwrap(ModelCatalog.bundled.entries.first { $0.hfFilename == "volocal-v5-Q4_K_S.gguf" })
     }
 
     func testQwen35EstimateIsDominatedByTheLogitReserveNotKV() throws {
@@ -52,11 +52,17 @@ final class MemoryEstimatorTests: XCTestCase {
         let errs = runs.map { abs(MemoryEstimator.errorPercent(estimateBytes: cold.footprintBytes, actualBytes: UInt64($0 * 1_048_576)) ?? 100) }
         XCTAssertLessThanOrEqual(abs(MemoryEstimator.errorPercent(estimateBytes: cold.footprintBytes, actualBytes: UInt64(144.5 * 1_048_576)) ?? 100), 3)
         XCTAssertEqual(errs.filter { $0 <= 15 }.count, 3)
-        // Three cold launches of Volocal v4 at its automatic n_ctx 36,864 (n_ubatch 128): the logged growth of the load (MB).
-        var big = p; big.nCtx = 36_864; big.nUBatch = 128
-        let v4 = MemoryEstimator.estimate(geometry: g, weightsBytes: UInt64(e.sizeBytes), params: big, anchorMB: anchor, metalCold: true)
-        for actual in [549.9, 566.0, 552.4] {
-            XCTAssertLessThanOrEqual(abs(MemoryEstimator.errorPercent(estimateBytes: v4.footprintBytes, actualBytes: UInt64(actual * 1_048_576)) ?? 100), 3, "\(actual)")
+        // Three cold launches of Volocal v5 at n_ctx 2048 grew 143.2 / 131.9 / 161.3 MB (docs/ai/evidence/V5SWITCH/v5-cold2048-*.log): the anchor
+        // 123.2 MB + 20 MB sits on their median.
+        XCTAssertLessThanOrEqual(abs(MemoryEstimator.errorPercent(estimateBytes: cold.footprintBytes, actualBytes: UInt64(143.2 * 1_048_576)) ?? 100), 3)
+        // Three cold launches of Volocal v5 at its automatic n_ctx 50,432 (n_ubatch 128): the logged growth of the load (MB,
+        // docs/ai/evidence/V5SWITCH/v5-auto-*.log), 688.4 / 723.4 / 713.3 against the estimate 709.3: the estimate is within 3% of the median run and
+        // within the 5% run-to-run spread of every run.
+        var big = p; big.nCtx = 50_432; big.nUBatch = 128
+        let v5 = MemoryEstimator.estimate(geometry: g, weightsBytes: UInt64(e.sizeBytes), params: big, anchorMB: anchor, metalCold: true)
+        XCTAssertLessThanOrEqual(abs(MemoryEstimator.errorPercent(estimateBytes: v5.footprintBytes, actualBytes: UInt64(713.3 * 1_048_576)) ?? 100), 3)
+        for actual in [688.4, 723.4, 713.3] {
+            XCTAssertLessThanOrEqual(abs(MemoryEstimator.errorPercent(estimateBytes: v5.footprintBytes, actualBytes: UInt64(actual * 1_048_576)) ?? 100), 5, "\(actual)")
         }
         var cpu = p; cpu.nGpuLayers = 0
         let none = MemoryEstimator.estimate(geometry: g, weightsBytes: UInt64(e.sizeBytes), params: cpu, anchorMB: anchor, metalCold: true)

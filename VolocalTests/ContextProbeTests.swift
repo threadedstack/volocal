@@ -129,13 +129,13 @@ final class ContextProbeTests: XCTestCase {
     func testCalibrationEntriesAsTheMergeScriptWritesThem() throws {
         let json = #"""
         {"version":1,"models":{
-          "volocal-v4-q4_k_s":{"arch":"qwen35","trimAccepted":false,"systemTrimAccepted":false,"inPlaceReplyIdentical":false,"inPlaceCommonTokens":3,"mechanism":2,"swapWay":1,"prewarmBoundaryExact":true,"prewarmGainMs":41.5,
+          "volocal-v5-q4_k_s":{"arch":"qwen35","trimAccepted":false,"systemTrimAccepted":false,"inPlaceReplyIdentical":false,"inPlaceCommonTokens":3,"mechanism":2,"swapWay":1,"prewarmBoundaryExact":true,"prewarmGainMs":41.5,
             "baseline":{"nCtx":36864,"firstTokenMs":900,"firstAudioMs":1500,"readTokensPerSecond":400,"stopLatencyMs":120,"footprintMB":2700},
             "baselineOverride":{"nCtx":4096,"firstTokenMs":300,"firstAudioMs":800}},
           "gemma-3-1b-q4_k_m":{"arch":"gemma3","baseline":{"nCtx":32768,"firstTokenMs":500}}}}
         """#
         let c = try ContextCalibration.decode(Data(json.utf8))
-        let q = try XCTUnwrap(c.models["volocal-v4-q4_k_s"])
+        let q = try XCTUnwrap(c.models["volocal-v5-q4_k_s"])
         XCTAssertEqual(q.mechanism, 2)
         XCTAssertEqual(q.inPlaceReplyIdentical, false)
         XCTAssertEqual(q.inPlaceCommonTokens, 3)

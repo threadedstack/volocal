@@ -3,7 +3,7 @@ import XCTest
 
 /// V04c: tool calling over the OpenAI API. Request and history shape (golden), streamed `tool_calls` deltas through
 /// a loopback server, the router threading `tools` through every path, and the live Mac server (llama-server
-/// `--jinja`, Volocal v4): exact argument round trip, a parallel step, and the `look` phrase sets.
+/// `--jinja`, Volocal v5): exact argument round trip, a parallel step, and the `look` phrase sets.
 /// `scripts/device.sh test` starts the Mac servers (8091) for this suite.
 // target: sim
 @MainActor
@@ -474,7 +474,7 @@ final class RemoteToolTests: XCTestCase {
         XCTAssertTrue(local.messagesSeen.allSatisfy { $0 == toolHistory })
     }
 
-    // MARK: Live against the Mac server (llama-server --jinja, Volocal v4)
+    // MARK: Live against the Mac server (llama-server --jinja, Volocal v5)
 
     func testPassAfterTheLastRoundMayNotCall() throws {
         var cfg = RemoteServerConfig(); cfg.baseURL = "http://x:1/v1"; cfg.modelName = "m"; cfg.serverType = .llamaCpp

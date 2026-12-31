@@ -127,13 +127,13 @@ struct ModelCatalog: Sendable {
     }()
 
     static let fallbackEntry = CatalogEntry(
-        model: "volocal-v4", displayName: "Volocal v4", quant: "Q4_K_S", hfRepo: "threadedstack/volocal",
-        hfFilename: "volocal-v4-Q4_K_S.gguf", params: 1_881_825_088, sizeBytes: 1_246_308_928,
-        sha256: "45666980a3c556634d30ccee37152b94720bca70fa19b3a95d31707af0401afb",
+        model: "volocal-v5", displayName: "Volocal v5", quant: "Q4_K_S", hfRepo: "threadedstack/volocal",
+        hfFilename: "volocal-v5-Q4_K_S.gguf", params: 1_881_825_088, sizeBytes: 1_080_942_208,
+        sha256: "6bd9e236caeb7b7244accd440f5a5a644d2a5fe796f8f61443f36241b4820679",
         minRamGB: 2.4, thinking: true, chatTemplateHint: "qwen3", recommendedSampling: nil, tags: ["default"],
         mmproj: ProjectorRef(hfRepo: "bartowski/Qwen_Qwen3.5-2B-GGUF", hfFilename: "mmproj-Qwen_Qwen3.5-2B-f16.gguf", sizeBytes: 668_227_136,
                              sha256: "044a0ea136cca70711ae16e23b24d754b44eab6f2462d187aee4d7c7a9503d36"),
-        download: URL(string: "https://github.com/threadedstack/volocal/releases/download/volocal-v4/volocal-v4-Q4_K_S.gguf")!)
+        download: URL(string: "https://github.com/threadedstack/volocal/releases/download/volocal-v5/volocal-v5-Q4_K_S.gguf")!)
 
     /// Entry fields become URL path segments and a local filename, so reject anything that could escape them.
     static func validate(_ e: CatalogEntry) throws {

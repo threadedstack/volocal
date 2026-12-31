@@ -6,7 +6,7 @@
 #        VOLOCAL_LLM_BACKEND (auto|llama|ollama, default auto: llama-server if installed, else ollama)
 #        VOLOCAL_LLM_ALIAS (default "local")  VOLOCAL_LLM_CTX (default 8192, split across 2 slots)
 #        VOLOCAL_LLM_MMPROJ (path to a vision projector GGUF; "none" = start without one; default: the
-#        Qwen3.5 2B projector, which pairs with Volocal v4; downloaded and sha256-verified). Images need
+#        Qwen3.5 2B projector, which pairs with Volocal v5; downloaded and sha256-verified). Images need
 #        llama-server (the Ollama path serves text only and says so, and runs qwen3:1.7b, an untuned model).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -20,9 +20,9 @@ PIDFILE="$MAIN/build/mac-llm$SFX.pid"
 LOG="$MAIN/build/evidence/mac-llm$SFX.log"
 mkdir -p "$MAIN/build/evidence"
 CACHE="$HOME/.cache/volocal-mac"
-MODEL_URL="https://github.com/threadedstack/volocal/releases/download/volocal-v4/volocal-v4-Q4_K_S.gguf"
-FILE="volocal-v4-Q4_K_S.gguf"
-FILE_SHA="45666980a3c556634d30ccee37152b94720bca70fa19b3a95d31707af0401afb"
+MODEL_URL="https://github.com/threadedstack/volocal/releases/download/volocal-v5/volocal-v5-Q4_K_S.gguf"
+FILE="volocal-v5-Q4_K_S.gguf"
+FILE_SHA="6bd9e236caeb7b7244accd440f5a5a644d2a5fe796f8f61443f36241b4820679"
 PROJ_URL="https://huggingface.co/bartowski/Qwen_Qwen3.5-2B-GGUF/resolve/main/mmproj-Qwen_Qwen3.5-2B-f16.gguf"
 PROJ_FILE="mmproj-Qwen_Qwen3.5-2B-f16.gguf"
 PROJ_SHA="044a0ea136cca70711ae16e23b24d754b44eab6f2462d187aee4d7c7a9503d36"
@@ -73,7 +73,7 @@ ensure_mmproj() {
     "") ;;
     *) echo "$VOLOCAL_LLM_MMPROJ"; return ;;
   esac
-  # a custom model (VOLOCAL_LLM_GGUF) without its own projector gets none: the default one pairs with Volocal v4 only
+  # a custom model (VOLOCAL_LLM_GGUF) without its own projector gets none: the default one pairs with Volocal v5 only
   if [ -n "${VOLOCAL_LLM_GGUF:-}" ]; then return; fi
   local path="$CACHE/$PROJ_FILE"
   if [ ! -s "$path" ] || [ -f "$path.part" ]; then
@@ -110,7 +110,7 @@ start() {
       -c "$CTX" --jinja --parallel 2 --cache-prompt >> "$LOG" 2>&1 &
     echo $! > "$PIDFILE"
   elif command -v ollama >/dev/null 2>&1; then
-    echo "note: the Ollama path serves qwen3:1.7b, a different, untuned model, and text only; images and Volocal v4 need llama-server (brew install llama.cpp)" >&2
+    echo "note: the Ollama path serves qwen3:1.7b, a different, untuned model, and text only; images and Volocal v5 need llama-server (brew install llama.cpp)" >&2
     # a separate `ollama serve` bound to HOST:PORT (shares ~/.ollama/models with any desktop instance on 11434)
     export OLLAMA_HOST="$HOST:$PORT"
     : > "$LOG"

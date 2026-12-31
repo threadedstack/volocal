@@ -54,7 +54,7 @@ final class CalculateCallThresholdTests: XCTestCase {
 
     func testTheTableHoldsTheCommittedPhrasesForEveryOffer() throws {
         let t = try load()
-        XCTAssertEqual(t.model, "volocal-v4")
+        XCTAssertEqual(t.model, "volocal-v5")
         XCTAssertEqual(Set(t.table.keys), ["three-tools", "look-last", "look-first"])
         let knowledgePhrases = try phrases("knowledge-phrases"), sumPhrases = try phrases("calculate-phrases"), cameraPhrases = try phrases("tool-phrases")
         XCTAssertEqual(sumPhrases.mapValues(\.count), ["calibration": 12, "heldout": 8])
@@ -105,6 +105,6 @@ final class CalculateCallThresholdTests: XCTestCase {
         XCTAssertEqual(NativeToolCalling.threshold(for: [look]), NativeToolCalling.openerThreshold)
         XCTAssertEqual(NativeToolCalling.threshold(for: [calculate]), NativeToolCalling.openerThreshold)
         XCTAssertEqual(NativeToolCalling.threshold(for: [calculate, knowledge, memory]), NativeToolCalling.openerThreshold, "only the exact offer has the value")
-        XCTAssertEqual(NativeToolCalling.threshold(for: [memory, knowledge, calculate]), 0.73)
+        XCTAssertEqual(NativeToolCalling.threshold(for: [memory, knowledge, calculate]), 0.77)
     }
 }

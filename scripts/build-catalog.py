@@ -9,11 +9,11 @@ OUT = pathlib.Path(__file__).resolve().parent.parent / "Volocal/Resources/model-
 SMP_QWEN = {"temperature": 0.7, "topK": 20, "topP": 0.8, "minP": 0.0}
 SMP_GENERIC = {"temperature": 0.7, "topK": 40, "topP": 0.9, "minP": 0.05}
 CACHE = pathlib.Path.home() / ".cache/volocal-mac"  # the server script's cache (scripts/mac-llm-server.sh)
-V4_URL = "https://github.com/threadedstack/volocal/releases/download/volocal-v4/volocal-v4-Q4_K_S.gguf"
-V4_FILE = {"url": V4_URL, "size": 1246308928, "sha256": "45666980a3c556634d30ccee37152b94720bca70fa19b3a95d31707af0401afb"}
+V5_URL = "https://github.com/threadedstack/volocal/releases/download/volocal-v5/volocal-v5-Q4_K_S.gguf"
+V5_FILE = {"url": V5_URL, "size": 1080942208, "sha256": "6bd9e236caeb7b7244accd440f5a5a644d2a5fe796f8f61443f36241b4820679"}
 # model, displayName, quant, repo, file, params, minRamGB, thinking, template, sampling, tight, tags, download (None = Hugging Face)
 SPEC = [
-    ("volocal-v4", "Volocal v4", "Q4_K_S", "threadedstack/volocal", "volocal-v4-Q4_K_S.gguf", 1881825088, 2.4, True, "qwen3", SMP_QWEN, False, ["default", "balanced", "thinking"], V4_FILE),
+    ("volocal-v5", "Volocal v5", "Q4_K_S", "threadedstack/volocal", "volocal-v5-Q4_K_S.gguf", 1881825088, 2.4, True, "qwen3", SMP_QWEN, False, ["default", "balanced", "thinking"], V5_FILE),
     ("qwen3-1.7b", "Qwen3 1.7B", "Q4_K_M", "unsloth/Qwen3-1.7B-GGUF", "Qwen3-1.7B-Q4_K_M.gguf", 2031739904, 2.2, True, "qwen3", SMP_QWEN, False, ["balanced", "thinking"], None),
     ("gemma-3-1b", "Gemma 3 1B", "Q4_K_M", "ggml-org/gemma-3-1b-it-GGUF", "gemma-3-1b-it-Q4_K_M.gguf", 999885952, 1.8, False, "gemma", SMP_GENERIC, False, ["fast", "small"], None),
     ("llama-3.2-1b", "Llama 3.2 1B", "Q4_K_M", "bartowski/Llama-3.2-1B-Instruct-GGUF", "Llama-3.2-1B-Instruct-Q4_K_M.gguf", 1235814432, 1.8, False, "llama32", SMP_GENERIC, False, ["fast", "small"], None),
@@ -110,7 +110,7 @@ def geometry(b):
 # mmap'd and excluded), measured on the iPhone 13 Pro Max by the harness `est_probe` / `[mem] est= actual=` (D05).
 # Quant does not change it (same geometry, same graph). Entries without a measurement use the formula alone.
 MEASURED_LOAD_MB = {
-    "volocal-v4-Q4_K_S.gguf": 124.5,
+    "volocal-v5-Q4_K_S.gguf": 123.2,
     "Llama-3.2-1B-Instruct-Q4_K_M.gguf": 136.0,
 }
 
@@ -148,7 +148,7 @@ def build():
                         **({"measuredLoadMB": MEASURED_LOAD_MB[fn]} if fn in MEASURED_LOAD_MB else {}),
                         **({"mmproj": projector(repo, trees)} if repo in MMPROJ else {}),
                         **({"download": dl["url"]} if dl else {})})
-    return {"version": 1, "defaultID": "threadedstack/volocal/volocal-v4-Q4_K_S.gguf", "entries": entries}
+    return {"version": 1, "defaultID": "threadedstack/volocal/volocal-v5-Q4_K_S.gguf", "entries": entries}
 
 if __name__ == "__main__":
     doc = json.dumps(build(), indent=2) + "\n"
