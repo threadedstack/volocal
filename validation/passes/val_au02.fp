@@ -1,4 +1,4 @@
-5f9ebe6fc22375f458e13adfadec61c0baa862221249058348aee4f6d6781445
+786fa2ffd0f6a7ac59d551718abab666434e9578b84bb777d2c4e5d4c228da15
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -725,7 +725,7 @@ a4521517df89471b  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.res
 0a0627ff7ea39036  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.routeSnapshot#0
 705472a795f960d3  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.scheduleRestart#0
 b20c962f3d187e45  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.scheduleRetry#0
-e381d96fea6dfff9  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.scheduleTTSBuffer#0
+cf8ef7ccd05dbc0a  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.scheduleTTSBuffer#0
 7874650211b97d89  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.sentencePauses#0
 94b3f291882c1c75  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.sessionOptions#0
 4a326971a39b3e6c  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.setGenerationActive#0
@@ -914,12 +914,13 @@ e42c00b5d2911983  Volocal/TTS/TTSManager.swift :: TTSManager.outputSpinUpTimeout
 44e5fb5ce8522c55  Volocal/TTS/TTSManager.swift :: TTSManager.playbackEpoch#0
 bf68081dbab1abd9  Volocal/TTS/TTSManager.swift :: TTSManager.rateBusy#0
 e137c97c2d69a647  Volocal/TTS/TTSManager.swift :: TTSManager.rateMargin#0
+50c82bf92af26814  Volocal/TTS/TTSManager.swift :: TTSManager.renderTask#0
 1b25d4bfe18f7548  Volocal/TTS/TTSManager.swift :: TTSManager.reportOutlook#0
 5ff18ffcacff758f  Volocal/TTS/TTSManager.swift :: TTSManager.resignCount#0
 65e5a6b05eda1a28  Volocal/TTS/TTSManager.swift :: TTSManager.selectedVoice#0
 f46ec264991827fc  Volocal/TTS/TTSManager.swift :: TTSManager.sharedAudio#0
 0c9ac1285e2edb39  Volocal/TTS/TTSManager.swift :: TTSManager.speak#0
-dabfc6dfe00a0d40  Volocal/TTS/TTSManager.swift :: TTSManager.speak#1
+114fcbbe297f62fd  Volocal/TTS/TTSManager.swift :: TTSManager.speak#1
 507e24c349e68b69  Volocal/TTS/TTSManager.swift :: TTSManager.speakTask#0
 17b326bbe87a0468  Volocal/TTS/TTSManager.swift :: TTSManager.speed#0
 6b5395b9806ddf32  Volocal/TTS/TTSManager.swift :: TTSManager.stop#0

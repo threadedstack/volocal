@@ -1,4 +1,4 @@
-1d19d41358906e00a2e0bf6deac0c8808e27c4b30021f4697aae824d7757fbf7
+018727be160ea976d57f21cdc5735f0c1517d88c5b26f63ea79ad51ff0f85c03
 v2
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsLLM.swift :: <rest>
 8a2695a2a85784b0  Volocal/Debug/HarnessCommandsLLM.swift :: HarnessCommandsLLM.conversation#0
@@ -188,7 +188,7 @@ ea86d862d21c1669  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.generati
 ce8ed59316455393  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.generationTask#0
 81c2dd161086d514  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handle#0
 af9cc47ddb1950c2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleSentence#0
-f6339417e79d9312  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleUtterance#0
+2ed24f6b96c05f00  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleUtterance#0
 2e7a8915a52e10a4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.historyRevision#0
 713b4e941eb5a311  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idle#0
 930fd10a2ffbb4f5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
@@ -340,6 +340,7 @@ d7d109effd637e6c  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.turnRevi
 a13515de4c5ff346  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.updateClauseLimit#0
 cdc5794f620ceb64  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.updateLatency#0
 86e85a52770e08e5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.utteranceContext#0
+d1f3fca3965b0779  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.utteranceEnded#0
 78ca6c728106b59d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.verbatimRowsOfNextRequest#0
 bf63d0a3629799d7  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.vision#0
 062514a9d11f1071  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.workDirectory#0
@@ -417,7 +418,7 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
-4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
+ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
