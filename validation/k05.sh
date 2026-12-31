@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # covers: Volocal/Tools/KnowledgeTool.swift Volocal/Tools/LookTool.swift Volocal/Tools/NativeToolCalling.swift Volocal/Tools/ToolLoop.swift Volocal/Knowledge Volocal/Pipeline/VoicePipeline.swift Volocal/Debug/HarnessCommandsKnowledge.swift Volocal/Debug/HarnessCommandsTools.swift VolocalTests/Resources/knowledge-fixture.vkp VolocalTests/Resources/knowledge-fixture-b.vkp VolocalTests/Resources/vision/tortoise.png docs/ai/evidence/K05/tortoise-source.md
 # serial-audio
-# K05 on-device validation (knowledge_search registered, `look` then `knowledge_search`), Volocal v4 on the phone and on the Mac server.
+# K05 on-device validation (knowledge_search registered, `look` then `knowledge_search`), Volocal v5 on the phone and on the Mac server.
 #   0. The two fixture packs (animals, landmarks) are installed with `knowledge_install` and the Brave key from ~/.config/tdsk is set through the harness.
 #   1. A fact question the packs cover returns `web` online (live Brave) and `offline` with results with the network cut (OfflineGuard); a question no
 #      installed pack covers returns `{"source": "offline", "results": []}` with the network cut; with the network cut `knowledge_search` is still on offer.
@@ -69,7 +69,7 @@ scripts/mac-llm-server.sh status >/dev/null 2>&1 || scripts/mac-llm-server.sh st
 $D deploy > "$EV/deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 c 00-ready wait_ready '{"timeout":240}' 260
 DEF="$(python3 -I -c "import json;d=json.load(open('Volocal/Resources/model-catalog.json'));print(d['defaultID'].split('/')[-1])")"
-c 00-model select_model "{\"id\":\"$DEF\"}" 240   # the decisions are calibrated for Volocal v4
+c 00-model select_model "{\"id\":\"$DEF\"}" 240   # the decisions are calibrated for Volocal v5
 c 00-ready2 wait_ready '{"timeout":240}' 260
 c 00-isolate mic_isolate '{"on":true}'
 
@@ -113,7 +113,7 @@ if [ -z "$KEYJSON" ]; then echo "FAIL no BRAVE key in ~/.config/tdsk"; exit 1; f
 c 00-key knowledge_run "$KEYJSON"; rm -f "$ROOT"/build/harness-tmp/*.json
 ck "$EV/00-key.json" 'r["keySet"] and not r["endpointOverridden"]' "the key is set and the address is Brave's"
 c 00-model-state state '{}'
-ck "$EV/00-model-state.json" 'r["llm"]["backend"]=="local"' "the phone runs its local model (Volocal v4)"
+ck "$EV/00-model-state.json" 'r["llm"]["backend"]=="local"' "the phone runs its local model (Volocal v5)"
 
 # 1. The tool on the phone, with no model turn.
 Q="How long do tortoises live?"

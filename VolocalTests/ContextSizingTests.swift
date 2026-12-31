@@ -4,7 +4,7 @@ import XCTest
 // target: sim
 final class ContextSizingTests: XCTestCase {
     private let mb: UInt64 = 1_048_576
-    /// Volocal v5: 6 attention layers, 2 KV heads, head 256 (12 KiB of f16 KV per token), trained for 262144.
+    /// A synthetic hybrid geometry with Volocal v4's shape (25 blocks): 6 attention layers, 2 KV heads, head 256 (12 KiB of f16 KV per token), trained for 262144.
     private var qwen: ModelGeometry {
         ModelGeometry(arch: "qwen35", nLayer: 25, nEmbd: 2048, attnLayers: 6, kvHeads: 2, keyLength: 256, valueLength: 256,
                       nVocab: 248320, recurrentBytes: 21_323_776, contextLength: 262_144)

@@ -81,7 +81,7 @@ def main():
     for name, tools in OFFERS.items():
         r = cmd("tool_decide", {"texts": PROBES, "tools": tools})
         probes[name] = [{"p": x["p"], "call": x["call"], "top": x["top"], "text": x["text"]} for x in r["rows"]]
-    json.dump({"model": os.environ.get("CALC_MODEL", "volocal-v4"), "method": "tool_decide on the iPhone with the model loaded, tools in the order of each set, in batches of 12, over knowledge-phrases.json (its sums expect calculate), calculate-phrases.json and the camera phrases of tool-phrases.json: p(call opener) at the last prompt token for every phrase.",
+    json.dump({"model": os.environ.get("CALC_MODEL", "volocal-v5"), "method": "tool_decide on the iPhone with the model loaded, tools in the order of each set, in batches of 12, over knowledge-phrases.json (its sums expect calculate), calculate-phrases.json and the camera phrases of tool-phrases.json: p(call opener) at the last prompt token for every phrase.",
                "sets": {k: "tools " + str(v) for k, v in OFFERS.items()}, "threshold": {"value": fitted(table["three-tools"])}, "lookLastThreshold": {"value": fitted(table["look-last"])}, "lookFirstThreshold": {"value": fitted(table["look-first"])}, "table": table, "probes": probes},
               open(R + "calculate-call-calibration.json", "w"), indent=1, ensure_ascii=False)
 

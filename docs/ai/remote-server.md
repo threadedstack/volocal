@@ -5,7 +5,7 @@ Mac serves an OpenAI-compatible endpoint with `llama-server` (llama.cpp).
 
 ## `scripts/mac-llm-server.sh start|stop|status|restart`
 - `start`: installs `llama.cpp` with brew if `llama-server` is missing (falls back to `ollama serve` if only ollama exists),
-  downloads Volocal v5 (`volocal-v5-Q4_K_S.gguf`, from the GitHub release `volocal-v4`) and its vision projector
+  downloads Volocal v5 (`volocal-v5-Q4_K_S.gguf`, from the GitHub release `volocal-v5`) and its vision projector
   (`mmproj-Qwen_Qwen3.5-2B-f16.gguf`, from `bartowski/Qwen_Qwen3.5-2B-GGUF`), each from its own URL, resumable and
   sha256-verified, to `~/.cache/volocal-mac`, then runs
   `llama-server -m <gguf> --mmproj <projector> --host <tailnet IPv4> --port 8080 --alias local -c 8192 --jinja --parallel 2 --cache-prompt`

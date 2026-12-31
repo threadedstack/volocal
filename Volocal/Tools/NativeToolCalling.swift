@@ -74,7 +74,7 @@ enum NativeToolCalling {
     static let calculateOfferThreshold = 0.77
 
     /// The same offer with `look` last (the order the Debug builds list it in) and first (the Release build's order): on the phrases that belong to the three always-on tools the share
-    /// that call at `openerThreshold` is lower than the three-tool offer's at its value (59 and 60 of 75 against 74 of 75), so each order has the rule's value on its own table
+    /// that call at `openerThreshold` is lower than the three-tool offer's at its value (65 and 64 of 75 against 74 of 75), so each order has the rule's value on its own table
     /// (look, memory, knowledge and calculate phrases as should-call, the `none` phrases as unrelated): 69 of 69 calling phrases and 0 of 21 unrelated on core and calibration at each.
     static let calculateLookLastThreshold = 0.87
     static let calculateLookFirstThreshold = 0.88
