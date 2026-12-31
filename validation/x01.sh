@@ -39,7 +39,7 @@ st 01-boot
 ck "$EV/01-boot.json" "r['network']['offline'] and r['network']['blockedAttempts']==0 and r['network']['blockedHosts']=={}" "offline cold boot reached ready with blockedAttempts=0"
 c 01-erase timeline_erase '{}'   # a clean saved conversation: the rows read below are this turn's
 c 02-turn-text inject_transcript '{"text":"What is the capital of France?"}' && c 02-wait wait_turn '{"timeout":90}' 100
-# With knowledge_search on offer, V4 looks a fact question up first; offline with no pack installed that returns nothing and the
+# With knowledge_search on offer, the default model (Volocal v5) looks a fact question up first; offline with no pack installed that returns nothing and the
 # model says so (docs/ai/knowledge-search-plan.md section 3). The offline criterion: the turn finishes with a spoken, non-error
 # reply and nothing touched the network (checked by blockedAttempts below and in 03-state).
 c 02-rows timeline_rows '{"last":6}'
