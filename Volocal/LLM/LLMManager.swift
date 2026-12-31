@@ -44,7 +44,7 @@ final class LLMManager: ObservableObject {
         if let backendOverride { return backendOverride.backendID }
         switch SettingsStore.shared.llm.mode {
         case .localOnly: return "local"
-        case .remoteOnly: return "remote"
+        case .remoteOnly, .perception: return "remote"
         case .remotePreferredWithLocalFallback: return "router"
         }
     }
@@ -79,6 +79,10 @@ final class LLMManager: ObservableObject {
         NotificationCenter.default.addObserver(forName: .remoteTestSucceeded, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.router.resetBreaker() }
         }
+        // The suffix carries the perception paragraph only in perception mode: a mode change re-applies the prompt.
+        NotificationCenter.default.addObserver(forName: .llmModeChanged, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { guard let self else { return }; self.applyPrompt(self.composed) }
+        }
         local.onResidency = { [weak self] e in
             guard let self else { return }
             switch e {
@@ -94,6 +98,7 @@ final class LLMManager: ObservableObject {
     func applyPrompt(_ c: PromptComposer.Composed) {
         var c = c
         c.rules = RulesBlock.render(alwaysRules)
+        c.perception = SettingsStore.shared.llm.mode == .perception
         composed = c
         local.persona = c.persona
         local.alwaysRuleTexts = alwaysRules

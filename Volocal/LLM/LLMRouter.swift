@@ -87,7 +87,7 @@ final class LLMRouter: LLMBackend {
     var isReady: Bool {
         switch mode() {
         case .localOnly: return local.isReady
-        case .remoteOnly: return remoteInstance().isReady
+        case .remoteOnly, .perception: return remoteInstance().isReady
         case .remotePreferredWithLocalFallback: return local.isReady || remoteInstance().isReady
         }
     }
@@ -167,7 +167,7 @@ final class LLMRouter: LLMBackend {
                 do {
                     switch m {
                     case .localOnly: try await self.runLocalOnly(messages: messages, params: params, tools: tools, continuation: continuation)
-                    case .remoteOnly: try await self.runRemoteOnly(messages: messages, params: params, tools: tools, continuation: continuation)
+                    case .remoteOnly, .perception: try await self.runRemoteOnly(messages: messages, params: params, tools: tools, continuation: continuation)
                     case .remotePreferredWithLocalFallback:
                         let run = RouteRun(router: self, messages: messages, params: params, tools: tools, out: continuation)
                         try await run.execute()

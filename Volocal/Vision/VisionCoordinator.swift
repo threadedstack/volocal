@@ -30,7 +30,7 @@ final class VisionCoordinator {
     }
 
     static func gate(llmMode: LLMMode, record: ModelRecord?, projector: LocalModelStore.ProjectorStatus?, loadError: String? = nil) -> Gate {
-        if llmMode == .remoteOnly {
+        if llmMode.isRemoteOnly {
             return Gate(blocker: nil, status: "The remote server sees the pictures", canDownload: false)
         }
         guard let record, let projector else {
@@ -85,7 +85,7 @@ final class VisionCoordinator {
     var isLookActive: Bool {
         guard settings.camera.mode == .onRequest, currentGate.blocker == nil else { return false }
         // A projector freed by a memory warning is reloaded by the next local turn (`ensureVision`): the path still sees.
-        return settings.llm.mode == .remoteOnly || llm.local.isVisionLoaded || llm.local.visionPath != nil
+        return settings.llm.mode.isRemoteOnly || llm.local.isVisionLoaded || llm.local.visionPath != nil
     }
 
     // MARK: Wiring
@@ -137,7 +137,7 @@ final class VisionCoordinator {
     private func apply() async {
         defer { onChange?(); camera.reevaluate(); camera.objectWillChange.send() }
         let local = llm.local
-        let wantProjector = settings.camera.mode != .off && settings.llm.mode != .remoteOnly
+        let wantProjector = settings.camera.mode != .off && !settings.llm.mode.isRemoteOnly
         guard local.isModelLoaded, !local.parkedForBackground else { return }
         let r = loadedRecord
         let url = r.flatMap { store.projectorURL(for: $0) }

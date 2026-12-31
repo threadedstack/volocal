@@ -167,6 +167,7 @@ final class BrainSettingsModel: ObservableObject {
         case .localOnly: return "localOnly"
         case .remotePreferredWithLocalFallback: return "remotePreferred"
         case .remoteOnly: return "remoteOnly"
+        case .perception: return "perception"
         }
     }
 
@@ -175,6 +176,7 @@ final class BrainSettingsModel: ObservableObject {
         case .localOnly: return "Local only"
         case .remotePreferredWithLocalFallback: return "Remote preferred, local fallback"
         case .remoteOnly: return "Remote only"
+        case .perception: return "Perception"
         }
     }
 

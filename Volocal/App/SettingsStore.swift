@@ -9,6 +9,14 @@ enum LLMMode: String, Codable, CaseIterable, Sendable {
     case localOnly                          // DEFAULT
     case remotePreferredWithLocalFallback
     case remoteOnly
+    /// Perception mode: the always-on mode. The phone senses (microphone, camera, location, calendar, the rest) and writes situation reports;
+    /// every inference, the spoken turns, the reports' answers and the reflection step, runs on the remote server's model. No chat model and no
+    /// vision projector are loaded on the phone, and there is no local fallback. The rule that nothing is gated by local vs remote does not
+    /// apply to this mode (the user, 2026-12-31).
+    case perception
+
+    /// True for the modes that answer on the remote server alone, with no local model loaded: remote only and perception.
+    var isRemoteOnly: Bool { self == .remoteOnly || self == .perception }
 }
 
 /// Which dialect the remote endpoint speaks. `llamaCpp` adds the llama.cpp-only request fields (`top_k`,
@@ -615,6 +623,7 @@ final class SettingsStore: ObservableObject {
             }
         }
         if llm.localModelID != activeModelID && llm.localModelID != old.localModelID { activeModelID = llm.localModelID }
+        if llm.mode != old.mode { NotificationCenter.default.post(name: .llmModeChanged, object: nil) }
         save()
     }
 
@@ -917,4 +926,9 @@ final class SettingsStore: ObservableObject {
         out["lastSaveError"] = lastSaveError ?? NSNull()
         return out
     }
+}
+
+extension Notification.Name {
+    /// Posted after `SettingsStore.llm.mode` changed (the composed prompt's suffix depends on it).
+    static let llmModeChanged = Notification.Name("volocal.llmModeChanged")
 }

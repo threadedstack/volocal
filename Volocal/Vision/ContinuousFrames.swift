@@ -147,7 +147,7 @@ final class ContinuousFrames {
     /// at once, for the window and their JPEGs.
     func receivedFrame(_ frame: CapturedFrame) {
         guard active else { return }
-        if llmMode() == .remoteOnly {
+        if llmMode().isRemoteOnly {
             // One conversion at a time (each holds a sensor buffer): a frame arriving meanwhile is dropped, the newest wins.
             guard !remoteConverting else { stats.captured(); stats.dropped(); return }
             remoteConverting = true
@@ -171,7 +171,7 @@ final class ContinuousFrames {
         guard active else { return }
         stats.captured()
         admit(image)
-        guard llmMode() != .remoteOnly else { return }
+        guard !llmMode().isRemoteOnly else { return }
         if pending != nil || pendingFrame != nil { stats.dropped() }
         pendingFrame = nil
         pending = image
@@ -255,13 +255,13 @@ final class ContinuousFrames {
     /// budget is never spent twice.
     func takeTurnFrames(merging: Bool = false, rollKey key: Int? = nil) -> [VisionImage] {
         guard active else { return [] }
-        if llmMode() != .remoteOnly, !local.isVisionLoaded, local.visionPath == nil { return [] }
+        if !llmMode().isRemoteOnly, !local.isVisionLoaded, local.visionPath == nil { return [] }
         let now = clock()
         let since = merging && turnOpen ? turnSince : max(lastReplyEnd, merging ? 0 : lastTakeAt)
         let tpf = tokensPerFrame
         // A remote-only turn is not bounded by the local context (frames are not decoded on the phone).
-        let budget = llmMode() == .remoteOnly ? FrameWindow.imageBudget : FrameWindow.budget(contextTokens: local.contextTokens)
-        var frames = window.select(since: since, now: now, tokensPerFrame: tpf, budget: budget, encodedOnly: llmMode() != .remoteOnly)
+        let budget = llmMode().isRemoteOnly ? FrameWindow.imageBudget : FrameWindow.budget(contextTokens: local.contextTokens)
+        var frames = window.select(since: since, now: now, tokensPerFrame: tpf, budget: budget, encodedOnly: !llmMode().isRemoteOnly)
         pinMode = .fresh
         // The frames decoded while the user spoke (the rolling state) ride on the turn as they are, with only the newest frame
         // added: that one frame and the words are all the turn still decodes.
@@ -315,7 +315,7 @@ final class ContinuousFrames {
         if key != rollKey { rolled = []; rollKey = key }
         let now = clock()
         let restart = rolled.first.map { $0.capturedAt < now - FrameWindow.windowSeconds } ?? false
-        let budget = llmMode() == .remoteOnly ? FrameWindow.imageBudget : FrameWindow.budget(contextTokens: local.contextTokens)
+        let budget = llmMode().isRemoteOnly ? FrameWindow.imageBudget : FrameWindow.budget(contextTokens: local.contextTokens)
         let capacity = min(FrameWindow.maxFramesPerTurn, max(1, budget / max(1, tokensPerFrame))) - 1
         let since = max(lastReplyEnd, lastTakeAt, now - FrameWindow.windowSeconds)
         let after = rolled.last?.capturedAt ?? -.infinity

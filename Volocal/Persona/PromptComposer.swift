@@ -2,7 +2,8 @@ import Foundation
 
 private let logger = VLog.logger("prompt")
 
-/// Composes the system prompt: persona text first, the composer-owned mood instruction ALWAYS last (M01).
+/// Composes the system prompt: persona text first, the composer-owned mood instruction ALWAYS last (M01); in perception mode the
+/// perception paragraph follows it, still inside the protected suffix.
 /// The instruction is identified structurally (it is never part of the persona string), so a persona cannot
 /// spoof, remove or reorder it. P01 extends this with the persona store.
 enum PromptComposer {
@@ -37,9 +38,15 @@ enum PromptComposer {
     struct Composed: Equatable {
         var personaName: String
         var persona: String
-        /// separator + mood instruction: handed to the provider as `protectedSuffix`.
-        var suffix: String
+        /// The mood instruction.
         var instruction: String
+        /// Perception mode: the perception paragraph (`PerceptionPrompt.instruction`) follows the mood instruction in the suffix.
+        var perception = false
+        /// separator + mood instruction (+ separator + the perception paragraph in perception mode): handed to the provider as `protectedSuffix`.
+        var suffix: String {
+            let s = PromptComposer.separator + instruction
+            return perception ? PerceptionPrompt.suffix(s) : s
+        }
         /// The user's always-rules block (`RulesBlock`), "" when there is none. After the persona, before the instruction.
         var rules = ""
         /// The memory block of the prompt (`MemoryBlock.part`, with its separator), "" with none (C04). After the rules, before the instruction.
@@ -57,6 +64,7 @@ enum PromptComposer {
         s = s.replacingOccurrences(of: "\\[\\s*mood\\s*:[^\\]\\n]*", with: "", options: [.regularExpression, .caseInsensitive])
         // A pasted copy of the composer's own instruction would duplicate it: the composer owns the single copy.
         s = s.replacingOccurrences(of: MoodPrompt.instruction(), with: "")
+        s = s.replacingOccurrences(of: PerceptionPrompt.instruction, with: "")
         return s.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
@@ -105,7 +113,7 @@ enum PromptComposer {
         // Placeholders render BEFORE sanitising so a parameter value cannot smuggle a mood marker in.
         let text = sanitizePersona(render(persona ?? defaultPersonaText, params: params))
         let instr = MoodPrompt.instruction()
-        let c = Composed(personaName: personaName, persona: text, suffix: separator + instr, instruction: instr)
+        let c = Composed(personaName: personaName, persona: text, instruction: instr)
         logger.info("[prompt] composed persona=\(personaName) chars=\(c.full.count)")
         return c
     }
