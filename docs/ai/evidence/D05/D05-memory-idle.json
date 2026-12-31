@@ -1,20 +1,20 @@
 {
   "cmd" : "memory",
-  "endMs" : 999960313.14183295,
-  "id" : "c17986964362795",
-  "launch" : "20261230-225337-5df1",
+  "endMs" : 1002424335.446625,
+  "id" : "c179869890013515",
+  "launch" : "20261230-233327-64a1",
   "ok" : true,
   "result" : {
-    "availableMB" : 2396.5,
+    "availableMB" : 2457.6999999999998,
     "bootCeilingMB" : 4096,
     "bootOrder" : [
       "stt",
       "tts",
       "llm"
     ],
-    "bootPeakMB" : 1699.2,
+    "bootPeakMB" : 1637.5,
     "bootPeakPass" : true,
-    "bootPeakPctOfCeiling" : 41.5,
+    "bootPeakPctOfCeiling" : 40,
     "catalogEstimates" : {
       "bartowski\/Llama-3.2-1B-Instruct-GGUF\/Llama-3.2-1B-Instruct-Q4_K_M.gguf" : {
         "ceilingBytes" : 4294967296,
@@ -31,8 +31,8 @@
           "weightsMB" : 770.29999999999995
         },
         "needBytes" : 950300800,
-        "othersBytes" : 303264399,
-        "ratio" : 0.29199999999999998,
+        "othersBytes" : 328469520,
+        "ratio" : 0.29799999999999999,
         "source" : "anchored",
         "verdict" : "fits"
       },
@@ -51,8 +51,8 @@
           "weightsMB" : 1925.8
         },
         "needBytes" : 2399592864,
-        "othersBytes" : 303264399,
-        "ratio" : 0.629,
+        "othersBytes" : 328469520,
+        "ratio" : 0.63500000000000001,
         "source" : "formula",
         "verdict" : "fits"
       },
@@ -71,8 +71,8 @@
           "weightsMB" : 768.70000000000005
         },
         "needBytes" : 1008801920,
-        "othersBytes" : 303264399,
-        "ratio" : 0.30499999999999999,
+        "othersBytes" : 328469520,
+        "ratio" : 0.311,
         "source" : "formula",
         "verdict" : "fits"
       },
@@ -91,8 +91,8 @@
           "weightsMB" : 1596.9000000000001
         },
         "needBytes" : 1853441920,
-        "othersBytes" : 303264399,
-        "ratio" : 0.502,
+        "othersBytes" : 328469520,
+        "ratio" : 0.50800000000000001,
         "source" : "formula",
         "verdict" : "fits"
       },
@@ -111,8 +111,8 @@
           "weightsMB" : 1030.9000000000001
         },
         "needBytes" : 1210126771,
-        "othersBytes" : 303264399,
-        "ratio" : 0.35199999999999998,
+        "othersBytes" : 328469520,
+        "ratio" : 0.35799999999999998,
         "source" : "anchored",
         "verdict" : "fits"
       },
@@ -131,17 +131,17 @@
           "weightsMB" : 1056.0999999999999
         },
         "needBytes" : 1434081728,
-        "othersBytes" : 303264399,
-        "ratio" : 0.40500000000000003,
+        "othersBytes" : 328469520,
+        "ratio" : 0.40999999999999998,
         "source" : "formula",
         "verdict" : "fits"
       }
     },
     "ceilingMB" : 4096,
     "components" : {
-      "llm" : 701.70000000000005,
-      "stt" : 103.2,
-      "tts" : 76
+      "llm" : 615,
+      "stt" : 111,
+      "tts" : 96.099999999999994
     },
     "coreMLFirst" : true,
     "entitled" : true,
@@ -153,7 +153,7 @@
       "threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf" : "fits",
       "unsloth\/Qwen3-1.7B-GGUF\/Qwen3-1.7B-Q4_K_M.gguf" : "fits"
     },
-    "footprintMB" : 1699.5,
+    "footprintMB" : 1638.3,
     "lifecycle" : {
       "backgroundUnloads" : 0,
       "isInactive" : false,
@@ -168,35 +168,35 @@
       ],
       "memoryWarnings" : 0,
       "parked" : false,
-      "plannedFootprintMB" : 1642.5,
+      "plannedFootprintMB" : 1579.5,
       "reloadBudgetMs" : 3000,
       "reloadCount" : 0
     },
     "llm" : {
       "estimate" : {
-        "actualMB" : 710.89999999999998,
+        "actualMB" : 647,
         "arch" : "qwen35",
-        "errorPercent" : -0.20000000000000001,
-        "estMB" : 709.29999999999995,
+        "errorPercent" : -0.10000000000000001,
+        "estMB" : 646.29999999999995,
         "source" : "anchored"
       },
       "loaded" : true,
-      "measuredResidentMB" : 639.79999999999995,
-      "nCtx" : 50432,
+      "measuredResidentMB" : 569.5,
+      "nCtx" : 45056,
       "parkedForBackground" : false
     },
     "llmCheckpointMB" : 0,
     "llmModelSizeMB" : 1020.4,
     "noLLMCeilingMB" : 4096,
-    "othersMB" : 289.19999999999999,
+    "othersMB" : 313.30000000000001,
     "perComponent" : {
-      "llm" : 701.70000000000005,
+      "llm" : 615,
       "llmCheckpoint" : 0,
-      "stt" : 103.2,
-      "tts" : 76
+      "stt" : 111,
+      "tts" : 96.099999999999994
     },
     "physicalMemoryMB" : 5639.8999999999996,
     "probe" : "all-catalog"
   },
-  "startMs" : 999960311.49816597
+  "startMs" : 1002424332.750958
 }

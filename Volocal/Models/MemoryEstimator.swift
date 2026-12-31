@@ -61,7 +61,7 @@ enum MemoryEstimator {
     /// puts the estimate at the median so the spread, not a single run, decides the error. Volocal v4 (same architecture and graph), three cold
     /// launches at its automatic n_ctx 36,864: 549.9 / 566.0 / 552.4 MB against the estimate 551.6 MB (+0.3 / -2.6 / -0.1%), so the anchor stays
     /// (`docs/ai/evidence/V4SWITCH/`). Volocal v5 (24 blocks, 1,080,942,208 bytes): three cold launches at n_ctx 2048 grew 143.2 / 131.9 / 161.3 MB
-    /// (median 143.2, anchor 123.2 MB), and three at n_ctx 50,432 (the formula's size before the headroom was re-derived to 45,056) grew 688.4 / 723.4 / 713.3 MB against the estimate 709.3 MB
+    /// (median 143.2, anchor 123.2 MB), and three at n_ctx 50,432 (the formula's size before the headroom was re-derived to 36,864) grew 688.4 / 723.4 / 713.3 MB against the estimate 709.3 MB
     /// (+3.0 / -1.9 / -0.6%; `docs/ai/evidence/V5SWITCH/`).
     static let metalInitBytes: UInt64 = 20_000_000
 

@@ -1076,7 +1076,15 @@ enum HarnessCommandsContext {
         guard pipeline.state == .listening || pipeline.state == .idle else { throw HarnessError("the turn for \(rel) stalled: nothing advanced for \(Int(stallS)) s, state=\(pipeline.state)") }
         let st = llm.lastPrefix
         let heard = pipeline.conversationHistory.last(where: { $0.role == .user })?.text ?? ""
-        return ["firstAudioMs": cap.chunks.first.map { r1(($0.t - speechEnd) * 1000) } ?? -1, "firstTokenMs": r1(llm.lastTTFTms), "wallS": r1(Date().timeIntervalSince(began)),
+        // The reply's first audio from the end of the utterance, as the turn's own latency record has it (`TurnLatency.firstAudioAt`, set when the
+        // reply's first segment is scheduled): the acknowledgement phrase the turn flow speaks at the end of the utterance (conversation-feel plan,
+        // L4) is sound in the capture before the model's first token and is reported apart (`backchannelMs`). A turn without a record (nothing
+        // scheduled) reports the capture's first chunk against the injected speech end, as before, or -1 when nothing played.
+        let lat = pipeline.turnLatencies.last
+        let replyAudioMs: Double = lat.flatMap { l in l.firstAudioAt.map { r1($0 - l.endAt) } } ?? (cap.chunks.first.map { r1(($0.t - speechEnd) * 1000) } ?? -1)
+        return ["firstAudioMs": replyAudioMs, "captureFirstAudioMs": cap.chunks.first.map { r1(($0.t - speechEnd) * 1000) } ?? -1,
+                "backchannelMs": lat.flatMap { l in l.backchannelBeganAt.map { r1($0 - l.endAt) } } ?? NSNull(), "backchannel": lat?.backchannel ?? NSNull(),
+                "firstTokenMs": r1(llm.lastTTFTms), "wallS": r1(Date().timeIntervalSince(began)),
                 "heard": heard, "promptTokens": st?.tokens ?? 0, "mode": st?.mode.rawValue ?? "", "reused": st?.reused ?? 0, "prefillMs": r1(st?.ms ?? 0),
                 "readTokensPerSecond": r1((st?.ms ?? 0) > 0 ? Double((st?.tokens ?? 0) - (st?.reused ?? 0)) / ((st?.ms ?? 1) / 1000) : 0),
                 "historyKept": llm.lastHistoryKept, "reason": llm.lastReason, "footprintMB": MemoryBudget.mb(MemoryBudget.footprint()),

@@ -25,12 +25,13 @@ enum ContextSizing {
     /// Volocal v5 (the default from 2026-12-30; weights 1030.9 MB, anchor 123.2 MB): with that 1441 MB the formula gave 50,432 tokens, where
     /// the phone failed twice (`docs/ai/evidence/V5SWITCH/`): the reload after a background unload took 3,450 ms against the 3,000 ms budget
     /// (D05), and the C01 engine baseline with a second full-window context drew memory warnings at a 2,690 MB footprint and a Metal
-    /// command-buffer failure (`decode(-3)`). Measured reloads by size (`reload-<n>.json`): 45,056 tokens 2,826 ms, 36,864 tokens 2,124 ms.
-    /// The headroom is re-derived at the largest size that stays inside the reload budget, 45,056: the room the formula needs there is
-    /// (50,432 - 45,056) x 12,288 bytes = 63 MiB less, so 1441 + 63 = 1504 MB. The default model then gets 45,056 (`ContextSizingTests`).
-    /// The same headroom bounds the background build budget (`MemoryEstimator.buildBudget`) and the other catalog models' automatic sizes, which
-    /// lose the same 63 MiB of room.
-    static let headroomBytes: UInt64 = 1504 * 1_048_576
+    /// command-buffer failure (`decode(-3)`). Measured reloads by size (`reload-<n>.json`, and D05's own runs): 45,056 tokens 2,826 ms alone but
+    /// 3,323 ms in D05 after five turns; 36,864 tokens 2,124 ms (Volocal v4 at the same size: 2,245 ms in D05). The headroom is re-derived at
+    /// the one size proven inside the reload budget every time it was measured, 36,864, the KV cache of v4's measured operating point: the room
+    /// the formula needs there is (50,432 - 36,864) x 12,288 bytes = 159 MiB less, so 1441 + 159 = 1600 MB. The default model then gets 36,864
+    /// (`ContextSizingTests`). The same headroom bounds the background build budget (`MemoryEstimator.buildBudget`) and the other catalog models'
+    /// automatic sizes, which lose the same 159 MiB of room.
+    static let headroomBytes: UInt64 = 1600 * 1_048_576
 
     /// What fits: the KV cache gets what is left of the launch limit after the headroom, the other models, the projector
     /// (`reserveBytes`), the weights and the fixed costs, divided by the KV bytes per token. All of it is a fixed number or comes from
