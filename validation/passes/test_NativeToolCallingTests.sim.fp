@@ -1,4 +1,4 @@
-6797f6817ae27ad4ed7faebce97a3aa18b0f281f8a969223e7ceabdf90ce7e82
+c162c568ceb0554f969d5bb6b0ec13bb48017169da5195097bf231383e6cc415
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -454,21 +454,21 @@ da447602436b2d37  Volocal/Tools/LookToolText.swift :: LookToolText[hdr]#0
 55aac2c2aa641984  Volocal/Tools/NativeToolCalling.swift :: <rest>
 77c5645e9fabfe10  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.cache#0
 fef3d8c6eead5735  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.cacheLock#0
-40bc99b205ff6b2d  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calculateLookFirstThreshold#0
-204cb536fdc6f335  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calculateLookLastThreshold#0
-9082a8052a89e342  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calculateOfferThreshold#0
-ad5594b5f882667b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calibratedThreshold#0
-9719824ee89ba64a  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.debugOrderOfferThreshold#0
+6cf5b600e3988376  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calculateLookFirstThreshold#0
+2ec0f2fcf65d0568  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calculateLookLastThreshold#0
+6948a46c78e40963  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calculateOfferThreshold#0
+37bba44f097ae6a8  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calibratedThreshold#0
+28df4f86111a88ce  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.debugOrderOfferThreshold#0
 50df41041270c750  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.grammarSpec#0
 c63ba3c032bd1b1c  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.isCall#0
-18e8b0befc44f78e  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.knowledgeOfferThreshold#0
-3d27382fd2c23aa3  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.memoryOnlyThreshold#0
+93c0829a28d6e2a0  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.knowledgeOfferThreshold#0
+cbde482bb8063329  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.memoryOnlyThreshold#0
 22c048edcf1a5f4b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#0
 45330d764690db21  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#1
 77e9fc990d14a257  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.sharedHead#0
 ea51fc2d4569893c  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.specialTexts#0
 2008091b3e63c49f  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.startsCall#0
-907ca54e79e19fb7  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.threeToolOfferThreshold#0
+6fc5d60b7a967c31  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.threeToolOfferThreshold#0
 2513a2e6b589fa1d  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.threshold#0
 ff75cd711f9d086a  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.trigger#0
 15de29f31f34df63  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling[hdr]#0
@@ -650,11 +650,11 @@ b90451f9580d08b4  VolocalTests/NativeToolCallingTests.swift :: NativeToolCalling
 40f3f20cdc58657d  VolocalTests/NativeToolCallingTests.swift :: NativeToolCallingTests.testOpenerCheck#0
 ba5e37214b6e4de6  VolocalTests/NativeToolCallingTests.swift :: NativeToolCallingTests.testParallelCallsAreTheModelsOwnAndTextAfterThemIsNotSpoken#0
 2ce0f405b6f58339  VolocalTests/NativeToolCallingTests.swift :: NativeToolCallingTests.testTextBeforeACallIsPassedOnAndTheCallTextIsKeptVerbatim#0
-9b48f316498e4d1a  VolocalTests/NativeToolCallingTests.swift :: NativeToolCallingTests.testTheCallIsTheOpenersProbabilityAgainstTheThreshold#0
+ce1e7f36c4070b55  VolocalTests/NativeToolCallingTests.swift :: NativeToolCallingTests.testTheCallIsTheOpenersProbabilityAgainstTheThreshold#0
 8ea4a81c37196cca  VolocalTests/NativeToolCallingTests.swift :: NativeToolCallingTests.testTheFinalPassOfALookTurnIsTheTrainedFormatWithTheCallOnce#0
 c62292f83191bbca  VolocalTests/NativeToolCallingTests.swift :: NativeToolCallingTests.tools#0
 1387388f0cdb3c17  VolocalTests/NativeToolCallingTests.swift :: NativeToolCallingTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

@@ -1,4 +1,4 @@
-fd9eb604452725959d379ca52610d3bfd66591bc73ff33d71dc97d297e29cdf8
+74ffbc3c427aff1e80c546d5950db1bc4e287acbe3075b25efc20acd89b2aaff
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -239,7 +239,7 @@ efb34bd67e1ae9d7  VolocalTests/RemoteSettingsTests.swift :: RemoteSettingsTests.
 8960ff809f157997  VolocalTests/RemoteSettingsTests.swift :: RemoteSettingsTests.testFetchModelsFillsPickerAndReportsError#0
 4373a0035535b63a  VolocalTests/RemoteSettingsTests.swift :: RemoteSettingsTests.testTestButtonShowsLatencyAndModelsThenFailure#0
 65c98bd109e542f6  VolocalTests/RemoteSettingsTests.swift :: RemoteSettingsTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

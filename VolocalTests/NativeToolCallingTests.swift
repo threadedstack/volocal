@@ -33,7 +33,7 @@ final class NativeToolCallingTests: XCTestCase {
         let qwen = try format("qwen35").callOpener, stub = "[mood:"
         let th = NativeToolCalling.calibratedThreshold
         XCTAssertTrue(NativeToolCalling.isCall(p: th, piece: "[m", opener: qwen, stub: stub), "at the threshold: a call, whatever the top token is")
-        XCTAssertTrue(NativeToolCalling.isCall(p: 0.9, piece: "[m", opener: qwen, stub: stub))
+        XCTAssertTrue(NativeToolCalling.isCall(p: min(th + 0.01, 1), piece: "[m", opener: qwen, stub: stub), "above it: a call")
         XCTAssertFalse(NativeToolCalling.isCall(p: th - 0.01, piece: "<tool_call>", opener: qwen, stub: stub), "below it: no call even when the opener is the top token")
         XCTAssertFalse(NativeToolCalling.isCall(p: 0, piece: "[m", opener: qwen, stub: stub))
         // No probability (not read): the top token decides.

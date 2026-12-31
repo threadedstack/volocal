@@ -1,4 +1,4 @@
-15c6584a908326f57c40618922cd3d8c0b1b8e9b47e936df636fd57fdddec23b
+d0b0c57ae18b8e4fd423f44e1992489276ce3eec27d6c6a9cbf49650afdc928e
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/Persona/Persona.swift :: <rest>
@@ -36,7 +36,7 @@ d511562b313bcda1  VolocalTests/PlatonicPersonaTests.swift :: PlatonicPersonaTest
 7d6905979df13e37  VolocalTests/PlatonicPersonaTests.swift :: PlatonicPersonaTests.testResetOfTheBuiltInDefaultYieldsTheShippedText#0
 8b5f3ac8c4bd3189  VolocalTests/PlatonicPersonaTests.swift :: PlatonicPersonaTests.testTheFinderSeesEachEndearmentAsAWholeWord#0
 20e1c74792644366  VolocalTests/PlatonicPersonaTests.swift :: PlatonicPersonaTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

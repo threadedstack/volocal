@@ -1,4 +1,4 @@
-42dad89800fca2ca645d032aa241bff681115c328bae6b56eb7e7c22b9573c48
+949d1d0ca2b74002975ea141a279701b19908b2063c248f0a3787c45abfa0fdc
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -314,7 +314,7 @@ a19e8b0fbbf2d908  VolocalTests/BraveSearchTests.swift :: BraveSearchTests.testPl
 be1a92fd3ba84fc0  VolocalTests/BraveSearchTests.swift :: BraveSearchTests.testShapingKeepsOnePassagePerPageClosestFirstAndDropsUnderTheCut#0
 b12e0ef1e783d311  VolocalTests/BraveSearchTests.swift :: BraveSearchTests.testTheCutIsReadFromTheBundledFileAndNamesTheSearchModel#0
 8e68e30b2aa6dbbb  VolocalTests/BraveSearchTests.swift :: BraveSearchTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

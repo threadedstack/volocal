@@ -1,4 +1,4 @@
-732d58ef6c6619b6be5a193fe4c280f0bbc4b6995a9f1198bf221964907babdd
+035e272962390f7ff4f4de09fb968346bdde9abab979b406278e8a468f6f9f23
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -222,7 +222,7 @@ b8d0bf5ca17e6032  Volocal/Face/ThinkingExpression.swift :: ThinkingExpression.bl
 e3be27b973b297af  Volocal/Face/ThinkingExpression.swift :: ThinkingForm.storyMarkers#0
 2ee3e37d7627e00e  Volocal/Face/ThinkingExpression.swift :: ThinkingForm.storyWords#0
 b20ab3bf37085fe3  Volocal/Face/ThinkingExpression.swift :: ThinkingForm[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

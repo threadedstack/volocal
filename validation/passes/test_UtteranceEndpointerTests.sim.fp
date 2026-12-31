@@ -1,4 +1,4 @@
-fd95e8e48823d17d2baa8f41b340da3d71bed777d8e5ce4e35169b3426c05831
+bfa32249218215ff895872f3480ccefd41c1ac6301dd80fb642752b6cf9aa6bb
 v2
 55aac2c2aa641984  Volocal/Audio/BargeGate.swift :: <rest>
 50573f0890ccaf01  Volocal/Audio/BargeGate.swift :: BargeGate.config#0
@@ -166,7 +166,7 @@ c0601351a4cb642e  Volocal/STT/STTManager.swift :: STTManager.transcript#0
 e9b2737d6e0df3f7  Volocal/STT/STTManager.swift :: STTManager.wordCriterion#0
 5b90791dad5ffb8f  Volocal/STT/STTManager.swift :: STTManager[hdr]#0
 263c323a52c0101f  Volocal/STT/STTManager.swift :: StreamingEouAsrManager[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

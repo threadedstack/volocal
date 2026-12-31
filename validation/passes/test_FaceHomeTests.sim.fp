@@ -1,4 +1,4 @@
-7a772cf41ebd99b5282c6779bc4cf36bcc7aa55590c90f6a99844b822218d034
+ed21e7374b6e67fb9bba32934b79b5de2426e0b52efc7bbcd939048d193eea7f
 v2
 6e6828d696424e58  Volocal/App/FaceHomeView.swift :: <rest>
 0975495fb1e5357f  Volocal/App/FaceHomeView.swift :: FaceHomeState.drawerVisible#0
@@ -303,7 +303,7 @@ c420349e10236e0a  VolocalTests/FaceHomeTests.swift :: FaceHomeTests.testDrawerTo
 730b79a82be90409  VolocalTests/FaceHomeTests.swift :: FaceHomeTests.testSceneCountersIncrementOncePerBackgroundForegroundCycle#0
 c047f807fa76bb02  VolocalTests/FaceHomeTests.swift :: FaceHomeTests.testStreamedTokensAreCoalescedToTenHz#0
 fa58931bbed9abba  VolocalTests/FaceHomeTests.swift :: FaceHomeTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

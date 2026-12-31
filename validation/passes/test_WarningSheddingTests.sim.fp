@@ -1,4 +1,4 @@
-8563d96b9ff9c21241c09be097ce16387cdb955edb06d3e56947c12c22e74d96
+0adf524aaa21348abf061ecf1555a062e100830e9141756068a56a6c2b46d1a3
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -579,7 +579,7 @@ c32af5c6784321d3  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entries#2
 4f0cdaf52eb069a0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#0
 dddf3140df2b213f  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#1
 d9c9f1d144a6971e  Volocal/Models/ModelCatalog.swift :: ModelCatalog.estimate#0
-0c4c1b9d973c1bd2  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
+6b28291ef061757b  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
 7aa0b0fa17869699  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fit#0
 177ddd2f74cf6294  Volocal/Models/ModelCatalog.swift :: ModelCatalog.loadBundled#0
 40901933b685c6d0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.merging#0
@@ -816,7 +816,7 @@ c8b0bcf0b4b88dd2  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.au
 8fe01eba2d594b8a  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.mb#0
 a68454105d1fc7bc  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.qwen#0
 cfeb62a22f45d31d  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.testABiggerLimitGivesABiggerContext#0
-c84cb54803bc2684  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.testDefaultModelWithItsProjectorLandsOnTheMeasuredPoint#0
+9b1d44e78e7aa683  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.testDefaultModelWithItsProjectorLandsOnTheMeasuredPoint#0
 c97eebbcb9166851  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.testFewAttentionLayersMakeALongContextCheap#0
 59420c2d39cd1788  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.testGeometryReadsTheTrainedLength#0
 517ff3d1b45361ef  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.testNeverAboveTheTrainedLengthAndNeverBelowOnePaddingUnit#0
@@ -843,7 +843,7 @@ a193b789a9de562d  VolocalTests/ContextSizingTests.swift :: WarningAccountingTest
 b0447232eaa637c0  VolocalTests/ContextSizingTests.swift :: WarningSheddingTests.testSettledExtraIsKeptPerModelSizeAndProjectorState#0
 01909d253f9a1394  VolocalTests/ContextSizingTests.swift :: WarningSheddingTests.testTheHandlerSheddsNothingInsideTheDesignPoint#0
 5a5c250dd2191897  VolocalTests/ContextSizingTests.swift :: WarningSheddingTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

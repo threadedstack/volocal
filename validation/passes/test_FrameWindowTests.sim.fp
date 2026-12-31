@@ -1,4 +1,4 @@
-2874c3db024b9e24061eb4e92f87e09ce184009a0bd97ed18d988ff2733c5a76
+2be9aa1e9e1f30b8b0218b80690514040dafbce541130b12a58effa05c7561b9
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/Vision/FrameWindow.swift :: <rest>
@@ -77,7 +77,7 @@ e7a0c9892e28f6fb  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testMa
 4c547d1b91bee5ec  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testZeroFrames#0
 f1b3a09a6195b125  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.window#0
 2b43ce162ce18f39  VolocalTests/FrameWindowTests.swift :: FrameWindowTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

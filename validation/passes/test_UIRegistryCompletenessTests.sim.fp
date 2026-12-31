@@ -1,4 +1,4 @@
-cec4929da404460dedb60e679188ad34b2eef8ca102baf93bfe034721d94a448
+c032d51ee145b28266e49adde26a8dc8f317668d06fae79cd9c2877cf541195d
 v2
 6e6828d696424e58  Volocal/App/DrawerOverlay.swift :: <rest>
 85c5655c006b5776  Volocal/App/DrawerOverlay.swift :: DrawerOverlay.body#0
@@ -2456,7 +2456,7 @@ fe6bc2385b5564a9  Volocal/Vision/VisionImage.swift :: VisionImage.load#0
 32e715d91c1bd802  Volocal/Vision/VisionImage.swift :: VisionImageSize.request#0
 98e4c4b27268f7dc  Volocal/Vision/VisionImage.swift :: VisionImageSize[hdr]#0
 be1fbb498ea54e0f  Volocal/Vision/VisionImage.swift :: VisionImage[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

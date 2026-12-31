@@ -1,4 +1,4 @@
-edcb70dbed866c995ff72e557bad14933a00d85997cf62616fd85f1a324fd53e
+fbea22dab9864c991dabfbd097792d53e3e2a8668e1f3c29f64494c42137b034
 v2
 6798261f7ff1f877  Volocal/App/NetworkGate.swift :: <rest>
 e59dfc90c343edc4  Volocal/App/NetworkGate.swift :: NetworkGate._checks#0
@@ -68,7 +68,7 @@ d006f929aa9522a7  VolocalTests/NetworkGateTests.swift :: NetworkGateTests.testAl
 373e6fc64566b843  VolocalTests/NetworkGateTests.swift :: NetworkGateTests.testDecisionTable#0
 f6a841162fe94603  VolocalTests/NetworkGateTests.swift :: NetworkGateTests.testMissingSpeechModelFilesAreAllReported#0
 b433dd39cc108ab7  VolocalTests/NetworkGateTests.swift :: NetworkGateTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

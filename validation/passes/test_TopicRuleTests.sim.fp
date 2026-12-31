@@ -1,4 +1,4 @@
-afa59fd55ea952c57144444f0918ea0094eac24e84eab398baa56a1e6736247d
+143d97c2a1146bb1c6c5038b95c2eb55c927826149f4e989b53329ad21a2e60d
 v2
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsLLM.swift :: <rest>
 8a2695a2a85784b0  Volocal/Debug/HarnessCommandsLLM.swift :: HarnessCommandsLLM.conversation#0
@@ -1088,7 +1088,7 @@ bf63d0a3629799d7  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.vision#0
 d342a4e54996ced5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.writtenReply#0
 48ae5f1d26262ae5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline[hdr]#0
 c0765959b4ffd08f  Volocal/Pipeline/VoicePipeline.swift :: logger#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

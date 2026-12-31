@@ -1,4 +1,4 @@
-47898188855a5aa03301d50d0f7481b109feeb51e526b85d74c07401eeaa2ff0
+c4cf967b0cb40b225893d33a8a2acb91067f3068efaac4ce1f8ec2c7e7d1a4d9
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -614,7 +614,7 @@ d3a17c0d0f2543c7  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsVie
 9cbbdfb88cd15128  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.waitEntry#0
 bd48a00cfd0755ff  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView.waitText#0
 c590bba5f0dbe39a  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsView[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

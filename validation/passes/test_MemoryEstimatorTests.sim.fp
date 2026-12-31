@@ -1,4 +1,4 @@
-f513bc060f94a908fa53608a76111dcac7c0c526ca11e959fb2ca1cc28e6fcdb
+2224d5c28cd91d0093729f5cd21e1268ff41bb5c33e8831b0409299515be8064
 v2
 3af21863cee00159  Volocal/Debug/HarnessCommandsMemory.swift :: <rest>
 50cac79bd936e7a1  Volocal/Debug/HarnessCommandsMemory.swift :: HarnessCommandsMemory.local:h#0
@@ -153,7 +153,7 @@ c32af5c6784321d3  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entries#2
 4f0cdaf52eb069a0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#0
 dddf3140df2b213f  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#1
 d9c9f1d144a6971e  Volocal/Models/ModelCatalog.swift :: ModelCatalog.estimate#0
-0c4c1b9d973c1bd2  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
+6b28291ef061757b  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
 7aa0b0fa17869699  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fit#0
 177ddd2f74cf6294  Volocal/Models/ModelCatalog.swift :: ModelCatalog.loadBundled#0
 d5c2ab085b835700  Volocal/Models/ModelCatalog.swift :: ModelCatalog.needBytes#0
@@ -200,19 +200,19 @@ dad657b47e08d245  Volocal/Models/ModelResolver.swift :: UInt64[hdr]#0
 a26c1f8b22d5fb94  Volocal/Models/ModelResolver.swift :: logger#0
 3427deb3c0f96076  VolocalTests/MemoryEstimatorTests.swift :: <rest>
 8fe01eba2d594b8a  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.mb#0
-b8bfceada168a728  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.qwen35#0
+8a1cbc634225042d  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.qwen35#0
 a5db23e8e786bac4  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testAnchorPinsTheDefaultConfigAndFormulaMovesOthers#0
 e563478c3bc381fe  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testBigModelsDoNotFitTheColdCeilingWithOthersResident#0
 6425c3d57b9c31ef  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testClassifyBoundaries#0
 bb76bc73e4950bcd  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testErrorPercent#0
 e3106bedb673ef98  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testEstimateGrowsWithContextAndUBatch#0
-3e9d3a769fe87235  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testFirstMetalUserPaysTheRuntimeInit#0
+149760115a6580a0  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testFirstMetalUserPaysTheRuntimeInit#0
 65e06f09fc63bfdc  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testGeometryOfAHeaderIsReadFromGGUF#0
 96709a306e80f914  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testMeasuredResidentOnlyRaisesTheEstimate#0
 6edf224bac5f06e6  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testNoGeometryFallsBackToCoarseAllowance#0
 121e13916cb3da81  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testQwen35EstimateIsDominatedByTheLogitReserveNotKV#0
 f87cf6b26251a746  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

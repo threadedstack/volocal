@@ -1,4 +1,4 @@
-76736c3dd35c0437dc9677ee1ca3fa93a40c44ae0b4564e06aa4062efdc9174a
+d5f1cc920a2afd32f3189759c8a572bce0e89d56f5c796656d52c19871e2c3ad
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/LLM/SSEParser.swift :: <rest>
@@ -18,7 +18,7 @@ b027fd0669d06c6f  Volocal/LLM/SSEParser.swift :: SSEEvent.data#0
 fe97bf1a236ef99b  Volocal/LLM/SSEParser.swift :: SSEParser.parse#0
 9712051e7002608c  Volocal/LLM/SSEParser.swift :: SSEParser.sawCR#0
 a7cd629bd4f1f3d0  Volocal/LLM/SSEParser.swift :: SSEParser[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

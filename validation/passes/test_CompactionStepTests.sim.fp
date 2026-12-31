@@ -1,4 +1,4 @@
-aa89e9ec9258820914827a871652747786cfc34f9ccb462b03540a55927596b1
+0e86b125c089ceb80303f346dfb54ece8b46f0b2a4a69ad81e37f896220aecf2
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/LLM/ContextBudget.swift :: <rest>
@@ -150,7 +150,7 @@ d763be2a545cbc87  VolocalTests/CompactionStepTests.swift :: CompactionStepTests.
 6826b74f793450b1  VolocalTests/CompactionStepTests.swift :: CompactionStepTests.testWithNoNotesTheTailIsTheLargestRunThatFits#0
 b93a4a3fb5899626  VolocalTests/CompactionStepTests.swift :: CompactionStepTests.testWorkedExampleOfTheRebuildPath#0
 f8ff1945d3b0b716  VolocalTests/CompactionStepTests.swift :: CompactionStepTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

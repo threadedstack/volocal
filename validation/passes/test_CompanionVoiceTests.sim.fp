@@ -1,4 +1,4 @@
-82c2af684e6865b82f6ebd1413981e2e63f7a67a2f44556e98f55fb4748bd349
+a620fbe7669cb9b2e560605a5cb04c826e407ec361fc2d9c0da1d9dc66a94bc5
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -324,7 +324,7 @@ a94aa6953180f56c  VolocalTests/CompanionVoiceTests.swift :: CompanionVoiceTests.
 d9d7ea3fea733c6b  VolocalTests/CompanionVoiceTests.swift :: CompanionVoiceTests.testVoiceSettingsDefaultToBothSwitchesOnAndDecodeLeniently#0
 a3c13109f08ce080  VolocalTests/CompanionVoiceTests.swift :: CompanionVoiceTests.tone#0
 027b8437bb91e9e6  VolocalTests/CompanionVoiceTests.swift :: CompanionVoiceTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

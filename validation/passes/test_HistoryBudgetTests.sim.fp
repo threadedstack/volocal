@@ -1,4 +1,4 @@
-6883c6aa403d9fe13cf385d8e5f93c2b85f8b5090ef4630ae83ab7573233fcb2
+ce93190ef492c015c63bf594884d2fc1c30b57f003ded6618691d35573dc4412
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -1482,7 +1482,7 @@ e277fa71bd97ae4b  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.te
 a932b1d5e6ef2fe3  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testTheWindowHoldsEverythingTheRoomAllowsAndNothingElse#0
 ed66ab7d2d5ecae3  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.words#0
 385aec326562dc39  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

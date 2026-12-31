@@ -1,4 +1,4 @@
-543721c246690eadd2c22ec846ae4e07da52a645c7ab3ea2c2431a6417cbc2c0
+794f4ce669f0cafafeffb654e621bd36c5fb00573fc889321a700fc09431cfe1
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -363,7 +363,7 @@ cb3526d49f554df8  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType[
 094565b5e6538420  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#0
 a916254124264b5d  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#1
 3427deb3c0f96076  VolocalTests/ChatTemplatesTests.swift :: <rest>
-a89fb9d80736eb21  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesModelTests.ctx#0
+2f7415e5168963fb  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesModelTests.ctx#0
 f946888c74e060a9  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesModelTests.testRealMarkersAreSingleTokensAndInjectedOnesAreNot#0
 ef7b5d56d70acaa0  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesModelTests[hdr]#0
 e3cfc18b20c3e5b2  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesTests.conv#0
@@ -400,7 +400,7 @@ c78002b6c7a0463c  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesTests.te
 6b239a1e7b53d9f3  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesTests.testThinkFilterSplitTagBoundary#0
 fc37d7f47dfc968d  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesTests.testThinkFilterUnclosedBlockDiscardedAtEndOfStream#0
 5138c31405d541b4  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

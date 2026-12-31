@@ -1,4 +1,4 @@
-2840d02c2392331ee9e5ee5da462819b342aafbba579a45ffce5c9bd0b23c7e6
+33aecd9d29cbf818accbd8eabb31c411ee20cc15576ff18e5ea9816458486611
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -569,7 +569,7 @@ c70b44a0c4863351  VolocalTests/ContinuousFramesTests.swift :: FakeEncoder.isVisi
 6f0fc77469176054  VolocalTests/ContinuousFramesTests.swift :: FakeEncoder.reloads#0
 946313b6ec2fb4f0  VolocalTests/ContinuousFramesTests.swift :: FakeEncoder.visionPath#0
 75c14fa07c556e03  VolocalTests/ContinuousFramesTests.swift :: FakeEncoder[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

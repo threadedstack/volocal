@@ -1,4 +1,4 @@
-63a32cc88d4493eae218714f984e8f2a1a83bf935c6adb838e9f7ae71692fa1b
+2956a10fe13f79e8f7fa203387fa4f9d4c7328865393f945045ffd44d5b0c498
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -825,7 +825,7 @@ fe6bc2385b5564a9  Volocal/Vision/VisionImage.swift :: VisionImage.load#0
 32e715d91c1bd802  Volocal/Vision/VisionImage.swift :: VisionImageSize.request#0
 98e4c4b27268f7dc  Volocal/Vision/VisionImage.swift :: VisionImageSize[hdr]#0
 be1fbb498ea54e0f  Volocal/Vision/VisionImage.swift :: VisionImage[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

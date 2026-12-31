@@ -1,4 +1,4 @@
-7636b970625365b34195594685e2100a40fa12ecea47f6d5f7a5dc15bc1f65b0
+8f2fa68fa7cc4752c77cf36d185928b43dd0d1d232c5034774faead19440fd04
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -815,7 +815,7 @@ e7ebd4a3b7efe307  VolocalTests/NoteJobTests.swift :: NoteJobTests.testTheWriterF
 b15e6c479e1a76cc  VolocalTests/NoteJobTests.swift :: NoteJobTests.testWithNoWriterThereIsNoWork#0
 19e9aafd43fe6ac2  VolocalTests/NoteJobTests.swift :: NoteJobTests.tokens#0
 0b7e295206d6320f  VolocalTests/NoteJobTests.swift :: NoteJobTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

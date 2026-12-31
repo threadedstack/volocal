@@ -1,4 +1,4 @@
-8c350ab9e4cdacf365d321fbdf73295e40b3f25b8a047431cf70ef59be77b20e
+36c261c857cc83189a5c9540be001be156e3a3694d333de07c8ab3d46006c131
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -277,7 +277,7 @@ a0a3cb12cd3ae49f  VolocalTests/RemoteDiagnosticsTests.swift :: RemoteDiagnostics
 174b1cfeca498ea3  VolocalTests/RemoteDiagnosticsTests.swift :: RemoteDiagnosticsTests.testUnauthorized404AndWrongBody#0
 2f685324baddeabb  VolocalTests/RemoteDiagnosticsTests.swift :: RemoteDiagnosticsTests.testUnreachableClosedPort#0
 b87315490586f3da  VolocalTests/RemoteDiagnosticsTests.swift :: RemoteDiagnosticsTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

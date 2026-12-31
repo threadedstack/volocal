@@ -1,4 +1,4 @@
-c9ba929372af49a5b2455cf52fe3e40a15560ea27c97132bfe766870b989a8c2
+da1522d28b75b63e5b3f8c498047a9a7c361959041a43e54951644c9bf708773
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -577,7 +577,7 @@ b8c68f530c2f5846  VolocalTests/KnowledgeToolTests.swift :: KnowledgeToolTests.te
 dd5cad383db46ca0  VolocalTests/KnowledgeToolTests.swift :: KnowledgeToolTests.testWebWorksWithNoMatchNeverTouchesThePacks#0
 87f481d2d53e84e5  VolocalTests/KnowledgeToolTests.swift :: KnowledgeToolTests.tool#0
 26c707ef7e059273  VolocalTests/KnowledgeToolTests.swift :: KnowledgeToolTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

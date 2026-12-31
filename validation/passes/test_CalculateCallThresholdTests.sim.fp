@@ -1,4 +1,4 @@
-ae5406552f72a888db2aa474692d73a54c5c6c803c2a8663fb0098a769e41709
+3e1fa48ba00a2c48ec8cc6d80c42d18af6cfc9cd9588beec6961e02d7abae62c
 v2
 cf9e5b5c17a72cad  Volocal/Debug/GGUFFixtures.swift :: <rest>
 0e444fe7433ecd34  Volocal/Debug/GGUFFixtures.swift :: GGUFBuilder.Tensor.dims#0
@@ -109,16 +109,16 @@ c29b789ebb74450c  Volocal/Tools/Formats/ToolJSON.swift :: ToolValue.jinja#0
 a6c3cba072156d1b  Volocal/Tools/Formats/ToolJSON.swift :: ToolValue.obj#0
 50cd343269d6be5e  Volocal/Tools/Formats/ToolJSON.swift :: ToolValue[hdr]#0
 55aac2c2aa641984  Volocal/Tools/NativeToolCalling.swift :: <rest>
-40bc99b205ff6b2d  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calculateLookFirstThreshold#0
-204cb536fdc6f335  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calculateLookLastThreshold#0
-9082a8052a89e342  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calculateOfferThreshold#0
-ad5594b5f882667b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calibratedThreshold#0
-9719824ee89ba64a  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.debugOrderOfferThreshold#0
-18e8b0befc44f78e  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.knowledgeOfferThreshold#0
-3d27382fd2c23aa3  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.memoryOnlyThreshold#0
+6cf5b600e3988376  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calculateLookFirstThreshold#0
+2ec0f2fcf65d0568  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calculateLookLastThreshold#0
+6948a46c78e40963  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calculateOfferThreshold#0
+37bba44f097ae6a8  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calibratedThreshold#0
+28df4f86111a88ce  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.debugOrderOfferThreshold#0
+93c0829a28d6e2a0  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.knowledgeOfferThreshold#0
+cbde482bb8063329  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.memoryOnlyThreshold#0
 22c048edcf1a5f4b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#0
 45330d764690db21  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#1
-907ca54e79e19fb7  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.threeToolOfferThreshold#0
+6fc5d60b7a967c31  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.threeToolOfferThreshold#0
 2513a2e6b589fa1d  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.threshold#0
 15de29f31f34df63  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling[hdr]#0
 b93adce452b57858  Volocal/Tools/NativeToolCalling.swift :: NativeToolPass.calls#0
@@ -220,10 +220,10 @@ a62cafe3f4b4452d  VolocalTests/CalculateCallThresholdTests.swift :: CalculateCal
 e29855865026d8de  VolocalTests/CalculateCallThresholdTests.swift :: CalculateCallThresholdTests.sums#0
 f237be2c197ffd61  VolocalTests/CalculateCallThresholdTests.swift :: CalculateCallThresholdTests.testEachOrderOfTheOfferWithLookHasItsOwnValueBecauseTheDefaultCallsLess#0
 55d617f00bc27d79  VolocalTests/CalculateCallThresholdTests.swift :: CalculateCallThresholdTests.testTheConstantIsTheValueTheRuleGivesOnTheCommittedTable#0
-829375d76cfa9581  VolocalTests/CalculateCallThresholdTests.swift :: CalculateCallThresholdTests.testTheTableHoldsTheCommittedPhrasesForEveryOffer#0
-7404f69d972dc6f7  VolocalTests/CalculateCallThresholdTests.swift :: CalculateCallThresholdTests.testTheThresholdFollowsTheOfferedTools#0
+1c94f2f9a4c3e226  VolocalTests/CalculateCallThresholdTests.swift :: CalculateCallThresholdTests.testTheTableHoldsTheCommittedPhrasesForEveryOffer#0
+f0c6bda2c8649fd6  VolocalTests/CalculateCallThresholdTests.swift :: CalculateCallThresholdTests.testTheThresholdFollowsTheOfferedTools#0
 a8989fec1dd6c866  VolocalTests/CalculateCallThresholdTests.swift :: CalculateCallThresholdTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

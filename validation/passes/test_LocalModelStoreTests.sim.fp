@@ -1,4 +1,4 @@
-020cf7bd1e916237084f6d8433b8ddbc07dbea47d2ba8fcdce55a3c8140a5148
+3b6b2df0de4647b77c69ddb50b145df4b34ef99fadd2ed603311014b70e00cf0
 v2
 cf9e5b5c17a72cad  Volocal/Debug/GGUFFixtures.swift :: <rest>
 0e444fe7433ecd34  Volocal/Debug/GGUFFixtures.swift :: GGUFBuilder.Tensor.dims#0
@@ -320,7 +320,7 @@ a68a930717c6eebb  VolocalTests/LocalModelStoreTests.swift :: LocalModelStoreTest
 5a856b9dc24e0a59  VolocalTests/LocalModelStoreTests.swift :: LocalModelStoreTests.testSanitizeStripsTraversalAndUnsafeCharacters#0
 fc9c1e6d69a59225  VolocalTests/LocalModelStoreTests.swift :: LocalModelStoreTests.tmp#0
 b66a117d0f4093f5  VolocalTests/LocalModelStoreTests.swift :: LocalModelStoreTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

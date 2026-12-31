@@ -1,4 +1,4 @@
-191d3934904d5a4ec5245237e2cbbdc213898304c2c734920054ced335f33bf9
+6f96499100a8b3d41296df26e218a608504c690570282026ecf9ea9862e87f75
 v2
 cf9e5b5c17a72cad  Volocal/Debug/FileLogSink.swift :: <rest>
 21cddec068bb49c8  Volocal/Debug/FileLogSink.swift :: FileLogSink.append#0
@@ -280,7 +280,7 @@ fdf5417f9dc3f62d  VolocalTests/HarnessTests.swift :: HarnessTests.testSlowComman
 46ef1db2aa044267  VolocalTests/HarnessTests.swift :: HarnessTests.testUnknownCommandReportsKnownList#0
 d51c9d54905a408d  VolocalTests/HarnessTests.swift :: HarnessTests.testVLogWritesPublicFieldToFileSink#0
 92e9b12133c6d027  VolocalTests/HarnessTests.swift :: HarnessTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

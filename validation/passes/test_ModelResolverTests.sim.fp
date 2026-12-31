@@ -1,4 +1,4 @@
-1680cc3b4afed065ae54bebe2d5f8290809af4ff4b80a032e41502d7d45d84a5
+9a27d59621bd9a6ad5b1f702a503bca4b26df029377299f5444ed37f8b9d3258
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -298,7 +298,7 @@ f8776e8cac082c3c  VolocalTests/ModelResolverTests.swift :: ModelResolverTests.te
 1d9d9e28febdfc54  VolocalTests/ModelResolverTests.swift :: ModelResolverTests.testResolvesCatalogIDAndFileNameToTheSameEntry#0
 549c462b2fb618c2  VolocalTests/ModelResolverTests.swift :: ModelResolverTests.testUnknownNameStillResolvesByFileName#0
 828a1b31f2d0b48e  VolocalTests/ModelResolverTests.swift :: ModelResolverTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

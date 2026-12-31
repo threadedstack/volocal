@@ -1,4 +1,4 @@
-af78730963b625ff5551ba7660647f88fc32898e4de6262db9bcfe53b94a945c
+7a54022c71d687208f9e030e6acd5cd87b505bc223edca75c1059d2c497f5171
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -445,7 +445,7 @@ b34a72996560300f  VolocalTests/BargeGateTests.swift :: BargeGateTests.testThresh
 ab34db8e84178515  VolocalTests/BargeGateTests.swift :: BargeGateTests.testTwoWordsNeedToPersistFor150ms#0
 a3471817a8fcce64  VolocalTests/BargeGateTests.swift :: BargeGateTests.testVoiceOverSilentCancelledEchoIsNoticedAfter50ms#0
 3d94d6fbb396cdaf  VolocalTests/BargeGateTests.swift :: BargeGateTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

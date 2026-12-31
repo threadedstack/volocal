@@ -1,4 +1,4 @@
-f52ee4f6fac911229d22b40ded4db027513518ff26a0074e88f98ed7a5bb420f
+9d2dbf8ee1c2ade1a5bc957bd426241962e53828bdda9ac49564d9ee7da2f2f5
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 1e0df6f8986fc915  Volocal/Debug/VLog.swift :: <rest>
@@ -25,7 +25,7 @@ dccb093833f827e7  Volocal/Pipeline/SentenceBuffer.swift :: SentenceBuffer.splitF
 78e20c48f3517132  VolocalTests/HarnessSmokeTests.swift :: HarnessSmokeTests.testLoggingSubsystem#0
 152c361f731a9fae  VolocalTests/HarnessSmokeTests.swift :: HarnessSmokeTests.testSentenceBufferEmitsSentence#0
 295d97b1b77a0ed6  VolocalTests/HarnessSmokeTests.swift :: HarnessSmokeTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

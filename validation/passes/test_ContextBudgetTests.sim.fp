@@ -1,4 +1,4 @@
-3d20a8df33fbc9eef0ac7c6b9cb780571577ce91f1fa4174a2df88c408bf5880
+9f42afbdfdad82e0f5fa4c52bac507bf5eb56ceaaa6b927b0c4cac74da6241d7
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -1937,7 +1937,7 @@ b5a2c2c276b5ecbf  VolocalTests/ContextBudgetTests.swift :: ContextBudgetTests.te
 54da10fcd7a5b875  VolocalTests/ContextBudgetTests.swift :: ContextBudgetTests.testWindowOfTheConversationFollowsTheMode#0
 2273c7f130277d7b  VolocalTests/ContextBudgetTests.swift :: ContextBudgetTests.testWithoutAModelTheBudgetFollowsThePersonaAndTheReplySetting#0
 e28a2befc1b119a9  VolocalTests/ContextBudgetTests.swift :: ContextBudgetTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

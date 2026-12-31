@@ -1,4 +1,4 @@
-4aeba5c27aa6b5511c41093b732074d3fe6072313aaa3f5bc331deaebfd1bf88
+15374e35f63db174b160dbac6d853c55b57d8bb19a8b9fcebf09c1e4c7d75fe9
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -497,7 +497,7 @@ c32af5c6784321d3  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entries#2
 4f0cdaf52eb069a0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#0
 dddf3140df2b213f  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#1
 d9c9f1d144a6971e  Volocal/Models/ModelCatalog.swift :: ModelCatalog.estimate#0
-0c4c1b9d973c1bd2  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
+6b28291ef061757b  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
 7aa0b0fa17869699  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fit#0
 177ddd2f74cf6294  Volocal/Models/ModelCatalog.swift :: ModelCatalog.loadBundled#0
 40901933b685c6d0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.merging#0
@@ -837,7 +837,7 @@ f672df9753cb049d  VolocalTests/BrainSettingsTests.swift :: BrainSettingsTests.te
 d66d819b9fc54a9a  VolocalTests/BrainSettingsTests.swift :: BrainSettingsTests.testThinkingChoiceRoundTripsThroughTheSettingsFile#0
 b86f4083ff31c36c  VolocalTests/BrainSettingsTests.swift :: BrainSettingsTests.testUseWithoutALoadedLLMIsRefusedAndDeleteRemovesTheRecordAndFile#0
 cbf9835bf8f73823  VolocalTests/BrainSettingsTests.swift :: BrainSettingsTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

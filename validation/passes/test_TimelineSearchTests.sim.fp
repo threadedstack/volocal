@@ -1,4 +1,4 @@
-ddd2a70bcafa9aba8e8c12bcb2dd24e441ee14f90abef123b4d117a28f1e4283
+33525f76379a397755f6c3ca821944e42d667fa13e99da80a8676f0339347535
 v2
 cf9e5b5c17a72cad  Volocal/Debug/GGUFFixtures.swift :: <rest>
 0e444fe7433ecd34  Volocal/Debug/GGUFFixtures.swift :: GGUFBuilder.Tensor.dims#0
@@ -664,7 +664,7 @@ f9c2f26bf979afc8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManage
 6ed6255e0b9efce8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.modelStates#0
 42c34f5cf186e572  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.offerBag#0
 6d0f66ac110ac1d5  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

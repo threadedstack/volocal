@@ -1,4 +1,4 @@
-c5224021d9f4f01e1ae9da524f5b5218771416ef45db9a08b0a1b2b6206d695c
+45e5eb3ffa368969e38d9e69bb24ae8fe7a6a7477b043fed10ce7468187f725f
 v2
 6f2b6420d82dd2b7  Volocal/Debug/HarnessCommandsFace.swift :: <rest>
 22491e71a1dd71ed  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.Pixels.data#0
@@ -209,7 +209,7 @@ f154258ab5d96883  VolocalTests/FaceLayoutTests.swift :: FaceLayoutTests.testSide
 6aba07d1ab1ec469  VolocalTests/FaceLayoutTests.swift :: FaceLayoutTests.testTallCanvasUsesItsFullWidth#0
 64481c9622a1db78  VolocalTests/FaceLayoutTests.swift :: FaceLayoutTests.testWideCanvasFitsTheFaceByHeightAndCentresIt#0
 705a3f2b387c31a2  VolocalTests/FaceLayoutTests.swift :: FaceLayoutTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

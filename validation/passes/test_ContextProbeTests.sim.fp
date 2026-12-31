@@ -1,4 +1,4 @@
-8e47d2a864fa3f40a9b93a58d054e5da4d5e984b8e5cbac74861485f564837cb
+14f8b03ff23265d41c1c6a2afcbcf368e004f1f7331e7b5a660edccf1189f39e
 v2
 a88ebdbb70c9c54f  Volocal/Debug/HarnessCommandsContext.swift :: <rest>
 e49082a8ae0a3b26  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.ProbeText.adjectives#0
@@ -257,7 +257,7 @@ d94a36847dac4652  Volocal/LLM/ContextProbe.swift :: SwapWay.choose#0
 c90fd3b9b5301888  Volocal/LLM/ContextProbe.swift :: SwapWay[hdr]#1
 3427deb3c0f96076  VolocalTests/ContextProbeTests.swift :: <rest>
 be08bd11b3cfbf9d  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testBoundaryMovesBackWhenTheLastPrefixTokenFusesWithTheUserText#0
-2dba4a511c58a073  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testCalibrationEntriesAsTheMergeScriptWritesThem#0
+7176f31552fceab5  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testCalibrationEntriesAsTheMergeScriptWritesThem#0
 635523f959366b23  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testCalibrationRoundTripAndMerge#0
 ef41f140ad2a5ee8  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testCommonPrefixOfTextAndTokens#0
 ebb666a29f67cdf6  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testEveryTemplateSharesTheConversationBeforeTheUserText#0
@@ -273,7 +273,7 @@ ec231d2070abbae4  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.test
 02bb81d91ca2a5c0  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testTriggerMovesEarlierWhenReadingIsSlowerAndNeverPastTheWindow#0
 5bb8992c2d13b5c1  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testTriggerReproducesThePlansWorkedExample#0
 f62a050d745b73c1  VolocalTests/ContextProbeTests.swift :: ContextProbeTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

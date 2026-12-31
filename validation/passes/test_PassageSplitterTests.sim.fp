@@ -1,4 +1,4 @@
-8584c6fd198661f1fab24651d288c44db96ee34d7dfbce4ea55bd845734912d8
+e8d5ff0dbd4f46e5bb894d804a4032c78d3aa7dce94ce20a76bad360720debcb
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/Knowledge/PassageSplitter.swift :: <rest>
@@ -28,7 +28,7 @@ c45de40208d337ec  VolocalTests/PassageSplitterTests.swift :: PassageSplitterTest
 ac165e59a685c20d  VolocalTests/PassageSplitterTests.swift :: PassageSplitterTests.Fixture[hdr]#0
 3aa55202028ff617  VolocalTests/PassageSplitterTests.swift :: PassageSplitterTests.testEveryCaseOfTheSharedFixture#0
 516b8b09db152d9b  VolocalTests/PassageSplitterTests.swift :: PassageSplitterTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

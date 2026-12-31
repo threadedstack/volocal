@@ -1,0 +1,118 @@
+{
+  "cmd" : "get_settings",
+  "endMs" : 999030699.07329094,
+  "id" : "c17986955068656",
+  "launch" : "20261230-223707-3383",
+  "ok" : true,
+  "result" : {
+    "activeModelID" : "volocal-v5-Q4_K_S.gguf",
+    "activePersonaID" : "00000000-0000-0000-0000-00000000D0F1",
+    "apiKeyError" : null,
+    "apiKeySet" : false,
+    "audio" : {
+      "bargeDuckGain" : 0.10000000000000001,
+      "bargeDuckHoldMs" : 1200,
+      "bargeGraceMs" : 1000,
+      "bargeInputFloor" : 0.14999999999999999,
+      "bargeMargin" : 0.14999999999999999,
+      "bargeMinWords" : 3,
+      "bargeNearEndMs" : 50,
+      "preferredIOBufferMs" : 10
+    },
+    "autoCompactOffByModelID" : {
+
+    },
+    "camera" : {
+      "intervalMs" : 1000,
+      "mode" : "onRequest",
+      "position" : "front"
+    },
+    "catalogRefresh" : false,
+    "ctxByModelID" : {
+      "volocal-v5-Q4_K_S.gguf" : {
+        "cacheTypeK" : "f16",
+        "cacheTypeV" : "f16",
+        "flashAttn" : "auto",
+        "kvUnified" : false,
+        "nBatch" : 512,
+        "nCtx" : 0,
+        "nGpuLayers" : 99,
+        "nSeqMax" : 1,
+        "useMmap" : true
+      }
+    },
+    "debug" : {
+      "moodPrefill" : true,
+      "sleepScale" : 1
+    },
+    "face" : {
+      "accentHex" : "#4FC3F7",
+      "idleMotion" : true,
+      "metricsOverlay" : false,
+      "orientation" : "auto",
+      "sleepAfterSec" : 120,
+      "transcript" : false
+    },
+    "file" : "settings.json",
+    "knowledgeOffer" : "notShown",
+    "lastGoodModelID" : "volocal-v5-Q4_K_S.gguf",
+    "lastSaveError" : null,
+    "llm" : {
+      "localModelID" : "volocal-v5-Q4_K_S.gguf",
+      "mode" : "localOnly",
+      "remote" : {
+        "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
+        "contextWindow" : 0,
+        "modelName" : "local",
+        "serverType" : "llamaCpp",
+        "timeoutSeconds" : 2.5
+      },
+      "sampling" : {
+        "eta" : 0.10000000000000001,
+        "maxTokens" : 160,
+        "minP" : 0.050000000000000003,
+        "mirostat" : 0,
+        "penaltyFreq" : 0,
+        "penaltyLastN" : 64,
+        "penaltyPresent" : 0,
+        "penaltyRepeat" : 1,
+        "seed" : -1,
+        "stop" : [
+
+        ],
+        "tau" : 5,
+        "temperature" : 0.69999999999999996,
+        "thinkBudget" : 512,
+        "topK" : 40,
+        "topP" : 0.94999999999999996,
+        "typicalP" : 1
+      },
+      "thinking" : "off"
+    },
+    "loadedVersion" : 4,
+    "loadingOverride" : null,
+    "memory" : {
+      "autoRecall" : true,
+      "summariseEvery" : "2weeks"
+    },
+    "migratedFrom" : null,
+    "recoveredFromCorruption" : false,
+    "recoveredOverride" : null,
+    "remoteConfigProblem" : null,
+    "samplingByModelID" : {
+
+    },
+    "saveCount" : 3,
+    "schemaVersion" : 4,
+    "staleSentinelAtLaunch" : null,
+    "templateOverrideID" : "",
+    "voice" : {
+      "breathing" : true,
+      "companionEffect" : true,
+      "eouDebounceMs" : 300,
+      "speed" : 1,
+      "voiceName" : "alba"
+    }
+  },
+  "startMs" : 999030692.99604106
+}

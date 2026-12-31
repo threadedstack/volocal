@@ -1,4 +1,4 @@
-f5d525bcd4ad9ab59a7654c49ef319dc87b1d4703a47915f2a56e643a2a86cac
+3318b4533dd68055df871c0e42f3dc31a53cf95a0a106ca38a341317caa2d703
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -805,7 +805,7 @@ d2d2ef35f867338a  VolocalTests/RemoteToolTests.swift :: RemoteToolTests.testStri
 b74e0361b91cd1e2  VolocalTests/RemoteToolTests.swift :: RemoteToolTests.toolHistory#0
 855019de3ea1f23e  VolocalTests/RemoteToolTests.swift :: RemoteToolTests.weatherSpec#0
 c26fcfafe4268f04  VolocalTests/RemoteToolTests.swift :: RemoteToolTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

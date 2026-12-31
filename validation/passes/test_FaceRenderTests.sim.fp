@@ -1,4 +1,4 @@
-ba805684811d9d290094aea81f1e2bb85cb5636b64f47aa15a60217796039a36
+57e9edd4f91e5eb5939cf3ac159eb9afe71c9ba0b7662921100cbe9f5789bbe6
 v2
 6f2b6420d82dd2b7  Volocal/Debug/HarnessCommandsFace.swift :: <rest>
 22491e71a1dd71ed  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.Pixels.data#0
@@ -166,7 +166,7 @@ bf5ccbc66b7941f7  VolocalTests/FaceRenderTests.swift :: <rest>
 f9de8dd298aaa2d7  VolocalTests/FaceRenderTests.swift :: FaceRenderTests.testClosedEyeIsThinLineNotBlank#0
 c2436b42a87f28ad  VolocalTests/FaceRenderTests.swift :: FaceRenderTests.testMoodsRenderBlackBackgroundGlowingEyesAndDiffer#0
 e638cd50fe288c29  VolocalTests/FaceRenderTests.swift :: FaceRenderTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

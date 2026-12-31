@@ -1,4 +1,4 @@
-5de5b496df34a5a7f95cd2d185b5190c473ea6c43bd4935780fb42bd1dac4abc
+e9d39d247050db6ec2d529b69a2c75b0bda06e02a1d3fc484042a249da70bbe0
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -691,7 +691,7 @@ ea927f03e8b15490  VolocalTests/CameraSettingsTests.swift :: CameraSettingsTests.
 58123bc6c7ab8673  VolocalTests/CameraSettingsTests.swift :: CameraSettingsTests.testStartFramesDeliversFixtureFramesEveryInterval#0
 e4875c940dab2b13  VolocalTests/CameraSettingsTests.swift :: CameraSettingsTests.testStatsDistinguishFlatFromRealImages#0
 b729c8e66c43649e  VolocalTests/CameraSettingsTests.swift :: CameraSettingsTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

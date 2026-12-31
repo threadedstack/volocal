@@ -1,4 +1,4 @@
-530cc3818f48d73496f22a844db6f2f110ca09e639b91eec868eea5cfbce96a9
+f349f4b914bdb797d6123eb4c76a84bf6408143d0d1b6936e0994765447c3672
 v2
 6f2b6420d82dd2b7  Volocal/Debug/HarnessCommandsFace.swift :: <rest>
 22491e71a1dd71ed  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.Pixels.data#0
@@ -198,7 +198,7 @@ b4da5ab757c6eba9  VolocalTests/ExtrasTests.swift :: ExtrasTests.testExtrasOffMea
 43c3c7a77dae42ab  VolocalTests/ExtrasTests.swift :: ExtrasTests.testMoodsWithoutExtrasDrawNone#0
 7cf5873103a7aab5  VolocalTests/ExtrasTests.swift :: ExtrasTests.testSlotsNeverExceedCapacityAndAreOffAtZero#0
 0132a79930463d2a  VolocalTests/ExtrasTests.swift :: ExtrasTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

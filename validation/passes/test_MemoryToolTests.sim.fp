@@ -1,4 +1,4 @@
-d893a5c0cc04563bdf9026e180626bc15a4bd060296a61a314dffa8d33190c88
+5a52b2e5be0578f97eacb6218981124d915eb19c5faf41354422f2cd0f287e78
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -1531,7 +1531,7 @@ dfcd7a1c4848ae61  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.utc#0
 690e02b16260aaf0  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.words#0
 aad73da755b428db  VolocalTests/MemoryToolTests.swift :: MemoryToolTests[hdr]#0
 7fd1c34a3210b53d  VolocalTests/MemoryToolTests.swift :: wordCount#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

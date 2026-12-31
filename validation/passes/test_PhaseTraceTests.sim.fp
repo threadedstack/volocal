@@ -1,4 +1,4 @@
-0831c096e445e383e730c6a3a6f62ee6334978ebb41df33af5f5203b80d13451
+c60c18ac6fcb46aeb9c578841ef8e1c5b285de131a784e10a607d6a0819aeff7
 v2
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsLLM.swift :: <rest>
 8a2695a2a85784b0  Volocal/Debug/HarnessCommandsLLM.swift :: HarnessCommandsLLM.conversation#0
@@ -268,7 +268,7 @@ c0765959b4ffd08f  Volocal/Pipeline/VoicePipeline.swift :: logger#0
 8165bc232b0b3ee7  VolocalTests/PhaseTraceTests.swift :: PhaseTraceTests.testInterruptDuringSpeechTracesSpeakingEndInterruptedListening#0
 32b0aea1acfd9ebf  VolocalTests/PhaseTraceTests.swift :: PhaseTraceTests.testTraceIsCapped#0
 f67b7604e32a91b3  VolocalTests/PhaseTraceTests.swift :: PhaseTraceTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>

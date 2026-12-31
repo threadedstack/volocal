@@ -1,4 +1,4 @@
-2abfc6171818134b3df3ef6cbaa1abfed072d78d472d7ea24f69faa36ec19bac
+1ba9c88c957856a984fbdbe2c537a76704df7364b144ae791fc91f37fdfae826
 v2
 55aac2c2aa641984  Volocal/App/PowerMonitor.swift :: <rest>
 cceafed114c67b54  Volocal/App/PowerMonitor.swift :: PowerMonitor.deinit#0
@@ -212,7 +212,7 @@ d62ffc47777b34f6  VolocalTests/IdleWorkTests.swift :: IdleWorkTests.testVoiceAct
 385dda6bc9b3c616  VolocalTests/IdleWorkTests.swift :: IdleWorkTests.testWorkRunsOnlyInABreak#0
 073cbcf66c9826d5  VolocalTests/IdleWorkTests.swift :: IdleWorkTests.wait#0
 849e3c70266d9f58  VolocalTests/IdleWorkTests.swift :: IdleWorkTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
