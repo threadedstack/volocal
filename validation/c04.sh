@@ -120,7 +120,7 @@ done
 ck "$EV/$KEY-ms0.json" '"'"$NOTED"'"=="1" and r["notes"]>=1 and r["facts"]>=1' "the notes of the planted exchanges were written in the breaks ($(j ms0 'r["notes"]') notes, $(j ms0 'r["facts"]') fact lines)"
 ck "$EV/$KEY-ms0.json" 'r["noteJob"]["accepted"]>=1' "the job accepted notes; rejections: $(j ms0 'r["noteJob"]["rejections"]'), failures $(j ms0 'r["noteJob"]["failures"]')"
 # `c` (plan 4.3) is the largest source a note of this model has passed with, and it grows only when a larger source is tried: three planted exchanges
-# of a few words leave it at their size, so three long exchanges of everyday talk (about 90, 180 and 280 words) are spoken and noted before it is recorded.
+# of a few words leave it at their size, so three long exchanges of everyday talk (about 90, 180 and 290 tokens) are spoken and noted before it is recorded.
 L1="This morning I took the long way to work along the river because the fog was lifting and the light on the water was lovely, then I stopped at the small bakery on the corner for a coffee and one of those almond pastries, chatted with the owner about her new oven, and still made it to my desk ten minutes early, which almost never happens on a Monday."
 L2="Over the weekend we finally cleared out the garage, which took most of Saturday and half of Sunday. We found my old bicycle under a pile of camping gear, two boxes of books I thought I had given away years ago, a tent with a broken pole, and a crate of my grandmother's jam jars. We kept the bicycle and the books, took the tent to the recycling centre, and I spent Sunday evening washing the jars because I want to try making plum jam this autumn. My neighbour came over to borrow the ladder and ended up staying for dinner, so we made a big pot of pasta and talked about the allotment plans for next spring, where he wants to try growing garlic and I want to try beans again after last year's disappointment."
 L3="I want to tell you about the trip we took last month, because I keep thinking about it. We drove up the coast for five days, stopping in small towns rather than the famous places. The first night we stayed in a guesthouse run by a retired teacher who made bread every morning and told us where the locals swim. The second day it rained all afternoon, so we sat in a tiny museum about the fishing fleet and read every single label, which sounds dull but was wonderful. On the third day we walked eleven miles along the cliff path, saw seals on the rocks below, and ate sandwiches in the wind with our backs against a stone wall. The fourth day was the best: a little harbour town where a brass band was playing on the quay for no reason anyone could explain, and we ate fish and chips on the sea wall while children jumped off the pier into water that must have been freezing. On the last day we drove home slowly, stopped twice for tea, and agreed that we should travel like this more often, with no plan beyond the next town and no need to see anything in particular. I already want to go back and do the same route in winter to see how different it feels."
@@ -139,15 +139,18 @@ sys.exit(0 if r["coveredThrough"]>=int(sys.argv[2])-2 else 1)
 PY
   then NOTEDB=1; break; fi
 done
-ck "$EV/$KEY-ms0b.json" '"'"$NOTEDB"'"=="1" and r["notes"]>=4' "the notes of the long exchanges were written too ($(j ms0b 'r["notes"]') notes)"
-python3 -I - "$EV/$KEY-ms0b.json" "$EV/$KEY-c.json" "$FILE" <<'PY'
+NOTES0="$(j ms0 'r["notes"]')"; C0="$(j ms0 'int((r["noteJob"]["c"] or {}).get("'"$FILE"'") or 0)')"
+ck "$EV/$KEY-ms0b.json" '"'"$NOTEDB"'"=="1" and r["notes"]>int("'"$NOTES0"'")' "the notes of the long exchanges were written too ($(j ms0b 'r["notes"]') notes, $NOTES0 before them)"
+python3 -I - "$EV/$KEY-ms0b.json" "$EV/$KEY-c.json" "$FILE" "$C0" <<'PY' || fail=1
 import json,sys
 d=json.load(open(sys.argv[1])); r=d.get("result",d)
 jobs=r["noteJob"]["jobs"]; ok=[x for x in jobs if x.get("accepted")]
 # `c` of the LOCAL model's notes (the writer the calibration entry is read for): the remote writer's own `c` is another model's and is not shipped.
-c=int((r["noteJob"]["c"] or {}).get(sys.argv[3]) or 0)
+c=int((r["noteJob"]["c"] or {}).get(sys.argv[3]) or 0); c0=int(sys.argv[4])
 json.dump({"noteChunkTokens":c,"jobs":jobs,"c":r["noteJob"]["c"],"seconds":sum(x["seconds"] for x in jobs)},open(sys.argv[2],"w"),indent=1)
-print("RECORD c =",c,"tokens of source (largest accepted source %d); job time %.1f s over %d jobs; rejections %s"%(max([x["sourceTokens"] for x in ok] or [0]),sum(x["seconds"] for x in jobs),len(jobs),r["noteJob"]["rejections"]))
+print("RECORD c =",c,"tokens of source (largest accepted source %d, %d after the planted exchanges alone); job time %.1f s over %d jobs; rejections %s"%(max([x["sourceTokens"] for x in ok] or [0]),c0,sum(x["seconds"] for x in jobs),len(jobs),r["noteJob"]["rejections"]))
+ok2=c>c0
+print(("PASS " if ok2 else "FAIL ")+"the long exchanges raised the model's note size c above the planted exchanges' (%d > %d)"%(c,c0)); sys.exit(0 if ok2 else 1)
 PY
 echo "  (to ship it: scripts/c01-calibration.py chunk $BASEKEY $EV/$KEY-c.json)"
 

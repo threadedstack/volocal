@@ -1054,6 +1054,7 @@ enum HarnessCommandsContext {
         let a = pipeline.sharedAudio
         let began = Date()
         let before = pipeline.debugTurnsBegun
+        let mono0 = VoicePipeline.monotonicMs()   // the turn's latency record counts only when its utterance ended after this
         a.startCapture()
         a.resetPlaybackStats()
         let inj: [String: Any]
@@ -1076,12 +1077,15 @@ enum HarnessCommandsContext {
         guard pipeline.state == .listening || pipeline.state == .idle else { throw HarnessError("the turn for \(rel) stalled: nothing advanced for \(Int(stallS)) s, state=\(pipeline.state)") }
         let st = llm.lastPrefix
         let heard = pipeline.conversationHistory.last(where: { $0.role == .user })?.text ?? ""
-        // The reply's first audio from the end of the utterance, as the turn's own latency record has it (`TurnLatency.firstAudioAt`, set when the
-        // reply's first segment is scheduled): the acknowledgement phrase the turn flow speaks at the end of the utterance (conversation-feel plan,
-        // L4) is sound in the capture before the model's first token and is reported apart (`backchannelMs`). A turn without a record (nothing
-        // scheduled) reports the capture's first chunk against the injected speech end, as before, or -1 when nothing played.
-        let lat = pipeline.turnLatencies.last
-        let replyAudioMs: Double = lat.flatMap { l in l.firstAudioAt.map { r1($0 - l.endAt) } } ?? (cap.chunks.first.map { r1(($0.t - speechEnd) * 1000) } ?? -1)
+        // The reply's first audio from the end of the injected speech: the first captured chunk at or after the time the turn's own latency record
+        // says the reply's first segment was scheduled (`TurnLatency.firstAudioAt`, VoicePipeline.segmentBegan; monotonic ms, converted with the
+        // clock offset read now). The acknowledgement phrase the turn flow speaks at the end of the utterance (conversation-feel plan, L4) is sound in
+        // the capture before the model's first token and is reported apart (`backchannelMs`). A turn without a record of its own (its utterance end
+        // before `mono0`) or with nothing scheduled reports the capture's first chunk, as before, or -1 when nothing played.
+        let offsetMs = CFAbsoluteTimeGetCurrent() * 1000 - VoicePipeline.monotonicMs()
+        let lat = pipeline.turnLatencies.last.flatMap { $0.endAt >= mono0 ? $0 : nil }
+        let replyChunk = lat?.firstAudioAt.flatMap { at in cap.chunks.first { $0.t * 1000 >= at + offsetMs - 20 } }
+        let replyAudioMs: Double = (replyChunk ?? cap.chunks.first).map { r1(($0.t - speechEnd) * 1000) } ?? -1
         return ["firstAudioMs": replyAudioMs, "captureFirstAudioMs": cap.chunks.first.map { r1(($0.t - speechEnd) * 1000) } ?? -1,
                 "backchannelMs": lat.flatMap { l in l.backchannelBeganAt.map { r1($0 - l.endAt) } } ?? NSNull(), "backchannel": lat?.backchannel ?? NSNull(),
                 "firstTokenMs": r1(llm.lastTTFTms), "wallS": r1(Date().timeIntervalSince(began)),

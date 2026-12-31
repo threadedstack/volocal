@@ -29,8 +29,8 @@ enum ContextSizing {
     /// 3,323 ms in D05 after five turns; 36,864 tokens 2,124 ms (Volocal v4 at the same size: 2,245 ms in D05). The headroom is re-derived at
     /// the one size proven inside the reload budget every time it was measured, 36,864, the KV cache of v4's measured operating point: the room
     /// the formula needs there is (50,432 - 36,864) x 12,288 bytes = 159 MiB less, so 1441 + 159 = 1600 MB. The default model then gets 36,864
-    /// (`ContextSizingTests`). The same headroom bounds the background build budget (`MemoryEstimator.buildBudget`) and the other catalog models'
-    /// automatic sizes, which lose the same 159 MiB of room.
+    /// (`ContextSizingTests`). The same headroom bounds the background build budget (`MemoryEstimator.buildBudget`), the warning shedding
+    /// (`WarningShedding`) and the other catalog models' automatic sizes, which lose the same 159 MiB of room.
     static let headroomBytes: UInt64 = 1600 * 1_048_576
 
     /// What fits: the KV cache gets what is left of the launch limit after the headroom, the other models, the projector
