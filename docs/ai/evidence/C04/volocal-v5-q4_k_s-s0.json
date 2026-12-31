@@ -1,0 +1,104 @@
+{
+  "cmd" : "bg_state",
+  "endMs" : 998515788.31958306,
+  "id" : "c179869499113849",
+  "launch" : "20261230-222819-ad60",
+  "ok" : true,
+  "result" : {
+    "build" : {
+      "cellsRead" : 0,
+      "footprintMB" : 0,
+      "readMs" : 0
+    },
+    "exchangesFinal" : true,
+    "footprintMB" : 944.5,
+    "forced" : null,
+    "historyKept" : 0,
+    "historyMessages" : 0,
+    "historyStart" : 0,
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 0,
+      "breakSeconds" : null,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : "configuration",
+      "maxConcurrent" : 0,
+      "paused" : false,
+      "pending" : false,
+      "running" : null,
+      "runs" : {
+
+      },
+      "stops" : {
+        "configuration" : 1
+      },
+      "stopStates" : {
+
+      }
+    },
+    "inPlaceRewrites" : 0,
+    "jobs" : {
+      "build-read" : {
+        "restarts" : 0,
+        "swaps" : 0,
+        "tokensRead" : 0
+      },
+      "notes" : {
+        "accepted" : 0,
+        "c" : {
+          "volocal-v5-Q4_K_S.gguf" : null
+        },
+        "exits" : {
+
+        },
+        "facts" : 0,
+        "failures" : 0,
+        "jobs" : [
+
+        ],
+        "lastSystem" : null,
+        "rejections" : {
+
+        },
+        "rulesUsed" : null,
+        "unavailable" : {
+
+        }
+      },
+      "prewarm" : {
+        "doneKey" : null,
+        "reads" : 0,
+        "tokensRead" : 0
+      }
+    },
+    "lanes" : {
+      "build" : 0,
+      "buildCells" : 0,
+      "checkpointBytes" : 0,
+      "contextCells" : 50432,
+      "live" : 0,
+      "liveCells" : 0,
+      "sideSequence" : true,
+      "trimsInPlace" : false
+    },
+    "mechanism" : 2,
+    "mechanismLabel" : "second sequence in shared cells",
+    "memoryWarnings" : 0,
+    "model" : "volocal-v5-Q4_K_S.gguf",
+    "nCtx" : 50432,
+    "readCells" : 0,
+    "readTokensPerSecond" : null,
+    "stepInProgress" : false,
+    "swaps" : 0,
+    "swapWay" : 1
+  },
+  "startMs" : 998515786.82562494
+}
