@@ -1,4 +1,4 @@
-2015bd2885b4d8300018340adf8689db1676b0846c55110e5cb3ccd3bdae7360
+c4a90067a819475fd9f49a91db0557639fba4731e3da88256d60e64f29d0b61e
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -600,7 +600,7 @@ a217e9cff1c6c72c  Volocal/Models/ModelSelector.swift :: ModelSelector.pendingID#
 d398c4a1ae8f17b4  Volocal/Models/ModelSelector.swift :: ModelSelector.resolve#0
 bd21e2475df2f72e  Volocal/Models/ModelSelector.swift :: ModelSelector.retry#0
 4acd3ec723a5a319  Volocal/Models/ModelSelector.swift :: ModelSelector.same#0
-bde3894402cac01b  Volocal/Models/ModelSelector.swift :: ModelSelector.select#0
+b173999a847bce35  Volocal/Models/ModelSelector.swift :: ModelSelector.select#0
 7058a563e15c78bf  Volocal/Models/ModelSelector.swift :: ModelSelector.selectCount#0
 8277f95cdf2a372d  Volocal/Models/ModelSelector.swift :: ModelSelector.settings#0
 2b0ffe3cc77c1956  Volocal/Models/ModelSelector.swift :: ModelSelector.shared#0
@@ -645,6 +645,7 @@ aa6cc9aa3abb9164  VolocalTests/ModelSwapTests.swift :: ModelSwapTests.testCrashF
 dd24a7948eb1cecb  VolocalTests/ModelSwapTests.swift :: ModelSwapTests.testLastGoodModelPersistsInSettings#0
 383ef9d047131024  VolocalTests/ModelSwapTests.swift :: ModelSwapTests.testRapidSelectABCEndsAtCAndNeverTwoResident#0
 930e753e60796647  VolocalTests/ModelSwapTests.swift :: ModelSwapTests.testSelectingTheResidentModelIsANoOpUnlessForced#0
+daf8d7e95440c791  VolocalTests/ModelSwapTests.swift :: ModelSwapTests.testSkippedLoadIsSelectedButNotLastGood#0
 ff77bd6f1a4aa6fa  VolocalTests/ModelSwapTests.swift :: ModelSwapTests.testStaleSentinelOnATrustedModelRetriesItNeverMarksItBad#0
 7bdb3e9e5e78b9a2  VolocalTests/ModelSwapTests.swift :: ModelSwapTests.testTemplateVerdictIsPersistedInTheModelRecord#0
 28ee8fd2f05a2531  VolocalTests/ModelSwapTests.swift :: ModelSwapTests.testThreeInARowLastWins#0
@@ -652,7 +653,7 @@ ff77bd6f1a4aa6fa  VolocalTests/ModelSwapTests.swift :: ModelSwapTests.testStaleS
 ec3d15e13444d21a  VolocalTests/ModelSwapTests.swift :: ModelSwapTests.testWontFitAndNotDownloadedAreRejectedWithoutUnloading#0
 b51729f99cddf64f  VolocalTests/ModelSwapTests.swift :: ModelSwapTests[hdr]#0
 1eb43358c9de8127  VolocalTests/ModelSwapTests.swift :: SwapHost.activate#0
-bbd21a401025b2c2  VolocalTests/ModelSwapTests.swift :: SwapHost.activate#1
+5f526cbb09bb681f  VolocalTests/ModelSwapTests.swift :: SwapHost.activate#1
 38054237f201cef5  VolocalTests/ModelSwapTests.swift :: SwapHost.activated#0
 55e79f7b9f3987d4  VolocalTests/ModelSwapTests.swift :: SwapHost.active#0
 7b15ab0aa8ba1653  VolocalTests/ModelSwapTests.swift :: SwapHost.activeModelFile#0
@@ -665,6 +666,7 @@ ccf31438b44bed21  VolocalTests/ModelSwapTests.swift :: SwapHost.modelSizeBytes#0
 a16fc2ec18c077f5  VolocalTests/ModelSwapTests.swift :: SwapHost.prepared#0
 eabf99904de88a61  VolocalTests/ModelSwapTests.swift :: SwapHost.resident#0
 084b338a9826a49d  VolocalTests/ModelSwapTests.swift :: SwapHost.size#0
+fe3e4f3151fcd0d1  VolocalTests/ModelSwapTests.swift :: SwapHost.skipsLoad#0
 973943f68e4b0d3d  VolocalTests/ModelSwapTests.swift :: SwapHost.unloadActive#0
 bca157fb05c8ab05  VolocalTests/ModelSwapTests.swift :: SwapHost.untrustedLoads#0
 576a2ccb98e20205  VolocalTests/ModelSwapTests.swift :: SwapHost[hdr]#0

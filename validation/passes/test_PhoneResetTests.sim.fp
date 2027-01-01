@@ -1,4 +1,4 @@
-187bc34de5c04cfd6132587e0d0b1b41ba6ea3e526e687d5aae92e5592b50738
+38023d4a13cb51d35471a7616c970487de021de20acd2c1633063f9446fa2f2f
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -203,7 +203,7 @@ d26bf45518c50fba  Volocal/App/SettingsStore.swift :: VoiceSettings.speedRange#0
 e4f0856200e74eb4  Volocal/App/SettingsStore.swift :: VoiceSettings[hdr]#0
 f660884847aa9fbd  Volocal/App/SettingsStore.swift :: logger#0
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsReset.swift :: <rest>
-290074cd6c9d87a5  Volocal/Debug/HarnessCommandsReset.swift :: HarnessCommandsReset.reset#0
+f5ed8d38853c2b86  Volocal/Debug/HarnessCommandsReset.swift :: HarnessCommandsReset.reset#0
 ba08d9c2c0c2a310  Volocal/Debug/HarnessCommandsReset.swift :: HarnessCommandsReset[hdr]#0
 12f6d749d3a34ade  Volocal/Debug/HarnessCommandsReset.swift :: logger#0
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
@@ -709,7 +709,7 @@ f18cb4e2105fef2a  Volocal/Persona/PersonaStore.swift :: PersonaStore.resolveMode
 8726050972a0d0bc  Volocal/Persona/PersonaStore.swift :: PersonaStore.select#0
 a2d1da2d7b5c08d2  Volocal/Persona/PersonaStore.swift :: PersonaStore.settings#0
 178f37ca7f0ac924  Volocal/Persona/PersonaStore.swift :: PersonaStore.shared#0
-665fc4da968ce2fe  Volocal/Persona/PersonaStore.swift :: PersonaStore.switchModel#0
+a351fc6752c0cf3e  Volocal/Persona/PersonaStore.swift :: PersonaStore.switchModel#0
 cf18f9c18ee11861  Volocal/Persona/PersonaStore.swift :: PersonaStore.tokenLimit#0
 54b4a085555d991a  Volocal/Persona/PersonaStore.swift :: PersonaStore[hdr]#0
 d167feff1ed5fa1a  Volocal/Persona/PersonaStore.swift :: logger#0

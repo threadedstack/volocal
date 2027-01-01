@@ -322,7 +322,7 @@ final class PersonaStore: ObservableObject {
         do {
             try await llm.swapModel(path: path)
             settings.activeModelID = target
-            settings.lastGoodModelID = target
+            if llm.isModelLoaded { settings.lastGoodModelID = target }   // a load skipped in perception mode proved nothing
             if reverting { baseModelID = nil }
             save()
             report.modelSwitch = reverting ? "reverted" : "switched"

@@ -160,7 +160,7 @@ final class ModelSelector: ObservableObject {
             notice = nil
             let s = settings()
             s.activeModelID = id
-            s.lastGoodModelID = id
+            if host.modelSizeBytes > 0 { s.lastGoodModelID = id }   // a load skipped in perception mode proved nothing
             logger.info("[model] select done id=\(id) ms=\(ms)")
             await onSwapped?()
             return .selected(id: id, ms: ms)

@@ -3,7 +3,7 @@
 # the projector at once, a relaunch in the mode loads neither, a spoken turn gets a spoken reply from the remote server, and switching back loads the
 # selected model again. Restores the phone's mode and remote settings.
 # covers: Volocal/LLM/LocalModelPolicy.swift Volocal/LLM/LLMManager.swift Volocal/LLM/LLMRouter.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/Pipeline/VoicePipeline.swift
-# covers: Volocal/App/VolocalApp.swift Volocal/Vision/VisionCoordinator.swift scripts/mac-llm-server.sh
+# covers: Volocal/App/VolocalApp.swift Volocal/Vision/VisionCoordinator.swift scripts/mac-llm-server.sh Volocal/Models/ModelSelector.swift Volocal/Persona/PersonaStore.swift Volocal/Debug/HarnessCommands.swift
 # serial-audio
 # Needs the device lock (VOLOCAL_LOCK_OWNER) and the Mac's V5 llama-server on the tailnet (the trained 9B is not served yet; the path is the same).
 set -uo pipefail
@@ -32,6 +32,7 @@ CAM0="$(j 00-settings "r['camera']['mode']")"
 MODE0="$(j 00-settings "r['llm']['mode']")"; REMOTE0="$(j 00-settings "__import__('json').dumps(r['llm']['remote'])")"
 LISTEN=0
 restore() {
+  $D cmd remove_file '{"path":"mind-hello.aiff"}' >/dev/null 2>&1
   [ $LISTEN = 1 ] && $D cmd toggle_listening >/dev/null 2>&1
   $D cmd reset_chat >/dev/null 2>&1
   $D cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"${CAM0:-off}\"}" >/dev/null 2>&1
@@ -99,5 +100,9 @@ await_loaded 05-back True
 for _ in $(seq 1 60); do c 05-vision vision_state '{}'; [ "$(j 05-vision "r['loaded']")" = "True" ] && break; done
 ck "$EV/05-vision.json" 'r["loaded"]' "the projector is loaded again with the camera on"
 ck "$EV/05-back.json" 'r["llm"]["isModelLoaded"] and r["llm"]["backend"]=="local" and r["llm"]["contextSize"]>0' "local only again: the model is loaded (context $(j 05-back "r['llm']['contextSize']"))"
+c 06-remove remove_file '{"path":"mind-hello.aiff"}'
+ck "$EV/06-remove.json" 'r["removed"]' "the pushed utterance is removed from Documents"
+c 06-outside remove_file '{"path":"../Library/x"}'
+ck "$EV/06-outside.json" '"outside Documents" in json.dumps(r)' "a path outside Documents is refused"
 [ $fail = 0 ] && echo "MIND PASS" || echo "MIND FAIL"
 exit $fail

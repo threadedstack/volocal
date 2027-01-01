@@ -16,6 +16,8 @@ private final class SwapHost: ModelSwapHost {
     var delayMs: [String: Int] = [:]
     var failing: Set<String> = []
     var untrustedLoads: [String] = []
+    /// Perception mode: the activation loads nothing (as `LLMManager` does).
+    var skipsLoad = false
     var activeModelFile: String? { active }
     var modelSizeBytes: UInt64 { size }
     var prepared: [String] = []
@@ -29,6 +31,7 @@ private final class SwapHost: ModelSwapHost {
         activated.append(file)
         if !trusted { untrustedLoads.append(file) }
         if resident > 0 { resident -= 1; active = nil; size = 0 }
+        if skipsLoad { return }
         try await Task.sleep(for: .milliseconds(delayMs[file] ?? 5))
         guard mine == generation else { throw CancellationError() }
         if failing.contains(file) { throw LoadBoom() }
@@ -254,5 +257,14 @@ final class ModelSwapTests: XCTestCase {
         XCTAssertEqual(store.records.first?.templateVerdict, v)
         XCTAssertEqual((store.records.first?.json["templateVerdict"] as? [String: Any])?["ok"] as? Bool, false)
         XCTAssertEqual(make().records.first?.templateVerdict, v, "survives a relaunch")
+    }
+
+    func testSkippedLoadIsSelectedButNotLastGood() async {
+        settings.lastGoodModelID = "a.gguf"
+        host.skipsLoad = true; host.size = 0
+        let r = await selector.select("c.gguf", force: true)
+        guard case .selected = r else { return XCTFail("\(r)") }
+        XCTAssertEqual(settings.activeModelID, "c.gguf", "the selection is kept")
+        XCTAssertEqual(settings.lastGoodModelID, "a.gguf", "no load happened, so nothing is proven good")
     }
 }

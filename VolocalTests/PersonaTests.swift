@@ -300,4 +300,22 @@ final class PersonaTests: XCTestCase {
         let data = try JSONEncoder().encode(Persona(name: "x", systemPrompt: "y", samplingOverrides: o))
         XCTAssertEqual(try JSONDecoder().decode(Persona.self, from: data).samplingOverrides, o)
     }
+
+    func testPersonaModelSwitchSkippedInPerceptionIsNotLastGood() async throws {
+        let shared = SettingsStore.shared
+        let old = shared.llm.mode
+        try shared.set(key: "llm.mode", value: "perception")
+        defer { try? shared.set(key: "llm.mode", value: old.rawValue) }
+        let llm = LLMManager()
+        let (p, s, d) = make(llm: llm)
+        let file = d.appendingPathComponent("gemma.gguf"); try Data([0]).write(to: file)
+        p.modelResolver = { _ in file.path }
+        s.activeModelID = "base.gguf"; s.lastGoodModelID = "base.gguf"
+        let a = try await p.create(name: "G", prompt: "x", defaultModelID: "gemma.gguf")
+        let r = try await p.select(id: a.id)
+        XCTAssertFalse(llm.isModelLoaded)
+        XCTAssertEqual(r.modelSwitch, "switched")
+        XCTAssertEqual(s.activeModelID, "gemma.gguf")
+        XCTAssertEqual(s.lastGoodModelID, "base.gguf", "no load happened, so nothing is proven good")
+    }
 }

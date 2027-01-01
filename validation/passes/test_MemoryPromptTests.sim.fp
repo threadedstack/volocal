@@ -1,4 +1,4 @@
-11bef7194cb336b7db16400396c0fc47c00999d57857e5d16e6777a8a9fafa9b
+64512d83d867efa9e5940c19a56f73cbd39b45690e03a507a86fb08742506bea
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -995,7 +995,7 @@ b4cbb6d4da72bd44  Volocal/Models/ModelSelector.swift :: ModelSelector.onSwapped#
 a217e9cff1c6c72c  Volocal/Models/ModelSelector.swift :: ModelSelector.pendingID#0
 d398c4a1ae8f17b4  Volocal/Models/ModelSelector.swift :: ModelSelector.resolve#0
 4acd3ec723a5a319  Volocal/Models/ModelSelector.swift :: ModelSelector.same#0
-bde3894402cac01b  Volocal/Models/ModelSelector.swift :: ModelSelector.select#0
+b173999a847bce35  Volocal/Models/ModelSelector.swift :: ModelSelector.select#0
 7058a563e15c78bf  Volocal/Models/ModelSelector.swift :: ModelSelector.selectCount#0
 8277f95cdf2a372d  Volocal/Models/ModelSelector.swift :: ModelSelector.settings#0
 2b0ffe3cc77c1956  Volocal/Models/ModelSelector.swift :: ModelSelector.shared#0
@@ -1046,7 +1046,7 @@ afb4f5bdbfbf1064  Volocal/Perception/PerceptionPrompt.swift :: ReflectionPrompt.
 f3aa5edef0122310  Volocal/Perception/PerceptionPrompt.swift :: ReflectionPrompt.userLabel#0
 5669f031a05951a1  Volocal/Perception/PerceptionPrompt.swift :: ReflectionPrompt[hdr]#0
 365fda9a6c169aec  Volocal/Perception/PerceptionPrompt.swift :: SituationReport.Act.Kind[hdr]#0
-a8f98b4080ddbc8a  Volocal/Perception/PerceptionPrompt.swift :: SituationReport.Act.Outcome[hdr]#0
+00d1b7c2df014346  Volocal/Perception/PerceptionPrompt.swift :: SituationReport.Act.Outcome[hdr]#0
 053a25d44586b83d  Volocal/Perception/PerceptionPrompt.swift :: SituationReport.Act.kind#0
 3ea6b5216d553808  Volocal/Perception/PerceptionPrompt.swift :: SituationReport.Act.outcome#0
 246edb54e45d87d5  Volocal/Perception/PerceptionPrompt.swift :: SituationReport.Act.time#0
@@ -1091,9 +1091,12 @@ c31ee354fac4d536  Volocal/Perception/PerceptionPrompt.swift :: SituationReport.o
 01d9c52596daed5b  Volocal/Perception/PerceptionPrompt.swift :: SituationReport.senses#0
 ef754545e87e574a  Volocal/Perception/PerceptionPrompt.swift :: SituationReport.sensesHeader#0
 d087fc6137eedb82  Volocal/Perception/PerceptionPrompt.swift :: SituationReport.sinceLast#0
-1ec37aee7da87c5a  Volocal/Perception/PerceptionPrompt.swift :: SituationReport.text#0
+35ccb8aed2274c93  Volocal/Perception/PerceptionPrompt.swift :: SituationReport.stamp#0
+6c77908d0509d9ed  Volocal/Perception/PerceptionPrompt.swift :: SituationReport.stamp#1
+7ef5ddae2dac34e5  Volocal/Perception/PerceptionPrompt.swift :: SituationReport.text#0
 338aaa3f3b816629  Volocal/Perception/PerceptionPrompt.swift :: SituationReport.timeZone#0
 f47a1af19f530943  Volocal/Perception/PerceptionPrompt.swift :: SituationReport.weekday#0
+99a3a3be89968a76  Volocal/Perception/PerceptionPrompt.swift :: SituationReport.yesterday#0
 268066e95baf8ef3  Volocal/Perception/PerceptionPrompt.swift :: SituationReport[hdr]#0
 55aac2c2aa641984  Volocal/Persona/PromptComposer.swift :: <rest>
 0e13a98c2c01402f  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.full#0

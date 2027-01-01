@@ -727,6 +727,16 @@ enum HarnessCommands {
             harnessTurnMark = (pipeline.debugTurnsBegun, pipeline.conversationHistory.last?.id)
             return try await injectAudio(pipeline: pipeline, rel: rel)
         }
+        // Removes a file a check put in Documents (`device.sh put`). The path is relative to Documents and may not leave it.
+        h.register("remove_file") { args in
+            guard let rel = args["path"] as? String, !rel.isEmpty else { throw HarnessError("missing path") }
+            let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].standardizedFileURL
+            let url = docs.appendingPathComponent(rel).standardizedFileURL
+            guard !rel.hasPrefix("/"), url.path.hasPrefix(docs.path + "/") else { throw HarnessError("remove_file: \(rel) is outside Documents") }
+            guard FileManager.default.fileExists(atPath: url.path) else { return ["removed": false, "path": rel] as [String: Any] }
+            try FileManager.default.removeItem(at: url)
+            return ["removed": true, "path": rel] as [String: Any]
+        }
         // A02b: a quiet user who starts speaking inside the post-playback tail (playback already over, first ASR
         // partial <600 ms after it) must keep the turn. Deterministic, no retry-until-hit: the assistant "reply" is
         // ONE pre-rendered speech-level buffer scheduled through the real playback path (`scheduleTTSBuffer`), so

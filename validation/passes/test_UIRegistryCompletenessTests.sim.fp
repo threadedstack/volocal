@@ -1,4 +1,4 @@
-ae66073ea891aa6467598bf9f58b86c91cb6751e60fe07facc02c14679b35dba
+8dcabd9f1811a1f8b3b83a6dc5ff62b8b06bb2d29a509e6d24d3cf5469e54999
 v2
 6e6828d696424e58  Volocal/App/DrawerOverlay.swift :: <rest>
 85c5655c006b5776  Volocal/App/DrawerOverlay.swift :: DrawerOverlay.body#0
@@ -1270,7 +1270,7 @@ d398c4a1ae8f17b4  Volocal/Models/ModelSelector.swift :: ModelSelector.resolve#0
 bd21e2475df2f72e  Volocal/Models/ModelSelector.swift :: ModelSelector.retry#0
 4acd3ec723a5a319  Volocal/Models/ModelSelector.swift :: ModelSelector.same#0
 9013eba7511beb05  Volocal/Models/ModelSelector.swift :: ModelSelector.seedFailureForTests#0
-bde3894402cac01b  Volocal/Models/ModelSelector.swift :: ModelSelector.select#0
+b173999a847bce35  Volocal/Models/ModelSelector.swift :: ModelSelector.select#0
 7058a563e15c78bf  Volocal/Models/ModelSelector.swift :: ModelSelector.selectCount#0
 8277f95cdf2a372d  Volocal/Models/ModelSelector.swift :: ModelSelector.settings#0
 2b0ffe3cc77c1956  Volocal/Models/ModelSelector.swift :: ModelSelector.shared#0
@@ -1423,7 +1423,7 @@ f18cb4e2105fef2a  Volocal/Persona/PersonaStore.swift :: PersonaStore.resolveMode
 8726050972a0d0bc  Volocal/Persona/PersonaStore.swift :: PersonaStore.select#0
 a2d1da2d7b5c08d2  Volocal/Persona/PersonaStore.swift :: PersonaStore.settings#0
 178f37ca7f0ac924  Volocal/Persona/PersonaStore.swift :: PersonaStore.shared#0
-665fc4da968ce2fe  Volocal/Persona/PersonaStore.swift :: PersonaStore.switchModel#0
+a351fc6752c0cf3e  Volocal/Persona/PersonaStore.swift :: PersonaStore.switchModel#0
 cf18f9c18ee11861  Volocal/Persona/PersonaStore.swift :: PersonaStore.tokenLimit#0
 3a48da95e60d29a7  Volocal/Persona/PersonaStore.swift :: PersonaStore.update#0
 54b4a085555d991a  Volocal/Persona/PersonaStore.swift :: PersonaStore[hdr]#0
