@@ -33,8 +33,7 @@ Write exactly what the companion says out loud to the user:
 - Do not say you will remind or ask later, and do not say you are waiting.
 - Never talk about the user in the third person.
 - Do not invent facts that are not given above. If the user asked something, answer it yourself; never repeat their question back.
-{('- ' + m['style']) if m.get('style') else ''}
-Line:"""}]
+{('- ' + m['style'] + chr(10)) if m.get('style') else ''}Line:"""}]
 
 
 def clean(txt):

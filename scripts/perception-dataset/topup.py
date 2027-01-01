@@ -7,9 +7,9 @@ from texts import *
 import scenes as S
 
 STYLE = {
-    "addressed_clear": "Answer exactly what was asked, using only the facts given above. One short sentence, then stop. Add no advice, no opinion, no extra detail.",
-    "addressed_name": "Answer exactly what was asked, using only the facts given above. One short sentence, then stop. Add no advice, no opinion, no extra detail.",
-    "addressed_other": "Answer exactly what was asked, using only the facts given above. One short sentence, then stop. Add no advice, no opinion, no extra detail.",
+    "addressed_clear": "Answer exactly what was asked, using only the facts given above (or the word asked for). One short sentence, then stop. Add no advice, no opinion, no extra detail.",
+    "addressed_name": "Answer exactly what was asked, using only the facts given above (or the word asked for). One short sentence, then stop. Add no advice, no opinion, no extra detail.",
+    "addressed_other": "Answer exactly what was asked, using only the facts given above (or the word asked for). One short sentence, then stop. Add no advice, no opinion, no extra detail.",
     "addressed_look": "Say only what the camera result says, in one short sentence, and stop. Do not add a detail, a guess, a use, a feeling or advice.",
     "addressed_memory": "Say only what the search result says, in one short sentence, and stop. Do not add a detail, a guess or a feeling.",
     "calendar_soon": "Say only the event's name, its time and how many minutes away it is, in one short sentence. Nothing else: no advice, no 'head out', no 'soon'.",
@@ -19,8 +19,6 @@ STYLE = {
     "moment": "Say only the one thing named above (for example ask how they slept), in one short sentence. Do not say where the user is or what they are doing.",
 }
 WORDS = ["tired", "happy", "big", "quick", "angry", "tasty", "small", "shiny", "quiet", "brave"]
-SUMS = [("what's {a} times {b}?", lambda a, b: a * b), ("what's {a} plus {b}?", lambda a, b: a + b), ("what's {a} minus {b}?", lambda a, b: a - b),
-        ("what's ten percent of {a}0?", lambda a, b: a), ("how much is {a} divided by {d}?", None)]
 
 
 def ask_for(u, c, s, r):
@@ -150,7 +148,7 @@ def run(profiles_path, outdir, spec):
                 s = BUILD[reason](u, c)
             except ValueError:
                 continue
-            if not S.ok_scene(s) or s["reason"] != {"addressed_clear": "addressed_clear", "glance_hobby": "glance_hobby"}.get(reason, s["reason"]):
+            if not S.ok_scene(s):
                 continue
             s["pair"], s["family"] = None, "topup_" + reason
             sc.append(s)
@@ -165,7 +163,7 @@ def run(profiles_path, outdir, spec):
         reports += rs
         mems.append(mem)
         meta.append({k: s[k] for k in ("id", "uid", "name", "split", "label", "reason", "why", "focus", "moods", "must_any", "call", "after", "pair", "family", "rules", "hist")}
-                    | {"kept": [kr["answer"] for kr in s["reports"]], "now": S.ts(s["now"]), "mem_spec": mem["memory"], "style": STYLE[s["reason"].replace("agenda_place", "moment")] if s["reason"] in STYLE else ""})
+                    | {"kept": [kr["answer"] for kr in s["reports"]], "now": S.ts(s["now"]), "mem_spec": mem["memory"], "style": STYLE.get(s["reason"], "")})
     json.dump({"reports": reports, "memories": mems, "reflections": []}, open(os.path.join(outdir, "specs.json"), "w"))
     json.dump(meta, open(os.path.join(outdir, "scenes.json"), "w"))
     json.dump([], open(os.path.join(outdir, "reflections.json"), "w"))
@@ -182,10 +180,16 @@ def v3(v2dir, newdir, v3dir):
     for n in ("reflections.jsonl", "heldout-reports.jsonl", "heldout-reflections.jsonl", "reflections-meta.jsonl"):
         shutil.copyfile(os.path.join(v2dir, n), os.path.join(v3dir, n))
     res = json.load(open(os.path.join(newdir, "judge-verdicts.json")))
+    meta_new = {json.loads(l)["id"]: json.loads(l)["reason"] for l in open(os.path.join(newdir, "reports-meta.jsonl"))}
     spoken = {json.loads(l)["id"] for l in open(os.path.join(newdir, "reports.jsonl"))}
     if {x["id"] for x in res} != spoken:
         raise SystemExit("judge-verdicts.json does not cover exactly the new spoken rows")
     bad = {x["id"]: x for x in res if x["bad"]}
+    # a "how long have I been home?" ask was paired with a clock time (the row holds only "home since H:MM"): not answerable from the row as asked
+    for l in open(os.path.join(newdir, "reports.jsonl")):
+        r = json.loads(l)
+        if "been home" in r["report"] and r["id"] not in bad:
+            bad[r["id"]] = {"id": r["id"], "reason": meta_new[r["id"]], "bad": ["ask"]}
     for n in ("reports.jsonl", "reports-meta.jsonl"):
         shutil.copyfile(os.path.join(v2dir, n), os.path.join(v3dir, n))
         with open(os.path.join(newdir, n)) as f, open(os.path.join(v3dir, n), "a") as g:
@@ -203,13 +207,18 @@ def v3(v2dir, newdir, v3dir):
     dropped = collections.Counter(x["reason"] for x in bad.values())
     after = before + (judged - dropped)
     per = collections.Counter(c for x in bad.values() for c in x["bad"])
+    asked = per.pop("ask", 0)
+    errors = per.pop("error", 0)
+    targets = {"addressed_clear": 60, "addressed_name": 60, "addressed_other": 60, "addressed_look": 40, "addressed_memory": 40, "calendar_soon": 25, "curious": 25,
+               "glance_hobby": 25, "glance_notable": 25, "moment": 25}
+    short = {k: (after[k], t) for k, t in targets.items() if after[k] < t}
     lines = ["", "## v3: top-up of thin spoken reasons", "",
              "Every v2 row is unchanged; `reflections.jsonl`, both held-out files and `reflections-meta.jsonl` are byte-identical to v2. %d new spoken rows were written for the reasons the v2 judge left thin "
-             "(asks the row can answer by itself: the time, the date, how long since the last exchange, the calendar, the weather, the battery, whether the phone is charging, a sum, a word; "
+             "(asks the row can answer by itself: the time, the date, how long since the last exchange, the calendar, the weather, the battery, whether the phone is charging, when they got home, a sum, a word; "
              "look and memory rows restate the tool result; glance, curious and moment rows ask one plain question about the one thing the row holds) and run through the same judge and validators as v2 "
              "(`scripts/perception-dataset/topup.py`, `judge.py`): %d kept, %d dropped (criteria 1 to 6: %s, a row can fail several). No quiet rows were added." % (
                  len(res), len(res) - len(bad), len(bad), ", ".join("%s %d" % (k[1], per.get(k, 0)) for k in sorted(judge.NAMES))), "",
              "| speak reason | kept in v2 | new rows judged | new rows dropped | kept in v3 |", "|---|---|---|---|---|"]
     lines += ["| %s | %d | %d | %d | %d |" % (k, before.get(k, 0), judged.get(k, 0), dropped.get(k, 0), after[k]) for k in sorted(set(before) | set(judged))]
     open(path, "w").write(txt + "\n".join(lines) + "\n\n" + v2sec)
-    print("v3 spoken kept per reason:", dict(after))
+    print("v3 spoken kept per reason:", dict(after)); print("short of target:", short)
