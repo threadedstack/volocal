@@ -26,6 +26,8 @@ final class PerceptionSenses: ObservableObject {
     private var scene = ""
     private(set) var senses: [any PerceptionSense] = []
     private(set) var running = false
+    /// One more each time the senses are entered: a task left waiting from an earlier entry does nothing when it wakes.
+    private var generation = 0
     private var entering: Task<Void, Never>?
     private var ticker: Task<Void, Never>?
     private var glancing: Task<GlanceOutcome, Never>?
@@ -77,6 +79,8 @@ final class PerceptionSenses: ObservableObject {
     func enter() {
         guard !running else { return }
         running = true
+        generation += 1
+        let gen = generation
         let analyzer = SoundSceneAnalyzer { [weak self] text in
             Task { @MainActor in
                 guard let self, self.running else { return }
@@ -92,7 +96,7 @@ final class PerceptionSenses: ObservableObject {
             for s in self.senses {
                 guard self.running else { return }
                 await Self.awaitActive()   // a system prompt shows only over an active app
-                guard self.running else { return }
+                guard self.running, self.generation == gen else { return }
                 await s.requestAccess()
                 guard self.running else { return }
                 let word = s.word
