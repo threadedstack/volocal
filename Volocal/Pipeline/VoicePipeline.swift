@@ -1247,6 +1247,7 @@ final class VoicePipeline: ObservableObject {
     private func handleUtterance(_ rawText: String, fromASR: Bool = false) {
         // Perception mode (spec K): a final is a turn only while the companion is in conversation; otherwise it is overheard.
         let overheard = PerceptionSenses.isPerception && !PerceptionStore.shared.isAddressed
+        if PerceptionSenses.isPerception { PerceptionSenses.shared.noteFinal(rawText, overheard: overheard) }
         if !overheard { idle.turnStarted() }
         // Turn flow clock: the final transcript is here now; the utterance ended when the recogniser decided so (an injected one ends now).
         let finalAt = Self.monotonicMs()

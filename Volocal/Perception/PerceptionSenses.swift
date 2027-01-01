@@ -37,6 +37,12 @@ final class PerceptionSenses: ObservableObject {
     /// How many finals were overheard, and the last (the store's log is cleared each time a report is built).
     private(set) var heardCount = 0
     private(set) var lastHeard = ""
+    private(set) var lastHeardSpeaker = ""
+    /// What `handleUtterance` decided for the last final, and the two times it decided on (the harness checks the rule against them).
+    private(set) var lastFinal: (text: String, overheard: Bool, spoke: Date?, report: Date?)?
+    func noteFinal(_ text: String, overheard: Bool) {
+        lastFinal = (text, overheard, store.lastSpoke, store.snapshot.lastReport)
+    }
     /// Poll tick for the readings the system gives no notification for.
     static let tickSeconds: TimeInterval = 60
 
@@ -123,7 +129,9 @@ final class PerceptionSenses: ObservableObject {
     /// A final transcript the companion was not spoken to with (spec: the overheard log). The loop is told through the store.
     func heard(_ text: String, at: Date = Date()) {
         heardCount += 1; lastHeard = text
-        store.overheard(text, speaker: SenseWording.speaker(userName: userName, scene: scene), at: at)
+        let who = SenseWording.speaker(userName: userName, scene: scene)
+        lastHeardSpeaker = who
+        store.overheard(text, speaker: who, at: at)
         requestGlance()
     }
 
@@ -194,7 +202,8 @@ final class PerceptionSenses: ObservableObject {
                 "overheard": snap.overheard.map { ["time": $0.time.timeIntervalSince1970, "speaker": $0.speaker, "text": $0.text] as [String: Any] },
                 "glance": snap.glance.map { ["time": $0.time.timeIntervalSince1970, "text": $0.text] as [String: Any] } ?? NSNull(),
                 "lastSpoke": store.lastSpoke?.timeIntervalSince1970 ?? NSNull(), "lastReport": snap.lastReport?.timeIntervalSince1970 ?? NSNull(),
-                "addressed": store.isAddressed, "heardCount": heardCount, "lastHeard": lastHeard, "lastGlanceError": lastGlanceError,
+                "addressed": store.isAddressed, "heardCount": heardCount, "lastHeard": lastHeard, "lastHeardSpeaker": lastHeardSpeaker,
+                "lastFinal": lastFinal.map { ["text": $0.text, "overheard": $0.overheard, "spoke": $0.spoke?.timeIntervalSince1970 ?? NSNull(), "report": $0.report?.timeIntervalSince1970 ?? NSNull()] as [String: Any] } ?? NSNull(), "lastGlanceError": lastGlanceError,
                 "appState": ["active", "inactive", "background"][UIApplication.shared.applicationState.rawValue]]
     }
 }
