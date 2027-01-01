@@ -396,7 +396,7 @@ final class VoicePipeline: ObservableObject {
         job.poke = { [weak self] in self?.idle.poke() }
         job.store.onEvent = { [weak job] in job?.eventArrived() }
         job.glance = { _ = await PerceptionSenses.shared.glance() }
-        PerceptionSenses.shared.factTexts = { [weak self] in self?.memoryContext.facts.map(\.text) ?? [] }
+        PerceptionSenses.factTexts = { [weak self] in self?.memoryContext.facts.map(\.text) ?? [] }
         idle.register(job)
         job.refreshTicker()
         NotificationCenter.default.addObserver(forName: .llmModeChanged, object: nil, queue: .main) { [weak job] _ in
@@ -455,7 +455,22 @@ final class VoicePipeline: ObservableObject {
             .sink { [weak self] _ in self?.idle.appResignedActive() }.store(in: &cancellables)
         nc.publisher(for: UIApplication.didBecomeActiveNotification).receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.idle.evaluate() }.store(in: &cancellables)
+        // The audio background mode is declared for perception mode (hearing with the screen off). The other modes do not listen in the
+        // background: the mic stops when the app leaves the screen and comes back with it.
+        nc.publisher(for: UIApplication.didEnterBackgroundNotification).receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self, !PerceptionSenses.isPerception, self.state == .listening else { return }
+                self.stoppedForBackground = true
+                self.stopListening()
+            }.store(in: &cancellables)
+        nc.publisher(for: UIApplication.willEnterForegroundNotification).receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self, self.stoppedForBackground else { return }
+                self.stoppedForBackground = false
+                if self.state == .idle, self.isReady { self.startListening() }
+            }.store(in: &cancellables)
     }
+    private var stoppedForBackground = false
 
     /// The rows the prompt's memory block shows (the entries it holds and every row their spans cover): context plan 4.9
     /// leaves them out of search too, since they are in the prompt as that entry. The notes and memory block (C04, T05)

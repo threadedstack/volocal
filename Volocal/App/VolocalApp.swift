@@ -169,10 +169,8 @@ struct VolocalApp: App {
                 if !isTestHost { await pipeline.attachTimeline(.shared) }
             }
             #if DEBUG
-            .overlay(alignment: .topLeading) { SenseAccessProbe() }
+            .overlay(alignment: .topLeading) { if ProcessInfo.processInfo.arguments.contains("-VolocalGrantSenses") { SenseAccessProbe() } }
             .task {
-                // `-VolocalGrantSenses` (UI test): ask for every permission of perception mode now so the system alerts can be tapped.
-                if !Harness.isTestHost, ProcessInfo.processInfo.arguments.contains("-VolocalGrantSenses") { PerceptionSenses.shared.enter() }
                 // `-VolocalRequestCamera` (UI test): ask for camera access now so the system alert can be tapped.
                 if !Harness.isTestHost, ProcessInfo.processInfo.arguments.contains("-VolocalRequestCamera") {
                     await CameraService.shared.requestPermission()

@@ -21,7 +21,7 @@ final class PerceptionSenses: ObservableObject {
     let contacts = ContactsSense()
     var contactsSense: ContactsSense? { contacts }
     /// The memory's facts, as lines (set by the pipeline): where the user's first name is found.
-    var factTexts: () -> [String] = { [] }
+    static var factTexts: () -> [String] = { [] }
     /// The sound scene's current reading, as the speaker label needs it.
     private var scene = ""
     private(set) var senses: [any PerceptionSense] = []
@@ -124,7 +124,7 @@ final class PerceptionSenses: ObservableObject {
     }
 
     /// The user's first name when the memory has it (a fact such as `my name is Lance`), spelled as the contacts have it.
-    var userName: String? { SenseWording.userName(fromFacts: factTexts()).map { contacts.spelled($0) } }
+    var userName: String? { SenseWording.userName(fromFacts: Self.factTexts()).map { contacts.spelled($0) } }
 
     /// The user spoke (addressed or not): the room is looked at.
     func userSpoke() { requestGlance() }

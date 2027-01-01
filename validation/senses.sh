@@ -72,6 +72,8 @@ until_state readings '(lambda x: all(k in x for k in ("phone","network","audio",
 ck "$EV/readings.json" 'all(k in r["readings"] for k in ("phone","network","audio","motion","calendar","location","sound"))' "readings appear for phone, network, audio, motion, calendar, location and sound: $(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print({k:v["text"] for k,v in r["readings"].items()})' "$EV/readings.json" 2>/dev/null)"
 ck "$EV/readings.json" 'r["readings"]["network"]["text"].endswith("Mac reachable")' "the network reading says the Mac is reachable"
 ck "$EV/readings.json" 'r["running"] and r["mode"]=="perception" and all(v["access"]=="granted" for k,v in r["senses"].items() if k in ("location","calendar","motion","phone","network","audio"))' "the senses run and their permissions are granted"
+ck "$EV/readings.json" 'not any(v["access"]=="unknown" for v in r["senses"].values())' "every sense has an answer for its permission"
+ck "$EV/readings.json" 'all(r["senses"][k]["access"]=="granted" for k in ("health","focus","playing","photos","contacts"))' "health, focus, playing, photos and contacts are granted"
 ck "$EV/readings.json" 'r["appState"]=="active"' "the app is in front while the readings are taken"
 c isolate mic_isolate '{"on":true}'   # from here the room reaches nothing: the injected audio is the only input
 
@@ -128,5 +130,11 @@ ck "$EV/bgheard.json" "len(r['overheard'])>$N0 and r['appState']=='background'" 
 xcrun devicectl device process launch --device "$DEV" "$BUNDLE" > /dev/null 2>&1
 c front perception_mic '{}'
 ck "$EV/front.json" 'r["appState"]=="active" and r["listening"]' "back in front the mic is still listening"
+echo "== leaving perception mode"
+c leave set_llm_mode '{"mode":"remoteOnly"}'
+until_state left 'r["running"]==False and r["sound"]==False' 30
+ck "$EV/left.json" 'r["running"]==False and r["sound"]==False' "leaving perception mode stops the senses and the sound classifier"
+c left-state state
+ck "$EV/left-state.json" 'r["stt"]["listening"]' "outside perception mode the mic is still listening in front"
 echo "== done fail=$fail"
 exit $fail
