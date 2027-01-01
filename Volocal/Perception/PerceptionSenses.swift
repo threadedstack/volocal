@@ -34,6 +34,9 @@ final class PerceptionSenses: ObservableObject {
     private var glancing: Task<GlanceOutcome, Never>?
     private var lastGlanceSequence = -1
     private(set) var lastGlanceError = ""
+    /// How many finals were overheard, and the last (the store's log is cleared each time a report is built).
+    private(set) var heardCount = 0
+    private(set) var lastHeard = ""
     /// Poll tick for the readings the system gives no notification for.
     static let tickSeconds: TimeInterval = 60
 
@@ -119,6 +122,7 @@ final class PerceptionSenses: ObservableObject {
 
     /// A final transcript the companion was not spoken to with (spec: the overheard log). The loop is told through the store.
     func heard(_ text: String, at: Date = Date()) {
+        heardCount += 1; lastHeard = text
         store.overheard(text, speaker: SenseWording.speaker(userName: userName, scene: scene), at: at)
         requestGlance()
     }
@@ -190,7 +194,7 @@ final class PerceptionSenses: ObservableObject {
                 "overheard": snap.overheard.map { ["time": $0.time.timeIntervalSince1970, "speaker": $0.speaker, "text": $0.text] as [String: Any] },
                 "glance": snap.glance.map { ["time": $0.time.timeIntervalSince1970, "text": $0.text] as [String: Any] } ?? NSNull(),
                 "lastSpoke": store.lastSpoke?.timeIntervalSince1970 ?? NSNull(), "lastReport": snap.lastReport?.timeIntervalSince1970 ?? NSNull(),
-                "addressed": store.isAddressed, "lastGlanceError": lastGlanceError,
+                "addressed": store.isAddressed, "heardCount": heardCount, "lastHeard": lastHeard, "lastGlanceError": lastGlanceError,
                 "appState": ["active", "inactive", "background"][UIApplication.shared.applicationState.rawValue]]
     }
 }

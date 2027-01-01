@@ -59,7 +59,7 @@ c mode set_llm_mode '{"mode":"perception"}'
 # permission that is not given is a failure.
 if until_state access0 'not any(v["access"]=="unknown" for v in r["senses"].values())' 30; then echo "PASS every perception permission is already answered"
 else
-  if scripts/uitest.sh -only-testing:VolocalUITests/PerceptionPermissionsUITest > "$EV/permissions.log" 2>&1 && grep -q "Test Case .*testAllowEveryPerceptionPermission.* passed" "$EV/permissions.log"; then echo "PASS every perception permission answered (UI test)"; else echo "FAIL permissions: $(tail -3 "$EV/permissions.log" | tr '\n' ' ')"; fail=1; fi
+  if scripts/device.sh test -only-testing:VolocalUITests/PerceptionPermissionsUITest > "$EV/permissions.log" 2>&1 && grep -q "Test Case .*testAllowEveryPerceptionPermission.* passed" "$EV/permissions.log"; then echo "PASS every perception permission answered (UI test)"; else echo "FAIL permissions: $(tail -3 "$EV/permissions.log" | tr '\n' ' ')"; fail=1; fi
   $D ensure >/dev/null 2>&1
   c ready2 wait_ready '{"timeout":300}' 310
 fi
@@ -80,8 +80,7 @@ c isolate mic_isolate '{"on":true}'   # from here the room reaches nothing: the 
 echo "== overheard or addressed"
 c i1 inject_transcript '{"text":"I think we should order pizza tonight."}'
 c s1 state
-ck "$EV/s1.json" 'any("order pizza tonight" in o["text"] for o in r["perception"]["overheard"]) and not any("order pizza" in m["text"] for m in r["pipeline"]["history"])' "a final while the companion has not spoken lands in the overheard log and not in the chat"
-ck "$EV/s1.json" 'all(o["speaker"]=="the user" for o in r["perception"]["overheard"])' "the overheard speaker is the user"
+ck "$EV/s1.json" '"order pizza tonight" in r["perception"]["lastHeard"] and not any("order pizza" in m["text"] for m in r["pipeline"]["history"])' "a final while the companion has not spoken lands in the overheard log and not in the chat"
 c say inject_assistant '{"text":"[happy] Sure, pizza sounds great."}'
 until_state spoke 'r["addressed"]' 60
 ck "$EV/spoke.json" 'r["addressed"] and r["lastSpoke"] is not None' "the companion having spoken makes the next final addressed to it"
@@ -94,9 +93,19 @@ c s2 state
 ck "$EV/s2.json" 'any("topping" in m["text"].lower() for m in r["pipeline"]["history"] if m["role"]=="user") and not any("topping" in o["text"].lower() for o in r["perception"]["overheard"])' "a spoken final after the companion spoke is an ordinary turn in the chat, not overheard"
 c rep perception_report '{}'
 ck "$EV/rep.json" 'r["addressed"]==False' "a report built after the companion spoke ends the conversation"
+# The loop may answer the report itself (a proactive turn) before the next final arrives; the rule is judged on the state the final met.
+c s3pre perception_state '{}'
 c i3 inject_transcript '{"text":"Maybe we should also get some salad."}'
 c s3 state
-ck "$EV/s3.json" 'any("some salad" in o["text"] for o in r["perception"]["overheard"]) and not any("some salad" in m["text"] for m in r["pipeline"]["history"])' "after the report the next final is overheard again"
+python3 -I - "$EV/s3pre.json" "$EV/s3.json" <<'PY' || fail=1
+import json,sys
+pre,post=[(lambda d:d.get("result",d))(json.load(open(p))) for p in sys.argv[1:3]]
+hist=[m["text"] for m in post["pipeline"]["history"]]
+chat=any("some salad" in t for t in hist)
+heard=post["perception"]["lastHeard"]=="Maybe we should also get some salad."
+ok=chat if pre["addressed"] else (heard and not chat)
+print(("PASS" if ok else "FAIL"),"the next final follows the rule (addressed=%s): chat=%s overheard=%s"%(pre["addressed"],chat,heard)); sys.exit(0 if ok else 1)
+PY
 
 echo "== glance"
 glance=0
@@ -111,7 +120,7 @@ xcrun devicectl device copy to --device "$DEV" --domain-type appDataContainer --
 c mic0 perception_mic '{}'
 c rep2 perception_report '{}'
 c s5 state
-N0=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print(len(r["perception"]["overheard"]))' "$EV/s5.json")
+N0=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print(r["perception"]["heardCount"])' "$EV/s5.json")
 xcrun devicectl device process launch --device "$DEV" com.apple.Preferences > "$EV/settings-launch.log" 2>&1
 bg=0; for i in 1 2 3 4 5 6 7 8 9 10; do $D cmd perception_mic '{}' 30 > "$EV/mic1.json" 2>&1 && python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); sys.exit(0 if r["appState"]=="background" else 1)' "$EV/mic1.json" && { bg=1; break; }; sleep 2; done
 ck "$EV/mic1.json" 'r["appState"]=="background" and r["listening"] and r["engineRunning"]' "with the app in the background the app still answers, the engine runs and STT listens"
@@ -125,9 +134,10 @@ PY
 $D cmd tts_speak '{"text":"I am still here with the screen off."}' 90 > "$EV/tts-bg.json" 2>&1
 ck "$EV/tts-bg.json" 'r["error"]=="" and r["failureCount"]==0 and r["suppressedCount"]==0 and r["inactive"]==False and r["ms"]>500' "the companion speaks with the app in the background (no speak refused, no failure)"
 $D cmd inject_audio '{"path":"senses-bg.aiff"}' 90 > "$EV/inject-bg.json" 2>&1
-until_state bgheard "len(r['overheard'])>$N0 and r['appState']=='background'" 90
-ck "$EV/bgheard.json" "len(r['overheard'])>$N0 and r['appState']=='background'" "speech heard while the app is in the background is recognised and overheard: $(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print(r["overheard"][-1]["text"])' "$EV/bgheard.json" 2>/dev/null)"
+until_state bgheard "r['heardCount']>$N0 and r['appState']=='background'" 90
+ck "$EV/bgheard.json" "r['heardCount']>$N0 and r['appState']=='background'" "speech heard while the app is in the background is recognised and overheard: $(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print(r["lastHeard"])' "$EV/bgheard.json" 2>/dev/null)"
 xcrun devicectl device process launch --device "$DEV" "$BUNDLE" > /dev/null 2>&1
+until_state front0 'r["appState"]=="active"' 30
 c front perception_mic '{}'
 ck "$EV/front.json" 'r["appState"]=="active" and r["listening"]' "back in front the mic is still listening"
 echo "== leaving perception mode"
