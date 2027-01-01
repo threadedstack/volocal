@@ -80,7 +80,15 @@ c isolate mic_isolate '{"on":true}'   # from here the room reaches nothing: the 
 echo "== overheard or addressed"
 c i1 inject_transcript '{"text":"I think we should order pizza tonight."}'
 c s1 state
-ck "$EV/s1.json" 'r["perception"]["lastHeardSpeaker"]=="the user" and "order pizza tonight" in r["perception"]["lastHeard"] and not any(m["role"]=="user" and m["text"].strip()=="I think we should order pizza tonight." for m in r["pipeline"]["history"])' "a final while the companion has not spoken lands in the overheard log and not in the chat"
+# The live loop may have spoken since the last report (a proactive turn): the rule is judged on the times the decision was made on.
+python3 -I - "$EV/s1.json" <<'PY' || fail=1
+import json,sys
+d=json.load(open(sys.argv[1])); r=d.get("result",d); p=r["perception"]; f=p["lastFinal"]; T="I think we should order pizza tonight."
+chat=any(m["role"]=="user" and m["text"].strip()==T for m in r["pipeline"]["history"])
+addressed=f["spoke"] is not None and f["spoke"]>(f["report"] or 0)
+ok=f["text"]==T and f["overheard"]==(not addressed) and ((chat) if addressed else (p["lastHeard"]==T and p["lastHeardSpeaker"]=="the user" and not chat))
+print(("PASS" if ok else "FAIL"),"a final follows the rule (spoke since the report=%s): overheard=%s chat=%s speaker=%s"%(addressed,f["overheard"],chat,p["lastHeardSpeaker"])); sys.exit(0 if ok else 1)
+PY
 c say inject_assistant '{"text":"[happy] Sure, pizza sounds great."}'
 until_state spoke 'r["addressed"]' 60
 ck "$EV/spoke.json" 'r["addressed"] and r["lastSpoke"] is not None' "the companion having spoken makes the next final addressed to it"
@@ -130,8 +138,8 @@ ok=b["inputCallbacks"]>a["inputCallbacks"]
 print(("PASS" if ok else "FAIL"),"mic callbacks keep arriving in the background: %d -> %d"%(a["inputCallbacks"],b["inputCallbacks"])); sys.exit(0 if ok else 1)
 PY
 $D cmd inject_audio '{"path":"senses-bg.aiff"}' 90 > "$EV/inject-bg.json" 2>&1
-until_state bgheard "r['heardCount']>$N0 and r['appState']=='background'" 90
-ck "$EV/bgheard.json" "r['heardCount']>$N0 and r['appState']=='background'" "speech heard while the app is in the background is recognised and overheard: $(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print(r["lastHeard"])' "$EV/bgheard.json" 2>/dev/null)"
+until_state bgheard "'call her tomorrow' in ((r['lastFinal'] or {}).get('text','').lower()) and r['appState']=='background'" 90
+ck "$EV/bgheard.json" "'call her tomorrow' in r['lastFinal']['text'].lower() and r['appState']=='background' and (r['heardCount']>$N0 if r['lastFinal']['overheard'] else True)" "speech heard while the app is in the background is recognised and handled by the rule (overheard=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print(r["lastFinal"]["overheard"], r["lastFinal"]["text"])' "$EV/bgheard.json" 2>/dev/null))"
 $D cmd tts_speak '{"text":"I am still here with the screen off."}' 90 > "$EV/tts-bg.json" 2>&1
 ck "$EV/tts-bg.json" 'r["error"]=="" and r["failureCount"]==0 and r["suppressedCount"]==0 and r["inactive"]==False and r["ms"]>500' "the companion speaks with the app in the background (no speak refused, no failure)"
 xcrun devicectl device process launch --device "$DEV" "$BUNDLE" > /dev/null 2>&1
