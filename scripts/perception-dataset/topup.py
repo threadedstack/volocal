@@ -188,7 +188,7 @@ def v3(v2dir, newdir, v3dir):
     # a "how long have I been home?" ask was paired with a clock time (the row holds only "home since H:MM"): not answerable from the row as asked
     for l in open(os.path.join(newdir, "reports.jsonl")):
         r = json.loads(l)
-        if "been home" in r["report"] and r["id"] not in bad:
+        if "how long have i been home" in r["report"].split("Last glance")[0].lower() and r["id"] not in bad:
             bad[r["id"]] = {"id": r["id"], "reason": meta_new[r["id"]], "bad": ["ask"]}
     for n in ("reports.jsonl", "reports-meta.jsonl"):
         shutil.copyfile(os.path.join(v2dir, n), os.path.join(v3dir, n))
