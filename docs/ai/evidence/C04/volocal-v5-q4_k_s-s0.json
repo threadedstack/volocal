@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_state",
-  "endMs" : 1121184836.183291,
-  "id" : "c17988176593989",
-  "launch" : "20270101-080433-f08b",
+  "endMs" : 1135072361.8309159,
+  "id" : "c179883154724297",
+  "launch" : "20270101-122415-90a6",
   "ok" : true,
   "result" : {
     "build" : {
@@ -10,15 +10,15 @@
       "footprintMB" : 0,
       "readMs" : 0
     },
-    "exchangesFinal" : false,
-    "footprintMB" : 988.5,
+    "exchangesFinal" : true,
+    "footprintMB" : 782.60000000000002,
     "forced" : null,
     "historyKept" : 0,
     "historyMessages" : 0,
     "historyStart" : 0,
     "idle" : {
-      "blocker" : "generating",
-      "break" : false,
+      "blocker" : null,
+      "break" : true,
       "breakSamples" : 0,
       "breakSeconds" : null,
       "jobs" : [
@@ -31,24 +31,19 @@
         "embedding",
         "rollup"
       ],
-      "lastStop" : "turn",
-      "maxConcurrent" : 1,
+      "lastStop" : "configuration",
+      "maxConcurrent" : 0,
       "paused" : false,
-      "pending" : true,
+      "pending" : false,
       "running" : null,
       "runs" : {
-        "embedding" : 1,
-        "perception" : 5,
-        "reflection" : 3
+
       },
       "stops" : {
-        "configuration" : 2,
-        "turn" : 2
+        "configuration" : 1
       },
       "stopStates" : {
-        "turn" : {
-          "job" : "perception"
-        }
+
       }
     },
     "inPlaceRewrites" : 0,
@@ -61,7 +56,7 @@
       "notes" : {
         "accepted" : 0,
         "c" : {
-          "remote:local" : null
+          "volocal-v5-Q4_K_S.gguf" : 285
         },
         "exits" : {
 
@@ -107,5 +102,5 @@
     "swaps" : 0,
     "swapWay" : 1
   },
-  "startMs" : 1121184835.5496659
+  "startMs" : 1135072360.3716249
 }
