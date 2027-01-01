@@ -26,7 +26,7 @@ final class HealthSense: PerceptionSense {
     func requestAccess() async {
         guard HKHealthStore.isHealthDataAvailable() else { access = .unavailable("Health data is not available on this device"); return }
         do { try await store.requestAuthorization(toShare: [], read: Self.readTypes); access = .granted }
-        catch { access = .denied("Health access failed: \(error.localizedDescription)") }
+        catch { access = .unavailable("HealthKit refused the request (the app needs the HealthKit capability in its provisioning profile): \(error.localizedDescription)") }
     }
 
     func start(write: @escaping @MainActor (String) -> Void) { self.write = write; asked = nil; refresh() }

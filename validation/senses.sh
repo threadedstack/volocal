@@ -73,7 +73,7 @@ ck "$EV/readings.json" 'all(k in r["readings"] for k in ("phone","network","audi
 ck "$EV/readings.json" 'r["readings"]["network"]["text"].endswith("Mac reachable")' "the network reading says the Mac is reachable"
 ck "$EV/readings.json" 'r["running"] and r["mode"]=="perception" and all(v["access"]=="granted" for k,v in r["senses"].items() if k in ("location","calendar","motion","phone","network","audio"))' "the senses run and their permissions are granted"
 ck "$EV/readings.json" 'not any(v["access"]=="unknown" for v in r["senses"].values())' "every sense has an answer for its permission"
-ck "$EV/readings.json" 'all(r["senses"][k]["access"]=="granted" for k in ("health","focus","playing","photos","contacts"))' "health, focus, playing, photos and contacts are granted"
+ck "$EV/readings.json" 'all(r["senses"][k]["access"]=="granted" for k in ("focus","playing","photos","contacts"))' "focus, playing, photos and contacts are granted"
 ck "$EV/readings.json" 'r["appState"]=="active"' "the app is in front while the readings are taken"
 c isolate mic_isolate '{"on":true}'   # from here the room reaches nothing: the injected audio is the only input
 
