@@ -400,7 +400,7 @@ final class VoicePipeline: ObservableObject {
         idle.register(job)
         job.refreshTicker()
         NotificationCenter.default.addObserver(forName: .llmModeChanged, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { guard let self else { return }; Task { await self.sttManager.reloadForMode() } }
+            MainActor.assumeIsolated { self?.reloadSTTForMode() }
         }
         NotificationCenter.default.addObserver(forName: .llmModeChanged, object: nil, queue: .main) { [weak job] _ in
             MainActor.assumeIsolated { job?.refreshTicker() }
@@ -474,6 +474,21 @@ final class VoicePipeline: ObservableObject {
             }.store(in: &cancellables)
     }
     private var stoppedForBackground = false
+
+    /// Perception mode loads the recogniser for the CPU (it must run with the screen off); the other modes load it as before. A mode change
+    /// reloads it, one reload after another, and listening continues if it was on.
+    private var sttReload: Task<Void, Never>?
+    private func reloadSTTForMode() {
+        let previous = sttReload
+        sttReload = Task { @MainActor [weak self] in
+            await previous?.value
+            guard let self, self.sttManager.needsReload else { return }
+            let was = self.state == .listening
+            if was { self.stopListening() }
+            await self.sttManager.reload()
+            if was, self.state == .idle, self.isReady { self.startListening() }
+        }
+    }
 
     /// The rows the prompt's memory block shows (the entries it holds and every row their spans cover): context plan 4.9
     /// leaves them out of search too, since they are in the prompt as that entry. The notes and memory block (C04, T05)

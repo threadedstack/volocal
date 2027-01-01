@@ -154,15 +154,12 @@ final class STTManager: ObservableObject {
     }
 
     private var loadedCPUOnly = false
-    /// The LLM mode changed into or out of perception: the recogniser is loaded again with the compute units that mode needs, and listening
-    /// continues if it was on.
-    func reloadForMode() async {
-        guard asrManager != nil, loadedCPUOnly != (SettingsStore.shared.llm.mode == .perception) else { return }
-        let was = isListening
-        if was { stopListening() }
+    /// The recogniser was loaded for the other mode's compute units (the pipeline then reloads it).
+    var needsReload: Bool { asrManager != nil && loadedCPUOnly != (SettingsStore.shared.llm.mode == .perception) }
+    /// Loads the recogniser again with the compute units of the current mode. Not while listening.
+    func reload() async {
         asrManager = nil
         await initialize()
-        if was { startListening() }
     }
 
     /// Sets the end-of-utterance silence live (clamped to the settings range). Before the ASR is loaded it only
