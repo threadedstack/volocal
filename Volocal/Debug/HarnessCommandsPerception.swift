@@ -43,11 +43,10 @@ enum HarnessCommandsPerception {
 
     static func install(pipeline: VoicePipeline) {
         let h = Harness.shared
-        let senses = PerceptionSenses.shared
         func reflection() -> ReflectionJob? { pipeline.idle.jobs.compactMap { $0 as? ReflectionJob }.first }
 
         h.registerState("perception") {
-            ["reflection": reflection()?.json ?? NSNull(), "loop": loopState(pipeline: pipeline)].merging(PerceptionSenses.shared.json) { a, _ in a } as [String: Any]
+            ["reflection": reflection()?.json ?? NSNull(), "loop": loopState(pipeline: pipeline)].merging(PerceptionSenses.current?.json ?? ["running": false]) { a, _ in a } as [String: Any]
         }
 
         // `perception_reflect {}`: one reflection now, whether or not anything happened since the last one. Returns what was sent (`system`, `user`),
@@ -97,12 +96,12 @@ enum HarnessCommandsPerception {
         }
 
         // perception_state {}: the same, as a command result.
-        h.register("perception_state") { _ in senses.json }
+        h.register("perception_state") { _ in PerceptionSenses.current?.json ?? ["running": false, "sound": false] }
 
 
         // perception_glance {force?}: a camera glance now; the text the Mac described, or why there is none.
         h.register("perception_glance") { args in
-            switch await senses.glance(force: (args["force"] as? Bool) ?? true) {
+            switch await PerceptionSenses.shared.glance(force: (args["force"] as? Bool) ?? true) {
             case .text(let t): return ["text": t]
             case .none(let why): throw HarnessError(why)
             }
@@ -110,8 +109,8 @@ enum HarnessCommandsPerception {
 
         // perception_report {}: marks a report as built now (what the loop does), so the next final is judged against it.
         h.register("perception_report") { _ in
-            senses.store.reportBuilt(at: Date())
-            return ["addressed": senses.store.isAddressed]
+            PerceptionStore.shared.reportBuilt(at: Date())
+            return ["addressed": PerceptionStore.shared.isAddressed]
         }
 
         // remove_document {path}: deletes a file a check copied into Documents (path relative to Documents).
