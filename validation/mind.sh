@@ -114,10 +114,17 @@ import json,sys,glob
 a=json.load(open(sys.argv[1])); a=a.get("result",a)
 users=lambda s: sum(1 for m in s["pipeline"]["history"] if m["role"]=="user")
 snaps=[]
-for f in sorted(glob.glob(sys.argv[2]+"/04-snap-*.json")):
+for f in sorted(glob.glob(sys.argv[2]+"/04-snap-*.json"), key=lambda f: int(f.rsplit("-",1)[1].split(".")[0])):
     try: d=json.load(open(f)); snaps.append(d.get("result",d))
     except Exception: pass
-def good(b): return users(b)==users(a)+1 and b["pipeline"]["segmentsBegun"]>=1 and ((b["llm"]["remote"] or {}).get("requests",0))>=1 and b["llm"]["activeRoute"]=="remote" and not b["llm"]["isModelLoaded"]
+def answered(b):   # the user's words are a row of the history and an assistant row follows it
+    h=b["pipeline"]["history"]
+    for i,m in enumerate(h):
+        if m["role"]=="user" and "how are you doing today" in m["text"].lower() and not m["text"].startswith("Situation:"):
+            return any(x["role"]=="assistant" and x["text"].strip() for x in h[i+1:])
+    return False
+req=lambda s: (s["llm"]["remote"] or {}).get("requests",0)
+def good(b): return users(b)==users(a)+1 and answered(b) and b["pipeline"]["segmentsBegun"]>=1 and req(b)>req(a) and b["llm"]["activeRoute"]=="remote" and not b["llm"]["isModelLoaded"]
 hit=[b for b in snaps if good(b)]
 b=(hit or snaps or [a])[-1]
 segs=b["pipeline"]["segmentsBegun"]; rem=(b["llm"]["remote"] or {}).get("requests",0)
