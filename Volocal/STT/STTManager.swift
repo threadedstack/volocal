@@ -1,3 +1,4 @@
+import CoreML
 import Foundation
 import AVFoundation
 import FluidAudio
@@ -99,7 +100,13 @@ final class STTManager: ObservableObject {
                 return
             }
 
-            let manager = StreamingEouAsrManager(chunkSize: .ms320, eouDebounceMs: eouDebounceMs)
+            // Perception mode listens with the screen off, where the Neural Engine and GPU are not available to the app: the recogniser runs on
+            // the CPU there (it keeps running when the app is in the background).
+            let cpuOnly = SettingsStore.shared.llm.mode == .perception
+            let cfg = MLModelConfiguration()
+            if cpuOnly { cfg.computeUnits = .cpuOnly }
+            loadedCPUOnly = cpuOnly
+            let manager = StreamingEouAsrManager(configuration: cfg, chunkSize: .ms320, eouDebounceMs: eouDebounceMs)
 
             await manager.setPartialCallback { [weak self] text in
                 Task { @MainActor in
@@ -144,6 +151,18 @@ final class STTManager: ObservableObject {
             self.error = "STT init failed: \(error.localizedDescription)"
             logger.error("STT init failed: \(error.localizedDescription)")
         }
+    }
+
+    private var loadedCPUOnly = false
+    /// The LLM mode changed into or out of perception: the recogniser is loaded again with the compute units that mode needs, and listening
+    /// continues if it was on.
+    func reloadForMode() async {
+        guard asrManager != nil, loadedCPUOnly != (SettingsStore.shared.llm.mode == .perception) else { return }
+        let was = isListening
+        if was { stopListening() }
+        asrManager = nil
+        await initialize()
+        if was { startListening() }
     }
 
     /// Sets the end-of-utterance silence live (clamped to the settings range). Before the ASR is loaded it only

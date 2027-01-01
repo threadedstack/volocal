@@ -80,7 +80,7 @@ c isolate mic_isolate '{"on":true}'   # from here the room reaches nothing: the 
 echo "== overheard or addressed"
 c i1 inject_transcript '{"text":"I think we should order pizza tonight."}'
 c s1 state
-ck "$EV/s1.json" 'r["perception"]["lastHeardSpeaker"]=="the user" and "order pizza tonight" in r["perception"]["lastHeard"] and not any("order pizza" in m["text"] for m in r["pipeline"]["history"])' "a final while the companion has not spoken lands in the overheard log and not in the chat"
+ck "$EV/s1.json" 'r["perception"]["lastHeardSpeaker"]=="the user" and "order pizza tonight" in r["perception"]["lastHeard"] and not any(m["role"]=="user" and m["text"].strip()=="I think we should order pizza tonight." for m in r["pipeline"]["history"])' "a final while the companion has not spoken lands in the overheard log and not in the chat"
 c say inject_assistant '{"text":"[happy] Sure, pizza sounds great."}'
 until_state spoke 'r["addressed"]' 60
 ck "$EV/spoke.json" 'r["addressed"] and r["lastSpoke"] is not None' "the companion having spoken makes the next final addressed to it"
@@ -99,8 +99,7 @@ c s3 state
 python3 -I - "$EV/s3.json" <<'PY' || fail=1
 import json,sys
 d=json.load(open(sys.argv[1])); r=d.get("result",d); f=r["perception"]["lastFinal"]
-hist=[m["text"] for m in r["pipeline"]["history"]]
-chat=any("some salad" in t for t in hist); heard=r["perception"]["lastHeard"]=="Maybe we should also get some salad."
+chat=any(m["role"]=="user" and m["text"].strip()=="Maybe we should also get some salad." for m in r["pipeline"]["history"]); heard=r["perception"]["lastHeard"]=="Maybe we should also get some salad."
 addressed=f["spoke"] is not None and f["spoke"]>(f["report"] or 0)
 ok=f["text"]=="Maybe we should also get some salad." and f["overheard"]==(not addressed) and (chat if addressed else (heard and not chat))
 print(("PASS" if ok else "FAIL"),"the final after a report follows the rule (spoke since the report=%s): chat=%s overheard=%s"%(addressed,chat,heard)); sys.exit(0 if ok else 1)

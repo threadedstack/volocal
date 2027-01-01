@@ -399,6 +399,9 @@ final class VoicePipeline: ObservableObject {
         PerceptionSenses.factTexts = { [weak self] in self?.memoryContext.facts.map(\.text) ?? [] }
         idle.register(job)
         job.refreshTicker()
+        NotificationCenter.default.addObserver(forName: .llmModeChanged, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { guard let self else { return }; Task { await self.sttManager.reloadForMode() } }
+        }
         NotificationCenter.default.addObserver(forName: .llmModeChanged, object: nil, queue: .main) { [weak job] _ in
             MainActor.assumeIsolated { job?.refreshTicker() }
         }

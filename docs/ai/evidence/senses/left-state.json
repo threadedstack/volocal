@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 1070571357.2742079,
-  "id" : "c179876704618505",
-  "launch" : "20261231-182359-8e1e",
+  "endMs" : 1071479554.29625,
+  "id" : "c17987679543224",
+  "launch" : "20261231-183722-8e33",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -11,14 +11,14 @@
       "engineRunning" : true,
       "input" : 0,
       "inputCaptureActive" : true,
-      "inputTapCount" : 30517,
+      "inputTapCount" : 33105,
       "inputTapInstalled" : true,
       "isReconfiguring" : false,
       "isSpeaking" : false,
       "micPermission" : "granted",
       "needsRestart" : false,
       "output" : 0,
-      "playbackEpoch" : 2,
+      "playbackEpoch" : 1,
       "poolFormat" : "48000Hz\/1ch\/f32 x12x8192",
       "queuedBuffers" : 0,
       "restartCount" : 1,
@@ -48,8 +48,8 @@
       "outputPeak" : 0,
       "playerTapInstalled" : true,
       "selfInterrupts" : 0,
-      "sinceRestartMs" : 305040.85302352905,
-      "sinceTTSStartMs" : 112704.13994789124,
+      "sinceRestartMs" : 331052.5780916214,
+      "sinceTTSStartMs" : 135385.42401790619,
       "tailKept" : 0
     },
     "camera" : {
@@ -126,8 +126,8 @@
         "zzz" : 0
       },
       "drift" : {
-        "x" : 0.027853528037667274,
-        "y" : -0.022032907232642174
+        "x" : -0.004313791636377573,
+        "y" : 0.026567909866571426
       },
       "extras" : {
         "angerMark" : 0,
@@ -207,8 +207,8 @@
         "eyeH" : 0.97200000286102295,
         "eyeSpacing" : 1,
         "eyeW" : 1,
-        "gazeX" : 0.087061777710914612,
-        "gazeY" : -0.12897688150405884,
+        "gazeX" : 0.099026724696159363,
+        "gazeY" : -0.081535831093788147,
         "glow" : 0.60000002384185791,
         "hearts" : 0,
         "lidTilt" : 0,
@@ -219,7 +219,7 @@
         "pupil" : 0.95999997854232788,
         "question" : 0,
         "sparkles" : 0,
-        "squash" : -0.010714918375015259,
+        "squash" : -0.0061415736563503742,
         "sweat" : 0,
         "tears" : 0,
         "tintB" : 1,
@@ -235,10 +235,10 @@
 
       ],
       "saccade" : {
-        "x" : -0.035972483456134796,
-        "y" : 0.04352010041475296
+        "x" : 0.11113503575325012,
+        "y" : 0.039654217660427094
       },
-      "secondsToSleep" : 118.06716692447662,
+      "secondsToSleep" : 118.04162096977234,
       "settleMs" : 250,
       "sleepAfter" : 120,
       "target" : {
@@ -283,12 +283,12 @@
         "zzz" : 0
       },
       "thinking" : {
-        "ack" : "nod",
-        "ackCount" : 2,
-        "ackPhase" : "interrupted",
+        "ack" : "blink",
+        "ackCount" : 1,
+        "ackPhase" : "listening",
         "expression" : null,
-        "form" : "statement",
-        "last" : "pondering",
+        "form" : "question",
+        "last" : "curious",
         "turns" : 10,
         "weight" : 0
       }
@@ -316,7 +316,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 2576,
+        "launches" : 2578,
         "pending" : {
           "op" : "loading",
           "path" : "volocal-v5-Q4_K_S.gguf"
@@ -329,8 +329,8 @@
     "idle" : {
       "blocker" : "inactive",
       "break" : false,
-      "breakSamples" : 8,
-      "breakSeconds" : 21.406537026050501,
+      "breakSamples" : 5,
+      "breakSeconds" : 11.609289350034668,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -347,13 +347,15 @@
       "pending" : true,
       "running" : null,
       "runs" : {
-        "embedding" : 10,
-        "notes" : 5,
-        "perception" : 10,
-        "reflection" : 5
+        "embedding" : 8,
+        "notes" : 4,
+        "perception" : 13,
+        "reflection" : 4
       },
       "stops" : {
-        "turn" : 7
+        "configuration" : 2,
+        "synthesising" : 1,
+        "turn" : 8
       },
       "stopStates" : {
         "turn" : {
@@ -363,7 +365,7 @@
     },
     "launch" : {
       "config" : "Debug",
-      "id" : "20261231-182359-8e1e",
+      "id" : "20261231-183722-8e33",
       "inflight" : [
         "state"
       ],
@@ -371,26 +373,26 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261231-182359-8e1e.log",
-        "linesWritten" : 736,
+        "file" : "20261231-183722-8e33.log",
+        "linesWritten" : 754,
         "pending" : 0
       },
       "offline" : false,
       "pendingOutbox" : 0,
       "pump" : {
-        "accepted" : 126,
+        "accepted" : 137,
         "duplicates" : 0,
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 157.24433290958405,
-        "monoMs" : 1070571356.4864579,
+        "mainTickAgeMs" : 157.88674998283386,
+        "monoMs" : 1071479553.407541,
         "queued" : [
 
         ],
         "seenCapacity" : 1024,
-        "seenIDs" : 126,
-        "started" : 126
+        "seenIDs" : 137,
+        "started" : 137
       },
       "testHost" : false
     },
@@ -420,8 +422,8 @@
       "isGenerating" : false,
       "isInactive" : false,
       "isModelLoaded" : false,
-      "lastLoadFootprintMB" : 828,
-      "lastLoadMs" : 2450.5319595336914,
+      "lastLoadFootprintMB" : 0,
+      "lastLoadMs" : 0,
       "lastPromptChars" : 0,
       "lastPromptHash" : "1505",
       "lastPromptTail" : "",
@@ -613,7 +615,7 @@
         "models\/hf\/threadedstack\/volocal\/volocal-v4-Q4_K_S.gguf|ctx=167168|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
         "models\/hf\/threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 71.900000000000006,
         "models\/hf\/threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf|ctx=4096|ub=128|k=f16|v=f16|fa=false" : 89.299999999999997,
-        "models\/hf\/threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf|ctx=36864|ub=128|k=f16|v=f16|fa=false" : 472.80000000000001,
+        "models\/hf\/threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf|ctx=36864|ub=128|k=f16|v=f16|fa=false" : 472.89999999999998,
         "models\/hf\/threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf|ctx=45056|ub=128|k=f16|v=f16|fa=false" : 0.5,
         "models\/hf\/threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf|ctx=45568|ub=128|k=f16|v=f16|fa=false" : 588.70000000000005,
         "models\/hf\/threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf|ctx=50432|ub=128|k=f16|v=f16|fa=false" : 631.39999999999998,
@@ -635,7 +637,7 @@
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 19.300000000000001
       },
-      "peakLiveContexts" : 1,
+      "peakLiveContexts" : 0,
       "prefix" : {
         "historyKept" : 0,
         "lastTTFTms" : 0,
@@ -647,14 +649,14 @@
         ]
       },
       "remote" : {
-        "connectMs" : 1834,
-        "maxGapMs" : 102,
-        "outcome" : "ok",
+        "connectMs" : 922,
+        "maxGapMs" : 24,
+        "outcome" : "cancelled",
         "reasoningDeltas" : 0,
         "requests" : 9,
-        "tokens" : 38,
-        "ttftMs" : 1853,
-        "usagePromptTokens" : 2450
+        "tokens" : 8,
+        "ttftMs" : 938,
+        "usagePromptTokens" : null
       },
       "resignCount" : 0,
       "route" : {
@@ -687,11 +689,12 @@
       },
       "samplingIsUserSet" : false,
       "stopWords" : [
-        "<|im_end|>"
+        "<|im_end|>",
+        "<|endoftext|>"
       ],
       "supersededCount" : 0,
       "swapCount" : 0,
-      "template" : "gguf",
+      "template" : "qwen3",
       "templateRenderFailures" : 0,
       "templateSource" : "",
       "templateVerified" : false,
@@ -699,7 +702,7 @@
       "tokensPerSecond" : 0
     },
     "localModels" : {
-      "freeBytes" : 47505718790,
+      "freeBytes" : 51372849907,
       "importing" : false,
       "models" : [
         {
@@ -987,39 +990,39 @@
       "totalBytes" : 12974062368
     },
     "memory" : {
-      "availableMB" : 3101.6999999999998,
+      "availableMB" : 3215.5,
       "bootCeilingMB" : 4096,
       "bootOrder" : [
         "stt",
         "tts",
         "llm"
       ],
-      "bootPeakMB" : 1547,
+      "bootPeakMB" : 267.69999999999999,
       "bootPeakPass" : true,
-      "bootPeakPctOfCeiling" : 37.799999999999997,
+      "bootPeakPctOfCeiling" : 6.5,
       "ceilingMB" : 4096,
       "components" : {
-        "llm" : 542.60000000000002,
-        "stt" : 112.40000000000001,
-        "tts" : 68.799999999999997
+        "llm" : 0,
+        "stt" : 94.200000000000003,
+        "tts" : 83
       },
       "coreMLFirst" : true,
       "entitled" : true,
-      "footprintMB" : 994.29999999999995,
+      "footprintMB" : 880.5,
       "llmCheckpointMB" : 0,
-      "llmModelSizeMB" : 1020.4,
+      "llmModelSizeMB" : 0,
       "noLLMCeilingMB" : 4096,
       "physicalMemoryMB" : 5639.8999999999996
     },
     "metrics" : {
       "components" : {
-        "LLM (llama.cpp)" : 1261.6266479492188,
-        "STT (Parakeet EOU)" : 112.40654754638672,
-        "TTS (PocketTTS)" : 1.421875
+        "LLM (llama.cpp)" : 0.046875,
+        "STT (Parakeet EOU)" : 94.187797546386719,
+        "TTS (PocketTTS)" : 1.515625
       },
-      "cpuPercent" : 47.400000000000006,
-      "gpuMemoryMB" : 18.328125,
-      "memoryMB" : 993.19120025634766,
+      "cpuPercent" : 34.899999999999999,
+      "gpuMemoryMB" : 17.9375,
+      "memoryMB" : 949.75367736816406,
       "thermal" : "Nominal"
     },
     "model" : {
@@ -1029,9 +1032,9 @@
       "lastGoodModelID" : "volocal-v5-Q4_K_S.gguf",
       "loadState" : "loading:volocal-v5-Q4_K_S.gguf",
       "notice" : null,
-      "peakResidentCount" : 1,
+      "peakResidentCount" : 0,
       "pending" : null,
-      "residentCount" : 1,
+      "residentCount" : 0,
       "selectCount" : 0,
       "sentinel" : {
         "bad" : [
@@ -1041,9 +1044,10 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 2576,
+        "launches" : 2578,
         "pending" : {
-
+          "op" : "loading",
+          "path" : "volocal-v5-Q4_K_S.gguf"
         },
         "staleAtLaunch" : {
 
@@ -1093,7 +1097,7 @@
 
       },
       "checks" : {
-        "remote" : 22
+        "remote" : 19
       },
       "denied" : {
 
@@ -1108,20 +1112,29 @@
       "addressed" : false,
       "appState" : "inactive",
       "glance" : {
-        "text" : "[mood:frustrated] Nearly pitch black, with just a few faint specks that could be light or a ceiling fan, and I can't tell what's doing what.",
-        "time" : 1798766932.379128
+        "text" : "[mood:frustrated:3] Nearly pitch black, with just a few faint smudges and one tiny bright speck up in the middle, so I can't pin down anything at all!",
+        "time" : 1798767939.183825
+      },
+      "heardCount" : 2,
+      "lastFinal" : {
+        "overheard" : true,
+        "report" : 1798767802.42363,
+        "spoke" : 1798767800.2156949,
+        "text" : "Maybe we should also get some salad."
       },
       "lastGlanceError" : "",
-      "lastReport" : 1798766992.3902612,
-      "lastSpoke" : 1798766944.740968,
+      "lastHeard" : "Maybe we should also get some salad.",
+      "lastHeardSpeaker" : "the user",
+      "lastReport" : 1798767939.18944,
+      "lastSpoke" : 1798767817.2859159,
       "loop" : {
         "eventPending" : false,
         "inFlight" : false,
         "intervalSeconds" : 60,
         "inTurn" : false,
-        "lastReport" : 1798766992.3902612,
-        "lastSpoke" : 1798766944.740968,
-        "reports" : 7,
+        "lastReport" : 1798767939.18944,
+        "lastSpoke" : 1798767817.2859159,
+        "reports" : 8,
         "suppressed" : "not perception mode"
       },
       "mode" : "remoteOnly",
@@ -1149,8 +1162,8 @@
           "raw" : "{\"intentions\": [], \"facts\": [], \"questions_i_am_curious_about\": []}",
           "sent" : true
         },
-        "lastReflection" : 1798766945.8191891,
-        "runs" : 5
+        "lastReflection" : 1798767821.9272699,
+        "runs" : 4
       },
       "running" : false,
       "senses" : {
@@ -1217,7 +1230,7 @@
         "modelSwitch" : "none",
         "persona" : "Default",
         "personaTruncated" : false,
-        "promptTokens" : 105,
+        "promptTokens" : 163,
         "samplingOverridden" : false,
         "superseded" : false
       },
@@ -1246,71 +1259,27 @@
       "saveError" : null
     },
     "pipeline" : {
-      "currentMood" : "frustrated:2",
+      "currentMood" : "thinking:2",
       "currentResponse" : "",
-      "currentTranscript" : "Maybe we should also get some salad.",
+      "currentTranscript" : "what toppings do you recommend",
       "error" : "",
       "history" : [
         {
           "role" : "user",
-          "text" : "Situation: Thursday 2026-12-31 6:25 pm. No exchange yet.\nOverheard since the last report:\nnone\nLast glance: none\nSenses:\n- sound: nothing notable\nAgenda:\nnone\nMy recent acts:\nnone"
+          "text" : "Situation: Thursday 2026-12-31 6:43 pm. Last exchange 3 s ago.\nOverheard since the last report:\n[6:43 pm] the user: Maybe we should also get some salad.\nLast glance (6:40 pm): [mood:frustrated] Nearly pitch black, with just a few faint smudges and one tiny bright dot up in the middle, so I can't make anything out.\nSenses:\n- sound: nothing notable\nAgenda:\nnone\nMy recent acts:\n- [6:25 pm] said: Nothing so far, so I'm not sure who's heard what. Who's going to talk to you first? -> ignored\n- [6:26 pm] said: It's nearly impossible to make sense of that, and I'm wasting my energy trying. The only thing I got is a little speck and a faint dark smudge in the dark. -> ignored\n- [6:28 pm] said: It's nearly impossible, and I'm wasting energy trying! The only thing I got is a speck and a faint dark smudge in the dark. -> answered\n- [6:28 pm] said: It's nearly impossible, and I'm wasting energy trying! The only thing I got was a speck and a faint dark smudge in the dark. -> ignored\n- [6:40 pm] said: Situation: nobody has talked to me, and I've heard nothing. I'm wasting my energy trying to guess who's heard, and the only thing I got is a speck and a faint dark smudge in the dark. -> ignored"
         },
         {
           "role" : "assistant",
-          "text" : "Nothing so far, so I'm not sure who's heard what. Who's going to talk to you first?"
-        },
-        {
-          "role" : "user",
-          "text" : "Situation: Thursday 2026-12-31 6:26 pm. No exchange yet.\nOverheard since the last report:\nnone\nLast glance (6:26 pm): [mood:frustrated:3] Nearly pitch black, with just a few faint dark smudges and one tiny bright speck, so I can't make out who or what is there.\nSenses:\n- sound: nothing notable\nAgenda:\nnone\nMy recent acts:\n- [6:25 pm] said: Nothing so far, so I'm not sure who's heard what. Who's going to talk to you first? -> ignored"
-        },
-        {
-          "role" : "assistant",
-          "text" : "It's nearly impossible to make sense of that, and I'm wasting my energy trying. The only thing I got is a little speck and a faint dark smudge in the dark."
-        },
-        {
-          "role" : "assistant",
-          "text" : "Sure, pizza sounds great."
-        },
-        {
-          "role" : "user",
-          "text" : "what toppings do you recommend"
-        },
-        {
-          "role" : "assistant",
-          "text" : "I'd go with cheese, or a meaty sauce if you fancy something thicker."
-        },
-        {
-          "role" : "user",
-          "text" : "Situation: Thursday 2026-12-31 6:28 pm. Last exchange 2 s ago.\nOverheard since the last report:\nnone\nLast glance (6:28 pm): [mood:frustrated:3] It's nearly pitch black, with only a few faint specks possibly in the upper dark, so I can't tell anything at all!\nSenses:\n- sound: nothing notable\nAgenda:\nnone\nMy recent acts:\n- [6:25 pm] said: Nothing so far, so I'm not sure who's heard what. Who's going to talk to you first? -> ignored\n- [6:26 pm] said: It's nearly impossible to make sense of that, and I'm wasting my energy trying. The only thing I got is a little speck and a faint dark smudge in the dark. -> ignored"
-        },
-        {
-          "role" : "assistant",
-          "text" : "It's nearly impossible, and I'm wasting energy trying! The only thing I got is a speck and a faint dark smudge in the dark."
-        },
-        {
-          "role" : "user",
-          "text" : "Maybe we should also get some salad."
-        },
-        {
-          "role" : "assistant",
-          "text" : "Yes, salad sounds lovely to me."
-        },
-        {
-          "role" : "user",
-          "text" : "Situation: Thursday 2026-12-31 6:28 pm. Last exchange 7 s ago.\nOverheard since the last report:\nnone\nLast glance (6:28 pm): [mood:frustrated] Nearly pitch black, with just a few faint specks that could be light or a ceiling fan, and I can't tell what's doing what.\nSenses:\n- sound: nothing notable\nAgenda:\nnone\nMy recent acts:\n- [6:25 pm] said: Nothing so far, so I'm not sure who's heard what. Who's going to talk to you first? -> ignored\n- [6:26 pm] said: It's nearly impossible to make sense of that, and I'm wasting my energy trying. The only thing I got is a little speck and a faint dark smudge in the dark. -> ignored\n- [6:28 pm] said: It's nearly impossible, and I'm wasting energy trying! The only thing I got is a speck and a faint dark smudge in the dark. -> answered"
-        },
-        {
-          "role" : "assistant",
-          "text" : "It's nearly impossible, and I'm wasting energy trying! The only thing I got was a speck and a faint dark smudge in the dark."
+          "text" : "Situation: nobody talked to you yet, so I have nothing to answer. Your last report was a speck and a faint dark smudge in the dark, and you called it impossible. I'm listening, so say what you hear."
         }
       ],
       "isReady" : true,
-      "lastAssistant" : "It's nearly impossible, and I'm wasting energy trying! The only thing I got was a speck and a faint dark smudge in the dark.",
-      "lastAssistantRaw" : "[mood:frustrated] It's nearly impossible, and I'm wasting energy trying! The only thing I got was a speck and a faint dark smudge in the dark.",
+      "lastAssistant" : "Situation: nobody talked to you yet, so I have nothing to answer. Your last report was a speck and a faint dark smudge in the dark, and you called it impossible. I'm listening, so say what you hear.",
+      "lastAssistantRaw" : "[mood:thinking] Situation: nobody talked to you yet, so I have nothing to answer. Your last report was a speck and a faint dark smudge in the dark, and you called it impossible. I'm listening, so say what you hear.",
       "lastRawStream" : "",
       "lastTTSInput" : "I am still here with the screen off.",
       "loadingStatus" : "",
-      "moodEvents" : 7,
+      "moodEvents" : 4,
       "moodFires" : [
 
       ],
@@ -1321,123 +1290,107 @@
       "phaseTrace" : [
         {
           "label" : "listening",
-          "ms" : 1070266191.733375
+          "ms" : 1071148495.745208
         },
         {
           "label" : "processing",
-          "ms" : 1070273348.897
+          "ms" : 1071155785.803791
         },
         {
           "label" : "speaking",
-          "ms" : 1070276086.5445
+          "ms" : 1071158038.466958
         },
         {
           "label" : "listening",
-          "ms" : 1070281876.554208
+          "ms" : 1071169174.840541
         },
         {
           "label" : "processing",
-          "ms" : 1070335277.76975
-        },
-        {
-          "label" : "speaking",
-          "ms" : 1070336243.696625
+          "ms" : 1071215790.539583
         },
         {
           "label" : "listening",
-          "ms" : 1070345991.572791
+          "ms" : 1071217541.901708
         },
         {
           "label" : "processing",
-          "ms" : 1070397057.6305
+          "ms" : 1071275802.127125
         },
         {
           "label" : "listening",
-          "ms" : 1070397855.2065001
+          "ms" : 1071276791.3748749
         },
         {
           "label" : "processing",
-          "ms" : 1070421206.060625
+          "ms" : 1071302988.211875
         },
         {
           "label" : "end:interrupted:user",
-          "ms" : 1070421609.504458
+          "ms" : 1071305081.245791
         },
         {
           "label" : "listening",
-          "ms" : 1070421609.6863329
+          "ms" : 1071305081.578791
         },
         {
           "label" : "processing",
-          "ms" : 1070421618.1481659
+          "ms" : 1071305092.5735
         },
         {
           "label" : "speaking",
-          "ms" : 1070421622.68475
+          "ms" : 1071305101.161916
         },
         {
           "label" : "listening",
-          "ms" : 1070423949.097875
+          "ms" : 1071307626.299333
         },
         {
           "label" : "processing",
-          "ms" : 1070434631.2654999
+          "ms" : 1071315866.699458
         },
         {
           "label" : "speaking",
-          "ms" : 1070437440.7818331
+          "ms" : 1071317816.076416
         },
         {
           "label" : "listening",
-          "ms" : 1070442198.8692909
+          "ms" : 1071324852.1003751
         },
         {
           "label" : "processing",
-          "ms" : 1070443945.215541
+          "ms" : 1071328037.7225831
         },
         {
           "label" : "speaking",
-          "ms" : 1070444957.6583329
-        },
-        {
-          "label" : "end:interrupted:user",
-          "ms" : 1070445926.8685
+          "ms" : 1071330087.1876251
         },
         {
           "label" : "listening",
-          "ms" : 1070445926.943541
+          "ms" : 1071341922.585916
         },
         {
           "label" : "processing",
-          "ms" : 1070445930.5033751
-        },
-        {
-          "label" : "speaking",
-          "ms" : 1070447475.322208
+          "ms" : 1071341936.000791
         },
         {
           "label" : "listening",
-          "ms" : 1070450308.83025
+          "ms" : 1071342994.943875
         },
         {
           "label" : "processing",
-          "ms" : 1070457014.942458
-        },
-        {
-          "label" : "speaking",
-          "ms" : 1070458255.39425
+          "ms" : 1071401937.442041
         },
         {
           "label" : "listening",
-          "ms" : 1070469369.157625
+          "ms" : 1071403389.146625
         },
         {
           "label" : "processing",
-          "ms" : 1070517029.7312911
+          "ms" : 1071463832.199625
         },
         {
           "label" : "listening",
-          "ms" : 1070519745.516291
+          "ms" : 1071464873.088958
         }
       ],
       "replacementCharCount" : 0,
@@ -1482,9 +1435,9 @@
     },
     "search" : {
       "job" : {
-        "cursor" : 9,
-        "embedded" : 7,
-        "embeddedEntries" : 7,
+        "cursor" : 17,
+        "embedded" : 4,
+        "embeddedEntries" : 4,
         "failed" : 0,
         "stoppedMidText" : 0
       },
@@ -1575,7 +1528,7 @@
       "loadingModelSentinel" : {
         "modelID" : "volocal-v5-Q4_K_S.gguf",
         "staleLaunches" : 0,
-        "startedAt" : 1798767044.565032
+        "startedAt" : 1798767952.792649
       },
       "loadingOverride" : null,
       "memory" : {
@@ -1589,7 +1542,7 @@
       "samplingByModelID" : {
 
       },
-      "saveCount" : 10,
+      "saveCount" : 7,
       "schemaVersion" : 4,
       "staleSentinelAtLaunch" : null,
       "templateOverrideID" : "",
@@ -1608,7 +1561,7 @@
     },
     "timeline" : {
       "autoRecall" : true,
-      "nextSeq" : 10,
+      "nextSeq" : 18,
       "open" : true,
       "recall" : {
         "block" : "",
@@ -1620,7 +1573,7 @@
 
         ],
         "passed" : 0,
-        "query" : "Maybe we should also get some salad.",
+        "query" : "what toppings do you recommend",
         "rows" : [
 
         ],
@@ -1628,8 +1581,8 @@
         "rulesBlock" : "",
         "rulesTokens" : 0,
         "rulesUsed" : 0,
-        "searchMs" : 13.370041735470295,
-        "seq" : 7,
+        "searchMs" : 17.513958271592855,
+        "seq" : 15,
         "spread" : 0,
         "termRows" : [
 
@@ -1641,12 +1594,12 @@
         "topicMatched" : [
 
         ],
-        "totalMs" : 13.374708360061049,
+        "totalMs" : 17.535916762426496,
         "undefined" : "fewer than two rows",
         "used" : 0
       },
       "saving" : true,
-      "turns" : 9,
+      "turns" : 16,
       "writeErrors" : 0
     },
     "tools" : {
@@ -1666,7 +1619,7 @@
           ],
           "result" : null,
           "role" : "user",
-          "text" : "Situation: Thursday 2026-12-31 6:25 pm. No exchange yet.\nOverheard since the last report:\nnone\nLast glance: none\nSenses:\n- sound: nothing notable\nAgenda:\nnone\nMy recent acts:\nnone"
+          "text" : "Situation: Thursday 2026-12-31 6:43 pm. Last exchange 3 s ago.\nOverheard since the last report:\n[6:43 pm] the user: Maybe we should also get some salad.\nLast glance (6:40 pm): [mood:frustrated] Nearly pitch black, with just a few faint smudges and one tiny bright dot up in the middle, so I can't make anything out.\nSenses:\n- sound: nothing notable\nAgenda:\nnone\nMy recent acts:\n- [6:25 pm] said: Nothing so far, so I'm not sure who's heard what. Who's going to talk to you first? -> ignored\n- [6:26 pm] said: It's nearly impossible to make sense of that, and I'm wasting my energy trying. The only thing I got is a little speck and a faint dark smudge in the dark. -> ignored\n- [6:28 pm] said: It's nearly impossible, and I'm wasting energy trying! The only thing I got is a speck and a faint dark smudge in the dark. -> answered\n- [6:28 pm] said: It's nearly impossible, and I'm wasting energy trying! The only thing I got was a speck and a faint dark smudge in the dark. -> ignored\n- [6:40 pm] said: Situation: nobody has talked to me, and I've heard nothing. I'm wasting my energy trying to guess who's heard, and the only thing I got is a speck and a faint dark smudge in the dark. -> ignored"
         },
         {
           "calls" : [
@@ -1674,95 +1627,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "Nothing so far, so I'm not sure who's heard what. Who's going to talk to you first?"
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "user",
-          "text" : "Situation: Thursday 2026-12-31 6:26 pm. No exchange yet.\nOverheard since the last report:\nnone\nLast glance (6:26 pm): [mood:frustrated:3] Nearly pitch black, with just a few faint dark smudges and one tiny bright speck, so I can't make out who or what is there.\nSenses:\n- sound: nothing notable\nAgenda:\nnone\nMy recent acts:\n- [6:25 pm] said: Nothing so far, so I'm not sure who's heard what. Who's going to talk to you first? -> ignored"
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "assistant",
-          "text" : "It's nearly impossible to make sense of that, and I'm wasting my energy trying. The only thing I got is a little speck and a faint dark smudge in the dark."
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "assistant",
-          "text" : "Sure, pizza sounds great."
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "user",
-          "text" : "what toppings do you recommend"
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "assistant",
-          "text" : "I'd go with cheese, or a meaty sauce if you fancy something thicker."
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "user",
-          "text" : "Situation: Thursday 2026-12-31 6:28 pm. Last exchange 2 s ago.\nOverheard since the last report:\nnone\nLast glance (6:28 pm): [mood:frustrated:3] It's nearly pitch black, with only a few faint specks possibly in the upper dark, so I can't tell anything at all!\nSenses:\n- sound: nothing notable\nAgenda:\nnone\nMy recent acts:\n- [6:25 pm] said: Nothing so far, so I'm not sure who's heard what. Who's going to talk to you first? -> ignored\n- [6:26 pm] said: It's nearly impossible to make sense of that, and I'm wasting my energy trying. The only thing I got is a little speck and a faint dark smudge in the dark. -> ignored"
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "assistant",
-          "text" : "It's nearly impossible, and I'm wasting energy trying! The only thing I got is a speck and a faint dark smudge in the dark."
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "user",
-          "text" : "Maybe we should also get some salad."
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "assistant",
-          "text" : "Yes, salad sounds lovely to me."
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "user",
-          "text" : "Situation: Thursday 2026-12-31 6:28 pm. Last exchange 7 s ago.\nOverheard since the last report:\nnone\nLast glance (6:28 pm): [mood:frustrated] Nearly pitch black, with just a few faint specks that could be light or a ceiling fan, and I can't tell what's doing what.\nSenses:\n- sound: nothing notable\nAgenda:\nnone\nMy recent acts:\n- [6:25 pm] said: Nothing so far, so I'm not sure who's heard what. Who's going to talk to you first? -> ignored\n- [6:26 pm] said: It's nearly impossible to make sense of that, and I'm wasting my energy trying. The only thing I got is a little speck and a faint dark smudge in the dark. -> ignored\n- [6:28 pm] said: It's nearly impossible, and I'm wasting energy trying! The only thing I got is a speck and a faint dark smudge in the dark. -> answered"
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "assistant",
-          "text" : "It's nearly impossible, and I'm wasting energy trying! The only thing I got was a speck and a faint dark smudge in the dark."
+          "text" : "Situation: nobody talked to you yet, so I have nothing to answer. Your last report was a speck and a faint dark smudge in the dark, and you called it impossible. I'm listening, so say what you hear."
         }
       ],
       "lastCallText" : null,
@@ -1798,7 +1663,7 @@
       "suppressedCount" : 0
     },
     "ui" : {
-      "backgroundCount" : 160,
+      "backgroundCount" : 161,
       "brain" : {
         "activeModel" : "volocal-v5-Q4_K_S.gguf",
         "autoCompact" : true,
@@ -1808,8 +1673,8 @@
 
         ],
         "fit" : {
-          "headroomMB" : 3512.0999999999999,
-          "needMB" : 1562.0999999999999,
+          "headroomMB" : 3578.5,
+          "needMB" : 1581.0999999999999,
           "verdict" : "fits"
         },
         "hfError" : null,
@@ -1829,10 +1694,10 @@
           {
             "active" : false,
             "bytes" : 1069306368,
-            "fit" : "tight",
+            "fit" : "fits",
             "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q8_0.gguf",
             "name" : "gemma-3-1b-it-Q8_0",
-            "needMB" : 1993.0999999999999,
+            "needMB" : 2012.2,
             "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q8_0.gguf"
           },
           {
@@ -1841,34 +1706,34 @@
             "fit" : "fits",
             "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
             "name" : "Gemma 3 1B",
-            "needMB" : 1742.0999999999999,
+            "needMB" : 1761.0999999999999,
             "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf"
           },
           {
             "active" : false,
             "bytes" : 1674455040,
-            "fit" : "tight",
+            "fit" : "fits",
             "id" : "LiquidAI\/LFM2.5-2.6B-GGUF\/LFM2.5-2.6B-Q4_K_M.gguf",
             "name" : "LFM2.5 2.6B",
-            "needMB" : 2215.5999999999999,
+            "needMB" : 2234.6999999999998,
             "uiID" : "LiquidAI_LFM2.5-2.6B-GGUF_LFM2.5-2.6B-Q4_K_M.gguf"
           },
           {
             "active" : false,
             "bytes" : 2019377696,
-            "fit" : "tight",
+            "fit" : "fits",
             "id" : "bartowski\/Llama-3.2-3B-Instruct-GGUF\/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
             "name" : "Llama 3.2 3B",
-            "needMB" : 2204.4000000000001,
+            "needMB" : 2223.5,
             "uiID" : "bartowski_Llama-3.2-3B-Instruct-GGUF_Llama-3.2-3B-Instruct-Q4_K_M.gguf"
           },
           {
             "active" : false,
             "bytes" : 1107409472,
-            "fit" : "tight",
+            "fit" : "fits",
             "id" : "unsloth\/Qwen3-1.7B-GGUF\/Qwen3-1.7B-Q4_K_M.gguf",
             "name" : "Qwen3 1.7B",
-            "needMB" : 2207.5999999999999,
+            "needMB" : 2226.6999999999998,
             "uiID" : "unsloth_Qwen3-1.7B-GGUF_Qwen3-1.7B-Q4_K_M.gguf"
           },
           {
@@ -1877,7 +1742,7 @@
             "fit" : "fits",
             "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_M.gguf",
             "name" : "Qwen3.5 2B",
-            "needMB" : 1561.5,
+            "needMB" : 1580.5,
             "uiID" : "bartowski_Qwen_Qwen3.5-2B-GGUF_Qwen_Qwen3.5-2B-Q4_K_M.gguf"
           },
           {
@@ -1886,7 +1751,7 @@
             "fit" : "fits",
             "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
             "name" : "Qwen3.5 2B",
-            "needMB" : 1562.0999999999999,
+            "needMB" : 1581.2,
             "uiID" : "bartowski_Qwen_Qwen3.5-2B-GGUF_Qwen_Qwen3.5-2B-Q4_K_S.gguf"
           },
           {
@@ -1895,7 +1760,7 @@
             "fit" : "fits",
             "id" : "threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf",
             "name" : "Volocal v3",
-            "needMB" : 1562.5,
+            "needMB" : 1581.5999999999999,
             "uiID" : "threadedstack_volocal_volocal-v3-Q4_K_S.gguf"
           },
           {
@@ -1904,7 +1769,7 @@
             "fit" : "fits",
             "id" : "threadedstack\/volocal\/volocal-v4-Q4_K_S.gguf",
             "name" : "Volocal v4",
-            "needMB" : 1562.5,
+            "needMB" : 1581.5999999999999,
             "uiID" : "threadedstack_volocal_volocal-v4-Q4_K_S.gguf"
           },
           {
@@ -1913,7 +1778,7 @@
             "fit" : "fits",
             "id" : "threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf",
             "name" : "Volocal v5",
-            "needMB" : 1562.0999999999999,
+            "needMB" : 1581.0999999999999,
             "uiID" : "threadedstack_volocal_volocal-v5-Q4_K_S.gguf"
           }
         ],
@@ -1945,12 +1810,12 @@
           "typicalP" : 1
         },
         "storage" : {
-          "free" : 47505718790,
+          "free" : 51372849907,
           "models" : 12974062368,
           "partial" : 0
         },
         "template" : "auto",
-        "templateID" : "gguf",
+        "templateID" : "qwen3",
         "templatePreview" : "<|im_start|>system\nYou are Volocal, a friendly voice assistant.<|im_end|>\n<|im_start|>user\nHello!<|im_end|>\n<|im_start|>assistant\nHi! How can I help?<|im_end|>\n<|im_start|>user\nWhat can you do?<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n",
         "thinking" : "off",
         "thinkingSupported" : true
@@ -2001,13 +1866,13 @@
       ],
       "transcriptVisible" : false
     },
-    "uptime" : 406.97701096534729,
+    "uptime" : 512.45048701763153,
     "vision" : {
       "droppedByWarning" : false,
       "encoderBufferBytesConstant" : 16777216,
-      "footprintMB" : 994.29999999999995,
+      "footprintMB" : 949.79999999999995,
       "loaded" : false,
-      "marker" : "<__media_cb01df98eeaa7aae__>",
+      "marker" : "<__media_947f9be2dec6e46d__>",
       "nCtx" : 0,
       "path" : null,
       "pendingImages" : 0
@@ -2036,5 +1901,5 @@
       "speed" : 1
     }
   },
-  "startMs" : 1070571230.565541
+  "startMs" : 1071479481.059541
 }
