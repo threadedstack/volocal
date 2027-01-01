@@ -151,7 +151,7 @@ final class PerceptionDatasetRenderTests: XCTestCase {
     /// Renders the specs named by `VOLOCAL_DATASET_SPECS` to `VOLOCAL_DATASET_OUT` (`scripts/perception-dataset/generate.py render`).
     func testRenderTheDatasetSpecs() throws {
         let env = ProcessInfo.processInfo.environment
-        guard let specs = env["VOLOCAL_DATASET_SPECS"], let out = env["VOLOCAL_DATASET_OUT"] else { throw XCTSkip("VOLOCAL_DATASET_SPECS / VOLOCAL_DATASET_OUT are not set") }
+        guard let specs = env["VOLOCAL_DATASET_SPECS"], let out = env["VOLOCAL_DATASET_OUT"] else { return }   // not a dataset run: the check above is the whole test (a skipped test reads as a crash to scripts/test-changed.sh)
         let spec = try JSONDecoder().decode(Spec.self, from: try Data(contentsOf: URL(fileURLWithPath: specs)))
         let data = try JSONSerialization.data(withJSONObject: try render(spec), options: [.sortedKeys])
         try data.write(to: URL(fileURLWithPath: out))
