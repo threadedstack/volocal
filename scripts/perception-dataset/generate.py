@@ -18,6 +18,9 @@ if __name__ == "__main__":
     elif stage == "v2":
         import judge
         judge.v2(*sys.argv[2:4])
+    elif stage == "v3":
+        import topup
+        topup.v3(*sys.argv[2:5])
     elif stage == "readme":
         import check
         check.readme(*sys.argv[2:])
