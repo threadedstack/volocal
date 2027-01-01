@@ -901,6 +901,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private var warningDeferred = false
     private var settleTurn: UInt64?
     private var settlePending: Bool { settleTurn == turnSeq }
+    #if DEBUG
+    /// Harness: the settle reading of the last turn is still being taken.
+    var debugSettlePending: Bool { settlePending }
+    #endif
     private func runDeferredWarning() {
         guard warningDeferred, !isGenerating, !settlePending else { return }
         warningDeferred = false

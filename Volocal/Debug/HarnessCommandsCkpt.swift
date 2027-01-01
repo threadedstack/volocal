@@ -90,6 +90,9 @@ enum HarnessCommandsCkpt {
         h.register("ckpt_turn") { args in
             guard let a = args["audio"] as? String else { throw HarnessError("ckpt_turn needs audio") }
             var r = try await HarnessCommandsContext.spokenTurn(pipeline, a, stallS: (args["timeout"] as? Double) ?? 60)
+            // The turn's settled reading (`SettledExtra`) is taken within 2 s of its end and dropped when the next turn starts first: the next command
+            // starts only once it is taken, so the plan the handler measures against holds the reading of every turn the script ran.
+            while llm.debugSettlePending { try await Task.sleep(for: .milliseconds(20)) }
             r["state"] = await state(llm)
             r["warningHistory"] = llm.warningHistory
             return r
