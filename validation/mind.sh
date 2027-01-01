@@ -99,16 +99,29 @@ c 04-say inject_assistant '{"text":"[happy] Hello, I am here."}'
 wait_ps perception_state 'r["addressed"]' 60 || { echo "FAIL the companion having spoken did not make the next final addressed"; fail=1; }
 wait_ps state 'r["pipeline"]["state"]=="listening"' 60 || { echo "FAIL the pipeline is not listening after the companion spoke"; fail=1; }
 c 04-before state '{}'
+# A perception report may follow the exchange a moment after its end (the loop reports on events) and starts the next turn, which resets the per-turn speech
+# count and adds its own `Situation:` row: the reply is judged on the snapshots taken while the turn runs, one row added by the user's words.
+rm -f "$EV"/04-snap-*.json; touch "$EV/04-snapping"
+( n=0; while [ -f "$EV/04-snapping" ]; do n=$((n+1)); $D cmd state '{}' > "$EV/04-snap-$n.json" 2>&1; done ) &
+SNAPPER=$!
 c 04-inject inject_audio '{"path":"mind-hello.aiff"}' 60
 c 04-wait wait_turn '{"timeout":200}' 210
+rm -f "$EV/04-snapping"; wait $SNAPPER 2>/dev/null
 c 04-state state '{}'
 ck "$EV/04-wait.json" 'isinstance(r,str) and len(r.split())>=1' "the turn ended with a reply: $(j 04-wait 'repr(r)[:120]')"
-python3 -I - "$EV/04-before.json" "$EV/04-state.json" <<'PY' || fail=1
-import json,sys
-a=json.load(open(sys.argv[1])); a=a.get("result",a); b=json.load(open(sys.argv[2])); b=b.get("result",b)
+python3 -I - "$EV/04-before.json" "$EV" <<'PY' || fail=1
+import json,sys,glob
+a=json.load(open(sys.argv[1])); a=a.get("result",a)
 users=lambda s: sum(1 for m in s["pipeline"]["history"] if m["role"]=="user")
+snaps=[]
+for f in sorted(glob.glob(sys.argv[2]+"/04-snap-*.json")):
+    try: d=json.load(open(f)); snaps.append(d.get("result",d))
+    except Exception: pass
+def good(b): return users(b)==users(a)+1 and b["pipeline"]["segmentsBegun"]>=1 and ((b["llm"]["remote"] or {}).get("requests",0))>=1 and b["llm"]["activeRoute"]=="remote" and not b["llm"]["isModelLoaded"]
+hit=[b for b in snaps if good(b)]
+b=(hit or snaps or [a])[-1]
 segs=b["pipeline"]["segmentsBegun"]; rem=(b["llm"]["remote"] or {}).get("requests",0)
-ok=users(b)==users(a)+1 and segs>=1 and rem>=1 and b["llm"]["activeRoute"]=="remote" and not b["llm"]["isModelLoaded"]
+ok=bool(hit)
 print(("PASS " if ok else "FAIL ")+"the reply was spoken (%d segment(s)), came from the remote server (%d request(s)), with no model loaded"%(segs,rem)); sys.exit(0 if ok else 1)
 PY
 c 04-unlisten toggle_listening '{}'; LISTEN=0

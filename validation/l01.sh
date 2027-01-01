@@ -110,6 +110,11 @@ c acts3 perception_acts '{}'
 ck 'not any(a["outcome"]=="pending" for a in r["acts3"]["acts"]) and [a["outcome"] for a in r["acts3"]["acts"] if a["outcome"]!="ignored"].count("answered")>=1 and len(r["acts3"]["acts"])==len(r["acts2"]["acts"])' "the pending act settled answered, no act was added by the user's turn"
 
 echo "== a tick with nothing new settles nothing twice"
+# A report starts only when no turn is running and the phone is not speaking (the reply of the user's turn may still be playing): wait for that.
+for _ in $(seq 1 90); do
+  c idle4 state '{}'
+  python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); sys.exit(0 if r["pipeline"]["state"]=="listening" else 1)' "$EV/idle4.json" && break
+done
 c tick2 perception_tick '{}' 150
 $D cmd wait_turn '{"timeout":120}' 130 > "$EV/wait3.json" 2>&1
 c acts4 perception_acts '{}'
