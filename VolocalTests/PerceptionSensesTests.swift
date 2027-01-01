@@ -74,6 +74,16 @@ final class PerceptionSensesTests: XCTestCase {
         XCTAssertEqual(SenseWording.speaker(userName: nil), "the user")
         XCTAssertEqual(SenseWording.speaker(userName: "  "), "the user")
         XCTAssertEqual(SenseWording.speaker(userName: "Lance"), "Lance")
+        XCTAssertEqual(SenseWording.speaker(userName: "Lance", scene: "dishes, voices"), "Lance", "one voice is the user")
+        XCTAssertEqual(SenseWording.speaker(userName: "Lance", scene: "dishes, several voices"), "someone else")
+        XCTAssertEqual(SenseWording.speaker(userName: "Lance", scene: "TV"), "TV")
+    }
+
+    func testUserNameFromFacts() {
+        XCTAssertEqual(SenseWording.userName(fromFacts: ["likes tea", "My name is lance"]), "Lance")
+        XCTAssertEqual(SenseWording.userName(fromFacts: ["The user's name is Sara Jones"]), "Sara")
+        XCTAssertEqual(SenseWording.userName(fromFacts: ["call me Bo"]), "Bo")
+        XCTAssertNil(SenseWording.userName(fromFacts: ["has a dog called Rex", "likes tea"]))
     }
 
     // MARK: Addressed or overheard

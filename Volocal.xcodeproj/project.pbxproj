@@ -214,6 +214,7 @@
 		4EC19B61EFA635704FECD37C /* fishhook.c in Sources */ = {isa = PBXBuildFile; fileRef = FA327B43F54C8F36DD642B29 /* fishhook.c */; };
 		4EE0E0DC24D8EA14C1406BE7 /* PassageSplitterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8186129B453883BE436B2E00 /* PassageSplitterTests.swift */; };
 		4F6B5CCBCFD317C6003449D5 /* NetSurfaceProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = D530947037601227A66DF377 /* NetSurfaceProbe.swift */; };
+		4F909E83DAA583C272A69437 /* ContactsSense.swift in CopyFiles */ = {isa = PBXBuildFile; fileRef = C257531AF23DEBB827ACBE64 /* ContactsSense.swift */; };
 		4FB2DAADE61451A2C2C196C9 /* BraveSearch.swift in CopyFiles */ = {isa = PBXBuildFile; fileRef = 66E03E665DA976F6ABDF7843 /* BraveSearch.swift */; };
 		50128435EAE635CB38B33899 /* PerceptionSenses.swift in CopyFiles */ = {isa = PBXBuildFile; fileRef = 92672CBEED78BEEB01604B2D /* PerceptionSenses.swift */; };
 		50454DDA0ABC02CC413402F4 /* WarningShedding.swift in CopyFiles */ = {isa = PBXBuildFile; fileRef = CA70E2B7C907547B7048F332 /* WarningShedding.swift */; };
@@ -308,6 +309,7 @@
 		6F5B468F751ED313968BFD5B /* RuleMemoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A781E3107A958B5BED2003C /* RuleMemoryTests.swift */; };
 		6F83CCB8DC4BF54B7472B26E /* MemoryEstimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 432D5FCFD5DF103303D0BF04 /* MemoryEstimator.swift */; };
 		70029ED236E03CA6E4808420 /* StatefulTTSTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 283D6E4A9DEB5C4969B4021A /* StatefulTTSTests.swift */; };
+		702BEFAAE90914AA6926C017 /* ContactsSense.swift in Sources */ = {isa = PBXBuildFile; fileRef = C257531AF23DEBB827ACBE64 /* ContactsSense.swift */; };
 		70A1EC53CC5D6DC2883FB64E /* ModelRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56145527C4154E11A68CE15E /* ModelRecord.swift */; };
 		70C80B669E92F8004502EB5D /* ModelCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CB8080AD56FA88355E42DAB /* ModelCatalogTests.swift */; };
 		713F26B3BE7445D963CCCE56 /* blue-square.png in Resources */ = {isa = PBXBuildFile; fileRef = 0E1F747A5088058EA4C22CC5 /* blue-square.png */; };
@@ -713,20 +715,20 @@
 		1AC32C4677AC7616C49E9C0E /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = K02;
+			dstPath = K01;
 			dstSubfolderSpec = 7;
 			files = (
-				6D6F2BCF61A99A8238D73FD5 /* calibration.json in CopyFiles */,
+				44ACBA87509E7C8FEF9A0383 /* calibration.json in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		467FE644B975779AA60F2652 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = K01;
+			dstPath = K02;
 			dstSubfolderSpec = 7;
 			files = (
-				44ACBA87509E7C8FEF9A0383 /* calibration.json in CopyFiles */,
+				6D6F2BCF61A99A8238D73FD5 /* calibration.json in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -756,6 +758,7 @@
 				7C7A1DFD2302F442DD8E4619 /* CompactToolFormat.swift in CopyFiles */,
 				47C283D97981C3727C8657B8 /* CompactionJob.swift in CopyFiles */,
 				A3C5D640F66D086948290AD1 /* CompanionVoice.swift in CopyFiles */,
+				4F909E83DAA583C272A69437 /* ContactsSense.swift in CopyFiles */,
 				86547718ED4432D9B020155F /* ContentView.swift in CopyFiles */,
 				3EC27F6A1F9CF45087411E5D /* ContextAssembler.swift in CopyFiles */,
 				98031FECFF0329E741CA372D /* ContextBudget.swift in CopyFiles */,
@@ -1326,6 +1329,7 @@
 		C166D675BFFD6B97F00E5E0F /* ToolStepWindowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolStepWindowTests.swift; sourceTree = "<group>"; };
 		C16D8AE727B54CBE6AC2C957 /* ModelGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelGeometry.swift; sourceTree = "<group>"; };
 		C1F3808A683F3245246A282F /* BackgroundWork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundWork.swift; sourceTree = "<group>"; };
+		C257531AF23DEBB827ACBE64 /* ContactsSense.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsSense.swift; sourceTree = "<group>"; };
 		C39C0BF37937D7BD73959753 /* LoadEstimateReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadEstimateReport.swift; sourceTree = "<group>"; };
 		C3F119EF4BADF9473129B4B3 /* TurnTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnTracker.swift; sourceTree = "<group>"; };
 		C4F05D955D59A6C7B0384696 /* LocalLlamaProvider+Memory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LocalLlamaProvider+Memory.swift"; sourceTree = "<group>"; };
@@ -2168,6 +2172,7 @@
 			isa = PBXGroup;
 			children = (
 				CDC50E9AAB67F5A0E80DF847 /* CalendarSense.swift */,
+				C257531AF23DEBB827ACBE64 /* ContactsSense.swift */,
 				904FB3F7C1A991894B090108 /* DeviceSenses.swift */,
 				F473308D78CCA778CC089A99 /* HealthSense.swift */,
 				09B9894247F512F08EC8C0B1 /* LocationSense.swift */,
@@ -2573,6 +2578,7 @@
 				1B8DE94BDF375EBACA0A7CBF /* CompactToolFormat.swift in Sources */,
 				0359B23A3DA2A17541A9FF5A /* CompactionJob.swift in Sources */,
 				356A8D3BEA2E854657C737EB /* CompanionVoice.swift in Sources */,
+				702BEFAAE90914AA6926C017 /* ContactsSense.swift in Sources */,
 				30DFFAC8BF2BD05FB1BEBF38 /* ContentView.swift in Sources */,
 				6A8441FF8E4A649FE8EF0257 /* ContextAssembler.swift in Sources */,
 				79E135A237C0137A6F171D17 /* ContextBudget.swift in Sources */,

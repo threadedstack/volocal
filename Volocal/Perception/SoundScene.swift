@@ -5,12 +5,13 @@ private let logger = VLog.logger("perception")
 
 /// What the microphone hears besides the words, in words (spec section K, sense `sound`): `dishes, voices`, `doorbell`, `silence`. The
 /// classifier is Apple's built-in sound classifier (version 1, 303 classes) run on the same microphone audio the recogniser reads.
-/// It has no television or radio class, so the scene never says `TV`.
+/// It has no television or radio class (the scene never says `TV`), and it cannot count voices: its `chatter` and `crowd` classes are the
+/// several voices a scene can name.
 enum SoundScene {
     /// The classifier labels that matter to a companion and the words they are reported as. Everything else the classifier knows (a car passing,
     /// wind) is not reported.
     static let words: [String: String] = [
-        "speech": "voices", "whispering": "whispering",
+        "speech": "voices", "chatter": "several voices", "crowd": "several voices", "whispering": "whispering",
         "door_bell": "doorbell", "knock": "knock", "door_slam": "door slam",
         "dog": "dog", "dog_bark": "dog", "dog_howl": "dog", "dog_bow_wow": "dog", "dog_growl": "dog", "dog_whimper": "dog",
         "baby_crying": "baby crying", "crying_sobbing": "crying", "baby_laughter": "baby laughing",

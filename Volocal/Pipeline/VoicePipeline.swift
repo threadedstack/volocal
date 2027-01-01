@@ -395,6 +395,8 @@ final class VoicePipeline: ObservableObject {
         job.start = { [weak self] report in self?.beginProactiveTurn(report: report) != nil }
         job.poke = { [weak self] in self?.idle.poke() }
         job.store.onEvent = { [weak job] in job?.eventArrived() }
+        job.glance = { _ = await PerceptionSenses.shared.glance() }
+        PerceptionSenses.shared.factTexts = { [weak self] in self?.memoryContext.facts.map(\.text) ?? [] }
         idle.register(job)
         job.refreshTicker()
         NotificationCenter.default.addObserver(forName: .llmModeChanged, object: nil, queue: .main) { [weak job] _ in

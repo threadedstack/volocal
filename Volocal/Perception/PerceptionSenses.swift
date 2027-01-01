@@ -18,6 +18,12 @@ final class PerceptionSenses: ObservableObject {
     let motion = MotionSense()
     let network = NetworkSense()
     let weather = WeatherSense()
+    let contacts = ContactsSense()
+    var contactsSense: ContactsSense? { contacts }
+    /// The memory's facts, as lines (set by the pipeline): where the user's first name is found.
+    var factTexts: () -> [String] = { [] }
+    /// The sound scene's current reading, as the speaker label needs it.
+    private var scene = ""
     private(set) var senses: [any PerceptionSense] = []
     /// `word=state` for every sense, `;`-joined: changes as the permission prompts are answered (DEBUG UI tests read it to know they are done).
     @Published private(set) var accessSummary = ""
@@ -40,7 +46,7 @@ final class PerceptionSenses: ObservableObject {
         network.isAtHome = { [weak self] in self?.location.atHome ?? false }
         motion.onActivityChange = { [weak self] in self?.requestGlance() }
         defer { summarize() }
-        senses = [location, CalendarSense(), motion, PhoneSense(), network, AudioRouteSense(), weather, HealthSense(), FocusSense(), PlayingSense(), PhotosSense()]
+        senses = [location, CalendarSense(), motion, PhoneSense(), network, AudioRouteSense(), weather, HealthSense(), FocusSense(), PlayingSense(), PhotosSense(), contacts]
     }
 
     private static var modeWatch: AnyCancellable?
@@ -69,6 +75,7 @@ final class PerceptionSenses: ObservableObject {
         let analyzer = SoundSceneAnalyzer { [weak self] text in
             Task { @MainActor in
                 guard let self, self.running else { return }
+                self.scene = text
                 self.store.observe("sound", text)
                 self.requestGlance()
             }
@@ -112,9 +119,12 @@ final class PerceptionSenses: ObservableObject {
 
     /// A final transcript the companion was not spoken to with (spec: the overheard log). The loop is told through the store.
     func heard(_ text: String, at: Date = Date()) {
-        store.overheard(text, speaker: SenseWording.speaker(userName: nil), at: at)
+        store.overheard(text, speaker: SenseWording.speaker(userName: userName, scene: scene), at: at)
         requestGlance()
     }
+
+    /// The user's first name when the memory has it (a fact such as `my name is Lance`), spelled as the contacts have it.
+    var userName: String? { SenseWording.userName(fromFacts: factTexts()).map { contacts.spelled($0) } }
 
     /// The user spoke (addressed or not): the room is looked at.
     func userSpoke() { requestGlance() }

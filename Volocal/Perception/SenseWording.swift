@@ -167,11 +167,31 @@ enum SenseWording {
         return "last photo taken at \(SituationReport.clock(t, tz))"
     }
 
-    /// Who an overheard line is from: the user's name when the phone knows it, else `the user`. Every human voice is the user: the phone has no
-    /// way to tell voices apart.
-    static func speaker(userName: String?) -> String {
+    /// Who an overheard line is from: `TV` when the sound scene says television or radio, `someone else` when it says more than one voice,
+    /// else the user's name when the phone knows it, else `the user`. The phone cannot tell voices apart by itself, so every other human voice
+    /// is the user.
+    static func speaker(userName: String?, scene: String = "") -> String {
+        let words = scene.lowercased().split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+        if words.contains("tv") || words.contains("radio") { return "TV" }
+        if words.contains("several voices") || words.contains("two voices") { return "someone else" }
         let n = userName.map { SituationReport.oneLine($0) } ?? ""
         return n.isEmpty ? "the user" : n
+    }
+
+    /// The user's first name from the memory's facts: `my name is Lance`, `The user's name is Lance Tipton`, `call me Lance`.
+    static func userName(fromFacts facts: [String]) -> String? {
+        let patterns = ["(?i)\\bmy name(?:'s| is)\\s+([\\p{L}][\\p{L}'-]*)", "(?i)\\b(?:user|his|her|their)(?:'s)? name(?:'s| is)\\s+([\\p{L}][\\p{L}'-]*)",
+                        "(?i)\\b(?:call me|i am called|i'm called)\\s+([\\p{L}][\\p{L}'-]*)"]
+        for f in facts {
+            for p in patterns {
+                guard let re = try? NSRegularExpression(pattern: p), let m = re.firstMatch(in: f, range: NSRange(f.startIndex..., in: f)),
+                      let r = Range(m.range(at: 1), in: f) else { continue }
+                let w = String(f[r])
+                if w.lowercased() == "is" || w.lowercased() == "not" { continue }
+                return w.prefix(1).uppercased() + w.dropFirst()
+            }
+        }
+        return nil
     }
 
     private static func gregorian(_ tz: TimeZone) -> Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = tz; return c }
