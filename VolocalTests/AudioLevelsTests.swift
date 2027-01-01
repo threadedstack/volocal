@@ -199,6 +199,20 @@ final class AudioLevelsTests: XCTestCase {
         XCTAssertGreaterThan(bridge.levels.inputPeak(window: 1, at: CFAbsoluteTimeGetCurrent() + 0.1), 0)   // injected buffers are stamped at their end
     }
 
+    /// Speech played at the loudness stage's -5 dBFS is past the top of the -60...-10 map: the meter reads 1, the peak-hold the gate compares with keeps
+    /// the real level, so a mic level under it is measured against that output and not against a saturated 1.
+    func testPeakHoldKeepsLevelsPastTheTopOfTheMapWhileTheMeterSaturates() {
+        let levels = AudioLevels()
+        let loud = powf(10, -5.0 / 20)
+        levels.publishOutput(rms: loud, wallSec: 100)
+        levels.publishInput(rms: powf(10, -17.0 / 20), gateRMS: powf(10, -17.0 / 20), sampleTimeSec: 100, wallSec: 100)
+        XCTAssertEqual(levels.snapshot.output, 1)
+        XCTAssertEqual(levels.outputPeak(window: 0.5, at: 100.01), 1.1, accuracy: 0.01)
+        XCTAssertEqual(levels.inputPeak(window: 0.5, at: 100.01), 0.86, accuracy: 0.01)
+        let aligned = levels.alignedGateLevels(window: 0.5, hold: 0.35, margin: 0.15, floor: 0.15, at: 100.01)
+        XCTAssertLessThan(aligned.input, aligned.output - 0.15, "an echo 12 dB under the output does not clear the gate")
+    }
+
     /// Muting mid-chunk discards the partial chunk (and returns its slot) so stale audio never splices into STT.
     func testMuteAndClearDiscardPartialChunk() async {
         let bridge = AudioBridge()

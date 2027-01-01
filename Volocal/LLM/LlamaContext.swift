@@ -1072,7 +1072,8 @@ actor LlamaContext {
 
     /// What a memory warning decides from: the checkpoints held and the reading speed of the last completed prefill (tokens read, not reused, per second; 0 before any).
     func checkpointSummary() -> (checkpoints: [WarningShedding.Checkpoint], readTokensPerSecond: Double) {
-        let all: [(CheckpointKind, StateCheckpoint?)] = [(.system, systemCheckpoint), (.rolling, rollingCheckpoint), (.turn, turnCheckpoint), (.beforeLastFrame, beforeLastFrameCheckpoint)]
+        // Every snapshot `checkpointBytes` counts (the settled extra is recorded net of them), so the design point the warning measures against holds the same bytes.
+        let all: [(CheckpointKind, StateCheckpoint?)] = [(.system, systemCheckpoint), (.rolling, rollingCheckpoint), (.turn, turnCheckpoint), (.beforeLastFrame, beforeLastFrameCheckpoint), (.userEnd, userEndCheckpoint)]
         let held = all.compactMap { k, c in c.map { WarningShedding.Checkpoint(kind: k, tokens: $0.tokens, bytes: UInt64($0.data.count)) } }
         let done = lastPrefix.flatMap { $0.cancelled ? nil : $0 }
         let read = done.map { $0.tokens - $0.reused } ?? 0
@@ -1108,6 +1109,7 @@ actor LlamaContext {
         if kinds.contains(.rolling) { rollingCheckpoint = nil }
         if kinds.contains(.turn) { turnCheckpoint = nil }
         if kinds.contains(.beforeLastFrame) { beforeLastFrameCheckpoint = nil }
+        if kinds.contains(.userEnd) { userEndCheckpoint = nil }
     }
 
     /// Drops the snapshots (a model swap frees the whole context anyway; tests use this to force a full prefill).

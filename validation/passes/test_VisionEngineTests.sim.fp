@@ -1,4 +1,4 @@
-e7bb81f8dc75730b433ddbfd5d9c2f7920339d5ddb06ea7f906b8036d9d5e2e3
+03c32f580c4256bbb6f1a0d85054b4d2188e3a1c954a1e022b3c5c8d764e8ece
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -297,7 +297,7 @@ c0c91cdfe583d425  Volocal/LLM/LlamaContext.swift :: LlamaContext.batch#0
 b3a68fa943472a52  Volocal/LLM/LlamaContext.swift :: LlamaContext.cancel#0
 862e00639ed301bc  Volocal/LLM/LlamaContext.swift :: LlamaContext.cancelState#0
 fcd818d7546d0f67  Volocal/LLM/LlamaContext.swift :: LlamaContext.checkpointBytes#0
-e3af38a4f58b7c89  Volocal/LLM/LlamaContext.swift :: LlamaContext.checkpointSummary#0
+0458537fbaccd677  Volocal/LLM/LlamaContext.swift :: LlamaContext.checkpointSummary#0
 4b193eee38ea31c5  Volocal/LLM/LlamaContext.swift :: LlamaContext.chunkSize#0
 7e96f6da9745a90f  Volocal/LLM/LlamaContext.swift :: LlamaContext.clear#0
 82decb2076b5865f  Volocal/LLM/LlamaContext.swift :: LlamaContext.context#0
@@ -305,7 +305,7 @@ e3af38a4f58b7c89  Volocal/LLM/LlamaContext.swift :: LlamaContext.checkpointSumma
 301da528f7705ede  Volocal/LLM/LlamaContext.swift :: LlamaContext.create#0
 b71f73fc77d66121  Volocal/LLM/LlamaContext.swift :: LlamaContext.create#1
 41af8cce1e49a3a9  Volocal/LLM/LlamaContext.swift :: LlamaContext.deinit#0
-b27d84f71a75efc9  Volocal/LLM/LlamaContext.swift :: LlamaContext.discardCheckpoints#0
+2ec2461c8af0cd6b  Volocal/LLM/LlamaContext.swift :: LlamaContext.discardCheckpoints#0
 a1895555fee89a01  Volocal/LLM/LlamaContext.swift :: LlamaContext.discardCheckpoints#1
 a41a1000adde0bdb  Volocal/LLM/LlamaContext.swift :: LlamaContext.freeVision#0
 758e222dcff42fec  Volocal/LLM/LlamaContext.swift :: LlamaContext.generationID#0

@@ -100,7 +100,7 @@ final class AudioLevels: @unchecked Sendable {
             s.snap.inputRMS = rms
             s.snap.input = Self.normalized(rms: rms)
             s.snap.inputUpdates &+= 1
-            s.inputPeaks.record(gateRMS.map { Self.normalized(rms: $0) } ?? s.snap.input, at: wallSec)
+            s.inputPeaks.record(Self.normalizedUncapped(rms: gateRMS ?? rms), at: wallSec)   // the gate compares levels with the output's: neither saturates at the map's top
             if s.lastLevelSampleSec >= 0 {
                 let gap = (sampleTimeSec - s.lastLevelSampleSec) * 1000
                 if gap > 0, gap < 1000 {
@@ -134,7 +134,7 @@ final class AudioLevels: @unchecked Sendable {
         _ = state.withLockIfAvailable { s in
             s.snap.outputRMS = rms
             s.snap.output = Self.normalized(rms: rms)
-            s.outputPeaks.record(s.snap.output, at: wallSec)
+            s.outputPeaks.record(Self.normalizedUncapped(rms: rms), at: wallSec)
             s.snap.outputUpdates &+= 1
             if rms > Self.audibleRMS {
                 if s.audibleFirst == 0 { s.audibleFirst = wallSec - 1 / OutputLevelMeter.publishHz }
@@ -164,11 +164,11 @@ final class AudioLevels: @unchecked Sendable {
 
     var input: Float { state.withLock { $0.snap.input } }
     var output: Float { state.withLock { $0.snap.output } }
-    /// Peak-hold of the input level (0...1) over the trailing `window` seconds ending at `now`.
+    /// Peak-hold of the input level (the map, not capped at 1) over the trailing `window` seconds ending at `now`.
     func inputPeak(window: Double, at now: Double = CFAbsoluteTimeGetCurrent()) -> Float {
         state.withLock { $0.inputPeaks.peak(window: window, at: now) }
     }
-    /// Peak-hold of the output (TTS) level (0...1) over the trailing `window` seconds ending at `now`.
+    /// Peak-hold of the output (TTS) level (the map, not capped at 1) over the trailing `window` seconds ending at `now`.
     func outputPeak(window: Double, at now: Double = CFAbsoluteTimeGetCurrent()) -> Float {
         state.withLock { $0.outputPeaks.peak(window: window, at: now) }
     }

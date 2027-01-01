@@ -1,4 +1,4 @@
-ff020304fc19ce2a29b70de934bc3da43ea2b5462a2c289c23ec800ff82a0670
+eb1f9142491f8440bb7578e0207a045dcb684e84ce54a953ac9ff4f99c9416cb
 v2
 cf9e5b5c17a72cad  Volocal/Debug/GGUFFixtures.swift :: <rest>
 0e444fe7433ecd34  Volocal/Debug/GGUFFixtures.swift :: GGUFBuilder.Tensor.dims#0
@@ -440,14 +440,14 @@ c0c91cdfe583d425  Volocal/LLM/LlamaContext.swift :: LlamaContext.batch#0
 b3a68fa943472a52  Volocal/LLM/LlamaContext.swift :: LlamaContext.cancel#0
 862e00639ed301bc  Volocal/LLM/LlamaContext.swift :: LlamaContext.cancelState#0
 fcd818d7546d0f67  Volocal/LLM/LlamaContext.swift :: LlamaContext.checkpointBytes#0
-e3af38a4f58b7c89  Volocal/LLM/LlamaContext.swift :: LlamaContext.checkpointSummary#0
+0458537fbaccd677  Volocal/LLM/LlamaContext.swift :: LlamaContext.checkpointSummary#0
 4b193eee38ea31c5  Volocal/LLM/LlamaContext.swift :: LlamaContext.chunkSize#0
 82decb2076b5865f  Volocal/LLM/LlamaContext.swift :: LlamaContext.context#0
 28e2d0e8eff59f3b  Volocal/LLM/LlamaContext.swift :: LlamaContext.contextSize#0
 301da528f7705ede  Volocal/LLM/LlamaContext.swift :: LlamaContext.create#0
 b71f73fc77d66121  Volocal/LLM/LlamaContext.swift :: LlamaContext.create#1
 41af8cce1e49a3a9  Volocal/LLM/LlamaContext.swift :: LlamaContext.deinit#0
-b27d84f71a75efc9  Volocal/LLM/LlamaContext.swift :: LlamaContext.discardCheckpoints#0
+2ec2461c8af0cd6b  Volocal/LLM/LlamaContext.swift :: LlamaContext.discardCheckpoints#0
 a1895555fee89a01  Volocal/LLM/LlamaContext.swift :: LlamaContext.discardCheckpoints#1
 a41a1000adde0bdb  Volocal/LLM/LlamaContext.swift :: LlamaContext.freeVision#0
 5b8bff071f929ae2  Volocal/LLM/LlamaContext.swift :: LlamaContext.generatedTokens#0

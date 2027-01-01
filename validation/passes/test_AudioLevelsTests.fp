@@ -1,4 +1,4 @@
-c2db79453be4b218ba97e1226f8274b0df6cce5521ebcc5374cb08dec28bdd85
+12d0d77682c6a325238c27e36acc967ef267bc686617d76024d177f8aef593df
 v2
 94bccfe5f9e717b8  Volocal/Audio/AudioLevels.swift :: <rest>
 1e02da9d09cae474  Volocal/Audio/AudioLevels.swift :: AudibleSpanTracker.first#0
@@ -64,6 +64,7 @@ ec055407891da6a7  Volocal/Audio/AudioLevels.swift :: AudioLevels.inputPeak#0
 6fa28a5c4cdfb080  Volocal/Audio/AudioLevels.swift :: AudioLevels.intervalRingSize#0
 6b6140f73d10a051  Volocal/Audio/AudioLevels.swift :: AudioLevels.levelSpacingMs#0
 c6e5f97d672ecfd3  Volocal/Audio/AudioLevels.swift :: AudioLevels.normalized#0
+73bcf4c5dfb4d5c8  Volocal/Audio/AudioLevels.swift :: AudioLevels.normalizedUncapped#0
 b5bed29ac4bd05e5  Volocal/Audio/AudioLevels.swift :: AudioLevels.noteCallback#0
 0ed32f0ba74a9f4e  Volocal/Audio/AudioLevels.swift :: AudioLevels.output#0
 0d488c87745469d7  Volocal/Audio/AudioLevels.swift :: AudioLevels.outputNowIfAvailable#0
@@ -139,7 +140,7 @@ ad54db982225caaf  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.lockMisse
 2b5ae913c01beaa5  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.poolFormat#0
 83bb8c5ca27a870f  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.poolFreeCount#0
 130d0f2a6e63e583  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.poolRebuilds#0
-7b1ccb58cd074424  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.publishLevels#0
+3334ffcca9f60a28  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.publishLevels#0
 f568c40e61919bba  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.resetPool#0
 5442f2e3dd2c289a  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.rms#0
 ca5e7900993540b1  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.setDuckDrop#0

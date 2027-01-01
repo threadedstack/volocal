@@ -1,4 +1,4 @@
-a2df5da363e2be7c2355d7a28032b6970231a28b9496771e51208c2c06bf5bc0
+9d1b88a25640cbbb87a828040c2ae408c9fa6f91c3dfb2704c76297c8a29d34c
 v2
 94bccfe5f9e717b8  Volocal/Audio/SharedAudioEngine.swift :: <rest>
 0764b7948cdf7a89  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.Guarded.accumulator#0
@@ -39,7 +39,7 @@ ad54db982225caaf  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.lockMisse
 43b459ba6a0dd179  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.micMuted#0
 2b5ae913c01beaa5  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.poolFormat#0
 130d0f2a6e63e583  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.poolRebuilds#0
-7b1ccb58cd074424  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.publishLevels#0
+3334ffcca9f60a28  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.publishLevels#0
 f568c40e61919bba  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.resetPool#0
 5442f2e3dd2c289a  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.rms#0
 ca5e7900993540b1  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.setDuckDrop#0

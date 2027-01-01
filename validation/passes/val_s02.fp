@@ -1,4 +1,4 @@
-f41036f3f0a5fd8f093dcaca4aa57be1b25033475368f5844d8b018676ddad01
+999d2cc223ba9c57af4e79cab98875c81cd02bfc855928e248f3187091a3e357
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -924,7 +924,7 @@ c145258ddf7ad479  Volocal/Models/MemoryBudget.swift :: MemoryBudget.orderLock#0
 1e70ebfae507a9c9  Volocal/Models/MemoryBudget.swift :: MemoryBudget.recordDelta#0
 913408b83a093859  Volocal/Models/MemoryBudget.swift :: MemoryBudget.settledFootprint#0
 75c8c66e216b052c  Volocal/Models/MemoryBudget.swift :: MemoryBudget.settledFootprintIfStable#0
-6de4fd203f961b9f  Volocal/Models/MemoryBudget.swift :: MemoryBudget.settledReading#0
+d77308ec7bde186c  Volocal/Models/MemoryBudget.swift :: MemoryBudget.settledReading#0
 06b47066b5f03b52  Volocal/Models/MemoryBudget.swift :: MemoryBudget.snapshot#0
 6f29077aaad1997b  Volocal/Models/MemoryBudget.swift :: MemoryBudget.systemAvailable#0
 7b0a0106c761ad2d  Volocal/Models/MemoryBudget.swift :: MemoryBudget.systemFootprint#0
