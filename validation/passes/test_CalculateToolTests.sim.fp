@@ -1,4 +1,4 @@
-317ab5b7472ad05f740a634fe6cebb283bdcbbd432f5d587b3149824732b2822
+0bec800b6ebc6f2f29f9e09f8f86c287c6e54c237f50f2fb61699274cdc2a7e1
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -399,7 +399,7 @@ a8819edd108239bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentT
 45b0184ee3cfb709  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.selfInterrupts#0
 366309f2f89816af  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.sentenceBuffer#0
 879ebdcf5e6a7845  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupCallbacks#0
-ccaf9eeaddd06731  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupEngineJobs#0
+c163d9e46aa43d39  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupEngineJobs#0
 34bbb4bea3a3bb5d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupIdleWork#0
 f539614c560853df  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.sharedAudio#0
 5490bdc596f39587  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.speakingBackchannel#0

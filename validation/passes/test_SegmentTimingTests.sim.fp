@@ -1,4 +1,4 @@
-5d1fd23057fc1972c002d26c6ce56a2d76f9d53e9391d13972e3f49acd74769b
+6ac61fd01c46cab7a55682196350963f929e77bbe0612f6e00bf558e4f0e70df
 v2
 94bccfe5f9e717b8  Volocal/Audio/SharedAudioEngine.swift :: <rest>
 0764b7948cdf7a89  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.Guarded.accumulator#0
@@ -191,8 +191,10 @@ f170eecdb297c6f5  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.passed#0
 4d30de55b7298482  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.reset#0
 02113841f33bddeb  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.shared#0
 14389df5f792c6ce  Volocal/Debug/OfflineGuard.swift :: NWStartCounters[hdr]#0
+71c49b805ade56b2  Volocal/Debug/OfflineGuard.swift :: OfflineGuard._enabled#0
 35b524e3ee8fbdd6  Volocal/Debug/OfflineGuard.swift :: OfflineGuard._hosts#0
 034480aa5e9d0186  Volocal/Debug/OfflineGuard.swift :: OfflineGuard._kinds#0
+7aafe6714ceeb340  Volocal/Debug/OfflineGuard.swift :: OfflineGuard.enabled#0
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: OfflineGuard.lock#0
 c72bf400f313973d  Volocal/Debug/OfflineGuard.swift :: OfflineGuard.record#0
 fb36ce26a45136bb  Volocal/Debug/OfflineGuard.swift :: OfflineGuard.reset#0
@@ -458,7 +460,7 @@ a8819edd108239bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentT
 45b0184ee3cfb709  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.selfInterrupts#0
 366309f2f89816af  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.sentenceBuffer#0
 879ebdcf5e6a7845  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupCallbacks#0
-ccaf9eeaddd06731  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupEngineJobs#0
+c163d9e46aa43d39  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupEngineJobs#0
 34bbb4bea3a3bb5d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupIdleWork#0
 f539614c560853df  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.sharedAudio#0
 5490bdc596f39587  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.speakingBackchannel#0

@@ -300,6 +300,26 @@ final class VoicePipeline: ObservableObject {
                               stepPending: { [weak self] in await self?.stepPending() ?? false },
                               onWritten: { [weak self] in self?.notesWritten() },
                               rules: { RuleStore.shared.memoryTexts }, onRulesUsed: { RuleStore.shared.memoryUsed = $0 }))
+        // Perception mode (spec section K): the reflection step runs after the note job, on the remote model, in the same breaks.
+        idle.register(ReflectionJob(store: PerceptionStore.shared, enabled: { SettingsStore.shared.llm.mode == .perception },
+                                    config: { SettingsStore.shared.llm.remote }, window: { [weak self] in self?.llmManager.remoteWindowTokens() ?? 0 },
+                                    count: { [weak self] in self?.noteTokens($0) ?? ContextBudget.estimate($0, charsPerToken: nil) }, exchangeEnded: final,
+                                    memory: { [weak self] in
+                                        guard let self else { return "" }
+                                        // The block the next remote request shows; with no chat yet (or after a reset) there is no request to work it out for, and
+                                        // the block is every note and fact, as it is for a first exchange.
+                                        let msgs = self.conversationHistory.chatMessages
+                                        if msgs.contains(where: { $0.role != .system }) { return await self.llmManager.nextRemoteMemory(msgs)?.block.text ?? "" }
+                                        guard self.memoryContext.enabled else { return "" }
+                                        return ContextAssembler.block(entries: self.memoryContext.entries, facts: self.memoryContext.facts, firstVerbatimSeq: .max,
+                                                                      allowed: .max, cost: { _ in 0 }).text
+                                    },
+                                    turnsSince: { (since: Date?) async -> [TimelineTurn] in (try? await TimelineRecorder.shared.store.exchangeTurns(since: since)) ?? [] },
+                                    saveFacts: { [weak self] (lines: [(text: String, sourceSeq: Int64, ts: Date)]) async throws -> [String] in
+                                        let saved = try await TimelineRecorder.shared.store.putFacts(lines).map(\.text)
+                                        if !saved.isEmpty { self?.notesWritten() }
+                                        return saved
+                                    }))
         // The scheduled summaries (4.3) run last, in the breaks after the embedding.
         if let notes = idle.jobs.compactMap({ $0 as? NoteJob }).first {
             idle.register(RollupJob(store: TimelineRecorder.shared.store, writers: { [weak self] in self?.noteWriters(answeredBy: $0) ?? [] },
