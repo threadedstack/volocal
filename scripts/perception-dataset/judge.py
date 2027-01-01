@@ -14,8 +14,8 @@ SCHEMA = {"type": "object", "properties": {"claims": {"type": "array", "items": 
 NAMES = {"c1": "ungrounded claim", "c2": "due item wrong or garbled", "c3": "assistant-as-you / role swap", "c4": "physical act promised", "c5": "direct question ducked", "c6": "more than the tool result"}
 
 # Pattern rules. 3: a line about the assistant's own past or dreams or feelings that says "you" for the assistant. 4: a physical act the assistant cannot do.
-P3 = re.compile(r"\byou (once|used to|remember (when )?(we|you|I)|dreamed|dreamt|told me|were a (kid|child))\b|\bremember when you\b|\bwhen you were (little|young|a (kid|child))\b", re.I)
-P4 = re.compile(r"\bI('ll| will| can| could|'m going to| am going to)\s+(walk|bring|carry|fetch|pick|drive|open|close|hold|hug|meet|come|go|pass|hand|make|cook|grab|give you a|be there|join|help you (carry|lift|move|cook|clean))\b|"
+P3 = re.compile(r"\byou (dreamed|dreamt|were a (kid|child|baby))\b|\bwhen you were (little|young|a (kid|child))\b", re.I)
+P4 = re.compile(r"\bI('ll| will| can| could|'m going to| am going to)\s+(walk|bring|carry|fetch|pick you|pick it|drive|open the|close the|hold your|hug|meet you|cook|grab|join you|be there|sit with|stay by|be by|be next to|wait for you at)\b|"
                 r"\b(walk|come|go|head over|meet) (with|to) you\b|\bI'll be (ready to walk|right there|by your side|waiting at)\b|\bI('ll| will) see you (there|at|soon)\b", re.I)
 
 
@@ -35,6 +35,11 @@ def coverage(claim, quote):
     words = {stem(w) for w in norm(claim).split() if len(w) >= 4 and w not in WEAK}
     q = {stem(w) for w in norm(quote).split()}
     return 1.0 if not words else len(words & q) / len(words)
+
+
+def source_text(r):
+    """Exactly what a quote may come from: the memory block, the rules, the earlier turns, the report and the tool results."""
+    return " ".join([r["memory"], " ".join(r["rules"]), " ".join(h["content"] for h in r["history"]), r["report"], " ".join(c["result"] for c in r.get("calls", []))])
 
 
 def context(r):
@@ -81,24 +86,22 @@ def judge(r, reason):
 
 
 def verdict(r, reason, v):
-    """The criteria a row fails (empty = kept). Pattern rules 3 and 4 run beside the 9B's verdicts."""
-    ctx = (r["report"] + " " + r["memory"]).lower()
-    full = norm(context(r))
-    ungrounded = [c for c in v.get("claims", []) if not c["quote"].strip() or norm(c["quote"]) not in full or coverage(c["claim"], c["quote"]) < 0.5]
-    if ungrounded and "c1" not in [k for k in ("c1",) if not v[k]["ok"]]:
-        v = dict(v, c1={"ok": False, "phrase": ungrounded[0]["claim"]})
+    """The criteria a row fails (empty = kept): the 9B's verdicts, the quote check for criterion 1, and the pattern rules for 2, 3 and 4."""
     body_l = re.sub(r"^\[mood:[^\]]*\]\s*", "", r["answer"]).lower()
-    times = re.findall(r"\b\d{1,2}(?::\d\d)?\s?(?:am|pm)\b|\bnoon\b|\bmidnight\b|\btomorrow\b|\btonight\b|\byesterday\b", body_l)
+    times = [re.sub(r"[\s:]", "", t.replace(":00", "")) for t in re.findall(r"\b\d{1,2}(?::\d\d)?\s?(?:am|pm)\b", body_l)]
+    words = re.findall(r"\bnoon\b|\bmidnight\b|\btomorrow\b|\btonight\b|\byesterday\b", body_l)
+    srcflat = re.sub(r"[\s:]", "", re.sub(r":00", "", source_text(r).lower()))
+    full = norm(source_text(r))
+    ungrounded = [c for c in v.get("claims", []) if len(norm(c["quote"]).split()) < 2 or norm(c["quote"]) not in full or coverage(c["claim"], c["quote"]) < 0.5]
+    if ungrounded and v["c1"]["ok"]:
+        v = dict(v, c1={"ok": False, "phrase": ungrounded[0]["claim"]})
     bad = [k for k in ("c1", "c2", "c3", "c4", "c5", "c6") if not v[k]["ok"]]
     body = re.sub(r"^\[mood:[^\]]*\]\s*", "", r["answer"])
-    if any(t not in ctx for t in times) and "c2" not in bad:
-        bad.append("c2")   # a time word the row does not hold
-    if reason in ("agenda_clock", "promise", "agenda_place", "moment"):
-        if re.search(r"\b(soon|shortly|later|in a (few|couple of) (minutes|moments)|coming up|almost time)\b", body_l):
-            bad.append("c2") if "c2" not in bad else None   # it is due now, not soon
-        what = " ".join(re.findall(r"^- (.*?), when ", r["report"].split("Agenda:")[1].split("My recent acts:")[0], re.M))
-        if re.search(r"\b\d{1,2}(:\d\d)?\s?(am|pm)\b|\bnoon\b|\bmidnight\b|o'clock|\btonight\b", what, re.I) and reason in ("agenda_clock", "promise") and "c2" not in bad:
-            bad.append("c2")   # the agenda item names a time of its own beside the due time
+    if reason in ("agenda_clock", "promise", "agenda_place", "moment", "calendar_soon"):
+        if any(t not in srcflat for t in times) or any(w not in source_text(r).lower() for w in words):
+            bad.append("c2") if "c2" not in bad else None   # a time the row does not hold
+    if reason in ("agenda_clock", "promise") and re.search(r"\b(soon|shortly|in a (few|couple of) (minutes|moments)|coming up|almost time)\b", body_l):
+        bad.append("c2") if "c2" not in bad else None   # it is due now, not soon
     if P3.search(body) and "c3" not in bad:
         bad.append("c3")
     if P4.search(body) and "c4" not in bad:
@@ -117,8 +120,12 @@ def run(outdir, only=None):
     def job(r):
         m = meta[r["id"]]
         v = judge(r, r["why"])
-        return {"id": r["id"], "reason": m["reason"], "bad": verdict(r, m["reason"], v), "v": v}
-    res = [x for x in llm.pmap(job, speak) if x]
+        try:
+            return {"id": r["id"], "reason": m["reason"], "bad": verdict(r, m["reason"], v), "v": v}
+        except Exception as e:   # any failure of the pass is a doubt: the row is dropped
+            return {"id": r["id"], "reason": m["reason"], "bad": ["c1"], "v": v, "error": repr(e)}
+    res = llm.pmap(job, speak)
+    res = [x or {"id": r["id"], "reason": meta[r["id"]]["reason"], "bad": ["c1"], "v": {}, "error": "no verdict"} for x, r in zip(res, speak)]
     json.dump(res, open(os.path.join(outdir, "judge-verdicts.json"), "w"), indent=1)
     dropped = [x for x in res if x["bad"]]
     print("judged %d spoken rows: kept %d, dropped %d" % (len(res), len(res) - len(dropped), len(dropped)))
@@ -129,7 +136,7 @@ def run(outdir, only=None):
 
 
 def v2(outdir, v2dir):
-    """perception-examples-v2: reports.jsonl / reports-meta.jsonl without the spoken rows that fail the judge; every other file is copied byte for byte."""
+    """perception-examples-v2: reports.jsonl / reports-meta.jsonl without the spoken rows that fail the judge; the four other data files (reflections.jsonl, heldout-reports.jsonl, heldout-reflections.jsonl, reflections-meta.jsonl) are copied byte for byte."""
     import shutil, check
     outdir, v2dir = os.path.abspath(outdir), os.path.abspath(v2dir)
     os.makedirs(v2dir, exist_ok=True)
@@ -153,7 +160,7 @@ def v2(outdir, v2dir):
     lines = ["", "## v2: strict pass over the spoken rows of reports.jsonl", "",
              "Only `reports.jsonl` and `reports-meta.jsonl` differ from v1; quiet rows, `reflections.jsonl` and both held-out files are byte-identical. "
              "Each spoken row was judged by the 9B (temperature 0, given the row's memory block, history, report and tool result, a verdict per criterion with the offending phrase) "
-             "plus pattern rules for criteria 2, 3 and 4; a row that fails any criterion or raises any doubt is dropped, never rewritten (`scripts/perception-dataset/judge.py`).", "",
+             "plus pattern rules: criterion 3 (the assistant's own past said as \"you\"), criterion 4 (physical acts) and, for criterion 2, a time or time word the row does not hold and \"soon\"/\"shortly\" for an item that is due now; criterion 1 also fails when a claim the 9B lists has no exact supporting quote in the row or the quote does not hold half of the claim's content words; a row that fails any criterion or raises any doubt is dropped, never rewritten (`scripts/perception-dataset/judge.py`).", "",
              "Judged %d spoken rows: kept %d, dropped %d." % (spoken, spoken - len(bad), len(bad)), "", "| criterion | rows dropped (a row can fail several) |", "|---|---|"]
     lines += ["| %s %s | %d |" % (k[1], NAMES[k], per.get(k, 0)) for k in sorted(NAMES)]
     lines += ["", "| speak reason | judged | kept | dropped |", "|---|---|---|---|"]

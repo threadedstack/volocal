@@ -17,7 +17,7 @@ if __name__ == "__main__":
         profiles.run(sys.argv[2])
     elif stage == "v2":
         import judge
-        judge.v2(*sys.argv[2:])
+        judge.v2(*sys.argv[2:4])
     elif stage == "readme":
         import check
         check.readme(*sys.argv[2:])
