@@ -119,7 +119,9 @@ ev=sys.argv[1]
 def load(n):
     d=json.load(open(os.path.join(ev,n+".json"))); return d.get("result",d)
 t=load("tick2"); before=load("acts3")["acts"]; after=load("acts4")["acts"]
-same=[(a["time"],a["outcome"]) for a in after[:len(before)]]==[(a["time"],a["outcome"]) for a in before]
+# Every act there was keeps its time and its outcome; an act the model added on this report (it may speak on any tick) is not one of the earlier acts.
+later={a["time"]:a["outcome"] for a in after}
+same=all(later.get(a["time"])==a["outcome"] for a in before) and len(after)>=len(before)
 ok = t["sent"] and same
 print(("PASS " if ok else "FAIL ")+"the second report left the earlier acts as they were (%d acts before, %d after)"%(len(before),len(after)))
 sys.exit(0 if ok else 1)

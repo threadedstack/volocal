@@ -89,6 +89,9 @@ addressed=f["spoke"] is not None and f["spoke"]>(f["report"] or 0)
 ok=f["text"]==T and f["overheard"]==(not addressed) and ((chat) if addressed else (p["lastHeard"]==T and p["lastHeardSpeaker"]=="the user" and not chat))
 print(("PASS" if ok else "FAIL"),"a final follows the rule (spoke since the report=%s): overheard=%s chat=%s speaker=%s"%(addressed,f["overheard"],chat,p["lastHeardSpeaker"])); sys.exit(0 if ok else 1)
 PY
+# The final above asked the loop for a report: the companion speaks once that report is built and answered, so no report is built after it (the rule is
+# "spoke since the last report").
+until_state quiet 'not r["loop"]["eventPending"] and not r["loop"]["inFlight"]' 180
 c say inject_assistant '{"text":"[happy] Sure, pizza sounds great."}'
 until_state spoke 'r["addressed"]' 60
 ck "$EV/spoke.json" 'r["addressed"] and r["lastSpoke"] is not None' "the companion having spoken makes the next final addressed to it"

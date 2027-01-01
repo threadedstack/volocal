@@ -77,9 +77,28 @@ python3 -I -c "import sys;a,b=float(sys.argv[1]),float(sys.argv[2]);ok=b<a-100;p
 echo "== a spoken turn is answered by the remote server"
 scripts/make-utterance.sh "Hello there, how are you doing today?" --gap-ms 300 --rate 150 --out build/utterances/mind-hello.aiff >/dev/null
 $D put build/utterances/mind-hello.aiff Documents/mind-hello.aiff >/dev/null 2>&1
-c 04-before state '{}'
 c 04-listen toggle_listening '{}'; LISTEN=1
 ck "$EV/04-listen.json" 'r=="listening"' "the pipeline is listening"
+# In perception mode a final is an ordinary turn only while the companion has spoken since the last report (spec K): the companion speaks first, once the
+# loop has no report pending or in flight, so that no report is built after it and before the words.
+wait_ps() {   # <python predicate over the perception_state result> <seconds>
+  local t0=$SECONDS
+  while :; do
+    $D cmd perception_state > "$EV/04-ps.json" 2>&1
+    python3 -I - "$EV/04-ps.json" "$1" <<'PY' && return 0
+import json,sys
+try: d=json.load(open(sys.argv[1])); r=d.get("result",d)
+except Exception: sys.exit(1)
+sys.exit(0 if eval(sys.argv[2]) else 1)
+PY
+    [ $((SECONDS-t0)) -ge "$2" ] && return 1
+  done
+}
+wait_ps 'not r["loop"]["eventPending"] and not r["loop"]["inFlight"]' 180 || { echo "FAIL the perception loop never went quiet"; fail=1; }
+c 04-say inject_assistant '{"text":"[happy] Hello, I am here."}'
+wait_ps 'r["addressed"]' 60 || { echo "FAIL the companion having spoken did not make the next final addressed"; fail=1; }
+for _ in $(seq 1 60); do c 04-idle state '{}'; [ "$(j 04-idle "r['pipeline']['state']")" = "listening" ] && break; done
+c 04-before state '{}'
 c 04-inject inject_audio '{"path":"mind-hello.aiff"}' 60
 c 04-wait wait_turn '{"timeout":200}' 210
 c 04-state state '{}'
