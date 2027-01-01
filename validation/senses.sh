@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Senses of perception mode on the iPhone: every permission is granted by the UI test (no person), the readings of phone, network, audio, motion,
+# Senses of perception mode on the iPhone: every permission is answered (the system prompts are tapped at the phone), the readings of phone, network, audio, motion,
 # calendar, location and sound appear in the store, a final while the companion has not spoken since the last report lands in the overheard log and not
 # in the chat, one after it spoke starts a turn, a glance returns a sentence from the Mac, and with the app in the background (Settings in front) the mic
 # stays listening and a spoken line still arrives as an overheard line.
 # covers: Volocal/Perception Volocal/Debug/HarnessCommandsPerception.swift Volocal/Pipeline/VoicePipeline.swift Volocal/TTS/TTSManager.swift
-# covers: Volocal/STT/STTManager.swift Volocal/App/VolocalApp.swift VolocalUITests/PerceptionPermissionsUITest.swift project.yml
+# covers: Volocal/STT/STTManager.swift Volocal/App/VolocalApp.swift project.yml
 # serial-audio
 # Needs the device lock (VOLOCAL_LOCK_OWNER), the models on the phone and the Mac server (scripts/mac-llm-server.sh) answering on the tailnet.
 # Evidence -> docs/ai/evidence/senses/.
@@ -55,14 +55,15 @@ trap restore EXIT
 
 c remote set_remote "{\"baseURL\":\"$MAC\",\"modelName\":\"local\"}"
 c mode set_llm_mode '{"mode":"perception"}'
-# Every permission of perception mode has an answer (iOS keeps it). A question still open is answered by the UI test, which taps the system prompts; a
-# permission that is not given is a failure.
-if until_state access0 'not any(v["access"]=="unknown" for v in r["senses"].values())' 30; then echo "PASS every perception permission is already answered"
-else
-  if scripts/device.sh test -only-testing:VolocalUITests/PerceptionPermissionsUITest > "$EV/permissions.log" 2>&1 && grep -q "Test Case .*testAllowEveryPerceptionPermission.* passed" "$EV/permissions.log"; then echo "PASS every perception permission answered (UI test)"; else echo "FAIL permissions: $(tail -3 "$EV/permissions.log" | tr '\n' ' ')"; fail=1; fi
-  $D ensure >/dev/null 2>&1
-  c ready2 wait_ready '{"timeout":300}' 310
-fi
+# Every permission of perception mode has an answer (iOS keeps it). The requests are made one at a time while the app is in front; a system prompt
+# still open is answered at the phone and waited for here. A permission that is not given is a failure.
+until_state access0 'not any(v["access"]=="unknown" for v in r["senses"].values()) and r["appState"]=="active"' 600
+ck "$EV/access0.json" 'not any(v["access"]=="unknown" for v in r["senses"].values())' "every perception permission is answered: $(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print({k:v["access"] for k,v in r["senses"].items()})' "$EV/access0.json" 2>/dev/null)"
+# The answers persist: after a relaunch every sense is answered again with no prompt (Focus reads `authorized` before any request).
+xcrun devicectl device process launch --device "$DEV" --terminate-existing "$BUNDLE" > "$EV/relaunch.log" 2>&1
+c ready2 wait_ready '{"timeout":300}' 310
+until_state access1 'not any(v["access"]=="unknown" for v in r["senses"].values()) and r["appState"]=="active"' 60
+ck "$EV/access1.json" 'not any(v["access"]=="unknown" for v in r["senses"].values()) and r["senses"]["focus"]["detail"].startswith("status before the request 3")' "after a relaunch every permission is answered without a prompt: focus $(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print(r["senses"]["focus"])' "$EV/access1.json" 2>/dev/null)"
 c camera camera '{"force":true,"mode":"onRequest","position":"front"}'
 c listen-state state
 python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); sys.exit(0 if r["stt"]["listening"] else 1)' "$EV/listen-state.json" || c listen toggle_listening '{}'
@@ -72,7 +73,6 @@ until_state readings '(lambda x: all(k in x for k in ("phone","network","audio",
 ck "$EV/readings.json" 'all(k in r["readings"] for k in ("phone","network","audio","motion","calendar","location","sound"))' "readings appear for phone, network, audio, motion, calendar, location and sound: $(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print({k:v["text"] for k,v in r["readings"].items()})' "$EV/readings.json" 2>/dev/null)"
 ck "$EV/readings.json" 'r["readings"]["network"]["text"].endswith("Mac reachable")' "the network reading says the Mac is reachable"
 ck "$EV/readings.json" 'r["running"] and r["mode"]=="perception" and all(v["access"]=="granted" for k,v in r["senses"].items() if k in ("location","calendar","motion","phone","network","audio"))' "the senses run and their permissions are granted"
-ck "$EV/readings.json" 'not any(v["access"]=="unknown" for v in r["senses"].values())' "every sense has an answer for its permission"
 ck "$EV/readings.json" 'all(r["senses"][k]["access"]=="granted" for k in ("focus","playing","photos","contacts"))' "focus, playing, photos and contacts are granted"
 ck "$EV/readings.json" 'r["appState"]=="active"' "the app is in front while the readings are taken"
 c isolate mic_isolate '{"on":true}'   # from here the room reaches nothing: the injected audio is the only input

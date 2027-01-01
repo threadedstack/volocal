@@ -14,6 +14,7 @@ final class FocusSense: PerceptionSense {
 
     func requestAccess() async {
         let center = INFocusStatusCenter.default
+        let before = center.authorizationStatus.rawValue
         if center.authorizationStatus == .notDetermined {
             await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in center.requestAuthorization { _ in c.resume() } }
         }
@@ -23,6 +24,7 @@ final class FocusSense: PerceptionSense {
         case .restricted: access = .denied("Focus status access is restricted")
         default: access = SenseAccess()
         }
+        access.detail = "status before the request \(before), after \(center.authorizationStatus.rawValue)"
     }
     func start(write: @escaping @MainActor (String) -> Void) { self.write = write; refresh() }
     func stop() { write = nil }

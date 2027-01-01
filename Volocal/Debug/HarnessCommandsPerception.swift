@@ -1,21 +1,6 @@
 #if DEBUG
 import Foundation
 import UIKit
-import SwiftUI
-
-/// `-VolocalGrantSenses` (UI test, DEBUG only): the senses' access states as one accessibility label, so `PerceptionPermissionsUITest` knows when
-/// every permission prompt has been answered.
-struct SenseAccessProbe: View {
-    @ObservedObject private var senses = PerceptionSenses.shared
-    var body: some View {
-        if ProcessInfo.processInfo.arguments.contains("-VolocalGrantSenses") {
-            Text("access").font(.system(size: 8)).frame(width: 40, height: 14).background(Color.white.opacity(0.02))
-                .accessibilityElement(children: .ignore).accessibilityIdentifier("perception.access").accessibilityLabel(senses.accessSummary)
-        }
-    }
-}
-
-
 
 /// Perception mode harness (spec section K). `perception_reflect` runs a reflection now; `perception_tick`, `perception_acts` and the seeding commands
 /// drive the loop; the `state` command's `perception` section carries what each part did (`reflection`, `loop`).

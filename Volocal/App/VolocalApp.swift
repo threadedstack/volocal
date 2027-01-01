@@ -169,7 +169,6 @@ struct VolocalApp: App {
                 if !isTestHost { await pipeline.attachTimeline(.shared) }
             }
             #if DEBUG
-            .overlay(alignment: .topLeading) { if ProcessInfo.processInfo.arguments.contains("-VolocalGrantSenses") { SenseAccessProbe() } }
             .task {
                 // `-VolocalRequestCamera` (UI test): ask for camera access now so the system alert can be tapped.
                 if !Harness.isTestHost, ProcessInfo.processInfo.arguments.contains("-VolocalRequestCamera") {

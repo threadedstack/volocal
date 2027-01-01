@@ -25,9 +25,6 @@ final class PerceptionSenses: ObservableObject {
     /// The sound scene's current reading, as the speaker label needs it.
     private var scene = ""
     private(set) var senses: [any PerceptionSense] = []
-    /// `word=state` for every sense, `;`-joined: changes as the permission prompts are answered (DEBUG UI tests read it to know they are done).
-    @Published private(set) var accessSummary = ""
-    private func summarize() { accessSummary = senses.map { "\($0.word)=\($0.access.state.rawValue)" }.joined(separator: ";") }
     private(set) var running = false
     private var entering: Task<Void, Never>?
     private var ticker: Task<Void, Never>?
@@ -54,7 +51,6 @@ final class PerceptionSenses: ObservableObject {
         location.onLocation = { [weak self] l in self?.weather.moved(to: l) }
         network.isAtHome = { [weak self] in self?.location.atHome ?? false }
         motion.onActivityChange = { [weak self] in self?.requestGlance() }
-        defer { summarize() }
         senses = [location, CalendarSense(), motion, PhoneSense(), network, AudioRouteSense(), weather, HealthSense(), FocusSense(), PlayingSense(), PhotosSense(), contacts]
     }
 
@@ -95,11 +91,12 @@ final class PerceptionSenses: ObservableObject {
             _ = await CameraService.shared.requestPermission()
             for s in self.senses {
                 guard self.running else { return }
+                await Self.awaitActive()   // a system prompt shows only over an active app
+                guard self.running else { return }
                 await s.requestAccess()
                 guard self.running else { return }
                 let word = s.word
                 s.start { [weak self] text in self?.store.observe(word, text) }
-                self.summarize()
                 logger.info("[perception] sense \(word) access=\(s.access.state.rawValue) \(s.access.detail)")
             }
         }
@@ -111,6 +108,19 @@ final class PerceptionSenses: ObservableObject {
             }
         }
         logger.info("[perception] senses on")
+    }
+
+    /// Returns when the app is in front (at once when it is).
+    private static func awaitActive() async {
+        while UIApplication.shared.applicationState != .active {
+            await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+                var token: NSObjectProtocol?
+                token = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+                    if let t = token { NotificationCenter.default.removeObserver(t) }
+                    c.resume()
+                }
+            }
+        }
     }
 
     func leave() {
