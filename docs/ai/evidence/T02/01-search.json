@@ -1,53 +1,53 @@
 {
   "cmd" : "memory_search",
-  "endMs" : 1104066289.617708,
-  "id" : "c17988005402222",
-  "launch" : "20270101-034817-9be4",
+  "endMs" : 1128432376.592541,
+  "id" : "c17988249072614",
+  "launch" : "20270101-103428-42a9",
   "ok" : true,
   "result" : {
-    "embedMs" : 27.318791999999998,
+    "embedMs" : 28.196750000000002,
     "excluded" : [
 
     ],
     "fts" : "\"hello\"*",
     "hits" : [
       {
-        "cosine" : 0.67310106754302979,
-        "id" : "9A368570-BAD8-473E-9483-2A76EE66FDE9",
+        "cosine" : 0.7673182487487793,
+        "id" : "181C8688-1075-4FE1-89A7-413ECDE1B32A",
+        "neighbour" : {
+          "id" : "7F79BD71-FF89-47F7-8788-26A44BED50B7",
+          "seq" : 2,
+          "speaker" : "assistant",
+          "text" : "Hello! Good to hear you.",
+          "ts" : 1798824890.6528711
+        },
         "score" : 0.032786885245901641,
         "seq" : 1,
-        "speaker" : "assistant",
-        "text" : "The user asked for a three-word hello; the assistant said it.",
+        "speaker" : "user",
+        "text" : "Say hello in three words.",
         "textRank" : 1,
-        "ts" : 1798800527.3165169,
+        "ts" : 1798824885.562979,
         "vectorRank" : 1
       },
       {
-        "cosine" : 0.79300129413604736,
-        "id" : "13F86085-F689-4B01-AA55-2E3AB948018B",
-        "neighbour" : {
-          "id" : "3CEDA7CB-E477-4E2A-929A-160029BCA0F9",
-          "seq" : 1,
-          "speaker" : "user",
-          "text" : "Say hello in three words.",
-          "ts" : 1798800516.1938
-        },
-        "score" : 0.03252247488101534,
-        "seq" : 2,
+        "cosine" : 0.68888413906097412,
+        "id" : "B9962726-542F-4560-BBE9-CFE1EC67C743",
+        "score" : 0.032786885245901641,
+        "seq" : 1,
         "speaker" : "assistant",
-        "text" : "Hello! Good to hear your voice.",
-        "textRank" : 2,
-        "ts" : 1798800527.3165169,
+        "text" : "The user asked for a three-word hello; the assistant said hello.",
+        "textRank" : 1,
+        "ts" : 1798824890.6528711,
         "vectorRank" : 1
       }
     ],
-    "scanMs" : 1.698,
+    "scanMs" : 1.9999169999999999,
     "textCandidates" : 2,
-    "textMs" : 3.0394580000000002,
-    "totalMs" : 46.262458432465792,
+    "textMs" : 1.780834,
+    "totalMs" : 45.686916681006551,
     "usedVectors" : true,
     "vectorCandidates" : 2,
     "vectorsScanned" : 2
   },
-  "startMs" : 1104066242.763
+  "startMs" : 1128432330.275291
 }

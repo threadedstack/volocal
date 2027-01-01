@@ -1,4 +1,4 @@
-eb1f9142491f8440bb7578e0207a045dcb684e84ce54a953ac9ff4f99c9416cb
+653ea28bc9bed02261b4d3ec4d51b98170bc91db4f5a35a677aaa53d28590cfc
 v2
 cf9e5b5c17a72cad  Volocal/Debug/GGUFFixtures.swift :: <rest>
 0e444fe7433ecd34  Volocal/Debug/GGUFFixtures.swift :: GGUFBuilder.Tensor.dims#0
@@ -700,7 +700,7 @@ f57ce91e23054180  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.vis
 fce47cb9294c1fbc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.warningDeferred#0
 ef3aefe8050a9afd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.warningHistory#0
 7a52f51085e0c08f  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.willResignActive#0
-2b500241f8dc2aec  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider[hdr]#0
+71b9e00b5bbd6ded  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider[hdr]#0
 c53f2f6281522d61  Volocal/LLM/LocalLlamaProvider.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/ModelSentinel.swift :: <rest>
 41d451b566078a36  Volocal/LLM/ModelSentinel.swift :: Dictionary.mapKeys#0

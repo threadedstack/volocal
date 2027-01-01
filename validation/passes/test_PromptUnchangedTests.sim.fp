@@ -1,4 +1,4 @@
-8618a9c5f7d76f0adb488f19ee8247689747c02a296f4ad534edb62241c6256b
+44408213d46bc9a5e364d4af909a45b0d099c874aed60606945f055db3a7eac2
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -599,7 +599,7 @@ f57ce91e23054180  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.vis
 fce47cb9294c1fbc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.warningDeferred#0
 ef3aefe8050a9afd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.warningHistory#0
 7a52f51085e0c08f  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.willResignActive#0
-2b500241f8dc2aec  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider[hdr]#0
+71b9e00b5bbd6ded  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider[hdr]#0
 c53f2f6281522d61  Volocal/LLM/LocalLlamaProvider.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/NoteWriters.swift :: <rest>
 7f4b5e2c39e4095c  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.generate#0

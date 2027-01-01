@@ -1,4 +1,4 @@
-72c370fec51ebbac1cad85e833cec5af16beba4f073f8d0a7c68db8d3adbabc0
+43746f9e263dbe9d54b1dc94809c81efdd9cf92a398baff021547b0b7e000c0b
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -332,7 +332,7 @@ f57ce91e23054180  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.vis
 fce47cb9294c1fbc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.warningDeferred#0
 ef3aefe8050a9afd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.warningHistory#0
 7a52f51085e0c08f  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.willResignActive#0
-2b500241f8dc2aec  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider[hdr]#0
+71b9e00b5bbd6ded  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider[hdr]#0
 c53f2f6281522d61  Volocal/LLM/LocalLlamaProvider.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/PromptAssembly.swift :: <rest>
 7e1de2a6a4a724ef  Volocal/LLM/PromptAssembly.swift :: LocalLlamaProvider.Assembled.chat#0

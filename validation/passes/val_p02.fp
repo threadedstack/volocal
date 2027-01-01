@@ -1,4 +1,4 @@
-8656b22f818f103c9fedeefc8c33b60f12f7def2db7b44256f0461a9860a7509
+1a984923e10b2e914cb58ce566ba2ae5fe8d350f937637245d93425066a50f09
 v2
 f3bdecaa1fcfb3d5  Volocal/Debug/HarnessCommands.swift :: <rest>
 630805f4643e9f10  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.cmd:inject_transcript#0
@@ -213,7 +213,7 @@ f57ce91e23054180  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.vis
 fce47cb9294c1fbc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.warningDeferred#0
 ef3aefe8050a9afd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.warningHistory#0
 7a52f51085e0c08f  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.willResignActive#0
-2b500241f8dc2aec  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider[hdr]#0
+71b9e00b5bbd6ded  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider[hdr]#0
 c53f2f6281522d61  Volocal/LLM/LocalLlamaProvider.swift :: logger#0
 55aac2c2aa641984  Volocal/Persona/Persona.swift :: <rest>
 dc5aef834ea92f7e  Volocal/Persona/Persona.swift :: Persona.K[hdr]#0

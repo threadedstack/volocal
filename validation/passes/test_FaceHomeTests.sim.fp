@@ -1,4 +1,4 @@
-f090374a990afcabe2e087e23a45741832ee226c504b278ca747b0c54b3ccae1
+9f663194420d46939881a482d37751c9c3aed125960e36a9ef774c9cd87e2f93
 v2
 6e6828d696424e58  Volocal/App/FaceHomeView.swift :: <rest>
 0975495fb1e5357f  Volocal/App/FaceHomeView.swift :: FaceHomeState.drawerVisible#0
@@ -273,7 +273,7 @@ a8819edd108239bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentT
 255a836f9b1f7036  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.settleProactive#0
 879ebdcf5e6a7845  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupCallbacks#0
 73c7efb7acf8e7a0  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupEngineJobs#0
-13f9a704b138cd8d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupIdleWork#0
+4f996687fc96064d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupIdleWork#0
 f539614c560853df  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.sharedAudio#0
 5490bdc596f39587  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.speakingBackchannel#0
 7279019bcb2ce373  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.speakingTask#0

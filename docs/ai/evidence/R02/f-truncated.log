@@ -1,399 +1,371 @@
-2027-01-01T09:04:03.394Z [llama] [llama] load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
-2027-01-01T09:04:59.326Z [harness] [harness] cmd id=c17987942984817 cmd=inject_transcript t=1097824275.3
-2027-01-01T09:04:59.327Z [face] [face] phase=idle->listening
-2027-01-01T09:04:59.330Z [face] [face] reaction=nod
-2027-01-01T09:04:59.331Z [face] [face] phase=listening->thinking
-2027-01-01T09:04:59.332Z [face] [face] thinking=pondering form=statement mood=neutral
-2027-01-01T09:04:59.332Z [pipeline] [turn] begin rev=5
-2027-01-01T09:04:59.341Z [pipeline] [backchannel] queued Mm-hm. form=request predicted_ms=2908 ms=1280
-2027-01-01T09:04:59.341Z [harness] [harness] done id=c17987942984817 cmd=inject_transcript ok=true ms=15.0
-2027-01-01T09:04:59.467Z [llm] [budget] remote window reported=4096 endpoint=http://100.119.72.125:8093/v1
-2027-01-01T09:04:59.476Z [tool] [tool] format=qwen35 source=template arch=qwen35
-2027-01-01T09:04:59.527Z [route] [route] mode=remotePreferred try=remote
-2027-01-01T09:04:59.528Z [pipeline] [llm.route] to=remote
-2027-01-01T09:05:00.272Z [harness] [harness] cmd id=c179879429917963 cmd=wait_turn t=1097825221.1
-2027-01-01T09:05:02.033Z [llm.remote] [llm.remote] cancelled
-2027-01-01T09:05:02.034Z [route] [route] fallback reason=timeout after_ms=2506 phase=first
-2027-01-01T09:05:02.035Z [route] [route] not counted: previous request cancelled <5 s ago
-2027-01-01T09:05:02.035Z [ui] [ui] route=fallback detail=timeout
-2027-01-01T09:05:02.035Z [pipeline] [llm.route] to=local
-2027-01-01T09:05:02.047Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
-2027-01-01T09:05:02.051Z [llm.remote] [llm.remote] connect ms=0 ttft_ms=0 tokens=0 outcome=cancelled max_gap_ms=0
-2027-01-01T09:05:02.094Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
-2027-01-01T09:05:02.099Z [llm] [llm.prefix] checkpoint hash mismatch tokens=1097: skipped
-2027-01-01T09:05:02.100Z [llm] [llm.prefix] checkpoint hash mismatch tokens=1074: skipped
-2027-01-01T09:05:03.587Z [face] [face] blink dt=5.3s
-2027-01-01T09:05:05.490Z [llm] [llm.prefix] snapshot kind=system tokens=1097 mb=32.1 ms=311.1
-2027-01-01T09:05:05.499Z [llm] [llm.prefill] chunks=10 tokens=1112 ms=3396 min_chunk_ms=6.1 median_chunk_ms=378.4 max_chunk_ms=404.8 chunk_size=128 n_ubatch=128 mode=full reused=0
-2027-01-01T09:05:05.501Z [llm] [tool] grammar armed ms=0.1
-2027-01-01T09:05:05.825Z [pipeline] [mood] event=happy@2 seg=0
-2027-01-01T09:05:05.977Z [face] [face] phase=thinking->speaking
-2027-01-01T09:05:05.978Z [tts] [tts.in] raw="Hello!" normalized="Hello!"
-2027-01-01T09:05:05.982Z [tts] speak start: "Hello!"
-2027-01-01T09:05:05.986Z [tts] [tts.stage] setup_ms=4
-2027-01-01T09:05:06.661Z [pipeline] [tts] start seg=0 begun=1
-2027-01-01T09:05:06.933Z [tts] [tts.stage] chars=6 frames=9 prefill_ms=464 flowlm_ms=251 flowdec_ms=159 mimi_ms=208 wall_ms=947 llmBusy=true
-2027-01-01T09:05:06.934Z [tts] speak generation done: 9 chunks
-2027-01-01T09:05:06.934Z [tts] speak end
-2027-01-01T09:05:06.993Z [pipeline] [mood] fire seg=0 mood=happy@2 at_ms=1097831941 reason=playback
-2027-01-01T09:05:06.993Z [pipeline] [turn.latency] turn=3 final=0 prefill=6170 first_token=6291 first_audio=7332 speech_start=7663 first_token_after_final=6291 partial_prefill=false route=local backchannel=Mm-hm. predicted=2908
-2027-01-01T09:05:07.102Z [llm] [tool] pass format=qwen35 first=- grammar=armed calls=0 dropped_after_call=0
-2027-01-01T09:05:07.102Z [llm] [think] stripped chars=0 blocks=0
-2027-01-01T09:05:07.102Z [llm] [llm.prefix] mode=full reused=0/1112 ttft_ms=3584 prefill_ms=3396 history=1
-2027-01-01T09:05:07.102Z [llm] [llm.gen] done id=6 tokens=12 think_tokens=0 tps=2.40 reason=eog
-2027-01-01T09:05:07.102Z [route] [route] done route=local ms=7574
-2027-01-01T09:05:07.123Z [tts] [tts.in] raw="Good to hear you." normalized="Good to hear you."
-2027-01-01T09:05:07.124Z [tts] speak start: "Good to hear you."
-2027-01-01T09:05:07.126Z [tts] [tts.stage] setup_ms=2
-2027-01-01T09:05:07.229Z [pipeline] [tts] start seg=1 begun=2
-2027-01-01T09:05:07.620Z [llm] [mem] settled extra_mb=8.596295356750488 observed_mb=8.596295356750488 key=volocal-v5-Q4_K_S.gguf#1080942208|36864|proj
-2027-01-01T09:05:07.745Z [tts] [tts.stage] chars=17 frames=16 prefill_ms=28 flowlm_ms=425 flowdec_ms=165 mimi_ms=191 wall_ms=619 llmBusy=false
-2027-01-01T09:05:07.745Z [tts] [tts.rt] audioS=1.28 rate=2.06 llmBusy=false
-2027-01-01T09:05:07.745Z [tts] speak generation done: 16 chunks
-2027-01-01T09:05:07.745Z [tts] speak end
-2027-01-01T09:05:07.886Z [idle] [idle] run job=embedding
-2027-01-01T09:05:08.921Z [face] [face] blink dt=5.3s
-2027-01-01T09:05:08.964Z [face] [face] phase=speaking->listening
-2027-01-01T09:05:08.966Z [pipeline] [turn] end reason=complete rev=5
-2027-01-01T09:05:09.021Z [idle] [idle] run job=prewarm
-2027-01-01T09:05:09.146Z [harness] [harness] done id=c179879429917963 cmd=wait_turn ok=true ms=8873.5
-2027-01-01T09:05:09.236Z [idle] [idle] run job=notes
-2027-01-01T09:05:10.518Z [harness] [harness] cmd id=c179879431016030 cmd=state t=1097835466.8
-2027-01-01T09:05:10.580Z [harness] [harness] done id=c179879431016030 cmd=state ok=true ms=61.7
-2027-01-01T09:05:11.538Z [harness] [harness] cmd id=c179879431128268 cmd=logs t=1097836487.3
-2027-01-01T09:05:15.085Z [harness] [harness] done id=c179879431128268 cmd=logs ok=true ms=3546.6
-2027-01-01T09:05:15.091Z [face] [face] blink dt=6.2s
-2027-01-01T09:05:15.558Z [idle] [idle] run job=embedding
-2027-01-01T09:05:17.209Z [harness] [harness] cmd id=c179879431631361 cmd=set_remote t=1097842158.3
-2027-01-01T09:05:17.216Z [settings] [settings] set key=llm.remote.baseURL saves=12
-2027-01-01T09:05:17.221Z [settings] [settings] set key=llm.remote.modelName saves=13
-2027-01-01T09:05:17.221Z [harness] [harness] done id=c179879431631361 cmd=set_remote ok=true ms=11.6
-2027-01-01T09:05:18.163Z [harness] [harness] cmd id=c179879431712647 cmd=reset_route t=1097843112.1
-2027-01-01T09:05:18.164Z [ui] [ui] route=ok detail=
-2027-01-01T09:05:18.164Z [harness] [harness] done id=c179879431712647 cmd=reset_route ok=true ms=0.7
-2027-01-01T09:05:19.212Z [harness] [harness] cmd id=c179879431824885 cmd=reset_chat t=1097844160.7
-2027-01-01T09:05:19.212Z [stt] STT listening stopped
-2027-01-01T09:05:19.229Z [face] [face] phase=listening->idle
-2027-01-01T09:05:19.230Z [harness] [harness] done id=c179879431824885 cmd=reset_chat ok=true ms=18.4
-2027-01-01T09:05:19.355Z [face] [face] blink dt=4.3s
-2027-01-01T09:05:20.277Z [harness] [harness] cmd id=c17987943195263 cmd=inject_transcript t=1097845226.3
-2027-01-01T09:05:20.278Z [face] [face] phase=idle->listening
-2027-01-01T09:05:20.280Z [face] [face] reaction=nod
-2027-01-01T09:05:20.281Z [face] [face] phase=listening->thinking
-2027-01-01T09:05:20.281Z [face] [face] thinking=amusedRecall form=request mood=neutral
-2027-01-01T09:05:20.281Z [pipeline] [turn] begin rev=7
-2027-01-01T09:05:20.290Z [pipeline] [backchannel] queued One moment. form=request predicted_ms=3705 ms=1120
-2027-01-01T09:05:20.290Z [harness] [harness] done id=c17987943195263 cmd=inject_transcript ok=true ms=12.4
-2027-01-01T09:05:20.443Z [llm] [budget] remote window reported=4096 endpoint=http://100.119.72.125:8094/v1
-2027-01-01T09:05:20.451Z [tool] [tool] format=qwen35 source=template arch=qwen35
-2027-01-01T09:05:20.503Z [route] [route] mode=remotePreferred try=remote
-2027-01-01T09:05:20.503Z [pipeline] [llm.route] to=remote
-2027-01-01T09:05:21.228Z [harness] [harness] cmd id=c17987943202479 cmd=wait_turn t=1097846176.7
-2027-01-01T09:05:21.485Z [route] [route] remote first content ms=981
-2027-01-01T09:05:21.540Z [pipeline] [mood] event=curious@2 seg=0
-2027-01-01T09:05:22.004Z [face] [face] phase=thinking->speaking
-2027-01-01T09:05:22.007Z [tts] [tts.in] raw="A little fox found a lantern in the snow and carried it home to the old owl." normalized="A little fox found a lantern in the snow and carried it home to the old owl."
-2027-01-01T09:05:22.008Z [tts] speak start: "A little fox found a lantern in the snow and carried it home to the old owl."
-2027-01-01T09:05:22.011Z [tts] [tts.stage] setup_ms=3
-2027-01-01T09:05:22.707Z [pipeline] [tts] start seg=0 begun=1
-2027-01-01T09:05:22.995Z [pipeline] [mood] fire seg=0 mood=curious@2 at_ms=1097847943 reason=playback
-2027-01-01T09:05:22.995Z [pipeline] [turn.latency] turn=4 final=0 prefill=- first_token=1205 first_audio=2427 speech_start=2715 first_token_after_final=1205 partial_prefill=false route=remote backchannel=One moment. predicted=3705
-2027-01-01T09:05:23.545Z [route] [route] stall suspected after_ms=3042 prefix_chars=101
-2027-01-01T09:05:23.647Z [llm.remote] [llm.remote] cancelled
-2027-01-01T09:05:23.647Z [route] [route] fallback reason=midstream after_ms=3144 phase=midstream
-2027-01-01T09:05:23.647Z [ui] [ui] route=fallback detail=midstream
-2027-01-01T09:05:23.648Z [route] [route] local-continue prefix_chars=101
-2027-01-01T09:05:23.649Z [pipeline] [llm.reset] continue rev=7
-2027-01-01T09:05:23.651Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
-2027-01-01T09:05:23.652Z [llm.remote] [llm.remote] connect ms=939 ttft_ms=960 tokens=27 outcome=cancelled max_gap_ms=111
-2027-01-01T09:05:23.652Z [pipeline] [llm.route] to=local
-2027-01-01T09:05:23.680Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
-2027-01-01T09:05:23.685Z [llm] [llm.prefix] checkpoint hash mismatch tokens=1125: skipped
-2027-01-01T09:05:23.686Z [llm] [llm.prefix] checkpoint hash mismatch tokens=1097: skipped
-2027-01-01T09:05:24.738Z [face] [face] blink dt=5.4s
-2027-01-01T09:05:24.979Z [tts] [tts.stage] chars=76 frames=59 prefill_ms=484 flowlm_ms=1646 flowdec_ms=764 mimi_ms=872 wall_ms=2968 llmBusy=false
-2027-01-01T09:05:24.979Z [tts] [tts.rt] audioS=4.72 rate=1.59 llmBusy=false
-2027-01-01T09:05:24.979Z [tts] speak generation done: 59 chunks
-2027-01-01T09:05:24.979Z [tts] speak end
-2027-01-01T09:05:27.654Z [llm] [llm.prefix] snapshot kind=system tokens=1122 mb=32.4 ms=491.6
-2027-01-01T09:05:27.664Z [llm] [llm.prefill] chunks=10 tokens=1166 ms=3975 min_chunk_ms=6.3 median_chunk_ms=433.6 max_chunk_ms=467.4 chunk_size=128 n_ubatch=128 mode=full reused=0
-2027-01-01T09:05:27.666Z [llm] [tool] grammar armed ms=0.1
-2027-01-01T09:05:28.626Z [llm] [tool] pass format=qwen35 first=- grammar=armed calls=0 dropped_after_call=0
-2027-01-01T09:05:28.626Z [llm] [think] stripped chars=0 blocks=0
-2027-01-01T09:05:28.627Z [llm] [llm.prefix] mode=full reused=0/1166 ttft_ms=4302 prefill_ms=3975 history=1
-2027-01-01T09:05:28.627Z [llm] [llm.gen] done id=9 tokens=12 think_tokens=0 tps=2.43 reason=eog
-2027-01-01T09:05:28.627Z [route] [route] done route=local ms=8124
-2027-01-01T09:05:28.629Z [tts] [tts.in] raw="The owl ight off the roof with the lantern still in her mouth." normalized="The owl ight off the roof with the lantern still in her mouth."
-2027-01-01T09:05:28.633Z [tts] speak start: "The owl ight off the roof with the lantern still in her mouth."
-2027-01-01T09:05:28.638Z [tts] [tts.stage] setup_ms=5
-2027-01-01T09:05:28.770Z [pipeline] [tts] start seg=1 begun=2
-2027-01-01T09:05:28.770Z [pipeline] [route] gap_ms=1134
-2027-01-01T09:05:29.144Z [llm] [mem] settled extra_mb=46.56796360015869 observed_mb=46.56796360015869 key=volocal-v5-Q4_K_S.gguf#1080942208|36864|proj
-2027-01-01T09:05:31.139Z [face] [face] blink dt=6.4s
-2027-01-01T09:05:31.398Z [tts] [tts.stage] chars=62 frames=45 prefill_ms=58 flowlm_ms=1970 flowdec_ms=730 mimi_ms=1024 wall_ms=2760 llmBusy=false
-2027-01-01T09:05:31.399Z [tts] [tts.rt] audioS=3.60 rate=1.30 llmBusy=false
-2027-01-01T09:05:31.399Z [tts] speak generation done: 45 chunks
-2027-01-01T09:05:31.399Z [tts] speak end
-2027-01-01T09:05:31.497Z [idle] [idle] run job=embedding
-2027-01-01T09:05:32.601Z [face] [face] phase=speaking->listening
-2027-01-01T09:05:32.605Z [pipeline] [turn] end reason=complete rev=7
-2027-01-01T09:05:32.670Z [idle] [idle] run job=prewarm
-2027-01-01T09:05:32.741Z [harness] [harness] done id=c17987943202479 cmd=wait_turn ok=true ms=11512.8
-2027-01-01T09:05:33.193Z [idle] [idle] run job=notes
-2027-01-01T09:05:34.384Z [harness] [harness] cmd id=c179879433325078 cmd=state t=1097859333.3
-2027-01-01T09:05:34.505Z [harness] [harness] done id=c179879433325078 cmd=state ok=true ms=120.2
-2027-01-01T09:05:35.325Z [harness] [harness] cmd id=c179879433524112 cmd=logs t=1097860273.7
-2027-01-01T09:05:40.306Z [harness] [harness] done id=c179879433524112 cmd=logs ok=true ms=4980.9
-2027-01-01T09:05:40.310Z [face] [face] blink dt=9.2s
-2027-01-01T09:05:43.307Z [harness] [harness] cmd id=c17987943435766 cmd=set_remote t=1097868256.1
-2027-01-01T09:05:43.310Z [settings] [settings] set key=llm.remote.baseURL saves=14
-2027-01-01T09:05:43.311Z [settings] [settings] set key=llm.remote.modelName saves=15
-2027-01-01T09:05:43.311Z [harness] [harness] done id=c17987943435766 cmd=set_remote ok=true ms=4.1
-2027-01-01T09:05:44.190Z [face] [face] blink dt=3.9s
-2027-01-01T09:05:44.344Z [harness] [harness] cmd id=c17987943444799 cmd=reset_route t=1097869292.5
-2027-01-01T09:05:44.344Z [ui] [ui] route=ok detail=
-2027-01-01T09:05:44.344Z [harness] [harness] done id=c17987943444799 cmd=reset_route ok=true ms=0.2
-2027-01-01T09:05:44.382Z [idle] [idle] run job=embedding
-2027-01-01T09:05:45.288Z [harness] [harness] cmd id=c17987943442015 cmd=reset_chat t=1097870236.6
-2027-01-01T09:05:45.288Z [stt] STT listening stopped
-2027-01-01T09:05:45.303Z [face] [face] phase=listening->idle
-2027-01-01T09:05:45.305Z [harness] [harness] done id=c17987943442015 cmd=reset_chat ok=true ms=16.9
-2027-01-01T09:05:46.346Z [harness] [harness] cmd id=c179879434631999 cmd=inject_transcript t=1097871295.3
-2027-01-01T09:05:46.347Z [face] [face] phase=idle->listening
-2027-01-01T09:05:46.349Z [face] [face] reaction=nod
-2027-01-01T09:05:46.349Z [face] [face] phase=listening->thinking
-2027-01-01T09:05:46.349Z [face] [face] thinking=pondering form=statement mood=neutral
-2027-01-01T09:05:46.350Z [pipeline] [turn] begin rev=9
-2027-01-01T09:05:46.357Z [pipeline] [backchannel] queued Mm-hm. form=request predicted_ms=2910 ms=1280
-2027-01-01T09:05:46.357Z [harness] [harness] done id=c179879434631999 cmd=inject_transcript ok=true ms=10.5
-2027-01-01T09:05:46.498Z [llm] [budget] remote window reported=none endpoint=http://100.119.72.125:8095/v1
-2027-01-01T09:05:46.505Z [tool] [tool] format=qwen35 source=template arch=qwen35
-2027-01-01T09:05:46.557Z [route] [route] mode=remotePreferred try=remote
-2027-01-01T09:05:46.558Z [pipeline] [llm.route] to=remote
-2027-01-01T09:05:46.628Z [llm.remote] [llm.remote] connect ms=47 ttft_ms=0 tokens=0 outcome=http4xx max_gap_ms=0
-2027-01-01T09:05:46.628Z [route] [route] fallback reason=http4xx after_ms=70 phase=first
-2027-01-01T09:05:46.629Z [ui] [ui] route=fallback detail=config error: Remote server rejected the API key (401): chaos status 401
-2027-01-01T09:05:46.631Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
-2027-01-01T09:05:46.631Z [pipeline] [llm.route] to=local
-2027-01-01T09:05:46.654Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
-2027-01-01T09:05:46.658Z [llm] [llm.prefix] checkpoint hash mismatch tokens=1122: skipped
-2027-01-01T09:05:46.671Z [llm] [budget] remote window reported=none endpoint=http://100.119.72.125:8095/v1
-2027-01-01T09:05:47.395Z [harness] [harness] cmd id=c179879434713286 cmd=wait_turn t=1097872343.8
-2027-01-01T09:05:49.323Z [face] [face] blink dt=5.1s
-2027-01-01T09:05:55.791Z [face] [face] blink dt=6.5s
-2027-01-01T09:05:58.159Z [llm] [llm.prefix] snapshot kind=system tokens=1156 mb=32.8 ms=162.7
-2027-01-01T09:05:58.163Z [llm] [llm.prefill] chunks=11 tokens=1171 ms=11502 min_chunk_ms=3.3 median_chunk_ms=1107.0 max_chunk_ms=2194.4 chunk_size=128 n_ubatch=128 mode=full reused=0
-2027-01-01T09:05:58.164Z [llm] [tool] grammar armed ms=0.0
-2027-01-01T09:05:58.850Z [pipeline] [mood] event=happy@2 seg=0
-2027-01-01T09:05:59.120Z [face] [face] phase=thinking->speaking
-2027-01-01T09:05:59.121Z [tts] [tts.in] raw="Hello!" normalized="Hello!"
-2027-01-01T09:05:59.127Z [tts] speak start: "Hello!"
-2027-01-01T09:05:59.131Z [tts] [tts.stage] setup_ms=3
-2027-01-01T09:05:59.777Z [pipeline] [tts] start seg=0 begun=1
-2027-01-01T09:06:00.023Z [tts] [tts.stage] chars=6 frames=8 prefill_ms=440 flowlm_ms=234 flowdec_ms=156 mimi_ms=189 wall_ms=893 llmBusy=true
-2027-01-01T09:06:00.024Z [tts] speak generation done: 8 chunks
-2027-01-01T09:06:00.024Z [tts] speak end
-2027-01-01T09:06:00.097Z [pipeline] [mood] fire seg=0 mood=happy@2 at_ms=1097885046 reason=playback
-2027-01-01T09:06:00.097Z [pipeline] [turn.latency] turn=5 final=0 prefill=11815 first_token=12140 first_audio=13428 speech_start=13748 first_token_after_final=12140 partial_prefill=false route=local backchannel=Mm-hm. predicted=2910
-2027-01-01T09:06:00.267Z [llm] [tool] pass format=qwen35 first=- grammar=armed calls=0 dropped_after_call=0
-2027-01-01T09:06:00.267Z [llm] [think] stripped chars=0 blocks=0
-2027-01-01T09:06:00.268Z [llm] [llm.prefix] mode=full reused=0/1171 ttft_ms=11860 prefill_ms=11502 history=1
-2027-01-01T09:06:00.268Z [llm] [llm.gen] done id=12 tokens=12 think_tokens=0 tps=0.88 reason=eog
-2027-01-01T09:06:00.268Z [route] [route] done route=local ms=13710
-2027-01-01T09:06:00.278Z [tts] [tts.in] raw="Good to hear you." normalized="Good to hear you."
-2027-01-01T09:06:00.280Z [tts] speak start: "Good to hear you."
-2027-01-01T09:06:00.283Z [tts] [tts.stage] setup_ms=3
-2027-01-01T09:06:00.392Z [pipeline] [tts] start seg=1 begun=2
-2027-01-01T09:06:01.081Z [tts] [tts.stage] chars=17 frames=18 prefill_ms=33 flowlm_ms=569 flowdec_ms=195 mimi_ms=273 wall_ms=799 llmBusy=false
-2027-01-01T09:06:01.082Z [tts] [tts.rt] audioS=1.44 rate=1.80 llmBusy=false
-2027-01-01T09:06:01.082Z [tts] speak generation done: 18 chunks
-2027-01-01T09:06:01.082Z [tts] speak end
-2027-01-01T09:06:01.326Z [idle] [idle] run job=embedding
-2027-01-01T09:06:01.407Z [face] [face] blink dt=5.6s
-2027-01-01T09:06:01.721Z [llm] [mem] settled extra_mb=46.56796360015869 observed_mb=36.82413578033447 key=volocal-v5-Q4_K_S.gguf#1080942208|36864|proj
-2027-01-01T09:06:02.151Z [face] [face] phase=speaking->listening
-2027-01-01T09:06:02.155Z [pipeline] [turn] end reason=complete rev=9
-2027-01-01T09:06:02.216Z [idle] [idle] run job=prewarm
-2027-01-01T09:06:02.218Z [harness] [harness] done id=c179879434713286 cmd=wait_turn ok=true ms=14822.7
-2027-01-01T09:06:02.551Z [idle] [idle] run job=notes
-2027-01-01T09:06:04.626Z [harness] [harness] cmd id=c17987943642634 cmd=state t=1097889575.0
-2027-01-01T09:06:04.721Z [harness] [harness] done id=c17987943642634 cmd=state ok=true ms=94.9
-2027-01-01T09:06:05.659Z [harness] [harness] cmd id=c179879436514871 cmd=logs t=1097890608.2
-2027-01-01T09:06:09.690Z [harness] [harness] done id=c179879436514871 cmd=logs ok=true ms=4030.1
-2027-01-01T09:06:09.694Z [face] [face] blink dt=8.3s
-2027-01-01T09:06:11.389Z [idle] [idle] run job=embedding
-2027-01-01T09:06:12.464Z [harness] [harness] cmd id=c17987943725669 cmd=set_remote t=1097897413.3
-2027-01-01T09:06:12.470Z [settings] [settings] set key=llm.remote.baseURL saves=16
-2027-01-01T09:06:12.474Z [settings] [settings] set key=llm.remote.modelName saves=17
-2027-01-01T09:06:12.474Z [harness] [harness] done id=c17987943725669 cmd=set_remote ok=true ms=10.0
-2027-01-01T09:06:13.427Z [harness] [harness] cmd id=c17987943734703 cmd=reset_route t=1097898375.9
-2027-01-01T09:06:13.428Z [ui] [ui] route=ok detail=
-2027-01-01T09:06:13.428Z [harness] [harness] done id=c17987943734703 cmd=reset_route ok=true ms=0.8
-2027-01-01T09:06:13.475Z [face] [face] blink dt=3.8s
-2027-01-01T09:06:14.383Z [harness] [harness] cmd id=c179879437416940 cmd=reset_chat t=1097899332.3
-2027-01-01T09:06:14.384Z [stt] STT listening stopped
-2027-01-01T09:06:14.398Z [face] [face] phase=listening->idle
-2027-01-01T09:06:14.399Z [harness] [harness] done id=c179879437416940 cmd=reset_chat ok=true ms=15.7
-2027-01-01T09:06:15.431Z [harness] [harness] cmd id=c179879437530086 cmd=inject_transcript t=1097900380.0
-2027-01-01T09:06:15.431Z [face] [face] phase=idle->listening
-2027-01-01T09:06:15.433Z [face] [face] reaction=nod
-2027-01-01T09:06:15.434Z [face] [face] phase=listening->thinking
-2027-01-01T09:06:15.434Z [face] [face] thinking=amusedRecall form=statement mood=neutral
-2027-01-01T09:06:15.434Z [pipeline] [turn] begin rev=11
-2027-01-01T09:06:15.438Z [pipeline] [backchannel] queued One moment. form=request predicted_ms=3705 ms=1120
-2027-01-01T09:06:15.438Z [harness] [harness] done id=c179879437530086 cmd=inject_transcript ok=true ms=7.0
-2027-01-01T09:06:15.563Z [llm] [budget] remote window reported=none endpoint=http://100.119.72.125:8096/v1
-2027-01-01T09:06:15.569Z [tool] [tool] format=qwen35 source=template arch=qwen35
-2027-01-01T09:06:15.628Z [route] [route] mode=remotePreferred try=remote
-2027-01-01T09:06:15.629Z [pipeline] [llm.route] to=remote
-2027-01-01T09:06:15.683Z [llm.remote] [llm.remote] connect ms=30 ttft_ms=0 tokens=0 outcome=http5xx max_gap_ms=0
-2027-01-01T09:06:15.684Z [route] [route] fallback reason=http5xx after_ms=55 phase=first
-2027-01-01T09:06:15.684Z [ui] [ui] route=fallback detail=http5xx
-2027-01-01T09:06:15.686Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
-2027-01-01T09:06:15.686Z [pipeline] [llm.route] to=local
-2027-01-01T09:06:15.707Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
-2027-01-01T09:06:15.710Z [llm] [llm.prefix] checkpoint hash mismatch tokens=1184: skipped
-2027-01-01T09:06:15.710Z [llm] [llm.prefix] checkpoint hash mismatch tokens=1156: skipped
-2027-01-01T09:06:15.711Z [llm] [budget] remote window reported=none endpoint=http://100.119.72.125:8096/v1
-2027-01-01T09:06:16.374Z [harness] [harness] cmd id=c179879437626394 cmd=wait_turn t=1097901323.3
-2027-01-01T09:06:18.559Z [face] [face] blink dt=5.1s
-2027-01-01T09:06:25.379Z [face] [face] blink dt=6.8s
-2027-01-01T09:06:26.256Z [llm] [llm.prefix] snapshot kind=system tokens=1181 mb=33.1 ms=277.1
-2027-01-01T09:06:26.264Z [llm] [llm.prefill] chunks=11 tokens=1196 ms=10551 min_chunk_ms=3.0 median_chunk_ms=486.1 max_chunk_ms=3909.8 chunk_size=128 n_ubatch=128 mode=full reused=0
-2027-01-01T09:06:26.314Z [llm] [tool] grammar armed ms=0.1
-2027-01-01T09:06:26.880Z [pipeline] [mood] event=happy@2 seg=0
-2027-01-01T09:06:27.063Z [llm] [tool] pass format=qwen35 first=- grammar=armed calls=0 dropped_after_call=0
-2027-01-01T09:06:27.063Z [llm] [think] stripped chars=0 blocks=0
-2027-01-01T09:06:27.078Z [llm] [llm.prefix] mode=full reused=0/1196 ttft_ms=10864 prefill_ms=10551 history=1
-2027-01-01T09:06:27.095Z [llm] [llm.gen] done id=15 tokens=7 think_tokens=0 tps=0.62 reason=eog
-2027-01-01T09:06:27.113Z [route] [route] done route=local ms=11484
-2027-01-01T09:06:27.128Z [face] [face] phase=thinking->speaking
-2027-01-01T09:06:27.146Z [tts] [tts.in] raw="Hello!" normalized="Hello!"
-2027-01-01T09:06:27.163Z [tts] speak start: "Hello!"
-2027-01-01T09:06:27.178Z [tts] [tts.stage] setup_ms=14
-2027-01-01T09:06:27.628Z [llm] [mem] settled extra_mb=47.71415042877197 observed_mb=47.71415042877197 key=volocal-v5-Q4_K_S.gguf#1080942208|36864|proj
-2027-01-01T09:06:27.861Z [pipeline] [tts] start seg=0 begun=1
-2027-01-01T09:06:28.094Z [pipeline] [mood] fire seg=0 mood=happy@2 at_ms=1097913043 reason=playback
-2027-01-01T09:06:28.095Z [pipeline] [turn.latency] turn=6 final=0 prefill=10864 first_token=11115 first_audio=12429 speech_start=12662 first_token_after_final=11115 partial_prefill=false route=local backchannel=One moment. predicted=3705
-2027-01-01T09:06:28.166Z [tts] [tts.stage] chars=6 frames=10 prefill_ms=482 flowlm_ms=275 flowdec_ms=170 mimi_ms=216 wall_ms=996 llmBusy=false
-2027-01-01T09:06:28.195Z [tts] speak generation done: 10 chunks
-2027-01-01T09:06:28.195Z [tts] speak end
-2027-01-01T09:06:28.462Z [idle] [idle] run job=embedding
-2027-01-01T09:06:28.906Z [face] [face] phase=speaking->listening
-2027-01-01T09:06:28.908Z [pipeline] [turn] end reason=complete rev=11
-2027-01-01T09:06:28.967Z [idle] [idle] run job=prewarm
-2027-01-01T09:06:28.982Z [harness] [harness] done id=c179879437626394 cmd=wait_turn ok=true ms=12607.5
-2027-01-01T09:06:29.234Z [idle] [idle] run job=notes
-2027-01-01T09:06:29.889Z [harness] [harness] cmd id=c179879438923977 cmd=state t=1097914837.7
-2027-01-01T09:06:29.985Z [harness] [harness] done id=c179879438923977 cmd=state ok=true ms=96.2
-2027-01-01T09:06:30.276Z [face] [face] blink dt=4.9s
-2027-01-01T09:06:30.811Z [harness] [harness] cmd id=c17987943903447 cmd=logs t=1097915759.7
-2027-01-01T09:06:34.612Z [harness] [harness] done id=c17987943903447 cmd=logs ok=true ms=3800.9
-2027-01-01T09:06:34.911Z [face] [face] blink dt=4.6s
-2027-01-01T09:06:36.482Z [harness] [harness] cmd id=c179879439621561 cmd=state t=1097921430.8
-2027-01-01T09:06:36.568Z [harness] [harness] done id=c179879439621561 cmd=state ok=true ms=86.4
-2027-01-01T09:06:36.626Z [idle] [idle] run job=embedding
-2027-01-01T09:06:37.398Z [harness] [harness] cmd id=c17987943973756 cmd=screenshot t=1097922346.8
-2027-01-01T09:06:37.623Z [harness] [harness] done id=c17987943973756 cmd=screenshot ok=true ms=225.6
-2027-01-01T09:06:39.815Z [harness] [harness] cmd id=c179879439923262 cmd=set_remote t=1097924763.8
-2027-01-01T09:06:39.821Z [settings] [settings] set key=llm.remote.baseURL saves=18
-2027-01-01T09:06:39.824Z [settings] [settings] set key=llm.remote.modelName saves=19
-2027-01-01T09:06:39.825Z [harness] [harness] done id=c179879439923262 cmd=set_remote ok=true ms=9.6
-2027-01-01T09:06:39.832Z [face] [face] blink dt=4.9s
-2027-01-01T09:06:40.766Z [harness] [harness] cmd id=c179879440020478 cmd=reset_route t=1097925714.7
-2027-01-01T09:06:40.766Z [ui] [ui] route=ok detail=
-2027-01-01T09:06:40.766Z [harness] [harness] done id=c179879440020478 cmd=reset_route ok=true ms=0.6
-2027-01-01T09:06:41.816Z [harness] [harness] cmd id=c179879440116786 cmd=reset_chat t=1097926764.7
-2027-01-01T09:06:41.816Z [stt] STT listening stopped
-2027-01-01T09:06:41.828Z [face] [face] phase=listening->idle
-2027-01-01T09:06:41.829Z [harness] [harness] done id=c179879440116786 cmd=reset_chat ok=true ms=13.5
-2027-01-01T09:06:42.976Z [harness] [harness] cmd id=c179879440214911 cmd=inject_transcript t=1097927924.7
-2027-01-01T09:06:42.976Z [face] [face] phase=idle->listening
-2027-01-01T09:06:42.979Z [face] [face] reaction=nod
-2027-01-01T09:06:42.979Z [face] [face] phase=listening->thinking
-2027-01-01T09:06:42.979Z [face] [face] thinking=focused form=request mood=neutral
-2027-01-01T09:06:42.979Z [pipeline] [turn] begin rev=13
-2027-01-01T09:06:42.987Z [pipeline] [backchannel] queued Mm-hm. form=request predicted_ms=6289 ms=1280
-2027-01-01T09:06:42.987Z [harness] [harness] done id=c179879440214911 cmd=inject_transcript ok=true ms=11.6
-2027-01-01T09:06:43.052Z [llm] [budget] remote window reported=4096 endpoint=http://100.119.72.125:8097/v1
-2027-01-01T09:06:43.058Z [tool] [tool] format=qwen35 source=template arch=qwen35
-2027-01-01T09:06:43.107Z [route] [route] mode=remotePreferred try=remote
-2027-01-01T09:06:43.107Z [pipeline] [llm.route] to=remote
-2027-01-01T09:06:43.410Z [face] [face] blink dt=3.6s
-2027-01-01T09:06:43.919Z [harness] [harness] cmd id=c179879440328965 cmd=wait_turn t=1097928867.9
-2027-01-01T09:06:44.837Z [route] [route] remote first content ms=1729
-2027-01-01T09:06:45.082Z [pipeline] [mood] event=excited@2 seg=0
-2027-01-01T09:06:45.858Z [face] [face] phase=thinking->speaking
-2027-01-01T09:06:45.858Z [tts] [tts.in] raw="A little fox named Ember heard the river had stopped singing," normalized="A little fox named Ember heard the river had stopped singing,"
-2027-01-01T09:06:45.862Z [tts] speak start: "A little fox named Ember heard the river had stopped singing,"
-2027-01-01T09:06:45.867Z [tts] [tts.stage] setup_ms=4
-2027-01-01T09:06:45.902Z [llm.remote] [llm.remote] connect ms=1687 ttft_ms=1708 tokens=21 outcome=truncated max_gap_ms=171
-2027-01-01T09:06:45.903Z [route] [route] fallback reason=truncated after_ms=2796 phase=midstream
-2027-01-01T09:06:45.903Z [ui] [ui] route=fallback detail=truncated
-2027-01-01T09:06:45.903Z [route] [route] restart: nothing played yet
-2027-01-01T09:06:45.905Z [pipeline] [llm.reset] restart rev=13
-2027-01-01T09:06:45.908Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
-2027-01-01T09:06:45.908Z [tts] speak generation done: 0 chunks
-2027-01-01T09:06:45.908Z [tts] speak end
-2027-01-01T09:06:45.908Z [pipeline] [llm.route] to=local
-2027-01-01T09:06:45.936Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
-2027-01-01T09:06:45.940Z [llm] [llm.prefix] checkpoint hash mismatch tokens=1204: skipped
-2027-01-01T09:06:45.940Z [llm] [llm.prefix] checkpoint hash mismatch tokens=1181: skipped
-2027-01-01T09:06:46.453Z [tts] [tts.stage] chars=61 frames=0 prefill_ms=0 flowlm_ms=0 flowdec_ms=0 mimi_ms=0 wall_ms=586 llmBusy=false
-2027-01-01T09:06:50.311Z [face] [face] blink dt=6.9s
-2027-01-01T09:06:53.305Z [llm] [llm.prefix] snapshot kind=system tokens=1204 mb=33.4 ms=1587.6
-2027-01-01T09:06:53.315Z [llm] [llm.prefill] chunks=11 tokens=1219 ms=7373 min_chunk_ms=4.4 median_chunk_ms=417.5 max_chunk_ms=2001.2 chunk_size=128 n_ubatch=128 mode=full reused=0
-2027-01-01T09:06:53.364Z [llm] [tool] grammar armed ms=0.1
-2027-01-01T09:06:54.381Z [pipeline] [mood] event=playful@2 seg=1
-2027-01-01T09:06:55.532Z [tts] [tts.in] raw="A little fox chased an old owl across the moonlit hills," normalized="A little fox chased an old owl across the moonlit hills,"
-2027-01-01T09:06:55.546Z [tts] speak start: "A little fox chased an old owl across the moonlit hills,"
-2027-01-01T09:06:55.564Z [tts] [tts.stage] setup_ms=18
-2027-01-01T09:06:55.829Z [pipeline] [tts] start seg=1 begun=1
-2027-01-01T09:06:55.863Z [face] [face] blink dt=5.6s
-2027-01-01T09:06:56.597Z [pipeline] [mood] fire seg=1 mood=playful@2 at_ms=1097941545 reason=playback
-2027-01-01T09:06:56.597Z [pipeline] [turn.latency] turn=7 final=0 prefill=10370 first_token=1859 first_audio=12851 speech_start=13619 first_token_after_final=1859 partial_prefill=false route=remote backchannel=Mm-hm. predicted=6289
-2027-01-01T09:06:57.725Z [tts] [tts.stage] chars=56 frames=46 prefill_ms=70 flowlm_ms=1450 flowdec_ms=587 mimi_ms=810 wall_ms=2174 llmBusy=true
-2027-01-01T09:06:57.746Z [tts] [tts.rt] audioS=3.68 rate=1.67 llmBusy=true
-2027-01-01T09:06:57.748Z [tts] speak generation done: 46 chunks
-2027-01-01T09:06:57.748Z [tts] speak end
-2027-01-01T09:06:58.564Z [tts] [tts.in] raw="hoping to be the one he'd share his moonlit blanket with." normalized="hoping to be the one he'd share his moonlit blanket with."
-2027-01-01T09:06:58.580Z [tts] speak start: "hoping to be the one he'd share his moonlit blanket with."
-2027-01-01T09:06:58.597Z [tts] [tts.stage] setup_ms=17
-2027-01-01T09:06:58.765Z [pipeline] [tts] start seg=2 begun=2
-2027-01-01T09:07:01.545Z [face] [face] blink dt=5.7s
-2027-01-01T09:07:02.218Z [tts] [tts.stage] chars=57 frames=42 prefill_ms=65 flowlm_ms=2596 flowdec_ms=967 mimi_ms=1368 wall_ms=3632 llmBusy=true
-2027-01-01T09:07:02.248Z [tts] [tts.rt] audioS=3.36 rate=0.92 llmBusy=true
-2027-01-01T09:07:02.248Z [tts] speak generation done: 42 chunks
-2027-01-01T09:07:02.248Z [tts] speak end
-2027-01-01T09:07:03.117Z [tts] [tts.in] raw="They both ended up at the top of the hill," normalized="They both ended up at the top of the hill,"
-2027-01-01T09:07:03.118Z [tts] speak start: "They both ended up at the top of the hill,"
-2027-01-01T09:07:03.120Z [tts] [tts.stage] setup_ms=2
-2027-01-01T09:07:03.360Z [pipeline] [tts] start seg=3 begun=3
-2027-01-01T09:07:04.745Z [face] [face] blink dt=3.2s
-2027-01-01T09:07:06.126Z [tts] [tts.stage] chars=42 frames=31 prefill_ms=63 flowlm_ms=2145 flowdec_ms=794 mimi_ms=1134 wall_ms=3006 llmBusy=true
-2027-01-01T09:07:06.126Z [tts] [tts.rt] audioS=2.48 rate=0.82 llmBusy=true
-2027-01-01T09:07:06.127Z [tts] speak generation done: 31 chunks
-2027-01-01T09:07:06.127Z [tts] speak end
-2027-01-01T09:07:06.476Z [llm] [tool] pass format=qwen35 first=- grammar=armed calls=0 dropped_after_call=0
-2027-01-01T09:07:06.476Z [llm] [think] stripped chars=0 blocks=0
-2027-01-01T09:07:06.477Z [llm] [llm.prefix] mode=full reused=0/1219 ttft_ms=7910 prefill_ms=7373 history=1
-2027-01-01T09:07:06.477Z [llm] [llm.gen] done id=18 tokens=58 think_tokens=0 tps=2.82 reason=eog
-2027-01-01T09:07:06.477Z [route] [route] done route=local ms=23370
-2027-01-01T09:07:06.478Z [tts] [tts.in] raw="and the fox carried the owl's feathered hat as a prize." normalized="and the fox carried the owl's feathered hat as a prize."
-2027-01-01T09:07:06.482Z [tts] speak start: "and the fox carried the owl's feathered hat as a prize."
-2027-01-01T09:07:06.485Z [tts] [tts.stage] setup_ms=3
-2027-01-01T09:07:06.717Z [pipeline] [tts] start seg=4 begun=4
-2027-01-01T09:07:09.746Z [face] [face] blink dt=5.0s
-2027-01-01T09:07:10.046Z [tts] [tts.stage] chars=55 frames=44 prefill_ms=83 flowlm_ms=2463 flowdec_ms=1012 mimi_ms=1304 wall_ms=3561 llmBusy=false
-2027-01-01T09:07:10.047Z [tts] [tts.rt] audioS=3.52 rate=0.99 llmBusy=false
-2027-01-01T09:07:10.047Z [tts] speak generation done: 44 chunks
-2027-01-01T09:07:10.047Z [tts] speak end
-2027-01-01T09:07:10.093Z [idle] [idle] run job=embedding
-2027-01-01T09:07:10.583Z [face] [face] phase=speaking->listening
-2027-01-01T09:07:10.586Z [pipeline] [turn] end reason=complete rev=13
-2027-01-01T09:07:10.644Z [idle] [idle] run job=prewarm
-2027-01-01T09:07:10.781Z [harness] [harness] done id=c179879440328965 cmd=wait_turn ok=true ms=26862.3
-2027-01-01T09:07:11.122Z [idle] [idle] run job=notes
-2027-01-01T09:07:12.218Z [harness] [harness] cmd id=c179879443116864 cmd=state t=1097957167.0
-2027-01-01T09:07:12.317Z [harness] [harness] done id=c179879443116864 cmd=state ok=true ms=99.1
-2027-01-01T09:07:13.157Z [harness] [harness] cmd id=c179879443229101 cmd=logs t=1097958105.9
+2027-01-01T18:15:30.653Z [llama] [llama] load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+2027-01-01T18:16:31.984Z [llm] [llm.prefix] checkpoint hash mismatch tokens=1505: skipped
+2027-01-01T18:16:31.985Z [llm] [llm.prefix] checkpoint hash mismatch tokens=1476: skipped
+2027-01-01T18:16:49.278Z [harness] [harness] cmd id=c17988274089718 cmd=logs t=1130934042.7
+2027-01-01T18:16:53.852Z [harness] [harness] done id=c17988274089718 cmd=logs ok=true ms=4573.4
+2027-01-01T18:16:54.129Z [face] [face] blink dt=5.0s
+2027-01-01T18:16:55.951Z [idle] [idle] run job=embedding
+2027-01-01T18:16:56.705Z [harness] [harness] cmd id=c1798827416516 cmd=set_remote t=1130941469.9
+2027-01-01T18:16:56.713Z [settings] [settings] set key=llm.remote.baseURL saves=12
+2027-01-01T18:16:56.716Z [settings] [settings] set key=llm.remote.modelName saves=13
+2027-01-01T18:16:56.716Z [harness] [harness] done id=c1798827416516 cmd=set_remote ok=true ms=11.1
+2027-01-01T18:16:57.669Z [harness] [harness] cmd id=c179882741730500 cmd=reset_route t=1130942433.8
+2027-01-01T18:16:57.669Z [ui] [ui] route=ok detail=
+2027-01-01T18:16:57.670Z [harness] [harness] done id=c179882741730500 cmd=reset_route ok=true ms=0.7
+2027-01-01T18:16:58.626Z [harness] [harness] cmd id=c179882741826808 cmd=reset_chat t=1130943390.3
+2027-01-01T18:16:58.626Z [stt] STT listening stopped
+2027-01-01T18:16:58.640Z [face] [face] phase=listening->idle
+2027-01-01T18:16:58.642Z [harness] [harness] done id=c179882741826808 cmd=reset_chat ok=true ms=16.9
+2027-01-01T18:16:59.692Z [harness] [harness] cmd id=c17988274197186 cmd=inject_transcript t=1130944456.5
+2027-01-01T18:16:59.692Z [face] [face] phase=idle->listening
+2027-01-01T18:16:59.694Z [face] [face] reaction=nod
+2027-01-01T18:16:59.695Z [face] [face] phase=listening->thinking
+2027-01-01T18:16:59.695Z [face] [face] thinking=amusedRecall form=request mood=neutral
+2027-01-01T18:16:59.695Z [pipeline] [turn] begin rev=7
+2027-01-01T18:16:59.704Z [pipeline] [backchannel] queued One moment. form=request predicted_ms=5863 ms=1040
+2027-01-01T18:16:59.704Z [harness] [harness] done id=c17988274197186 cmd=inject_transcript ok=true ms=12.3
+2027-01-01T18:16:59.815Z [llm] [budget] remote window reported=4096 endpoint=http://100.119.72.125:8094/v1
+2027-01-01T18:16:59.824Z [tool] [tool] format=qwen35 source=template arch=qwen35
+2027-01-01T18:16:59.880Z [route] [route] mode=remotePreferred try=remote
+2027-01-01T18:16:59.880Z [pipeline] [llm.route] to=remote
+2027-01-01T18:17:00.347Z [face] [face] blink dt=6.2s
+2027-01-01T18:17:00.622Z [route] [route] remote first content ms=742
+2027-01-01T18:17:00.651Z [pipeline] [mood] event=curious@2 seg=0
+2027-01-01T18:17:00.729Z [harness] [harness] cmd id=c17988274203493 cmd=wait_turn t=1130945494.1
+2027-01-01T18:17:00.776Z [face] [face] phase=thinking->speaking
+2027-01-01T18:17:00.777Z [tts] [tts.in] raw="A small cloud drifted over a quiet town," normalized="A small cloud drifted over a quiet town,"
+2027-01-01T18:17:00.778Z [tts] speak start: "A small cloud drifted over a quiet town,"
+2027-01-01T18:17:00.781Z [tts] [tts.stage] setup_ms=3
+2027-01-01T18:17:01.811Z [pipeline] [tts] start seg=0 begun=1
+2027-01-01T18:17:02.101Z [pipeline] [mood] fire seg=0 mood=curious@2 at_ms=1130946865 reason=playback
+2027-01-01T18:17:02.101Z [pipeline] [turn.latency] turn=4 final=0 prefill=- first_token=929 first_audio=2117 speech_start=2407 first_token_after_final=929 partial_prefill=false route=remote backchannel=One moment. predicted=5863
+2027-01-01T18:17:02.461Z [route] [route] stall suspected after_ms=2581 prefix_chars=105
+2027-01-01T18:17:03.026Z [tts] [tts.stage] chars=40 frames=35 prefill_ms=919 flowlm_ms=929 flowdec_ms=385 mimi_ms=487 wall_ms=2245 llmBusy=false
+2027-01-01T18:17:03.026Z [tts] [tts.rt] audioS=2.80 rate=1.25 llmBusy=false
+2027-01-01T18:17:03.026Z [tts] speak generation done: 35 chunks
+2027-01-01T18:17:03.026Z [tts] speak end
+2027-01-01T18:17:03.026Z [tts] [tts.in] raw="looking for a home." normalized="looking for a home."
+2027-01-01T18:17:03.027Z [tts] speak start: "looking for a home."
+2027-01-01T18:17:03.028Z [tts] [tts.stage] setup_ms=1
+2027-01-01T18:17:03.074Z [llm.remote] [llm.remote] cancelled
+2027-01-01T18:17:03.074Z [route] [route] fallback reason=midstream after_ms=3194 phase=midstream
+2027-01-01T18:17:03.074Z [ui] [ui] route=fallback detail=midstream
+2027-01-01T18:17:03.074Z [route] [route] local-continue prefix_chars=105
+2027-01-01T18:17:03.075Z [pipeline] [llm.reset] continue rev=7
+2027-01-01T18:17:03.077Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2027-01-01T18:17:03.078Z [llm.remote] [llm.remote] connect ms=695 ttft_ms=716 tokens=26 outcome=cancelled max_gap_ms=19
+2027-01-01T18:17:03.078Z [pipeline] [llm.route] to=local
+2027-01-01T18:17:03.135Z [pipeline] [tts] start seg=1 begun=2
+2027-01-01T18:17:03.135Z [pipeline] [route] gap_ms=0
+2027-01-01T18:17:03.135Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2027-01-01T18:17:03.145Z [llm] [llm.prefix] checkpoint hash mismatch tokens=1528: skipped
+2027-01-01T18:17:03.147Z [llm] [llm.prefix] checkpoint hash mismatch tokens=1501: skipped
+2027-01-01T18:17:03.842Z [tts] [tts.stage] chars=19 frames=16 prefill_ms=22 flowlm_ms=571 flowdec_ms=220 mimi_ms=264 wall_ms=815 llmBusy=false
+2027-01-01T18:17:03.843Z [tts] [tts.rt] audioS=1.28 rate=1.57 llmBusy=false
+2027-01-01T18:17:03.843Z [tts] speak generation done: 16 chunks
+2027-01-01T18:17:03.843Z [tts] speak end
+2027-01-01T18:17:04.797Z [face] [face] blink dt=4.5s
+2027-01-01T18:17:09.447Z [face] [face] blink dt=4.6s
+2027-01-01T18:17:14.598Z [face] [face] blink dt=5.1s
+2027-01-01T18:17:15.752Z [llm] [llm.prefix] snapshot kind=system tokens=1526 mb=37.2 ms=821.7
+2027-01-01T18:17:15.763Z [llm] [llm.prefill] chunks=13 tokens=1569 ms=12610 min_chunk_ms=6.0 median_chunk_ms=637.5 max_chunk_ms=3681.9 chunk_size=128 n_ubatch=128 mode=full reused=0
+2027-01-01T18:17:15.766Z [llm] [tool] grammar armed ms=0.1
+2027-01-01T18:17:16.687Z [tts] [tts.in] raw="It followed the wind around 11:14 am," normalized="It followed the wind around 11:14 am,"
+2027-01-01T18:17:16.691Z [tts] speak start: "It followed the wind around 11:14 am,"
+2027-01-01T18:17:16.695Z [tts] [tts.stage] setup_ms=4
+2027-01-01T18:17:16.841Z [pipeline] [tts] start seg=2 begun=3
+2027-01-01T18:17:18.058Z [tts] [tts.stage] chars=37 frames=33 prefill_ms=41 flowlm_ms=963 flowdec_ms=358 mimi_ms=460 wall_ms=1363 llmBusy=true
+2027-01-01T18:17:18.058Z [tts] [tts.rt] audioS=2.64 rate=1.93 llmBusy=true
+2027-01-01T18:17:18.058Z [tts] speak generation done: 33 chunks
+2027-01-01T18:17:18.058Z [tts] speak end
+2027-01-01T18:17:19.432Z [face] [face] blink dt=4.8s
+2027-01-01T18:17:19.510Z [tts] [tts.in] raw="past a white fan with a round light in the middle and a square vent," normalized="past a white fan with a round light in the middle and a square vent,"
+2027-01-01T18:17:19.512Z [tts] speak start: "past a white fan with a round light in the middle and a square vent,"
+2027-01-01T18:17:19.518Z [tts] [tts.stage] setup_ms=5
+2027-01-01T18:17:19.695Z [pipeline] [tts] start seg=3 begun=4
+2027-01-01T18:17:23.365Z [face] [face] blink dt=3.9s
+2027-01-01T18:17:23.386Z [tts] [tts.stage] chars=68 frames=48 prefill_ms=72 flowlm_ms=2743 flowdec_ms=1049 mimi_ms=1477 wall_ms=3868 llmBusy=true
+2027-01-01T18:17:23.386Z [tts] [tts.rt] audioS=3.84 rate=0.99 llmBusy=true
+2027-01-01T18:17:23.386Z [tts] speak generation done: 48 chunks
+2027-01-01T18:17:23.386Z [tts] speak end
+2027-01-01T18:17:23.387Z [tts] [tts.in] raw="and it finally settled on a hilltop." normalized="and it finally settled on a hilltop."
+2027-01-01T18:17:23.388Z [tts] speak start: "and it finally settled on a hilltop."
+2027-01-01T18:17:23.391Z [tts] [tts.stage] setup_ms=3
+2027-01-01T18:17:23.597Z [pipeline] [tts] start seg=4 begun=5
+2027-01-01T18:17:25.593Z [tts] [tts.stage] chars=36 frames=24 prefill_ms=45 flowlm_ms=1499 flowdec_ms=655 mimi_ms=815 wall_ms=2202 llmBusy=true
+2027-01-01T18:17:25.593Z [tts] [tts.rt] audioS=1.92 rate=0.87 llmBusy=true
+2027-01-01T18:17:25.593Z [tts] speak generation done: 24 chunks
+2027-01-01T18:17:25.593Z [tts] speak end
+2027-01-01T18:17:26.342Z [llm] [tool] pass format=qwen35 first=- grammar=armed calls=0 dropped_after_call=0
+2027-01-01T18:17:26.342Z [llm] [think] stripped chars=0 blocks=0
+2027-01-01T18:17:26.342Z [llm] [llm.prefix] mode=full reused=0/1569 ttft_ms=13125 prefill_ms=12610 history=1
+2027-01-01T18:17:26.343Z [llm] [llm.gen] done id=9 tokens=46 think_tokens=0 tps=1.98 reason=eog
+2027-01-01T18:17:26.343Z [route] [route] done route=local ms=26463
+2027-01-01T18:17:26.345Z [tts] [tts.in] raw="The wind stopped there, and the cloud waited for a long time." normalized="The wind stopped there, and the cloud waited for a long time."
+2027-01-01T18:17:26.352Z [tts] speak start: "The wind stopped there, and the cloud waited for a long time."
+2027-01-01T18:17:26.356Z [tts] [tts.stage] setup_ms=4
+2027-01-01T18:17:26.543Z [pipeline] [tts] start seg=5 begun=6
+2027-01-01T18:17:28.115Z [face] [face] blink dt=4.8s
+2027-01-01T18:17:29.771Z [tts] [tts.stage] chars=61 frames=43 prefill_ms=40 flowlm_ms=2362 flowdec_ms=1009 mimi_ms=1292 wall_ms=3415 llmBusy=false
+2027-01-01T18:17:29.771Z [tts] [tts.rt] audioS=3.44 rate=1.01 llmBusy=false
+2027-01-01T18:17:29.771Z [tts] speak generation done: 43 chunks
+2027-01-01T18:17:29.771Z [tts] speak end
+2027-01-01T18:17:29.934Z [idle] [idle] run job=embedding
+2027-01-01T18:17:30.355Z [face] [face] phase=speaking->listening
+2027-01-01T18:17:30.359Z [pipeline] [turn] end reason=complete rev=7
+2027-01-01T18:17:30.430Z [idle] [idle] run job=prewarm
+2027-01-01T18:17:30.449Z [harness] [harness] done id=c17988274203493 cmd=wait_turn ok=true ms=29719.6
+2027-01-01T18:17:30.957Z [idle] [idle] run job=notes
+2027-01-01T18:17:32.126Z [harness] [harness] cmd id=c179882745111864 cmd=state t=1130976891.0
+2027-01-01T18:17:32.229Z [harness] [harness] done id=c179882745111864 cmd=state ok=true ms=103.1
+2027-01-01T18:17:33.048Z [harness] [harness] cmd id=c17988274529989 cmd=logs t=1130977812.6
+2027-01-01T18:17:38.201Z [harness] [harness] done id=c17988274529989 cmd=logs ok=true ms=5152.5
+2027-01-01T18:17:38.236Z [face] [face] blink dt=10.1s
+2027-01-01T18:17:40.500Z [harness] [harness] cmd id=c179882746017626 cmd=set_remote t=1130985265.3
+2027-01-01T18:17:40.503Z [settings] [settings] set key=llm.remote.baseURL saves=14
+2027-01-01T18:17:40.505Z [settings] [settings] set key=llm.remote.modelName saves=15
+2027-01-01T18:17:40.505Z [harness] [harness] done id=c179882746017626 cmd=set_remote ok=true ms=4.3
+2027-01-01T18:17:41.417Z [harness] [harness] cmd id=c179882746131680 cmd=reset_route t=1130986182.0
+2027-01-01T18:17:41.417Z [ui] [ui] route=ok detail=
+2027-01-01T18:17:41.417Z [harness] [harness] done id=c179882746131680 cmd=reset_route ok=true ms=0.2
+2027-01-01T18:17:41.779Z [idle] [idle] run job=embedding
+2027-01-01T18:17:42.241Z [harness] [harness] cmd id=c179882746111149 cmd=reset_chat t=1130987005.3
+2027-01-01T18:17:42.241Z [stt] STT listening stopped
+2027-01-01T18:17:42.260Z [face] [face] phase=listening->idle
+2027-01-01T18:17:42.262Z [harness] [harness] done id=c179882746111149 cmd=reset_chat ok=true ms=21.3
+2027-01-01T18:17:43.298Z [harness] [harness] cmd id=c179882746227021 cmd=inject_transcript t=1130988062.8
+2027-01-01T18:17:43.298Z [face] [face] phase=idle->listening
+2027-01-01T18:17:43.302Z [face] [face] reaction=nod
+2027-01-01T18:17:43.303Z [face] [face] phase=listening->thinking
+2027-01-01T18:17:43.303Z [face] [face] thinking=pondering form=statement mood=neutral
+2027-01-01T18:17:43.303Z [pipeline] [turn] begin rev=9
+2027-01-01T18:17:43.311Z [pipeline] [backchannel] queued Mm-hm. form=request predicted_ms=3500 ms=1920
+2027-01-01T18:17:43.311Z [harness] [harness] done id=c179882746227021 cmd=inject_transcript ok=true ms=13.5
+2027-01-01T18:17:43.504Z [llm] [budget] remote window reported=none endpoint=http://100.119.72.125:8095/v1
+2027-01-01T18:17:43.515Z [tool] [tool] format=qwen35 source=template arch=qwen35
+2027-01-01T18:17:43.578Z [route] [route] mode=remotePreferred try=remote
+2027-01-01T18:17:43.578Z [pipeline] [llm.route] to=remote
+2027-01-01T18:17:43.634Z [llm.remote] [llm.remote] connect ms=27 ttft_ms=0 tokens=0 outcome=http4xx max_gap_ms=0
+2027-01-01T18:17:43.634Z [route] [route] fallback reason=http4xx after_ms=56 phase=first
+2027-01-01T18:17:43.634Z [ui] [ui] route=fallback detail=config error: Remote server rejected the API key (401): chaos status 401
+2027-01-01T18:17:43.634Z [pipeline] [llm.route] to=local
+2027-01-01T18:17:43.636Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2027-01-01T18:17:43.654Z [llm] [budget] remote window reported=none endpoint=http://100.119.72.125:8095/v1
+2027-01-01T18:17:43.663Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2027-01-01T18:17:43.667Z [llm] [llm.prefix] checkpoint hash mismatch tokens=1526: skipped
+2027-01-01T18:17:44.243Z [harness] [harness] cmd id=c179882746323329 cmd=wait_turn t=1130989007.8
+2027-01-01T18:17:44.366Z [face] [face] blink dt=6.1s
+2027-01-01T18:17:50.533Z [face] [face] blink dt=6.2s
+2027-01-01T18:17:55.975Z [llm] [llm.prefix] snapshot kind=system tokens=1566 mb=37.6 ms=245.9
+2027-01-01T18:17:56.250Z [llm] [llm.prefill] chunks=14 tokens=1584 ms=12580 min_chunk_ms=2.6 median_chunk_ms=839.6 max_chunk_ms=2267.4 chunk_size=128 n_ubatch=128 mode=full reused=0
+2027-01-01T18:17:56.250Z [face] [face] blink dt=5.7s
+2027-01-01T18:17:56.252Z [llm] [tool] first position top="[m" p_opener=0.0000 call=false
+2027-01-01T18:17:56.253Z [llm] [tool] first position decided ms=0
+2027-01-01T18:17:56.255Z [llm] [tool] grammar armed ms=0.1
+2027-01-01T18:17:56.341Z [pipeline] [mood] event=happy@2 seg=0
+2027-01-01T18:17:56.554Z [face] [face] phase=thinking->speaking
+2027-01-01T18:17:56.554Z [tts] [tts.in] raw="Hello!" normalized="Hello!"
+2027-01-01T18:17:56.559Z [tts] speak start: "Hello!"
+2027-01-01T18:17:56.564Z [tts] [tts.stage] setup_ms=5
+2027-01-01T18:17:57.509Z [pipeline] [tts] start seg=0 begun=1
+2027-01-01T18:17:57.782Z [tts] [tts.stage] chars=6 frames=9 prefill_ms=871 flowlm_ms=254 flowdec_ms=92 mimi_ms=125 wall_ms=1218 llmBusy=true
+2027-01-01T18:17:57.782Z [tts] speak generation done: 9 chunks
+2027-01-01T18:17:57.782Z [tts] speak end
+2027-01-01T18:17:57.797Z [pipeline] [mood] fire seg=0 mood=happy@2 at_ms=1131002561 reason=playback
+2027-01-01T18:17:57.797Z [pipeline] [turn.latency] turn=5 final=0 prefill=12951 first_token=12967 first_audio=14208 speech_start=14496 first_token_after_final=12967 partial_prefill=false route=local backchannel=Mm-hm. predicted=3500
+2027-01-01T18:17:58.036Z [llm] [tool] pass format=qwen35 first="[m" call=false grammar=armed calls=0 dropped_after_call=0
+2027-01-01T18:17:58.036Z [llm] [think] stripped chars=0 blocks=0
+2027-01-01T18:17:58.036Z [llm] [llm.prefix] mode=full reused=0/1584 ttft_ms=12634 prefill_ms=12580 history=1
+2027-01-01T18:17:58.036Z [llm] [llm.gen] done id=12 tokens=10 think_tokens=0 tps=0.70 reason=eog
+2027-01-01T18:17:58.037Z [route] [route] done route=local ms=14458
+2027-01-01T18:17:58.058Z [tts] [tts.in] raw="Good to hear your voice." normalized="Good to hear your voice."
+2027-01-01T18:17:58.060Z [tts] speak start: "Good to hear your voice."
+2027-01-01T18:17:58.064Z [tts] [tts.stage] setup_ms=4
+2027-01-01T18:17:58.177Z [pipeline] [tts] start seg=1 begun=2
+2027-01-01T18:17:58.756Z [tts] [tts.stage] chars=24 frames=16 prefill_ms=34 flowlm_ms=486 flowdec_ms=170 mimi_ms=237 wall_ms=692 llmBusy=false
+2027-01-01T18:17:58.756Z [tts] [tts.rt] audioS=1.28 rate=1.84 llmBusy=false
+2027-01-01T18:17:58.756Z [tts] speak generation done: 16 chunks
+2027-01-01T18:17:58.756Z [tts] speak end
+2027-01-01T18:17:58.832Z [idle] [idle] run job=embedding
+2027-01-01T18:17:59.074Z [llm] [mem] settled extra_mb=0.757176399230957 observed_mb=0.757176399230957 key=volocal-v5-Q4_K_S.gguf#1080942208|36864|proj
+2027-01-01T18:17:59.724Z [face] [face] phase=speaking->listening
+2027-01-01T18:17:59.727Z [pipeline] [turn] end reason=complete rev=9
+2027-01-01T18:17:59.790Z [idle] [idle] run job=prewarm
+2027-01-01T18:17:59.876Z [harness] [harness] done id=c179882746323329 cmd=wait_turn ok=true ms=15633.4
+2027-01-01T18:18:00.074Z [idle] [idle] run job=notes
+2027-01-01T18:18:00.702Z [harness] [harness] cmd id=c179882748016795 cmd=state t=1131005467.2
+2027-01-01T18:18:00.797Z [harness] [harness] done id=c179882748016795 cmd=state ok=true ms=94.5
+2027-01-01T18:18:01.635Z [harness] [harness] cmd id=c179882748112194 cmd=logs t=1131006399.6
+2027-01-01T18:18:06.022Z [harness] [harness] done id=c179882748112194 cmd=logs ok=true ms=4387.3
+2027-01-01T18:18:06.027Z [face] [face] blink dt=9.8s
+2027-01-01T18:18:07.754Z [idle] [idle] run job=embedding
+2027-01-01T18:18:08.139Z [harness] [harness] cmd id=c17988274874809 cmd=set_remote t=1131012903.4
+2027-01-01T18:18:08.145Z [settings] [settings] set key=llm.remote.baseURL saves=16
+2027-01-01T18:18:08.150Z [settings] [settings] set key=llm.remote.modelName saves=17
+2027-01-01T18:18:08.150Z [harness] [harness] done id=c17988274874809 cmd=set_remote ok=true ms=11.2
+2027-01-01T18:18:09.193Z [harness] [harness] cmd id=c17988274881116 cmd=reset_route t=1131013957.6
+2027-01-01T18:18:09.193Z [ui] [ui] route=ok detail=
+2027-01-01T18:18:09.193Z [harness] [harness] done id=c17988274881116 cmd=reset_route ok=true ms=0.3
+2027-01-01T18:18:09.835Z [face] [face] blink dt=3.8s
+2027-01-01T18:18:10.143Z [harness] [harness] cmd id=c17988274891967 cmd=reset_chat t=1131014907.5
+2027-01-01T18:18:10.143Z [stt] STT listening stopped
+2027-01-01T18:18:10.160Z [face] [face] phase=listening->idle
+2027-01-01T18:18:10.162Z [harness] [harness] done id=c17988274891967 cmd=reset_chat ok=true ms=19.1
+2027-01-01T18:18:11.080Z [harness] [harness] cmd id=c179882749017839 cmd=inject_transcript t=1131015844.8
+2027-01-01T18:18:11.080Z [face] [face] phase=idle->listening
+2027-01-01T18:18:11.083Z [face] [face] reaction=nod
+2027-01-01T18:18:11.083Z [face] [face] phase=listening->thinking
+2027-01-01T18:18:11.083Z [face] [face] thinking=amusedRecall form=statement mood=neutral
+2027-01-01T18:18:11.083Z [pipeline] [turn] begin rev=11
+2027-01-01T18:18:11.092Z [pipeline] [backchannel] queued One moment. form=request predicted_ms=5863 ms=1040
+2027-01-01T18:18:11.092Z [harness] [harness] done id=c179882749017839 cmd=inject_transcript ok=true ms=12.3
+2027-01-01T18:18:11.395Z [llm] [budget] remote window reported=none endpoint=http://100.119.72.125:8096/v1
+2027-01-01T18:18:11.407Z [tool] [tool] format=qwen35 source=template arch=qwen35
+2027-01-01T18:18:11.470Z [route] [route] mode=remotePreferred try=remote
+2027-01-01T18:18:11.470Z [pipeline] [llm.route] to=remote
+2027-01-01T18:18:11.526Z [llm.remote] [llm.remote] connect ms=28 ttft_ms=0 tokens=0 outcome=http5xx max_gap_ms=0
+2027-01-01T18:18:11.526Z [route] [route] fallback reason=http5xx after_ms=56 phase=first
+2027-01-01T18:18:11.526Z [ui] [ui] route=fallback detail=http5xx
+2027-01-01T18:18:11.528Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2027-01-01T18:18:11.528Z [pipeline] [llm.route] to=local
+2027-01-01T18:18:11.548Z [llm] [budget] remote window reported=none endpoint=http://100.119.72.125:8096/v1
+2027-01-01T18:18:11.557Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2027-01-01T18:18:11.561Z [llm] [llm.prefix] checkpoint hash mismatch tokens=1595: skipped
+2027-01-01T18:18:11.562Z [llm] [llm.prefix] checkpoint hash mismatch tokens=1566: skipped
+2027-01-01T18:18:12.031Z [harness] [harness] cmd id=c179882749130076 cmd=wait_turn t=1131016795.8
+2027-01-01T18:18:14.368Z [face] [face] blink dt=4.5s
+2027-01-01T18:18:19.652Z [face] [face] blink dt=5.3s
+2027-01-01T18:18:23.200Z [llm] [llm.prefix] snapshot kind=system tokens=1591 mb=37.9 ms=386.3
+2027-01-01T18:18:23.439Z [llm] [llm.prefill] chunks=14 tokens=1609 ms=11874 min_chunk_ms=2.9 median_chunk_ms=731.5 max_chunk_ms=2969.2 chunk_size=128 n_ubatch=128 mode=full reused=0
+2027-01-01T18:18:23.440Z [llm] [tool] first position top="[m" p_opener=0.0000 call=false
+2027-01-01T18:18:23.440Z [llm] [tool] first position decided ms=0
+2027-01-01T18:18:23.442Z [llm] [tool] grammar armed ms=0.0
+2027-01-01T18:18:23.518Z [pipeline] [mood] event=happy@2 seg=0
+2027-01-01T18:18:23.696Z [llm] [tool] pass format=qwen35 first="[m" call=false grammar=armed calls=0 dropped_after_call=0
+2027-01-01T18:18:23.696Z [llm] [think] stripped chars=0 blocks=0
+2027-01-01T18:18:23.696Z [llm] [llm.prefix] mode=full reused=0/1609 ttft_ms=11927 prefill_ms=11874 history=1
+2027-01-01T18:18:23.697Z [llm] [llm.gen] done id=15 tokens=4 think_tokens=0 tps=0.33 reason=eog
+2027-01-01T18:18:23.697Z [route] [route] done route=local ms=12227
+2027-01-01T18:18:23.698Z [face] [face] phase=thinking->speaking
+2027-01-01T18:18:23.699Z [tts] [tts.in] raw="Hello!" normalized="Hello!"
+2027-01-01T18:18:23.707Z [tts] speak start: "Hello!"
+2027-01-01T18:18:23.712Z [tts] [tts.stage] setup_ms=4
+2027-01-01T18:18:24.105Z [llm] [mem] settled extra_mb=55.29614734649658 observed_mb=55.29614734649658 key=volocal-v5-Q4_K_S.gguf#1080942208|36864|proj
+2027-01-01T18:18:24.460Z [pipeline] [tts] start seg=0 begun=1
+2027-01-01T18:18:24.693Z [pipeline] [mood] fire seg=0 mood=happy@2 at_ms=1131029457 reason=playback
+2027-01-01T18:18:24.693Z [pipeline] [turn.latency] turn=6 final=0 prefill=12357 first_token=12371 first_audio=13377 speech_start=13610 first_token_after_final=12371 partial_prefill=false route=local backchannel=One moment. predicted=5863
+2027-01-01T18:18:24.731Z [tts] [tts.stage] chars=6 frames=9 prefill_ms=674 flowlm_ms=251 flowdec_ms=94 mimi_ms=124 wall_ms=1019 llmBusy=false
+2027-01-01T18:18:24.731Z [tts] speak generation done: 9 chunks
+2027-01-01T18:18:24.731Z [tts] speak end
+2027-01-01T18:18:25.017Z [idle] [idle] run job=embedding
+2027-01-01T18:18:25.397Z [face] [face] phase=speaking->listening
+2027-01-01T18:18:25.400Z [pipeline] [turn] end reason=complete rev=11
+2027-01-01T18:18:25.467Z [idle] [idle] run job=prewarm
+2027-01-01T18:18:25.580Z [harness] [harness] done id=c179882749130076 cmd=wait_turn ok=true ms=13548.5
+2027-01-01T18:18:25.722Z [idle] [idle] run job=notes
+2027-01-01T18:18:26.519Z [face] [face] blink dt=6.9s
+2027-01-01T18:18:26.521Z [harness] [harness] cmd id=c17988275062161 cmd=state t=1131031285.8
+2027-01-01T18:18:26.614Z [harness] [harness] done id=c17988275062161 cmd=state ok=true ms=93.5
+2027-01-01T18:18:27.459Z [harness] [harness] cmd id=c179882750715307 cmd=logs t=1131032223.7
+2027-01-01T18:18:31.316Z [harness] [harness] done id=c179882750715307 cmd=logs ok=true ms=3855.8
+2027-01-01T18:18:31.487Z [face] [face] blink dt=5.0s
+2027-01-01T18:18:32.939Z [harness] [harness] cmd id=c179882751216583 cmd=state t=1131037703.9
+2027-01-01T18:18:33.006Z [harness] [harness] done id=c179882751216583 cmd=state ok=true ms=67.5
+2027-01-01T18:18:33.016Z [idle] [idle] run job=embedding
+2027-01-01T18:18:33.852Z [harness] [harness] cmd id=c179882751329728 cmd=screenshot t=1131038616.4
+2027-01-01T18:18:34.055Z [harness] [harness] done id=c179882751329728 cmd=screenshot ok=true ms=203.6
+2027-01-01T18:18:36.174Z [harness] [harness] cmd id=c179882751531488 cmd=set_remote t=1131040938.5
+2027-01-01T18:18:36.180Z [settings] [settings] set key=llm.remote.baseURL saves=18
+2027-01-01T18:18:36.185Z [settings] [settings] set key=llm.remote.modelName saves=19
+2027-01-01T18:18:36.185Z [harness] [harness] done id=c179882751531488 cmd=set_remote ok=true ms=11.1
+2027-01-01T18:18:37.126Z [harness] [harness] cmd id=c179882751611866 cmd=reset_route t=1131041890.8
+2027-01-01T18:18:37.127Z [ui] [ui] route=ok detail=
+2027-01-01T18:18:37.127Z [harness] [harness] done id=c179882751611866 cmd=reset_route ok=true ms=0.8
+2027-01-01T18:18:37.820Z [face] [face] blink dt=6.3s
+2027-01-01T18:18:38.072Z [harness] [harness] cmd id=c179882751710899 cmd=reset_chat t=1131042837.1
+2027-01-01T18:18:38.073Z [stt] STT listening stopped
+2027-01-01T18:18:38.085Z [face] [face] phase=listening->idle
+2027-01-01T18:18:38.086Z [harness] [harness] done id=c179882751710899 cmd=reset_chat ok=true ms=13.6
+2027-01-01T18:18:39.124Z [harness] [harness] cmd id=c17988275188115 cmd=inject_transcript t=1131043889.0
+2027-01-01T18:18:39.125Z [face] [face] phase=idle->listening
+2027-01-01T18:18:39.129Z [face] [face] reaction=nod
+2027-01-01T18:18:39.129Z [face] [face] phase=listening->thinking
+2027-01-01T18:18:39.129Z [face] [face] thinking=focused form=request mood=neutral
+2027-01-01T18:18:39.129Z [pipeline] [turn] begin rev=13
+2027-01-01T18:18:39.136Z [pipeline] [backchannel] queued Mm-hm. form=request predicted_ms=12369 ms=1920
+2027-01-01T18:18:39.137Z [harness] [harness] done id=c17988275188115 cmd=inject_transcript ok=true ms=12.4
+2027-01-01T18:18:39.191Z [llm] [budget] remote window reported=4096 endpoint=http://100.119.72.125:8097/v1
+2027-01-01T18:18:39.197Z [tool] [tool] format=qwen35 source=template arch=qwen35
+2027-01-01T18:18:39.250Z [route] [route] mode=remotePreferred try=remote
+2027-01-01T18:18:39.251Z [pipeline] [llm.route] to=remote
+2027-01-01T18:18:40.084Z [route] [route] remote first content ms=834
+2027-01-01T18:18:40.114Z [pipeline] [mood] event=warm@2 seg=0
+2027-01-01T18:18:40.157Z [face] [face] phase=thinking->speaking
+2027-01-01T18:18:40.158Z [tts] [tts.in] raw="A cloud drifted over a town," normalized="A cloud drifted over a town,"
+2027-01-01T18:18:40.158Z [tts] speak start: "A cloud drifted over a town,"
+2027-01-01T18:18:40.159Z [tts] [tts.stage] setup_ms=1
+2027-01-01T18:18:40.167Z [harness] [harness] cmd id=c17988275194423 cmd=wait_turn t=1131044932.1
+2027-01-01T18:18:40.224Z [llm.remote] [llm.remote] connect ms=749 ttft_ms=807 tokens=23 outcome=truncated max_gap_ms=15
+2027-01-01T18:18:40.225Z [route] [route] fallback reason=truncated after_ms=974 phase=midstream
+2027-01-01T18:18:40.225Z [ui] [ui] route=fallback detail=truncated
+2027-01-01T18:18:40.225Z [route] [route] restart: nothing played yet
+2027-01-01T18:18:40.226Z [pipeline] [llm.reset] restart rev=13
+2027-01-01T18:18:40.228Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2027-01-01T18:18:40.228Z [tts] speak generation done: 0 chunks
+2027-01-01T18:18:40.228Z [tts] speak end
+2027-01-01T18:18:40.228Z [pipeline] [llm.route] to=local
+2027-01-01T18:18:40.258Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2027-01-01T18:18:40.263Z [llm] [llm.prefix] checkpoint hash mismatch tokens=1614: skipped
+2027-01-01T18:18:40.264Z [llm] [llm.prefix] checkpoint hash mismatch tokens=1591: skipped
+2027-01-01T18:18:40.944Z [tts] [tts.stage] chars=28 frames=0 prefill_ms=0 flowlm_ms=0 flowdec_ms=0 mimi_ms=0 wall_ms=785 llmBusy=false
+2027-01-01T18:18:43.304Z [face] [face] blink dt=5.5s
+2027-01-01T18:18:48.437Z [face] [face] blink dt=5.1s
+2027-01-01T18:18:49.599Z [llm] [llm.prefix] snapshot kind=system tokens=1614 mb=38.2 ms=600.1
+2027-01-01T18:18:49.841Z [llm] [llm.prefill] chunks=14 tokens=1632 ms=9574 min_chunk_ms=4.0 median_chunk_ms=479.8 max_chunk_ms=1914.9 chunk_size=128 n_ubatch=128 mode=full reused=0
+2027-01-01T18:18:49.842Z [llm] [tool] first position top="[m" p_opener=0.0086 call=false
+2027-01-01T18:18:49.842Z [llm] [tool] first position decided ms=0
+2027-01-01T18:18:49.844Z [llm] [tool] grammar armed ms=0.1
+2027-01-01T18:18:49.983Z [pipeline] [mood] event=curious@2 seg=1
+2027-01-01T18:18:50.541Z [tts] [tts.in] raw="A cloud drifted over a small town," normalized="A cloud drifted over a small town,"
+2027-01-01T18:18:50.544Z [tts] speak start: "A cloud drifted over a small town,"
+2027-01-01T18:18:50.548Z [tts] [tts.stage] setup_ms=4
+2027-01-01T18:18:50.707Z [pipeline] [tts] start seg=1 begun=1
+2027-01-01T18:18:50.995Z [pipeline] [mood] fire seg=1 mood=curious@2 at_ms=1131055759 reason=playback
+2027-01-01T18:18:50.995Z [pipeline] [turn.latency] turn=7 final=0 prefill=10714 first_token=957 first_audio=11579 speech_start=11867 first_token_after_final=957 partial_prefill=false route=remote backchannel=Mm-hm. predicted=12369
+2027-01-01T18:18:51.752Z [tts] [tts.stage] chars=34 frames=30 prefill_ms=44 flowlm_ms=834 flowdec_ms=325 mimi_ms=411 wall_ms=1204 llmBusy=true
+2027-01-01T18:18:51.752Z [tts] [tts.rt] audioS=2.40 rate=1.99 llmBusy=true
+2027-01-01T18:18:51.752Z [tts] speak generation done: 30 chunks
+2027-01-01T18:18:51.752Z [tts] speak end
+2027-01-01T18:18:52.478Z [tts] [tts.in] raw="and after a long walk, it finally rested on a hilltop." normalized="and after a long walk, it finally rested on a hilltop."
+2027-01-01T18:18:52.481Z [tts] speak start: "and after a long walk, it finally rested on a hilltop."
+2027-01-01T18:18:52.485Z [tts] [tts.stage] setup_ms=3
+2027-01-01T18:18:52.653Z [pipeline] [tts] start seg=2 begun=2
+2027-01-01T18:18:53.937Z [face] [face] blink dt=5.5s
+2027-01-01T18:18:54.946Z [tts] [tts.stage] chars=54 frames=45 prefill_ms=76 flowlm_ms=1745 flowdec_ms=638 mimi_ms=884 wall_ms=2461 llmBusy=true
+2027-01-01T18:18:54.946Z [tts] [tts.rt] audioS=3.60 rate=1.46 llmBusy=true
+2027-01-01T18:18:54.946Z [tts] speak generation done: 45 chunks
+2027-01-01T18:18:54.946Z [tts] speak end
+2027-01-01T18:18:55.886Z [llm] [tool] pass format=qwen35 first="[m" call=false grammar=armed calls=0 dropped_after_call=0
+2027-01-01T18:18:55.887Z [llm] [think] stripped chars=0 blocks=0
+2027-01-01T18:18:55.887Z [llm] [llm.prefix] mode=full reused=0/1632 ttft_ms=9631 prefill_ms=9574 history=1
+2027-01-01T18:18:55.889Z [llm] [llm.gen] done id=18 tokens=43 think_tokens=0 tps=2.75 reason=eog
+2027-01-01T18:18:55.890Z [route] [route] done route=local ms=16639
+2027-01-01T18:18:55.912Z [tts] [tts.in] raw="The people below gave it a name and a home, and it never came down again." normalized="The people below gave it a name and a home, and it never came down again."
+2027-01-01T18:18:55.914Z [tts] speak start: "The people below gave it a name and a home, and it never came down again."
+2027-01-01T18:18:55.918Z [tts] [tts.stage] setup_ms=4
+2027-01-01T18:18:56.080Z [pipeline] [tts] start seg=3 begun=3
+2027-01-01T18:18:58.671Z [face] [face] blink dt=4.7s
+2027-01-01T18:18:59.767Z [tts] [tts.stage] chars=73 frames=50 prefill_ms=62 flowlm_ms=2671 flowdec_ms=1113 mimi_ms=1439 wall_ms=3849 llmBusy=false
+2027-01-01T18:18:59.768Z [tts] [tts.rt] audioS=4.00 rate=1.04 llmBusy=false
+2027-01-01T18:18:59.768Z [tts] speak generation done: 50 chunks
+2027-01-01T18:18:59.768Z [tts] speak end
+2027-01-01T18:19:00.025Z [idle] [idle] run job=embedding
+2027-01-01T18:19:00.943Z [face] [face] phase=speaking->listening
+2027-01-01T18:19:00.946Z [pipeline] [turn] end reason=complete rev=13
+2027-01-01T18:19:01.012Z [idle] [idle] run job=prewarm
+2027-01-01T18:19:01.082Z [harness] [harness] done id=c17988275194423 cmd=wait_turn ok=true ms=20914.9
+2027-01-01T18:19:01.376Z [idle] [idle] run job=notes
+2027-01-01T18:19:02.466Z [harness] [harness] cmd id=c179882754220604 cmd=state t=1131067230.4
+2027-01-01T18:19:02.559Z [harness] [harness] done id=c179882754220604 cmd=state ok=true ms=93.4
+2027-01-01T18:19:02.988Z [face] [face] blink dt=4.3s
+2027-01-01T18:19:03.402Z [harness] [harness] cmd id=c179882754317820 cmd=logs t=1131068166.7

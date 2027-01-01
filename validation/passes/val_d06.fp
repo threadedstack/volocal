@@ -1,4 +1,4 @@
-d0a6f4b5adffaa5098bf1fc92f5c31e9d4129b9b165af70eb56958b7ff10fd76
+ff51b6c27445f256a33e5c670749b655ea2e20129388f556bb501521eb39e8d4
 v2
 6e6828d696424e58  Volocal/App/DrawerOverlay.swift :: <rest>
 85c5655c006b5776  Volocal/App/DrawerOverlay.swift :: DrawerOverlay.body#0
@@ -411,7 +411,7 @@ f57ce91e23054180  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.vis
 fce47cb9294c1fbc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.warningDeferred#0
 ef3aefe8050a9afd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.warningHistory#0
 7a52f51085e0c08f  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.willResignActive#0
-2b500241f8dc2aec  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider[hdr]#0
+71b9e00b5bbd6ded  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider[hdr]#0
 c53f2f6281522d61  Volocal/LLM/LocalLlamaProvider.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/ModelSentinel.swift :: <rest>
 41d451b566078a36  Volocal/LLM/ModelSentinel.swift :: Dictionary.mapKeys#0

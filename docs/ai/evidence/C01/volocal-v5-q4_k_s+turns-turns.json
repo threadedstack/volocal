@@ -1,21 +1,21 @@
 {
   "cmd" : "ctx_matrix",
-  "endMs" : 1092577489.469666,
-  "id" : "c17987886837461",
-  "launch" : "20270101-001953-f4ee",
+  "endMs" : 1132080820.9745409,
+  "id" : "c179882795211294",
+  "launch" : "20270101-112358-47a8",
   "ok" : true,
   "result" : {
     "arch" : "qwen35",
-    "availableMB" : 2198.5,
+    "availableMB" : 1526.7,
     "build" : "Perf",
     "camera" : "onRequest",
-    "checkpointMB" : 841.19272613525391,
-    "footprintMB" : 1897.5,
+    "checkpointMB" : 841.75614166259766,
+    "footprintMB" : 2569.3000000000002,
     "lastWarning" : {
-      "availableMB" : 1570.9000000000001,
+      "availableMB" : 1572.8,
       "detail" : {
-        "availableMB" : 1568.9000000000001,
-        "checkpointMB" : 435.30000000000001,
+        "availableMB" : 1545.2,
+        "checkpointMB" : 839.10000000000002,
         "checkpoints" : [
           {
             "kind" : "system",
@@ -26,31 +26,36 @@
             "kind" : "rolling",
             "mb" : 403.80000000000001,
             "tokens" : 32758
+          },
+          {
+            "kind" : "userEnd",
+            "mb" : 403.80000000000001,
+            "tokens" : 32759
           }
         ],
-        "excessMB" : 403.80000000000001,
-        "footprintMB" : 2527.0999999999999,
+        "excessMB" : 0,
+        "footprintMB" : 2550.8000000000002,
         "limitMB" : 4096,
         "pendingReturnMB" : 0,
-        "plannedAvailableMB" : 1972.7,
+        "plannedAvailableMB" : 1545.2,
         "plannedFootprintMB" : 1464.5,
-        "projectorMB" : 703.5,
+        "projectorMB" : 711,
         "projectorRebuildSeconds" : 0.81000000000000005,
-        "readTokensPerSecond" : 63,
-        "rebuildSeconds" : 0.80000000000000004,
-        "settledExtraMB" : 223.47733783721924,
+        "readTokensPerSecond" : 60,
+        "rebuildSeconds" : 0,
+        "settledExtraMB" : 247.27409839630127,
         "settledExtraRecorded" : true,
         "shed" : [
-          "projector"
+
         ],
-        "shedMB" : 703.5
+        "shedMB" : 0
       },
       "droppedCheckpointMB" : 0,
-      "footprintMB" : 2525.0999999999999,
+      "footprintMB" : 2523.1999999999998,
       "history" : [
         {
-          "availableMB" : 1568.9000000000001,
-          "checkpointMB" : 435.30000000000001,
+          "availableMB" : 1545.2,
+          "checkpointMB" : 839.10000000000002,
           "checkpoints" : [
             {
               "kind" : "system",
@@ -61,48 +66,53 @@
               "kind" : "rolling",
               "mb" : 403.80000000000001,
               "tokens" : 32758
+            },
+            {
+              "kind" : "userEnd",
+              "mb" : 403.80000000000001,
+              "tokens" : 32759
             }
           ],
-          "excessMB" : 403.80000000000001,
-          "footprintMB" : 2527.0999999999999,
+          "excessMB" : 0,
+          "footprintMB" : 2550.8000000000002,
           "limitMB" : 4096,
           "pendingReturnMB" : 0,
-          "plannedAvailableMB" : 1972.7,
+          "plannedAvailableMB" : 1545.2,
           "plannedFootprintMB" : 1464.5,
-          "projectorMB" : 703.5,
+          "projectorMB" : 711,
           "projectorRebuildSeconds" : 0.81000000000000005,
-          "readTokensPerSecond" : 63,
-          "rebuildSeconds" : 0.80000000000000004,
-          "settledExtraMB" : 223.47733783721924,
+          "readTokensPerSecond" : 60,
+          "rebuildSeconds" : 0,
+          "settledExtraMB" : 247.27409839630127,
           "settledExtraRecorded" : true,
           "shed" : [
-            "projector"
+
           ],
-          "shedMB" : 703.5
+          "shedMB" : 0
         }
       ],
       "projectorLoaded" : true,
       "shed" : [
-        "projector"
+
       ]
     },
     "liveCheckpoints" : [
       {
-        "copyMs" : 117.90000000000001,
+        "copyMs" : 254,
         "kind" : "system",
         "mb" : 31.5,
-        "restoreMs" : 49.200000000000003,
+        "restoreMs" : 26.5,
         "tokens" : 1046
       },
       {
-        "copyMs" : 822.70000000000005,
+        "copyMs" : 1429.0999999999999,
         "kind" : "rolling",
-        "mb" : 404.80000000000001,
-        "restoreMs" : 633.5,
-        "tokens" : 32847
+        "mb" : 405.10000000000002,
+        "restoreMs" : 463.89999999999998,
+        "tokens" : 32871
       }
     ],
-    "memoryWarningsDuringTurns" : 1,
+    "memoryWarningsDuringTurns" : 2,
     "model" : "volocal-v5-Q4_K_S.gguf",
     "nCtx" : 36864,
     "phase" : "all",
@@ -119,46 +129,46 @@
     },
     "turns" : {
       "turnAfterFullRead" : {
-        "availableMB" : 2207.5,
+        "availableMB" : 1558.5999999999999,
         "backchannel" : "Mm-hm.",
-        "backchannelMs" : 23.100000000000001,
-        "captureFirstAudioMs" : 409.89999999999998,
-        "firstAudioMs" : 7829.1000000000004,
-        "firstTokenMs" : 2161,
-        "footprintMB" : 1888.5,
-        "heard" : "tell me one small thing about the number two in one short sentence",
+        "backchannelMs" : 37.399999999999999,
+        "captureFirstAudioMs" : 2022.0999999999999,
+        "firstAudioMs" : 15913.1,
+        "firstTokenMs" : 2479.4000000000001,
+        "footprintMB" : 2537.4000000000001,
+        "heard" : "one thing about two in one or sentence",
         "historyKept" : 331,
         "memoryWarningsSoFar" : 2,
         "mode" : "checkpoint",
-        "prefillMs" : 249.40000000000001,
-        "projectorLoaded" : false,
-        "promptTokens" : 32829,
-        "readTokensPerSecond" : 56.100000000000001,
+        "prefillMs" : 536.39999999999998,
+        "projectorLoaded" : true,
+        "promptTokens" : 32828,
+        "readTokensPerSecond" : 33.600000000000001,
         "reason" : "eog",
-        "reused" : 32815,
-        "utteranceEndToSpeechStartMs" : 4778.8999999999996,
-        "wallS" : 17.699999999999999
+        "reused" : 32810,
+        "utteranceEndToSpeechStartMs" : 4688.1000000000004,
+        "wallS" : 108.90000000000001
       },
       "turnFullRead" : {
-        "availableMB" : 2207.3000000000002,
+        "availableMB" : 1557.2,
         "backchannel" : "Let me think.",
-        "backchannelMs" : 2.3999999999999999,
-        "captureFirstAudioMs" : -123.3,
-        "firstAudioMs" : 310458.29999999999,
-        "firstTokenMs" : 867.39999999999998,
-        "footprintMB" : 1888.7,
+        "backchannelMs" : 7.9000000000000004,
+        "captureFirstAudioMs" : -72.900000000000006,
+        "firstAudioMs" : 331314.09999999998,
+        "firstTokenMs" : 936.70000000000005,
+        "footprintMB" : 2538.8000000000002,
         "heard" : "what did we talk about most recently and answer in one short sentence",
         "historyKept" : 329,
         "memoryWarningsSoFar" : 2,
         "mode" : "checkpoint",
-        "prefillMs" : 379.69999999999999,
-        "projectorLoaded" : false,
+        "prefillMs" : 397,
+        "projectorLoaded" : true,
         "promptTokens" : 32783,
-        "readTokensPerSecond" : 63.200000000000003,
+        "readTokensPerSecond" : 60.399999999999999,
         "reason" : "eog",
         "reused" : 32759,
-        "utteranceEndToSpeechStartMs" : 4573.5,
-        "wallS" : 320.80000000000001
+        "utteranceEndToSpeechStartMs" : 4574.1999999999998,
+        "wallS" : 427.19999999999999
       },
       "turnLostState" : {
         "sameMeasurementAs" : "turnFullRead",
@@ -166,71 +176,71 @@
       },
       "turnReuse" : [
         {
-          "availableMB" : 2207.5,
+          "availableMB" : 1558.5999999999999,
           "backchannel" : "Mm-hm.",
-          "backchannelMs" : 23.100000000000001,
-          "captureFirstAudioMs" : 409.89999999999998,
-          "firstAudioMs" : 7829.1000000000004,
-          "firstTokenMs" : 2161,
-          "footprintMB" : 1888.5,
-          "heard" : "tell me one small thing about the number two in one short sentence",
+          "backchannelMs" : 37.399999999999999,
+          "captureFirstAudioMs" : 2022.0999999999999,
+          "firstAudioMs" : 15913.1,
+          "firstTokenMs" : 2479.4000000000001,
+          "footprintMB" : 2537.4000000000001,
+          "heard" : "one thing about two in one or sentence",
           "historyKept" : 331,
           "memoryWarningsSoFar" : 2,
           "mode" : "checkpoint",
-          "prefillMs" : 249.40000000000001,
-          "projectorLoaded" : false,
-          "promptTokens" : 32829,
-          "readTokensPerSecond" : 56.100000000000001,
+          "prefillMs" : 536.39999999999998,
+          "projectorLoaded" : true,
+          "promptTokens" : 32828,
+          "readTokensPerSecond" : 33.600000000000001,
           "reason" : "eog",
-          "reused" : 32815,
-          "utteranceEndToSpeechStartMs" : 4778.8999999999996,
-          "wallS" : 17.699999999999999
+          "reused" : 32810,
+          "utteranceEndToSpeechStartMs" : 4688.1000000000004,
+          "wallS" : 108.90000000000001
         },
         {
-          "availableMB" : 2203.4000000000001,
+          "availableMB" : 1549.9000000000001,
           "backchannel" : "Let me think.",
-          "backchannelMs" : 28.5,
-          "captureFirstAudioMs" : 849.39999999999998,
-          "firstAudioMs" : 6585,
-          "firstTokenMs" : 2015.4000000000001,
-          "footprintMB" : 1892.5999999999999,
-          "heard" : "and one more small thing about the number three in one short sentence",
+          "backchannelMs" : 34.399999999999999,
+          "captureFirstAudioMs" : 750.79999999999995,
+          "firstAudioMs" : 11116.200000000001,
+          "firstTokenMs" : 2220.9000000000001,
+          "footprintMB" : 2546.0999999999999,
+          "heard" : "more something of a number three in one",
           "historyKept" : 333,
           "memoryWarningsSoFar" : 2,
           "mode" : "checkpoint",
-          "prefillMs" : 371.19999999999999,
-          "projectorLoaded" : false,
-          "promptTokens" : 32872,
-          "readTokensPerSecond" : 64.599999999999994,
+          "prefillMs" : 281.80000000000001,
+          "projectorLoaded" : true,
+          "promptTokens" : 32891,
+          "readTokensPerSecond" : 67.400000000000006,
           "reason" : "eog",
-          "reused" : 32848,
-          "utteranceEndToSpeechStartMs" : 4659.3999999999996,
-          "wallS" : 17.899999999999999
+          "reused" : 32872,
+          "utteranceEndToSpeechStartMs" : 4663.8999999999996,
+          "wallS" : 25.300000000000001
         }
       ],
       "turnReuseSummary" : {
         "firstAudioMs" : {
-          "max" : 7829.1000000000004,
-          "mean" : 7207.1000000000004,
-          "min" : 6585,
+          "max" : 15913.1,
+          "mean" : 13514.700000000001,
+          "min" : 11116.200000000001,
           "n" : 2,
-          "p50" : 6585,
-          "p95" : 7829.1000000000004
+          "p50" : 11116.200000000001,
+          "p95" : 15913.1
         },
         "firstTokenMs" : {
-          "max" : 2161,
-          "mean" : 2088.1999999999998,
-          "min" : 2015.4000000000001,
+          "max" : 2479.4000000000001,
+          "mean" : 2350.1999999999998,
+          "min" : 2220.9000000000001,
           "n" : 2,
-          "p50" : 2015.4000000000001,
-          "p95" : 2161
+          "p50" : 2220.9000000000001,
+          "p95" : 2479.4000000000001
         }
       }
     },
     "warmup" : {
-      "firstAudioMs" : 3783.8000000000002,
-      "heard" : "say hello in one short sentence"
+      "firstAudioMs" : 30830.200000000001,
+      "heard" : "say in one short sentence"
     }
   },
-  "startMs" : 1092208802.1965411
+  "startMs" : 1131477535.482666
 }

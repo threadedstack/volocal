@@ -1,4 +1,4 @@
-60328f1a96160f696eb9fd9af7ad38c47077a37c8c4e9aa83eaddd8f7f5ac052
+65ac1482f2f454f5ac9587372c94e9f20fe55ee9f2e9eeb1754d3434ff47ba89
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -475,7 +475,7 @@ b3a68fa943472a52  Volocal/LLM/LlamaContext.swift :: LlamaContext.cancel#0
 862e00639ed301bc  Volocal/LLM/LlamaContext.swift :: LlamaContext.cancelState#0
 fcd818d7546d0f67  Volocal/LLM/LlamaContext.swift :: LlamaContext.checkpointBytes#0
 8f5ca83126c3de6b  Volocal/LLM/LlamaContext.swift :: LlamaContext.checkpointCosts#0
-e3af38a4f58b7c89  Volocal/LLM/LlamaContext.swift :: LlamaContext.checkpointSummary#0
+0458537fbaccd677  Volocal/LLM/LlamaContext.swift :: LlamaContext.checkpointSummary#0
 4b193eee38ea31c5  Volocal/LLM/LlamaContext.swift :: LlamaContext.chunkSize#0
 7e96f6da9745a90f  Volocal/LLM/LlamaContext.swift :: LlamaContext.clear#0
 4c1ce8929e4e3cb2  Volocal/LLM/LlamaContext.swift :: LlamaContext.completionInit#0
@@ -486,7 +486,7 @@ e3af38a4f58b7c89  Volocal/LLM/LlamaContext.swift :: LlamaContext.checkpointSumma
 b71f73fc77d66121  Volocal/LLM/LlamaContext.swift :: LlamaContext.create#1
 41af8cce1e49a3a9  Volocal/LLM/LlamaContext.swift :: LlamaContext.deinit#0
 fa3085a92bfbd4fa  Volocal/LLM/LlamaContext.swift :: LlamaContext.disarmToolGrammar#0
-b27d84f71a75efc9  Volocal/LLM/LlamaContext.swift :: LlamaContext.discardCheckpoints#0
+2ec2461c8af0cd6b  Volocal/LLM/LlamaContext.swift :: LlamaContext.discardCheckpoints#0
 a1895555fee89a01  Volocal/LLM/LlamaContext.swift :: LlamaContext.discardCheckpoints#1
 b02ed81d831ce545  Volocal/LLM/LlamaContext.swift :: LlamaContext.endGeneration#0
 17f0d9b33b8b9cec  Volocal/LLM/LlamaContext.swift :: LlamaContext.faults#0
@@ -654,6 +654,7 @@ e18b91949b518886  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.app
 f05d5f1c2597b068  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.applySettledReading#0
 0186941806ab5c64  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.applyUserTemplate#0
 e857427f028dbcdb  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.autoTemplate#0
+99532bc5eae918aa  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.awaitReload#0
 9995d6b49dcfae0a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.background#0
 f44685f8d90e6f27  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.backgroundUnloads#0
 9a645fa09c01c4e9  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.beginWarning#0
@@ -835,7 +836,7 @@ f57ce91e23054180  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.vis
 fce47cb9294c1fbc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.warningDeferred#0
 ef3aefe8050a9afd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.warningHistory#0
 7a52f51085e0c08f  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.willResignActive#0
-2b500241f8dc2aec  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider[hdr]#0
+71b9e00b5bbd6ded  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider[hdr]#0
 c53f2f6281522d61  Volocal/LLM/LocalLlamaProvider.swift :: logger#0
 baca626eb337095a  Volocal/Pipeline/VoicePipeline.swift :: <rest>
 d59920f58dc2e13c  Volocal/Pipeline/VoicePipeline.swift :: RecallPipelineCounters.blocksBuilt#0
@@ -1040,7 +1041,7 @@ a8819edd108239bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentT
 255a836f9b1f7036  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.settleProactive#0
 879ebdcf5e6a7845  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupCallbacks#0
 73c7efb7acf8e7a0  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupEngineJobs#0
-13f9a704b138cd8d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupIdleWork#0
+4f996687fc96064d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupIdleWork#0
 f539614c560853df  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.sharedAudio#0
 5490bdc596f39587  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.speakingBackchannel#0
 7279019bcb2ce373  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.speakingTask#0

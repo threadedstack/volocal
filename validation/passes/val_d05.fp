@@ -1,4 +1,4 @@
-4cdb71899d9d2d42f3777b6a41dc73e76865e359730772883e3a55c7c239982f
+4648bd2ee3412fb3c1da8c1ee4939152883c0777b2dee7bacb43cd3f2c0b7605
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -322,7 +322,7 @@ f57ce91e23054180  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.vis
 fce47cb9294c1fbc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.warningDeferred#0
 ef3aefe8050a9afd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.warningHistory#0
 7a52f51085e0c08f  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.willResignActive#0
-2b500241f8dc2aec  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider[hdr]#0
+71b9e00b5bbd6ded  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider[hdr]#0
 c53f2f6281522d61  Volocal/LLM/LocalLlamaProvider.swift :: logger#0
 1e0df6f8986fc915  Volocal/Models/MemoryBudget.swift :: <rest>
 0ea5a45a15722dd3  Volocal/Models/MemoryBudget.swift :: MemoryBudget.PeakSampler.init#0
@@ -360,7 +360,7 @@ d57c1ebab969fc98  Volocal/Models/MemoryBudget.swift :: MemoryBudget.mb#0
 c145258ddf7ad479  Volocal/Models/MemoryBudget.swift :: MemoryBudget.orderLock#0
 913408b83a093859  Volocal/Models/MemoryBudget.swift :: MemoryBudget.settledFootprint#0
 75c8c66e216b052c  Volocal/Models/MemoryBudget.swift :: MemoryBudget.settledFootprintIfStable#0
-6de4fd203f961b9f  Volocal/Models/MemoryBudget.swift :: MemoryBudget.settledReading#0
+d77308ec7bde186c  Volocal/Models/MemoryBudget.swift :: MemoryBudget.settledReading#0
 06b47066b5f03b52  Volocal/Models/MemoryBudget.swift :: MemoryBudget.snapshot#0
 6f29077aaad1997b  Volocal/Models/MemoryBudget.swift :: MemoryBudget.systemAvailable#0
 7b0a0106c761ad2d  Volocal/Models/MemoryBudget.swift :: MemoryBudget.systemFootprint#0

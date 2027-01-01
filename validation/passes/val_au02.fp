@@ -1,4 +1,4 @@
-bb147f638528e5f0594199a542b51174f4ad8f1d5906a7584e2dc86ab367c071
+d5d90348ca1297d616e38827b27a2b868d9d2c964c0eccb0a5404da86f63262f
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -264,8 +264,8 @@ b5bed29ac4bd05e5  Volocal/Audio/AudioLevels.swift :: AudioLevels.noteCallback#0
 0d488c87745469d7  Volocal/Audio/AudioLevels.swift :: AudioLevels.outputNowIfAvailable#0
 c1cc5806b71629c8  Volocal/Audio/AudioLevels.swift :: AudioLevels.outputPeak#0
 5517af8d666cf9a9  Volocal/Audio/AudioLevels.swift :: AudioLevels.outputPeakIfAvailable#0
-d24d85c2cb5d8bb4  Volocal/Audio/AudioLevels.swift :: AudioLevels.publishInput#0
-9c816a10a7dd0b41  Volocal/Audio/AudioLevels.swift :: AudioLevels.publishOutput#0
+e4f3a180ffe0d95c  Volocal/Audio/AudioLevels.swift :: AudioLevels.publishInput#0
+6795b8abf4f6675d  Volocal/Audio/AudioLevels.swift :: AudioLevels.publishOutput#0
 e9784890c82d6d06  Volocal/Audio/AudioLevels.swift :: AudioLevels.reset#0
 ae98e98dc3d338a3  Volocal/Audio/AudioLevels.swift :: AudioLevels.rms#0
 27d5c93399c61d36  Volocal/Audio/AudioLevels.swift :: AudioLevels.snapshot#0

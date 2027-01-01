@@ -1,4 +1,4 @@
-12d0d77682c6a325238c27e36acc967ef267bc686617d76024d177f8aef593df
+c08e2eb09ec16c108441d60f10ac20f60e57a637c898bc6703965a0df0f62c26
 v2
 94bccfe5f9e717b8  Volocal/Audio/AudioLevels.swift :: <rest>
 1e02da9d09cae474  Volocal/Audio/AudioLevels.swift :: AudibleSpanTracker.first#0
@@ -54,6 +54,7 @@ a0df940187fe9d5c  Volocal/Audio/AudioLevels.swift :: AudioLevels.State.inputPeak
 f39d11a815a2bf36  Volocal/Audio/AudioLevels.swift :: AudioLevels.State.ringHead#0
 3252e9b2951dbbfa  Volocal/Audio/AudioLevels.swift :: AudioLevels.State.snap#0
 e195e698b4b4ea78  Volocal/Audio/AudioLevels.swift :: AudioLevels.State[hdr]#0
+0e6bc714a144490a  Volocal/Audio/AudioLevels.swift :: AudioLevels.alignedGateLevels#0
 7a4982f0e6e6a247  Volocal/Audio/AudioLevels.swift :: AudioLevels.audibleRMS#0
 5e3c370d9fced86f  Volocal/Audio/AudioLevels.swift :: AudioLevels.callbackIntervals#0
 bd44596b71b0d388  Volocal/Audio/AudioLevels.swift :: AudioLevels.ceilingDB#0
@@ -68,9 +69,10 @@ c6e5f97d672ecfd3  Volocal/Audio/AudioLevels.swift :: AudioLevels.normalized#0
 b5bed29ac4bd05e5  Volocal/Audio/AudioLevels.swift :: AudioLevels.noteCallback#0
 0ed32f0ba74a9f4e  Volocal/Audio/AudioLevels.swift :: AudioLevels.output#0
 0d488c87745469d7  Volocal/Audio/AudioLevels.swift :: AudioLevels.outputNowIfAvailable#0
+c1cc5806b71629c8  Volocal/Audio/AudioLevels.swift :: AudioLevels.outputPeak#0
 5517af8d666cf9a9  Volocal/Audio/AudioLevels.swift :: AudioLevels.outputPeakIfAvailable#0
-d24d85c2cb5d8bb4  Volocal/Audio/AudioLevels.swift :: AudioLevels.publishInput#0
-9c816a10a7dd0b41  Volocal/Audio/AudioLevels.swift :: AudioLevels.publishOutput#0
+e4f3a180ffe0d95c  Volocal/Audio/AudioLevels.swift :: AudioLevels.publishInput#0
+6795b8abf4f6675d  Volocal/Audio/AudioLevels.swift :: AudioLevels.publishOutput#0
 e9784890c82d6d06  Volocal/Audio/AudioLevels.swift :: AudioLevels.reset#0
 ae98e98dc3d338a3  Volocal/Audio/AudioLevels.swift :: AudioLevels.rms#0
 27d5c93399c61d36  Volocal/Audio/AudioLevels.swift :: AudioLevels.snapshot#0
@@ -271,6 +273,7 @@ bd0ef8ae5afced06  VolocalTests/AudioLevelsTests.swift :: AudioLevelsTests.testIn
 97823abb6afda116  VolocalTests/AudioLevelsTests.swift :: AudioLevelsTests.testMutedMicStillMetersButDoesNotFeedSTT#0
 e0152e44a663f2c5  VolocalTests/AudioLevelsTests.swift :: AudioLevelsTests.testNormalizedMapsMinus60To0AndMinus10To1#0
 3093a8a3da1cc775  VolocalTests/AudioLevelsTests.swift :: AudioLevelsTests.testOversizedCallbackAfterPartialChunkShipsBothWithoutLoss#0
+080f34e3730017d7  VolocalTests/AudioLevelsTests.swift :: AudioLevelsTests.testPeakHoldKeepsLevelsPastTheTopOfTheMapWhileTheMeterSaturates#0
 4f0f8281dd061316  VolocalTests/AudioLevelsTests.swift :: AudioLevelsTests.testPeakOverIdleSeparatesSpeechFromSilence#0
 a0a62539a0a64023  VolocalTests/AudioLevelsTests.swift :: AudioLevelsTests.testPoolExhaustionDropsNewestAndCountsDrop#0
 2b3bc435511fc538  VolocalTests/AudioLevelsTests.swift :: AudioLevelsTests.testPoolFormatKeying#0

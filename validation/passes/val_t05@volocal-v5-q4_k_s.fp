@@ -1,4 +1,4 @@
-eb6676e6397d3fe96044d8582f52030d944da25ebfd696399602a1b192f5a826
+4ab1ca228752bf86e93908b11cdd7e411ec9de9958a948d6611e713451305376
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -657,7 +657,7 @@ a9b7ef03c8883489  Volocal/Memory/RollupJob.swift :: RollupJob.decisions#0
 c2fe05e637eb119c  Volocal/Memory/RollupJob.swift :: RollupJob.discardProgress#0
 bfb952dd174101fd  Volocal/Memory/RollupJob.swift :: RollupJob.due#0
 a868efd71bbe9372  Volocal/Memory/RollupJob.swift :: RollupJob.failures#0
-fe304d474a993e29  Volocal/Memory/RollupJob.swift :: RollupJob.hasWork#0
+2cafb6539207e5d9  Volocal/Memory/RollupJob.swift :: RollupJob.hasWork#0
 97729755225dcff6  Volocal/Memory/RollupJob.swift :: RollupJob.init#0
 438c470fa990481e  Volocal/Memory/RollupJob.swift :: RollupJob.jobName#0
 a51b8008e9ba2b40  Volocal/Memory/RollupJob.swift :: RollupJob.jobs#0
@@ -678,7 +678,7 @@ e0c1aeeff41237cc  Volocal/Memory/RollupJob.swift :: RollupJob.overflow#0
 87bcec70a73084a1  Volocal/Memory/RollupJob.swift :: RollupJob.rejections#0
 8977c512bcf39e9c  Volocal/Memory/RollupJob.swift :: RollupJob.resolve#0
 246a36fac1ffc989  Volocal/Memory/RollupJob.swift :: RollupJob.rules#0
-613251ecd5030330  Volocal/Memory/RollupJob.swift :: RollupJob.run#0
+a68197f0e3995103  Volocal/Memory/RollupJob.swift :: RollupJob.run#0
 f2fda523464a8c85  Volocal/Memory/RollupJob.swift :: RollupJob.splitLimit#0
 23cee1d39fe67337  Volocal/Memory/RollupJob.swift :: RollupJob.standing#0
 6dacf485f4cb6161  Volocal/Memory/RollupJob.swift :: RollupJob.state#0
@@ -1254,7 +1254,7 @@ a8819edd108239bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentT
 255a836f9b1f7036  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.settleProactive#0
 879ebdcf5e6a7845  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupCallbacks#0
 73c7efb7acf8e7a0  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupEngineJobs#0
-13f9a704b138cd8d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupIdleWork#0
+4f996687fc96064d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupIdleWork#0
 f539614c560853df  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.sharedAudio#0
 5490bdc596f39587  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.speakingBackchannel#0
 7279019bcb2ce373  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.speakingTask#0

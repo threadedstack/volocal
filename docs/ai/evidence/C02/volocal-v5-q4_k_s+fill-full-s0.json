@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_state",
-  "endMs" : 1092613153.7870829,
-  "id" : "c17987890872845",
-  "launch" : "20270101-001953-f4ee",
+  "endMs" : 1124591476.926125,
+  "id" : "c17988210662481",
+  "launch" : "20270101-091207-f51d",
   "ok" : true,
   "result" : {
     "build" : {
@@ -11,9 +11,9 @@
       "readMs" : 0
     },
     "exchangesFinal" : true,
-    "footprintMB" : 1030.4000000000001,
+    "footprintMB" : 1024.0999999999999,
     "forced" : null,
-    "historyKept" : 333,
+    "historyKept" : 329,
     "historyMessages" : 0,
     "historyStart" : 0,
     "idle" : {
@@ -37,23 +37,22 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "build-read" : 5,
+        "build-read" : 4,
         "prewarm" : 6
       },
       "stops" : {
-        "configuration" : 6,
-        "input" : 1,
-        "reset" : 3,
-        "speech" : 3
+        "configuration" : 5,
+        "reset" : 4,
+        "speech" : 2
       },
       "stopStates" : {
         "reset" : {
-          "job" : "build-read"
+          "job" : "prewarm"
         },
         "speech" : {
-          "done" : 384,
+          "done" : 1046,
           "job" : "build-read",
-          "total" : 1089
+          "total" : 1135
         }
       }
     },
@@ -62,7 +61,7 @@
       "build-read" : {
         "restarts" : 0,
         "swaps" : 0,
-        "tokensRead" : 1759
+        "tokensRead" : 1135
       },
       "notes" : {
         "accepted" : 0,
@@ -88,8 +87,8 @@
       },
       "prewarm" : {
         "doneKey" : null,
-        "reads" : 1,
-        "tokensRead" : 49
+        "reads" : 3,
+        "tokensRead" : 115
       }
     },
     "lanes" : {
@@ -103,15 +102,15 @@
       "trimsInPlace" : false
     },
     "lastPrefix" : {
-      "maxChunkMs" : 370.86804100000001,
+      "maxChunkMs" : 374.35912500000001,
       "mode" : "checkpoint",
-      "ms" : 371.241916,
-      "reused" : 32848,
-      "total" : 32872
+      "ms" : 374.61720800000001,
+      "reused" : 32758,
+      "total" : 32783
     },
     "mechanism" : 2,
     "mechanismLabel" : "second sequence in shared cells",
-    "memoryWarnings" : 3,
+    "memoryWarnings" : 1,
     "model" : "volocal-v5-Q4_K_S.gguf",
     "nCtx" : 36864,
     "readCells" : 0,
@@ -120,5 +119,5 @@
     "swaps" : 0,
     "swapWay" : 1
   },
-  "startMs" : 1092613153.1391661
+  "startMs" : 1124591475.649416
 }

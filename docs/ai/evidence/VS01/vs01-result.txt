@@ -1,56 +1,56 @@
--- on+breathing: ceps110Pre=0.003846, ceps110Chain=0.065, low40to90dB=-14.62, pitchCents=146.9, pitchFrames=233, envRatioVar=0.03786, envRatioFrames=105, chainLevelDb=-3.473, matchedFrames=1236, secondsPresent=13, secondsOfSpeech=13, strayPostFrames=61, strayPostRunMax=4, levelDb=13.45, postSpeechDb=-6.082, postPeak=0.9162, underruns=0, gapP95Ms=0.5498
-   loudness stage: {'clippedSamples': 129888, 'levelDb': -20.525264739990234, 'limitedSamples': 28113, 'limiterCeiling': 0.8999999761581421, 'maxGainDb': 25.393342971801758, 'maxReductionDb': 2.9331657886505127, 'minGainDb': 18.827489852905273, 'peak': 0.8999999761581421, 'speechBlocks': 872, 'targetDb': 1, 'totalSamples': 362640}
+-- on+breathing: ceps110Pre=0.000788, ceps110Chain=0.07186, low40to90dB=-14.48, pitchCents=150, pitchFrames=240, envRatioVar=0.02525, envRatioFrames=107, chainLevelDb=-3.435, matchedFrames=1285, secondsPresent=14, secondsOfSpeech=14, strayPostFrames=57, strayPostRunMax=4, levelDb=12.99, postSpeechDb=-6.018, postPeak=0.918, underruns=0, gapP95Ms=55.25
+   loudness stage: {'clippedSamples': 130889, 'levelDb': -20.704870223999023, 'limitedSamples': 20723, 'limiterCeiling': 0.8999999761581421, 'maxGainDb': 24.46544647216797, 'maxReductionDb': 3.013378620147705, 'minGainDb': 19.00885772705078, 'peak': 0.8999999761581421, 'speechBlocks': 886, 'targetDb': 1, 'totalSamples': 366240}
 ok   on+breathing: 0 underruns (0)
-ok   on+breathing: gap p95 <= 150 ms (0.5)
-ok   on+breathing: every second of the pre-effect speech is found in the post-chain (13/13)
-ok   on+breathing: no post-chain speech of 50 ms or more that pairs with nothing (longest 40 ms, 61 frames)
-ok   on+breathing: post-chain speech at least 12 dB above the pre-effect speech (+13.45 dB)
-ok   on+breathing: post-chain peak under full scale and using the headroom, 0.8 <= peak < 1.0 (0.916)
-ok   on+breathing: the loudness stage held its ceiling 0.8999999761581421 (peak 0.900; limiter reduced up to 2.9 dB on 28113 samples, soft clip bent 129888 of 362640)
+ok   on+breathing: gap p95 <= 150 ms (55.3)
+ok   on+breathing: every second of the pre-effect speech is found in the post-chain (14/14)
+ok   on+breathing: no post-chain speech of 50 ms or more that pairs with nothing (longest 40 ms, 57 frames)
+ok   on+breathing: post-chain speech at least 12 dB above the pre-effect speech (+12.99 dB)
+ok   on+breathing: post-chain peak under full scale and using the headroom, 0.8 <= peak < 1.0 (0.918)
+ok   on+breathing: the loudness stage held its ceiling 0.8999999761581421 (peak 0.900; limiter reduced up to 3.0 dB on 20723 samples, soft clip bent 130889 of 366240)
 ok   on+breathing: state follows the switches {'companionEffect': True, 'breathing': True}
-ok   on+breathing: cepstral peak at 110 on the chain >= 0.03 (0.0650)
-ok   on+breathing: cepstral peak at 110 on pre <= 0.015 (0.0038)
-ok   on+breathing: 40-90 Hz down >= 6 dB (-14.6)
-ok   on+breathing: median pitch +100..+200 cents (147)
--- on+fixed: ceps110Pre=0.003998, ceps110Chain=0.08021, low40to90dB=-13.63, pitchCents=147.4, pitchFrames=252, envRatioVar=0.009529, envRatioFrames=110, chainLevelDb=-3.786, matchedFrames=1315, secondsPresent=14, secondsOfSpeech=14, strayPostFrames=41, strayPostRunMax=3, levelDb=13.11, postSpeechDb=-6.232, postPeak=0.9174, underruns=0, gapP95Ms=0
-   loudness stage: {'clippedSamples': 125126, 'levelDb': -20.350906372070312, 'limitedSamples': 13340, 'limiterCeiling': 0.8999999761581421, 'maxGainDb': 24.830358505249023, 'maxReductionDb': 1.2361136674880981, 'minGainDb': 17.614566802978516, 'peak': 0.8999999761581421, 'speechBlocks': 859, 'targetDb': 1, 'totalSamples': 352080}
+ok   on+breathing: cepstral peak at 110 on the chain >= 0.03 (0.0719)
+ok   on+breathing: cepstral peak at 110 on pre <= 0.015 (0.0008)
+ok   on+breathing: 40-90 Hz down >= 6 dB (-14.5)
+ok   on+breathing: median pitch +100..+200 cents (150)
+-- on+fixed: ceps110Pre=0.002747, ceps110Chain=0.08139, low40to90dB=-13.64, pitchCents=147.3, pitchFrames=235, envRatioVar=0.01197, envRatioFrames=104, chainLevelDb=-3.945, matchedFrames=1240, secondsPresent=13, secondsOfSpeech=13, strayPostFrames=72, strayPostRunMax=5, levelDb=12.98, postSpeechDb=-6.309, postPeak=0.9193, underruns=0, gapP95Ms=54.63
+   loudness stage: {'clippedSamples': 122756, 'levelDb': -21.656578063964844, 'limitedSamples': 6310, 'limiterCeiling': 0.8999999761581421, 'maxGainDb': 24.674406051635742, 'maxReductionDb': 1.9011844396591187, 'minGainDb': 18.70102882385254, 'peak': 0.8999999761581421, 'speechBlocks': 856, 'targetDb': 1, 'totalSamples': 362880}
 ok   on+fixed: 0 underruns (0)
-ok   on+fixed: gap p95 <= 150 ms (0.0)
-ok   on+fixed: every second of the pre-effect speech is found in the post-chain (14/14)
-ok   on+fixed: no post-chain speech of 50 ms or more that pairs with nothing (longest 30 ms, 41 frames)
-ok   on+fixed: post-chain speech at least 12 dB above the pre-effect speech (+13.11 dB)
-ok   on+fixed: post-chain peak under full scale and using the headroom, 0.8 <= peak < 1.0 (0.917)
-ok   on+fixed: the loudness stage held its ceiling 0.8999999761581421 (peak 0.900; limiter reduced up to 1.2 dB on 13340 samples, soft clip bent 125126 of 352080)
+ok   on+fixed: gap p95 <= 150 ms (54.6)
+ok   on+fixed: every second of the pre-effect speech is found in the post-chain (13/13)
+FAIL on+fixed: no post-chain speech of 50 ms or more that pairs with nothing (longest 50 ms, 72 frames)
+ok   on+fixed: post-chain speech at least 12 dB above the pre-effect speech (+12.98 dB)
+ok   on+fixed: post-chain peak under full scale and using the headroom, 0.8 <= peak < 1.0 (0.919)
+ok   on+fixed: the loudness stage held its ceiling 0.8999999761581421 (peak 0.900; limiter reduced up to 1.9 dB on 6310 samples, soft clip bent 122756 of 362880)
 ok   on+fixed: state follows the switches {'companionEffect': True, 'breathing': False}
-ok   on+fixed: cepstral peak at 110 on the chain >= 0.03 (0.0802)
-ok   on+fixed: cepstral peak at 110 on pre <= 0.015 (0.0040)
+ok   on+fixed: cepstral peak at 110 on the chain >= 0.03 (0.0814)
+ok   on+fixed: cepstral peak at 110 on pre <= 0.015 (0.0027)
 ok   on+fixed: 40-90 Hz down >= 6 dB (-13.6)
 ok   on+fixed: median pitch +100..+200 cents (147)
--- off: ceps110Pre=0.004121, ceps110Chain=0.003566, low40to90dB=0.06233, pitchCents=0, pitchFrames=262, envRatioVar=0.007633, envRatioFrames=112, chainLevelDb=-0.004447, matchedFrames=1315, secondsPresent=14, secondsOfSpeech=14, strayPostFrames=34, strayPostRunMax=4, levelDb=12.95, postSpeechDb=-5.94, postPeak=0.9171, underruns=0, gapP95Ms=7.497
-   loudness stage: {'clippedSamples': 128209, 'levelDb': -17.809755325317383, 'limitedSamples': 7798, 'limiterCeiling': 0.8999999761581421, 'maxGainDb': 22.973482131958008, 'maxReductionDb': 1.319753646850586, 'minGainDb': 15.849637031555176, 'peak': 0.8999999761581421, 'speechBlocks': 934, 'targetDb': 1, 'totalSamples': 361680}
+-- off: ceps110Pre=0.003393, ceps110Chain=0.002723, low40to90dB=0.04388, pitchCents=-6.57, pitchFrames=255, envRatioVar=0.004972, envRatioFrames=106, chainLevelDb=-0.01105, matchedFrames=1272, secondsPresent=13, secondsOfSpeech=13, strayPostFrames=45, strayPostRunMax=4, levelDb=13.4, postSpeechDb=-5.923, postPeak=0.9128, underruns=0, gapP95Ms=36.13
+   loudness stage: {'clippedSamples': 124409, 'levelDb': -17.841583251953125, 'limitedSamples': 8895, 'limiterCeiling': 0.8999999761581421, 'maxGainDb': 22.356740951538086, 'maxReductionDb': 2.001862049102783, 'minGainDb': 16.962011337280273, 'peak': 0.8999999761581421, 'speechBlocks': 903, 'targetDb': 1, 'totalSamples': 380160}
 ok   off: 0 underruns (0)
-ok   off: gap p95 <= 150 ms (7.5)
-ok   off: every second of the pre-effect speech is found in the post-chain (14/14)
-ok   off: no post-chain speech of 50 ms or more that pairs with nothing (longest 40 ms, 34 frames)
-ok   off: post-chain speech at least 12 dB above the pre-effect speech (+12.95 dB)
-ok   off: post-chain peak under full scale and using the headroom, 0.8 <= peak < 1.0 (0.917)
-ok   off: the loudness stage held its ceiling 0.8999999761581421 (peak 0.900; limiter reduced up to 1.3 dB on 7798 samples, soft clip bent 128209 of 361680)
+ok   off: gap p95 <= 150 ms (36.1)
+ok   off: every second of the pre-effect speech is found in the post-chain (13/13)
+ok   off: no post-chain speech of 50 ms or more that pairs with nothing (longest 40 ms, 45 frames)
+ok   off: post-chain speech at least 12 dB above the pre-effect speech (+13.40 dB)
+ok   off: post-chain peak under full scale and using the headroom, 0.8 <= peak < 1.0 (0.913)
+ok   off: the loudness stage held its ceiling 0.8999999761581421 (peak 0.900; limiter reduced up to 2.0 dB on 8895 samples, soft clip bent 124409 of 380160)
 ok   off: state follows the switches {'companionEffect': False, 'breathing': True}
-ok   off: pitch within 20 cents (0)
-ok   off: 40-90 Hz within 2 dB (0.1)
-ok   off: cepstral peak at 110 <= 0.015 (0.0036)
-ok   plain voice and effect play at the same level: post-chain speech levels -6.1, -6.2, -5.9 dBFS, spread 0.29 dB <= 1 dB
-ok   breathing on vs off: envelope-ratio variance 3.97x >= 1.5x
--- match on_fixed vs 20-hybrid-dry: {"bandDiffDb": [0.249, -0.426, -0.178, 0.314, -0.213, 0.276, -0.031, 0.01], "cepsChain": 0.0802, "cepsRender": 0.0825, "pitchChain": 147.4281, "pitchRender": 149.3368, "lowChainDb": -9.847, "lowRenderDb": -10.4887, "varChain": 0.0095, "varRender": 0.0109}
-ok   20-hybrid-dry: every band within 2.0 dB of the render (worst 0.43 dB; bands [100, 300, 600, 1200, 2400, 4000, 6000, 9000, 12000] Hz)
-ok   20-hybrid-dry: comb peak at 110 within 0.03 of the render (0.0802 vs 0.0825)
-ok   20-hybrid-dry: pitch shift within 30 cents of the render (147 vs 149)
-ok   20-hybrid-dry: 40-90 Hz (against the level) within 4.0 dB of the render (-9.8 vs -10.5)
-ok   20-hybrid-dry: envelope-ratio variance within a factor 2.0 of the render (0.0095 vs 0.0109)
--- match on_breathing vs 33-breathing-deep: {"bandDiffDb": [-0.036, 0.04, 0.229, 0.501, 0.161, 0.049, -0.438, -0.507], "cepsChain": 0.065, "cepsRender": 0.0669, "pitchChain": 146.876, "pitchRender": 148.4824, "lowChainDb": -11.149, "lowRenderDb": -10.3429, "varChain": 0.0379, "varRender": 0.0323}
-ok   33-breathing-deep: every band within 2.0 dB of the render (worst 0.51 dB; bands [100, 300, 600, 1200, 2400, 4000, 6000, 9000, 12000] Hz)
-ok   33-breathing-deep: comb peak at 110 within 0.03 of the render (0.0650 vs 0.0669)
-ok   33-breathing-deep: pitch shift within 30 cents of the render (147 vs 148)
-ok   33-breathing-deep: 40-90 Hz (against the level) within 4.0 dB of the render (-11.1 vs -10.3)
-ok   33-breathing-deep: envelope-ratio variance within a factor 2.0 of the render (0.0379 vs 0.0323)
-VS01 analysis PASS
+ok   off: pitch within 20 cents (-7)
+ok   off: 40-90 Hz within 2 dB (0.0)
+ok   off: cepstral peak at 110 <= 0.015 (0.0027)
+ok   plain voice and effect play at the same level: post-chain speech levels -6.0, -6.3, -5.9 dBFS, spread 0.39 dB <= 1 dB
+ok   breathing on vs off: envelope-ratio variance 2.11x >= 1.5x
+-- match on_fixed vs 20-hybrid-dry: {"bandDiffDb": [-0.234, 0.057, -0.458, 0.38, -0.476, 0.864, 0.264, -0.399], "cepsChain": 0.0814, "cepsRender": 0.0823, "pitchChain": 147.263, "pitchRender": 149.7677, "lowChainDb": -9.7, "lowRenderDb": -11.7752, "varChain": 0.012, "varRender": 0.0091}
+ok   20-hybrid-dry: every band within 2.0 dB of the render (worst 0.86 dB; bands [100, 300, 600, 1200, 2400, 4000, 6000, 9000, 12000] Hz)
+ok   20-hybrid-dry: comb peak at 110 within 0.03 of the render (0.0814 vs 0.0823)
+ok   20-hybrid-dry: pitch shift within 30 cents of the render (147 vs 150)
+ok   20-hybrid-dry: 40-90 Hz (against the level) within 4.0 dB of the render (-9.7 vs -11.8)
+ok   20-hybrid-dry: envelope-ratio variance within a factor 2.0 of the render (0.0120 vs 0.0091)
+-- match on_breathing vs 33-breathing-deep: {"bandDiffDb": [0.558, -0.852, 0.175, 0.147, -0.055, 0.056, 0.047, -0.076], "cepsChain": 0.0719, "cepsRender": 0.0729, "pitchChain": 149.9996, "pitchRender": 150.0151, "lowChainDb": -11.0488, "lowRenderDb": -12.3171, "varChain": 0.0253, "varRender": 0.0337}
+ok   33-breathing-deep: every band within 2.0 dB of the render (worst 0.85 dB; bands [100, 300, 600, 1200, 2400, 4000, 6000, 9000, 12000] Hz)
+ok   33-breathing-deep: comb peak at 110 within 0.03 of the render (0.0719 vs 0.0729)
+ok   33-breathing-deep: pitch shift within 30 cents of the render (150 vs 150)
+ok   33-breathing-deep: 40-90 Hz (against the level) within 4.0 dB of the render (-11.0 vs -12.3)
+ok   33-breathing-deep: envelope-ratio variance within a factor 2.0 of the render (0.0253 vs 0.0337)
+VS01 analysis FAIL

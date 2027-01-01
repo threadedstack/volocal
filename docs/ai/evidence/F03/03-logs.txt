@@ -1,110 +1,76 @@
-2027-01-01T10:31:28.004Z [net] [net] path=satisfied interface=Wi-Fi expensive=false
-2027-01-01T10:31:28.022Z [settings] [settings] loaded v=4 migratedFrom=none path=settings.json apiKeySet=false
-2027-01-01T10:31:28.089Z [prompt] [prompt] composed persona=Default chars=1074
-2027-01-01T10:31:28.131Z [ui] [ui] scene inactive
-2027-01-01T10:31:28.132Z [tts] [tts] become_active
-2027-01-01T10:31:28.165Z [persona] [persona] loaded count=1 active=Default
-2027-01-01T10:31:28.165Z [rules] [rules] loaded count=0
-2027-01-01T10:31:28.167Z [harness] [harness] started launch=20270101-033128-a388 root=/var/mobile/Containers/Data/Application/2DC0B58E-05D9-4282-BB85-43B9C4E9E528/Documents/harness
-2027-01-01T10:31:28.218Z [sentinel] [sentinel] clean launch=2667
-2027-01-01T10:31:28.252Z [model] [model] fit id=volocal-v5-Q4_K_S.gguf n_ctx=36864 chosen=36864 auto=36864 trained=262144 need_mb=1581.1 vision=false others_mb=11.9 ceiling_mb=4096.0 src=anchored fit=fits
-2027-01-01T10:31:28.253Z [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-2027-01-01T10:31:28.255Z [settings] [settings] applied model=volocal-v5-Q4_K_S.gguf ctx=true sampling=false voice=alba
-2027-01-01T10:31:28.256Z [prompt] [prompt] composed persona=Default chars=1074
-2027-01-01T10:31:28.256Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.7 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
-2027-01-01T10:31:28.256Z [persona] [persona] applied name=Default tokens=163 truncated=false overrides=false model=none
-2027-01-01T10:31:28.281Z [camera] [camera] start position=front mode=onRequest foreground=true permission=authorized
-2027-01-01T10:31:28.286Z [timeline] [timeline] open version=1 sqlite=3.54.0 turns=0
-2027-01-01T10:31:28.288Z [stt] [stt] eou debounce=300ms
-2027-01-01T10:31:28.291Z [ui] [ui] scene active backgroundCount=172 foregroundCount=160
-2027-01-01T10:31:28.292Z [tts] [tts] become_active
-2027-01-01T10:31:28.293Z [timeline] [timeline] open version=2 sqlite=3.54.0 turns=0
-2027-01-01T10:31:28.312Z [timeline] [timeline] restored messages=0 rows=0 tokens=36864
-2027-01-01T10:31:28.393Z [llama] [llama] load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
-2027-01-01T10:31:28.422Z [harness] [harness] cmd id=c17987994889240 cmd=face_state t=1103013331.6
-2027-01-01T10:31:28.425Z [harness] [harness] done id=c17987994889240 cmd=face_state ok=true ms=3.1
-2027-01-01T10:31:28.454Z [mem] [mem] component=embedder delta_mb=31.6 footprint_mb=77.6
-2027-01-01T10:31:28.454Z [embed] [embed] loaded dims=384 n_ctx=512 threads=2 load_ms=139 resident_mb=31.6
-2027-01-01T10:31:28.456Z [audio] [audio] mic permission=granted
-2027-01-01T10:31:28.462Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
-2027-01-01T10:31:28.495Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
-2027-01-01T10:31:28.496Z [audio] [audio.out] tap installed rate=44100 hint=1470
-2027-01-01T10:31:28.620Z [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
-2027-01-01T10:31:28.620Z [audio] [audio] SharedAudioEngine started (TTS ready)
-2027-01-01T10:31:28.621Z [metrics] [STT (Parakeet EOU)] loading... snapshot: 104.3 MB
-2027-01-01T10:31:28.625Z [audio] [audio] route notification reason=3 (no recovery needed)
-2027-01-01T10:31:28.629Z [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/2DC0B58E-05D9-4282-BB85-43B9C4E9E528/Documents/models/parakeet-eou-streaming/320ms...
-2027-01-01T10:31:29.460Z [harness] [harness] cmd id=c17987994895548 cmd=set_setting t=1103014369.4
-2027-01-01T10:31:29.461Z [settings] [settings] set key=face.sleepAfterSec saves=1
-2027-01-01T10:31:29.461Z [harness] [harness] done id=c17987994895548 cmd=set_setting ok=true ms=1.5
-2027-01-01T10:31:30.386Z [harness] [harness] cmd id=c179879949027780 cmd=set_mood t=1103015295.2
-2027-01-01T10:31:30.386Z [harness] [harness] done id=c179879949027780 cmd=set_mood ok=true ms=0.1
-2027-01-01T10:31:32.948Z [harness] [harness] cmd id=c179879949219061 cmd=set_mood t=1103017857.9
-2027-01-01T10:31:32.948Z [harness] [harness] done id=c179879949219061 cmd=set_mood ok=true ms=0.1
-2027-01-01T10:31:33.939Z [face] [face] blink dt=5.7s
-2027-01-01T10:31:35.108Z [harness] [harness] cmd id=c179879949417186 cmd=face_state t=1103020017.7
-2027-01-01T10:31:35.108Z [harness] [harness] done id=c179879949417186 cmd=face_state ok=true ms=0.4
-2027-01-01T10:31:36.152Z [harness] [harness] cmd id=c179879949531240 cmd=set_mood t=1103021061.3
-2027-01-01T10:31:36.152Z [harness] [harness] done id=c179879949531240 cmd=set_mood ok=true ms=0.1
-2027-01-01T10:31:37.097Z [harness] [harness] cmd id=c179879949627548 cmd=set_phase t=1103022006.6
-2027-01-01T10:31:37.097Z [harness] [harness] done id=c179879949627548 cmd=set_phase ok=true ms=0.1
-2027-01-01T10:31:38.420Z [stt] [stt] eou debounce=300ms
-2027-01-01T10:31:38.420Z [stt] Parakeet EOU ready
-2027-01-01T10:31:38.420Z [mem] [mem] component=stt delta_mb=106.5 footprint_mb=210.8
-2027-01-01T10:31:38.420Z [metrics] [STT (Parakeet EOU)] loaded. delta: 106.5 MB, total app: 210.8 MB
-2027-01-01T10:31:39.148Z [harness] [harness] cmd id=c179879949825673 cmd=face_state t=1103024057.3
-2027-01-01T10:31:39.148Z [harness] [harness] done id=c179879949825673 cmd=face_state ok=true ms=0.3
-2027-01-01T10:31:39.521Z [tts] TTS warmup: running dummy generation...
-2027-01-01T10:31:39.677Z [tts] [tts] voice=alba loaded ms=155 cu=cpu model=stateful
-2027-01-01T10:31:39.677Z [tts] TTS warmup done
-2027-01-01T10:31:39.677Z [mem] [mem] component=tts delta_mb=79.6 footprint_mb=290.5
-2027-01-01T10:31:39.677Z [metrics] [LLM (llama.cpp)] loading... snapshot: 290.5 MB
-2027-01-01T10:31:39.680Z [settings] [settings] sentinel begin model=volocal-v5-Q4_K_S.gguf staleLaunches=0
-2027-01-01T10:31:40.093Z [harness] [harness] cmd id=c179879949922889 cmd=set_phase t=1103025002.4
-2027-01-01T10:31:40.093Z [face] [face] phase=idle->listening
-2027-01-01T10:31:40.093Z [harness] [harness] done id=c179879949922889 cmd=set_phase ok=true ms=0.6
-2027-01-01T10:31:40.398Z [llm] [llm.local] old context freed before the new one is created footprint_mb=262.7 live_contexts=0
-2027-01-01T10:31:40.417Z [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-2027-01-01T10:31:40.954Z [llm] [llm.local] n_ctx=36864 automatic=0 trained=262144 reserve_mb=653.3
-2027-01-01T10:31:41.072Z [llm] [llm.local] ctx n_ctx=36864 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=473.3
-2027-01-01T10:31:41.078Z [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
-2027-01-01T10:31:41.078Z [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
-2027-01-01T10:31:41.080Z [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-2027-01-01T10:31:41.399Z [llm] [mem] est=550.3 actual=563.3 err=-2.3% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=473.3 weights_mb=1020.4
-2027-01-01T10:31:41.400Z [llm] [llm.local] load ms=1399 footprint=826 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
-2027-01-01T10:31:41.400Z [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1720 via=load size_mb=1020.4
-2027-01-01T10:31:41.408Z [settings] [settings] sentinel cleared
-2027-01-01T10:31:41.408Z [mem] [mem] component=llm delta_mb=535.5 footprint_mb=826.0
-2027-01-01T10:31:42.316Z [vision] [vision] load ms=903 footprint_delta_mb=708.6 gpu=true mrope=true path=mmproj-Qwen_Qwen3.5-2B-f16.gguf
-2027-01-01T10:31:42.322Z [vision] [vision] coordinator loaded projector=mmproj-Qwen_Qwen3.5-2B-f16.gguf llm_mode=localOnly camera=onRequest
-2027-01-01T10:31:42.327Z [llm] [prompt] tokens=252 instr_tokens=146
-2027-01-01T10:31:42.327Z [metrics] [LLM (llama.cpp)] loaded. delta: 1247.9 MB, total app: 1538.4 MB
-2027-01-01T10:31:42.327Z [pipeline] [mem] boot_order=stt,tts,llm coreml_first=true
-2027-01-01T10:31:42.327Z [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1020.4
-2027-01-01T10:31:42.350Z [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=1538.4 footprint_mb=1538.4 available_mb=2557.6
-2027-01-01T10:31:42.351Z [boot] [boot] online ready_ms=14350
-2027-01-01T10:31:42.390Z [prompt] [prompt] composed persona=Default chars=1074
-2027-01-01T10:31:42.448Z [ui] [ui] keepAwake=on
-2027-01-01T10:31:42.456Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.7 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
-2027-01-01T10:31:42.456Z [persona] [persona] applied name=Default tokens=105 truncated=false overrides=false model=none
-2027-01-01T10:31:42.595Z [harness] [harness] cmd id=c17987995025084 cmd=face_state t=1103027504.4
-2027-01-01T10:31:42.596Z [harness] [harness] done id=c17987995025084 cmd=face_state ok=true ms=0.7
-2027-01-01T10:31:43.651Z [harness] [harness] cmd id=c17987995033209 cmd=set_phase t=1103028560.9
-2027-01-01T10:31:43.652Z [face] [face] phase=listening->thinking
-2027-01-01T10:31:43.652Z [face] [face] thinking=pondering form=statement mood=neutral
-2027-01-01T10:31:43.652Z [harness] [harness] done id=c17987995033209 cmd=set_phase ok=true ms=0.8
-2027-01-01T10:31:45.860Z [harness] [harness] cmd id=c17987995051334 cmd=face_state t=1103030769.4
-2027-01-01T10:31:45.862Z [harness] [harness] done id=c17987995051334 cmd=face_state ok=true ms=2.0
-2027-01-01T10:31:46.926Z [harness] [harness] cmd id=c179879950614480 cmd=set_phase t=1103031835.7
-2027-01-01T10:31:46.927Z [face] [face] phase=thinking->speaking
-2027-01-01T10:31:46.927Z [harness] [harness] done id=c179879950614480 cmd=set_phase ok=true ms=0.7
-2027-01-01T10:31:49.148Z [harness] [harness] cmd id=c179879950829443 cmd=face_state t=1103034057.9
-2027-01-01T10:31:49.150Z [harness] [harness] done id=c179879950829443 cmd=face_state ok=true ms=1.5
-2027-01-01T10:31:50.324Z [harness] [harness] cmd id=c17987995099821 cmd=set_phase t=1103035231.6
-2027-01-01T10:31:50.324Z [face] [face] phase=speaking->interrupted
-2027-01-01T10:31:50.388Z [harness] [harness] done id=c17987995099821 cmd=set_phase ok=true ms=66.1
-2027-01-01T10:31:50.507Z [face] [face] interrupted->listening ms=181
-2027-01-01T10:31:50.508Z [face] [face] phase=interrupted->listening
-2027-01-01T10:31:51.711Z [harness] [harness] cmd id=c179879951124784 cmd=face_state t=1103036620.7
-2027-01-01T10:31:51.713Z [harness] [harness] done id=c179879951124784 cmd=face_state ok=true ms=1.5
-2027-01-01T10:31:52.759Z [harness] [harness] cmd id=c17987995126070 cmd=logs t=1103037668.9
+2027-01-01T13:06:11.284Z [net] [net] path=satisfied interface=Wi-Fi expensive=false
+2027-01-01T13:06:11.298Z [settings] [settings] loaded v=4 migratedFrom=none path=settings.json apiKeySet=false
+2027-01-01T13:06:11.344Z [prompt] [prompt] composed persona=Default chars=1074
+2027-01-01T13:06:11.369Z [ui] [ui] scene inactive
+2027-01-01T13:06:11.369Z [tts] [tts] become_active
+2027-01-01T13:06:11.383Z [persona] [persona] loaded count=1 active=Default
+2027-01-01T13:06:11.383Z [rules] [rules] loaded count=0
+2027-01-01T13:06:11.384Z [harness] [harness] started launch=20270101-060611-4df8 root=/var/mobile/Containers/Data/Application/691E30F3-0CEC-4846-9DD4-EDAD6CD6A27D/Documents/harness
+2027-01-01T13:06:11.388Z [sentinel] [sentinel] clean launch=2717
+2027-01-01T13:06:11.918Z [model] [model] fit id=volocal-v5-Q4_K_S.gguf n_ctx=36864 chosen=36864 auto=36864 trained=262144 need_mb=1581.1 vision=false others_mb=11.7 ceiling_mb=4096.0 src=anchored fit=fits
+2027-01-01T13:06:11.918Z [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+2027-01-01T13:06:11.920Z [settings] [settings] applied model=volocal-v5-Q4_K_S.gguf ctx=true sampling=false voice=alba
+2027-01-01T13:06:11.921Z [prompt] [prompt] composed persona=Default chars=1074
+2027-01-01T13:06:11.921Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.7 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
+2027-01-01T13:06:11.921Z [persona] [persona] applied name=Default tokens=163 truncated=false overrides=false model=none
+2027-01-01T13:06:11.929Z [camera] [camera] start position=front mode=onRequest foreground=true permission=authorized
+2027-01-01T13:06:11.930Z [timeline] [timeline] open version=1 sqlite=3.54.0 turns=0
+2027-01-01T13:06:11.932Z [stt] [stt] eou debounce=300ms
+2027-01-01T13:06:11.936Z [timeline] [timeline] open version=2 sqlite=3.54.0 turns=64
+2027-01-01T13:06:11.936Z [ui] [ui] scene active backgroundCount=178 foregroundCount=166
+2027-01-01T13:06:11.937Z [tts] [tts] become_active
+2027-01-01T13:06:11.947Z [timeline] [timeline] restored messages=0 rows=0 tokens=36864
+2027-01-01T13:06:11.992Z [llama] [llama] load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+2027-01-01T13:06:11.999Z [mem] [mem] component=embedder delta_mb=33.4 footprint_mb=79.6
+2027-01-01T13:06:11.999Z [embed] [embed] loaded dims=384 n_ctx=512 threads=2 load_ms=51 resident_mb=33.4
+2027-01-01T13:06:12.001Z [audio] [audio] mic permission=granted
+2027-01-01T13:06:12.005Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2027-01-01T13:06:12.061Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2027-01-01T13:06:12.066Z [audio] [audio.out] tap installed rate=44100 hint=1470
+2027-01-01T13:06:12.193Z [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
+2027-01-01T13:06:12.193Z [audio] [audio] SharedAudioEngine started (TTS ready)
+2027-01-01T13:06:12.193Z [metrics] [STT (Parakeet EOU)] loading... snapshot: 104.9 MB
+2027-01-01T13:06:12.196Z [audio] [audio] route notification reason=3 (no recovery needed)
+2027-01-01T13:06:12.197Z [harness] [harness] cmd id=c179880877124704 cmd=face_state t=1112297114.2
+2027-01-01T13:06:12.197Z [harness] [harness] done id=c179880877124704 cmd=face_state ok=true ms=0.6
+2027-01-01T13:06:12.211Z [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/691E30F3-0CEC-4846-9DD4-EDAD6CD6A27D/Documents/models/parakeet-eou-streaming/320ms...
+2027-01-01T13:06:12.966Z [harness] [harness] cmd id=c17988087728716 cmd=set_setting t=1112297883.9
+2027-01-01T13:06:12.968Z [settings] [settings] set key=face.sleepAfterSec saves=1
+2027-01-01T13:06:12.968Z [harness] [harness] done id=c17988087728716 cmd=set_setting ok=true ms=1.8
+2027-01-01T13:06:13.787Z [harness] [harness] cmd id=c179880877323679 cmd=set_mood t=1112298704.3
+2027-01-01T13:06:13.787Z [harness] [harness] done id=c179880877323679 cmd=set_mood ok=true ms=0.2
+2027-01-01T13:06:16.279Z [harness] [harness] cmd id=c179880877629982 cmd=set_mood t=1112301196.9
+2027-01-01T13:06:16.279Z [harness] [harness] done id=c179880877629982 cmd=set_mood ok=true ms=0.1
+2027-01-01T13:06:17.602Z [face] [face] blink dt=5.7s
+2027-01-01T13:06:18.432Z [harness] [harness] cmd id=c17988087781699 cmd=face_state t=1112303349.2
+2027-01-01T13:06:18.432Z [harness] [harness] done id=c17988087781699 cmd=face_state ok=true ms=0.3
+2027-01-01T13:06:19.457Z [harness] [harness] cmd id=c17988087791641 cmd=set_mood t=1112304374.3
+2027-01-01T13:06:19.457Z [harness] [harness] done id=c17988087791641 cmd=set_mood ok=true ms=0.1
+2027-01-01T13:06:20.381Z [harness] [harness] cmd id=c17988087802492 cmd=set_phase t=1112305298.2
+2027-01-01T13:06:20.381Z [harness] [harness] done id=c17988087802492 cmd=set_phase ok=true ms=0.1
+2027-01-01T13:06:22.430Z [harness] [harness] cmd id=c17988087827885 cmd=face_state t=1112307347.8
+2027-01-01T13:06:22.431Z [harness] [harness] done id=c17988087827885 cmd=face_state ok=true ms=0.3
+2027-01-01T13:06:23.461Z [harness] [harness] cmd id=c179880878310553 cmd=set_phase t=1112308379.0
+2027-01-01T13:06:23.461Z [face] [face] phase=idle->listening
+2027-01-01T13:06:23.461Z [harness] [harness] done id=c179880878310553 cmd=set_phase ok=true ms=0.1
+2027-01-01T13:06:25.718Z [harness] [harness] cmd id=c179880878517764 cmd=face_state t=1112310636.0
+2027-01-01T13:06:25.719Z [harness] [harness] done id=c179880878517764 cmd=face_state ok=true ms=0.3
+2027-01-01T13:06:26.656Z [harness] [harness] cmd id=c179880878621341 cmd=set_phase t=1112311573.2
+2027-01-01T13:06:26.656Z [face] [face] phase=listening->thinking
+2027-01-01T13:06:26.656Z [face] [face] thinking=pondering form=statement mood=neutral
+2027-01-01T13:06:26.656Z [harness] [harness] done id=c179880878621341 cmd=set_phase ok=true ms=0.1
+2027-01-01T13:06:28.809Z [harness] [harness] cmd id=c17988087889896 cmd=face_state t=1112313727.1
+2027-01-01T13:06:28.810Z [harness] [harness] done id=c17988087889896 cmd=face_state ok=true ms=0.3
+2027-01-01T13:06:29.840Z [harness] [harness] cmd id=c179880878910747 cmd=set_phase t=1112314757.5
+2027-01-01T13:06:29.840Z [face] [face] phase=thinking->speaking
+2027-01-01T13:06:29.840Z [harness] [harness] done id=c179880878910747 cmd=set_phase ok=true ms=0.1
+2027-01-01T13:06:32.097Z [harness] [harness] cmd id=c17988087911119 cmd=face_state t=1112317014.3
+2027-01-01T13:06:32.097Z [harness] [harness] done id=c17988087911119 cmd=face_state ok=true ms=0.3
+2027-01-01T13:06:33.017Z [harness] [harness] cmd id=c179880879218808 cmd=set_phase t=1112317934.9
+2027-01-01T13:06:33.017Z [face] [face] phase=speaking->interrupted
+2027-01-01T13:06:33.078Z [harness] [harness] done id=c179880879218808 cmd=set_phase ok=true ms=60.5
+2027-01-01T13:06:33.219Z [face] [face] interrupted->listening ms=201
+2027-01-01T13:06:33.219Z [face] [face] phase=interrupted->listening
+2027-01-01T13:06:34.454Z [harness] [harness] cmd id=c179880879418750 cmd=face_state t=1112319371.4
+2027-01-01T13:06:34.454Z [harness] [harness] done id=c179880879418750 cmd=face_state ok=true ms=0.3
+2027-01-01T13:06:35.475Z [harness] [harness] cmd id=c17988087955489 cmd=logs t=1112320392.8

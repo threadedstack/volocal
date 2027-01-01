@@ -1,4 +1,4 @@
-a8bce49d7ac75a6c16a21d53c1c0560f85e88403809dafea27c2d974e77c67c6
+7f7a285440b5b108d052d29633ef448a1358370f127756490ab09860b06bbf52
 v2
 6e6828d696424e58  Volocal/App/VolocalApp.swift :: <rest>
 0a6fbc6a15cd260e  Volocal/App/VolocalApp.swift :: VolocalApp.appDelegate#0
@@ -169,6 +169,19 @@ c23157c90d9e32bc  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore
 77a4d18e62939a78  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore.state:voice#0
 84072e67ac216a29  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore[hdr]#0
 12f6d749d3a34ade  Volocal/Debug/HarnessCommandsCore.swift :: logger#0
+cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsMood.swift :: <rest>
+5871edbd9e6dd5d0  Volocal/Debug/HarnessCommandsMood.swift :: HarnessCommandsMood.cmd:inject_assistant#0
+209e629621c45ddd  Volocal/Debug/HarnessCommandsMood.swift :: HarnessCommandsMood.install#0
+50cac79bd936e7a1  Volocal/Debug/HarnessCommandsMood.swift :: HarnessCommandsMood.local:h#0
+6f4fc3182066fb8c  Volocal/Debug/HarnessCommandsMood.swift :: HarnessCommandsMood[hdr]#0
+3af21863cee00159  Volocal/Debug/HarnessCommandsPerception.swift :: <rest>
+f16f6a48b219ce93  Volocal/Debug/HarnessCommandsPerception.swift :: HarnessCommandsPerception.cmd:perception_state#0
+209e629621c45ddd  Volocal/Debug/HarnessCommandsPerception.swift :: HarnessCommandsPerception.install#0
+50cac79bd936e7a1  Volocal/Debug/HarnessCommandsPerception.swift :: HarnessCommandsPerception.local:h#0
+b194f0aa8739287d  Volocal/Debug/HarnessCommandsPerception.swift :: HarnessCommandsPerception.local:reflection#0
+41c8bfb0b5044030  Volocal/Debug/HarnessCommandsPerception.swift :: HarnessCommandsPerception.loopState#0
+8510f542f3db9bc5  Volocal/Debug/HarnessCommandsPerception.swift :: HarnessCommandsPerception.state:perception#0
+486db37eef464476  Volocal/Debug/HarnessCommandsPerception.swift :: HarnessCommandsPerception[hdr]#0
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsVision.swift :: <rest>
 2e657f5dabb45511  Volocal/Debug/HarnessCommandsVision.swift :: HarnessCommandsVision.cmd:vision_state#0
 209e629621c45ddd  Volocal/Debug/HarnessCommandsVision.swift :: HarnessCommandsVision.install#0
@@ -337,6 +350,7 @@ e18b91949b518886  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.app
 f05d5f1c2597b068  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.applySettledReading#0
 0186941806ab5c64  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.applyUserTemplate#0
 e857427f028dbcdb  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.autoTemplate#0
+99532bc5eae918aa  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.awaitReload#0
 70d18616dce445db  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.backendID#0
 9995d6b49dcfae0a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.background#0
 f44685f8d90e6f27  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.backgroundUnloads#0
@@ -524,7 +538,7 @@ f57ce91e23054180  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.vis
 fce47cb9294c1fbc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.warningDeferred#0
 ef3aefe8050a9afd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.warningHistory#0
 7a52f51085e0c08f  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.willResignActive#0
-2b500241f8dc2aec  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider[hdr]#0
+71b9e00b5bbd6ded  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider[hdr]#0
 c53f2f6281522d61  Volocal/LLM/LocalLlamaProvider.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/LocalModelPolicy.swift :: <rest>
 56c37b116d3ee383  Volocal/LLM/LocalModelPolicy.swift :: LocalModelPolicy.ModeChange[hdr]#0
@@ -702,6 +716,7 @@ d8f6f694dadca9f6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.currentR
 7d27623bca6efa32  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.debugDropFinals#0
 2a33a0ccef61816d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.debugDroppedFinals#0
 88f080dd1a0377e4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.debugEnsureSTTListening#0
+e295be546a7d621c  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.debugInjectAssistant#0
 cdd0b9f48b03235a  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.debugNow#0
 f70f2349d604d329  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.debugSerialTTS#0
 957e67ca38d89a2c  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.debugTokenCounter#0
@@ -856,7 +871,7 @@ a8819edd108239bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentT
 255a836f9b1f7036  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.settleProactive#0
 879ebdcf5e6a7845  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupCallbacks#0
 73c7efb7acf8e7a0  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupEngineJobs#0
-13f9a704b138cd8d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupIdleWork#0
+4f996687fc96064d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupIdleWork#0
 f539614c560853df  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.sharedAudio#0
 5490bdc596f39587  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.speakingBackchannel#0
 7279019bcb2ce373  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.speakingTask#0
@@ -934,4 +949,4 @@ e3b1a716c39de6e2  Volocal/Vision/VisionCoordinator.swift :: VisionCoordinator.ru
 882f48b81dc7b9a0  Volocal/Vision/VisionCoordinator.swift :: VisionCoordinator[hdr]#0
 b4eef1823aaf9634  Volocal/Vision/VisionCoordinator.swift :: logger#0
 4e1b6a2ebf7c13ab  scripts/mac-llm-server.sh :: <file>
-878fbf1d95bd062d  validation/mind.sh :: <file>
+66f2f43085135134  validation/mind.sh :: <file>

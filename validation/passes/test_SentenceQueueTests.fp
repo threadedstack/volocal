@@ -1,4 +1,4 @@
-699902c5a7511808abb37165a2532f96927af2fb6f4631f3ded6d1fd2271a9b5
+2ba1244a26af8e8d812f922c81bd519083b826a3f614a258b7e213420fcb6a31
 v2
 94bccfe5f9e717b8  Volocal/Audio/AudioLevels.swift :: <rest>
 1e02da9d09cae474  Volocal/Audio/AudioLevels.swift :: AudibleSpanTracker.first#0
@@ -67,8 +67,8 @@ b5bed29ac4bd05e5  Volocal/Audio/AudioLevels.swift :: AudioLevels.noteCallback#0
 0ed32f0ba74a9f4e  Volocal/Audio/AudioLevels.swift :: AudioLevels.output#0
 0d488c87745469d7  Volocal/Audio/AudioLevels.swift :: AudioLevels.outputNowIfAvailable#0
 5517af8d666cf9a9  Volocal/Audio/AudioLevels.swift :: AudioLevels.outputPeakIfAvailable#0
-d24d85c2cb5d8bb4  Volocal/Audio/AudioLevels.swift :: AudioLevels.publishInput#0
-9c816a10a7dd0b41  Volocal/Audio/AudioLevels.swift :: AudioLevels.publishOutput#0
+e4f3a180ffe0d95c  Volocal/Audio/AudioLevels.swift :: AudioLevels.publishInput#0
+6795b8abf4f6675d  Volocal/Audio/AudioLevels.swift :: AudioLevels.publishOutput#0
 e9784890c82d6d06  Volocal/Audio/AudioLevels.swift :: AudioLevels.reset#0
 ae98e98dc3d338a3  Volocal/Audio/AudioLevels.swift :: AudioLevels.rms#0
 4e36333fea9be8c5  Volocal/Audio/AudioLevels.swift :: AudioLevels.state#0
