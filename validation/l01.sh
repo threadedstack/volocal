@@ -52,7 +52,7 @@ c state0 state
 
 echo "== a report goes to the Mac and is handled by the loop"
 c tick1 perception_tick '{}' 150
-ck tick1 'r["tick1"]["sent"]' "the report was sent"
+ck 'r["tick1"]["sent"]' "the report was sent"
 c body1 last_remote_body '{}'
 python3 -I - "$EV/body1.json" "$ROOT/VolocalTests/Resources/perception-instruction.txt" <<'PY' || fail=1
 import json,sys
@@ -103,11 +103,11 @@ for i in 1 2 3; do
   $D cmd wait_turn '{"timeout":120}' 130 > "$EV/wait-more-$i.json" 2>&1
 done
 c acts2 perception_acts '{}'
-ck acts2 'any(a["outcome"]=="pending" for a in r["acts2"]["acts"])' "an act is pending before the user speaks"
+ck 'any(a["outcome"]=="pending" for a in r["acts2"]["acts"])' "an act is pending before the user speaks"
 $D cmd inject_transcript '{"text":"yes, hello there, how are you"}' >/dev/null
 $D cmd wait_turn '{"timeout":120}' 130 > "$EV/wait2.json" 2>&1
 c acts3 perception_acts '{}'
-ck acts3 'not any(a["outcome"]=="pending" for a in r["acts3"]["acts"]) and [a["outcome"] for a in r["acts3"]["acts"] if a["outcome"]!="ignored"].count("answered")>=1 and len(r["acts3"]["acts"])==len(r["acts2"]["acts"])' "the pending act settled answered, no act was added by the user's turn"
+ck 'not any(a["outcome"]=="pending" for a in r["acts3"]["acts"]) and [a["outcome"] for a in r["acts3"]["acts"] if a["outcome"]!="ignored"].count("answered")>=1 and len(r["acts3"]["acts"])==len(r["acts2"]["acts"])' "the pending act settled answered, no act was added by the user's turn"
 
 echo "== a tick with nothing new settles nothing twice"
 c tick2 perception_tick '{}' 150
