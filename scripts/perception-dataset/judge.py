@@ -85,7 +85,7 @@ def judge(r, reason):
     try:
         v = llm.chat_json(prompt(r, reason), SCHEMA, temperature=0, max_tokens=500, seed=1)
     except Exception as e:  # the judge failed: that is a doubt
-        return {k: {"ok": False, "phrase": "judge error"} for k in SCHEMA["properties"]}
+        return {**{k: {"ok": True, "phrase": ""} for k in ("c1", "c2", "c3", "c4", "c5", "c6")}, "claims": [], "_error": repr(e)}
     return v
 
 
@@ -100,15 +100,19 @@ def verdict(r, reason, v):
     if ungrounded and v["c1"]["ok"]:
         v = dict(v, c1={"ok": False, "phrase": ungrounded[0]["claim"]})
     bad = [k for k in ("c1", "c2", "c3", "c4", "c5", "c6") if not v[k]["ok"]]
+    if "_error" in v:
+        return ["error"]   # the judge call failed: a doubt, the row is dropped
     body = re.sub(r"^\[mood:[^\]]*\]\s*", "", r["answer"])
     if reason in ("agenda_clock", "promise", "agenda_place", "moment", "calendar_soon"):
-        if any(t not in srcflat for t in times) or any(w not in source_text(r).lower() for w in words):
+        if any(not re.search(r"(?<!\d)" + re.escape(t), srcflat) for t in times) or any(w not in source_text(r).lower() for w in words):
             bad.append("c2") if "c2" not in bad else None   # a time the row does not hold
     if reason in ("agenda_clock", "promise") and re.search(r"\b(soon|shortly|in a (few|couple of) (minutes|moments)|coming up|almost time)\b", body_l):
         bad.append("c2") if "c2" not in bad else None   # it is due now, not soon
-    if P1.search(body) and "c1" not in bad:
-        bad.append("c1")
-    if P3.search(body) and "c3" not in bad:
+    m1 = P1.search(body)
+    if m1 and "c1" not in bad and not body.rstrip().endswith("?") and m1.group(0).lower() not in source_text(r).lower():
+        bad.append("c1")   # a state the row never gives
+    m3 = P3.search(body)
+    if m3 and "c3" not in bad and m3.group(0).lower() not in source_text(r).lower():
         bad.append("c3")
     if P4.search(body) and "c4" not in bad:
         bad.append("c4")
@@ -129,10 +133,10 @@ def run(outdir, only=None):
         try:
             return {"id": r["id"], "reason": m["reason"], "bad": verdict(r, m["reason"], v), "v": v}
         except Exception as e:   # any failure of the pass is a doubt: the row is dropped
-            return {"id": r["id"], "reason": m["reason"], "bad": ["c1"], "v": v, "error": repr(e)}
+            return {"id": r["id"], "reason": m["reason"], "bad": ["error"], "v": v, "error": repr(e)}
     res = llm.pmap(job, speak)
-    res = [x or {"id": r["id"], "reason": meta[r["id"]]["reason"], "bad": ["c1"], "v": {}, "error": "no verdict"} for x, r in zip(res, speak)]
-    json.dump(res, open(os.path.join(outdir, "judge-verdicts.json"), "w"), indent=1)
+    res = [x or {"id": r["id"], "reason": meta[r["id"]]["reason"], "bad": ["error"], "v": {}, "error": "no verdict"} for x, r in zip(res, speak)]
+    json.dump(res, open(os.path.join(outdir, "judge-verdicts-partial.json" if only else "judge-verdicts.json"), "w"), indent=1)
     dropped = [x for x in res if x["bad"]]
     print("judged %d spoken rows: kept %d, dropped %d" % (len(res), len(res) - len(dropped), len(dropped)))
     print("per criterion:", dict(collections.Counter(c for x in dropped for c in x["bad"])))
@@ -147,6 +151,9 @@ def v2(outdir, v2dir):
     outdir, v2dir = os.path.abspath(outdir), os.path.abspath(v2dir)
     os.makedirs(v2dir, exist_ok=True)
     res = json.load(open(os.path.join(outdir, "judge-verdicts.json")))
+    spoken_ids = {json.loads(l)["id"] for l in open(os.path.join(outdir, "reports.jsonl")) if json.loads(l)["answer"] != "[quiet]"}
+    if {x["id"] for x in res} != spoken_ids:
+        raise SystemExit("judge-verdicts.json does not cover exactly the spoken rows: run the judge on all of them first")
     bad = {x["id"]: x for x in res if x["bad"]}
     for n in ("reflections.jsonl", "heldout-reports.jsonl", "heldout-reflections.jsonl", "reflections-meta.jsonl"):
         shutil.copyfile(os.path.join(outdir, n), os.path.join(v2dir, n))
@@ -166,9 +173,10 @@ def v2(outdir, v2dir):
     lines = ["", "## v2: strict pass over the spoken rows of reports.jsonl", "",
              "Only `reports.jsonl` and `reports-meta.jsonl` differ from v1; quiet rows, `reflections.jsonl` and both held-out files are byte-identical. "
              "Each spoken row was judged by the 9B (temperature 0, given the row's memory block, history, report and tool result, a verdict per criterion with the offending phrase) "
-             "plus pattern rules: criterion 1 (an invented state put on a thing, such as \"thirsty\", \"is full\", \"waiting for you\"), criterion 3 (the assistant's own past said as \"you\"), criterion 4 (physical acts) and, for criterion 2, a time or time word the row does not hold and \"soon\"/\"shortly\" for an item that is due now; criterion 1 also fails when a claim the 9B lists has no exact supporting quote in the row or the quote does not hold half of the claim's content words; a row that fails any criterion or raises any doubt is dropped, never rewritten (`scripts/perception-dataset/judge.py`).", "",
+             "plus pattern rules: criterion 1 (an invented state put on a thing or a person, such as \"thirsty\", \"is full\", \"waiting for you\", when the row does not give it and the line is not a question), criterion 3 (the assistant's own past said as \"you\"), criterion 4 (physical acts) and, for criterion 2, a time or time word the row does not hold and \"soon\"/\"shortly\" for an item that is due now; criterion 1 also fails when a claim the 9B lists has no exact supporting quote in the row (a quote of at least two words) or the quote does not hold half of the claim's content words; a row that fails any criterion or raises any doubt is dropped, never rewritten (`scripts/perception-dataset/judge.py`).", "",
              "Judged %d spoken rows: kept %d, dropped %d." % (spoken, spoken - len(bad), len(bad)), "", "| criterion | rows dropped (a row can fail several) |", "|---|---|"]
     lines += ["| %s %s | %d |" % (k[1], NAMES[k], per.get(k, 0)) for k in sorted(NAMES)]
+    lines += ["| judge call failed (dropped) | %d |" % per.get("error", 0)]
     lines += ["", "| speak reason | judged | kept | dropped |", "|---|---|---|---|"]
     lines += ["| %s | %d | %d | %d |" % (k, v, v - drop_reason.get(k, 0), drop_reason.get(k, 0)) for k, v in sorted(by_reason.items())]
     open(path, "w").write(txt + "\n".join(lines) + "\n")
