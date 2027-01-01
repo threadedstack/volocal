@@ -1,4 +1,4 @@
-856a7c082316433d3a3e3ce010ad64b77f57fcbb4a536e3437b2cb0232b8d694
+007e955d8cbcdf69fe7cf7ab5c136306cd8df6db376a91343f986ed029d69545
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -206,7 +206,7 @@ ff858eff3a73b05b  Volocal/TTS/TTSManager.swift :: TTSError.errorDescription#0
 35fbd08e0f36d27f  Volocal/TTS/TTSManager.swift :: TTSManager.SpokenStats.spokeMs#0
 da89f8478bf31f42  Volocal/TTS/TTSManager.swift :: TTSManager.SpokenStats[hdr]#0
 d53f9b03591cc56a  Volocal/TTS/TTSManager.swift :: TTSManager.didBecomeActive#0
-a64a49917eb4559f  Volocal/TTS/TTSManager.swift :: TTSManager.didEnterBackground#0
+8dae53ea53222dd6  Volocal/TTS/TTSManager.swift :: TTSManager.didEnterBackground#0
 3caf111f468dae40  Volocal/TTS/TTSManager.swift :: TTSManager.downloadVoice#0
 187b9f45d9ce5f0b  Volocal/TTS/TTSManager.swift :: TTSManager.engine#0
 08a3e0d4f853d4bd  Volocal/TTS/TTSManager.swift :: TTSManager.ensureLoaded#0
@@ -228,7 +228,7 @@ f46ec264991827fc  Volocal/TTS/TTSManager.swift :: TTSManager.sharedAudio#0
 17b326bbe87a0468  Volocal/TTS/TTSManager.swift :: TTSManager.speed#0
 6b5395b9806ddf32  Volocal/TTS/TTSManager.swift :: TTSManager.stop#0
 4bf5fba543979ea3  Volocal/TTS/TTSManager.swift :: TTSManager.voiceNames#0
-0497620985dbf431  Volocal/TTS/TTSManager.swift :: TTSManager.willResignActive#0
+6744f7c66ee04008  Volocal/TTS/TTSManager.swift :: TTSManager.willResignActive#0
 e3787169d2e38a2f  Volocal/TTS/TTSManager.swift :: TTSManager[hdr]#0
 6e9c0381c77149c4  Volocal/TTS/TTSManager.swift :: logger#0
 a1d511bff463a637  Volocal/TTS/VoiceLibrary.swift :: <rest>

@@ -1,4 +1,4 @@
-38a544811f20389223d43a284ddf8a20ad485ec98afb38a0cc0920f3a9b4e961
+4f055706294bd57136b3a30ea8483ccd37cf6fe5539504870435f90d431e5277
 v2
 55aac2c2aa641984  Volocal/App/RouteStatus.swift :: <rest>
 8debac6f3b58d741  Volocal/App/RouteStatus.swift :: RouteStatus.Kind[hdr]#0
@@ -201,6 +201,7 @@ a541ceae8f5d1fc7  Volocal/Memory/TimelineTypes.swift :: ToolRowMeta.result#0
 439a1c4c93c065a0  Volocal/Memory/TimelineTypes.swift :: TurnMeta.isEmpty#0
 d8c6db9ffbb1fa52  Volocal/Memory/TimelineTypes.swift :: TurnMeta.model#0
 246cbb2a7a3606d0  Volocal/Memory/TimelineTypes.swift :: TurnMeta.mood#0
+c2769d9f91e196e7  Volocal/Memory/TimelineTypes.swift :: TurnMeta.proactive#0
 e0d4c493a46b015f  Volocal/Memory/TimelineTypes.swift :: TurnMeta.recall#0
 b16b381cc2f28556  Volocal/Memory/TimelineTypes.swift :: TurnMeta.route#0
 8046333158ea1d44  Volocal/Memory/TimelineTypes.swift :: TurnMeta.rules#0
@@ -365,14 +366,39 @@ c4705d6fd1af0710  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.Sn
 690dfeb128bf37c6  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.Snapshot[hdr]#0
 5b1a59c6b9ef772b  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.fileURL#0
 b744a875c5e63caa  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.init#0
+97ca3db634071af8  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.isAddressed#0
+4f7e023b8dd6a618  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.lastSpoke#0
 47ce453924cf6b84  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.load#0
-04afa517b77da0ae  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.overheard#0
-badd1881f042dca2  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.reset#0
+cdc70124bfbc1369  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.onEvent#0
+2a4c13b4a7633219  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.overheard#0
+6c3092913fa8855a  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.reset#0
 b55dbe642528a775  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.save#0
 bec3da79e00727c0  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.shared#0
 44d991e2a5e0a03e  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.snapshot#0
+592b85bdba743f36  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.spoke#0
 160aac1ba5908e79  Volocal/Perception/PerceptionStore.swift :: PerceptionStore[hdr]#0
 4e95a2146c1ca523  Volocal/Perception/PerceptionStore.swift :: logger#0
+55aac2c2aa641984  Volocal/Perception/Senses/PlaceModel.swift :: <rest>
+77294757d8543083  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.Kind[hdr]#0
+e305c770fd1b8e53  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.Sample.at#0
+187bc19abaf06358  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.Sample.lat#0
+47fa923072244fc2  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.Sample.lon#0
+008b00c2ad5c2eae  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.Sample[hdr]#0
+2ef4a8bfecb6a216  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.add#0
+1bb3f36341319aeb  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.cal#0
+a6336dfe500dba54  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.capacity#0
+de65b89f91714fee  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.densest#0
+50d7574d61aee3ef  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.distance#0
+b9f53bea9188c646  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.home#0
+28357d20ac16b14b  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.homeFixes#0
+8436e050485dade6  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.isNight#0
+fafac3c171c16ddc  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.isWorkHours#0
+06947ed72b56594a  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.kind#0
+5d92d16f815a65cf  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.radius#0
+abe2cff949091c91  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.samples#0
+e95c8619bdd53893  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.work#0
+8d7dbdad9ce56ab4  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel.workFixes#0
+de23f46391537c81  Volocal/Perception/Senses/PlaceModel.swift :: PlaceModel[hdr]#0
 4fa90689d98b15f6  Volocal/Tools/Formats/CompactToolFormat.swift :: <rest>
 be7d5cc367adb7db  Volocal/Tools/Formats/CompactToolFormat.swift :: CompactToolFormat.callOpener#0
 e8def7feae2a75cd  Volocal/Tools/Formats/CompactToolFormat.swift :: CompactToolFormat.describe#0

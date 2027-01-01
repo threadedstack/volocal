@@ -1,4 +1,4 @@
-6c6fddeeaea3098815088f06bf3fd38629aac58e01b427dc540b053dc65eb1d4
+c0dd646b2ef20f889af8e3f8b2f19635c3e650adb11f61390a49d62ce11bbeb7
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -536,6 +536,7 @@ a541ceae8f5d1fc7  Volocal/Memory/TimelineTypes.swift :: ToolRowMeta.result#0
 439a1c4c93c065a0  Volocal/Memory/TimelineTypes.swift :: TurnMeta.isEmpty#0
 d8c6db9ffbb1fa52  Volocal/Memory/TimelineTypes.swift :: TurnMeta.model#0
 246cbb2a7a3606d0  Volocal/Memory/TimelineTypes.swift :: TurnMeta.mood#0
+c2769d9f91e196e7  Volocal/Memory/TimelineTypes.swift :: TurnMeta.proactive#0
 e0d4c493a46b015f  Volocal/Memory/TimelineTypes.swift :: TurnMeta.recall#0
 b16b381cc2f28556  Volocal/Memory/TimelineTypes.swift :: TurnMeta.route#0
 8046333158ea1d44  Volocal/Memory/TimelineTypes.swift :: TurnMeta.rules#0

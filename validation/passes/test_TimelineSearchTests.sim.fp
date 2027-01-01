@@ -1,4 +1,4 @@
-36371d10a6b483482fa211dbcf6e31f888c00bdcc0d43614ea1d168129668b78
+5165f3dcca3e178a5b463ac6c9458f12a0d3ca3b60dc2c92f0a9ee60aa6363f0
 v2
 cf9e5b5c17a72cad  Volocal/Debug/GGUFFixtures.swift :: <rest>
 0e444fe7433ecd34  Volocal/Debug/GGUFFixtures.swift :: GGUFBuilder.Tensor.dims#0
@@ -531,6 +531,7 @@ a541ceae8f5d1fc7  Volocal/Memory/TimelineTypes.swift :: ToolRowMeta.result#0
 439a1c4c93c065a0  Volocal/Memory/TimelineTypes.swift :: TurnMeta.isEmpty#0
 d8c6db9ffbb1fa52  Volocal/Memory/TimelineTypes.swift :: TurnMeta.model#0
 246cbb2a7a3606d0  Volocal/Memory/TimelineTypes.swift :: TurnMeta.mood#0
+c2769d9f91e196e7  Volocal/Memory/TimelineTypes.swift :: TurnMeta.proactive#0
 e0d4c493a46b015f  Volocal/Memory/TimelineTypes.swift :: TurnMeta.recall#0
 b16b381cc2f28556  Volocal/Memory/TimelineTypes.swift :: TurnMeta.route#0
 8046333158ea1d44  Volocal/Memory/TimelineTypes.swift :: TurnMeta.rules#0

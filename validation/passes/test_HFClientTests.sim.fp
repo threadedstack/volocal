@@ -1,4 +1,4 @@
-0c5f3eec2c56ae10f0ac9b994e3657e548badc7aa8e4c4f52b798edac85f8f30
+e4ecc74fd674a17845f5c66b1c1abdd511c773852fd383fa528e6322467c8314
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -108,6 +108,10 @@ d865caa0ec2b4fff  Volocal/Models/HFModels.swift :: HFParse.summary#0
 27c33a52ed05e1da  Volocal/Models/HFModels.swift :: HFSearchPage.items#0
 32d405966811adda  Volocal/Models/HFModels.swift :: HFSearchPage.nextLink#0
 fcd33dfc6c0c5722  Volocal/Models/HFModels.swift :: HFSearchPage[hdr]#0
+55aac2c2aa641984  Volocal/Perception/SenseWording.swift :: <rest>
+32dd6e79ba6be21d  Volocal/Perception/SenseWording.swift :: SenseWording.Link[hdr]#0
+b26e7c39e97b7966  Volocal/Perception/SenseWording.swift :: SenseWording.Place[hdr]#0
+3028d48a32952703  Volocal/Perception/SenseWording.swift :: SenseWording[hdr]#0
 f52dc9bc1fda79d6  VolocalTests/HFClientTests.swift :: <rest>
 3c11273b1f068ba0  VolocalTests/HFClientTests.swift :: HFClientLiveTests.testLiveSearchAndTree#0
 11a5aa6bd230ea6f  VolocalTests/HFClientTests.swift :: HFClientLiveTests[hdr]#0

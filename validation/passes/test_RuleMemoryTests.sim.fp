@@ -1,4 +1,4 @@
-448bc762e352aac474e692dc3fc4a2e5440eca580dcdbad8a079482fac80cf9b
+eaea9bb963e19fd58b51425f4f64121e9c877e997c3b201000340825bc77314f
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -561,6 +561,7 @@ a541ceae8f5d1fc7  Volocal/Memory/TimelineTypes.swift :: ToolRowMeta.result#0
 439a1c4c93c065a0  Volocal/Memory/TimelineTypes.swift :: TurnMeta.isEmpty#0
 d8c6db9ffbb1fa52  Volocal/Memory/TimelineTypes.swift :: TurnMeta.model#0
 246cbb2a7a3606d0  Volocal/Memory/TimelineTypes.swift :: TurnMeta.mood#0
+c2769d9f91e196e7  Volocal/Memory/TimelineTypes.swift :: TurnMeta.proactive#0
 e0d4c493a46b015f  Volocal/Memory/TimelineTypes.swift :: TurnMeta.recall#0
 b16b381cc2f28556  Volocal/Memory/TimelineTypes.swift :: TurnMeta.route#0
 8046333158ea1d44  Volocal/Memory/TimelineTypes.swift :: TurnMeta.rules#0
@@ -888,13 +889,14 @@ ac2fbac17e437203  Volocal/Pipeline/IdleWork.swift :: IdleJob[hdr]#0
 7c59158c8def4da5  Volocal/Pipeline/IdleWork.swift :: IdleJob[hdr]#1
 7c59158c8def4da5  Volocal/Pipeline/IdleWork.swift :: IdleJob[hdr]#2
 bde548cebcb12162  Volocal/Pipeline/IdleWork.swift :: IdleSignals.appActive#0
-d4711821eae1f4a3  Volocal/Pipeline/IdleWork.swift :: IdleSignals.blocker#0
+bf39f8303843736d  Volocal/Pipeline/IdleWork.swift :: IdleSignals.blocker#0
 6017a3517b152c1f  Volocal/Pipeline/IdleWork.swift :: IdleSignals.cameraPreDecode#0
-c3a7b9dc1acef448  Volocal/Pipeline/IdleWork.swift :: IdleSignals.isBreak#0
+7ead654a7ae906bd  Volocal/Pipeline/IdleWork.swift :: IdleSignals.isBreak#0
 fbb5abab2b97fa9d  Volocal/Pipeline/IdleWork.swift :: IdleSignals.isPaused#0
 091816e352853f39  Volocal/Pipeline/IdleWork.swift :: IdleSignals.llmGenerating#0
 643074f52b76d415  Volocal/Pipeline/IdleWork.swift :: IdleSignals.lowPower#0
 4a94722731242c84  Volocal/Pipeline/IdleWork.swift :: IdleSignals.modelLoading#0
+eeff19d376526c75  Volocal/Pipeline/IdleWork.swift :: IdleSignals.perception#0
 2b1cd0eff62272b9  Volocal/Pipeline/IdleWork.swift :: IdleSignals.ttsSynthesising#0
 8f1fa9ac516151cf  Volocal/Pipeline/IdleWork.swift :: IdleSignals.turnInProgress#0
 b7c651646af0cb85  Volocal/Pipeline/IdleWork.swift :: IdleSignals.userSpeaking#0

@@ -1,4 +1,4 @@
-5f8404b38ef30cd855713684a70c99472d57c376c82f813e57cefd9719d3ed63
+36f8048e42b90c607149a7ff18f36263f9e01831d9b4f5a009e8396bae69c807
 v2
 55aac2c2aa641984  Volocal/App/PowerMonitor.swift :: <rest>
 cceafed114c67b54  Volocal/App/PowerMonitor.swift :: PowerMonitor.deinit#0
@@ -101,13 +101,14 @@ ac2fbac17e437203  Volocal/Pipeline/IdleWork.swift :: IdleJob[hdr]#0
 7c59158c8def4da5  Volocal/Pipeline/IdleWork.swift :: IdleJob[hdr]#1
 7c59158c8def4da5  Volocal/Pipeline/IdleWork.swift :: IdleJob[hdr]#2
 bde548cebcb12162  Volocal/Pipeline/IdleWork.swift :: IdleSignals.appActive#0
-d4711821eae1f4a3  Volocal/Pipeline/IdleWork.swift :: IdleSignals.blocker#0
+bf39f8303843736d  Volocal/Pipeline/IdleWork.swift :: IdleSignals.blocker#0
 6017a3517b152c1f  Volocal/Pipeline/IdleWork.swift :: IdleSignals.cameraPreDecode#0
-c3a7b9dc1acef448  Volocal/Pipeline/IdleWork.swift :: IdleSignals.isBreak#0
+7ead654a7ae906bd  Volocal/Pipeline/IdleWork.swift :: IdleSignals.isBreak#0
 fbb5abab2b97fa9d  Volocal/Pipeline/IdleWork.swift :: IdleSignals.isPaused#0
 091816e352853f39  Volocal/Pipeline/IdleWork.swift :: IdleSignals.llmGenerating#0
 643074f52b76d415  Volocal/Pipeline/IdleWork.swift :: IdleSignals.lowPower#0
 4a94722731242c84  Volocal/Pipeline/IdleWork.swift :: IdleSignals.modelLoading#0
+eeff19d376526c75  Volocal/Pipeline/IdleWork.swift :: IdleSignals.perception#0
 2b1cd0eff62272b9  Volocal/Pipeline/IdleWork.swift :: IdleSignals.ttsSynthesising#0
 8f1fa9ac516151cf  Volocal/Pipeline/IdleWork.swift :: IdleSignals.turnInProgress#0
 b7c651646af0cb85  Volocal/Pipeline/IdleWork.swift :: IdleSignals.userSpeaking#0
@@ -119,7 +120,7 @@ c83f9d8e114e5b70  Volocal/Pipeline/IdleWork.swift :: IdleStop.onRequest#0
 700a488cb4ed0bf2  Volocal/Pipeline/IdleWork.swift :: IdleStop.request#0
 55d7efcf9be0731c  Volocal/Pipeline/IdleWork.swift :: IdleStop.requested#0
 7fa5795a6b76c8d5  Volocal/Pipeline/IdleWork.swift :: IdleStop[hdr]#0
-eb457f66f65ffc61  Volocal/Pipeline/IdleWork.swift :: IdleWork.appResignedActive#0
+154d92178b346eaa  Volocal/Pipeline/IdleWork.swift :: IdleWork.appResignedActive#0
 276ec59b1a5b1698  Volocal/Pipeline/IdleWork.swift :: IdleWork.awaitingBargeInWords#0
 a61eab9aea845272  Volocal/Pipeline/IdleWork.swift :: IdleWork.bargeInAt#0
 29c97a94375dcacd  Volocal/Pipeline/IdleWork.swift :: IdleWork.bargeInConfirmed#0

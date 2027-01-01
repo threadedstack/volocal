@@ -1,4 +1,4 @@
-ec1cb63d4c5bb3a374dc2e38d336668e0f81a1beee21954aaae22b808982d7ef
+7309425607afdd4422572a11ebf92ffde4a3eac94079d4f5b1cd9be9c08cbc79
 v2
 94bccfe5f9e717b8  Volocal/Audio/AudioLevels.swift :: <rest>
 1e02da9d09cae474  Volocal/Audio/AudioLevels.swift :: AudibleSpanTracker.first#0
@@ -119,22 +119,26 @@ cdbdefa9d5854cfe  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.ac
 2ae12d639016fdcc  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.agendaItems#0
 d61ec85e30705fa2  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.clear#0
 5b1a59c6b9ef772b  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.fileURL#0
-cd6d628d70158448  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.glanced#0
+6adf153b97720883  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.glanced#0
 b744a875c5e63caa  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.init#0
+97ca3db634071af8  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.isAddressed#0
+4f7e023b8dd6a618  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.lastSpoke#0
 47ce453924cf6b84  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.load#0
-646c050b8c6f7650  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.observe#0
-04afa517b77da0ae  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.overheard#0
+2fe87a2e0708ebc0  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.observe#0
+cdc70124bfbc1369  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.onEvent#0
+2a4c13b4a7633219  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.overheard#0
 9af4063dc563ee48  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.overheardEvents#0
 187d1a87cadd0875  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.prune#0
 286113821db7d4b9  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.reflected#0
 56d4f3ba02cb3490  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.report#0
 77eb429b6516523d  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.reportBuilt#0
 aca3123bdae24019  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.reportKind#0
-badd1881f042dca2  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.reset#0
+6c3092913fa8855a  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.reset#0
 b55dbe642528a775  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.save#0
 32e54a3c9fe19427  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.senseOrder#0
 5b7a5f6828a82ebb  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.settlePendingActs#0
 44d991e2a5e0a03e  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.snapshot#0
+592b85bdba743f36  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.spoke#0
 160aac1ba5908e79  Volocal/Perception/PerceptionStore.swift :: PerceptionStore[hdr]#0
 4e95a2146c1ca523  Volocal/Perception/PerceptionStore.swift :: logger#0
 3427deb3c0f96076  VolocalTests/PerceptionStoreTests.swift :: <rest>

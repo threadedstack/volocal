@@ -1,4 +1,4 @@
-3d3395a34b60923bfd93f3fd27ae7b6830b233c11f04a695808af574e296a7e5
+465360e9fa98d7d8980af96b349d74d5596f863d54563d64faff791722802b2c
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -392,6 +392,7 @@ a541ceae8f5d1fc7  Volocal/Memory/TimelineTypes.swift :: ToolRowMeta.result#0
 439a1c4c93c065a0  Volocal/Memory/TimelineTypes.swift :: TurnMeta.isEmpty#0
 d8c6db9ffbb1fa52  Volocal/Memory/TimelineTypes.swift :: TurnMeta.model#0
 246cbb2a7a3606d0  Volocal/Memory/TimelineTypes.swift :: TurnMeta.mood#0
+c2769d9f91e196e7  Volocal/Memory/TimelineTypes.swift :: TurnMeta.proactive#0
 e0d4c493a46b015f  Volocal/Memory/TimelineTypes.swift :: TurnMeta.recall#0
 b16b381cc2f28556  Volocal/Memory/TimelineTypes.swift :: TurnMeta.route#0
 8046333158ea1d44  Volocal/Memory/TimelineTypes.swift :: TurnMeta.rules#0
@@ -539,16 +540,20 @@ cdbdefa9d5854cfe  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.ac
 2ae12d639016fdcc  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.agendaItems#0
 5b1a59c6b9ef772b  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.fileURL#0
 b744a875c5e63caa  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.init#0
+97ca3db634071af8  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.isAddressed#0
+4f7e023b8dd6a618  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.lastSpoke#0
 47ce453924cf6b84  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.load#0
-04afa517b77da0ae  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.overheard#0
+cdc70124bfbc1369  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.onEvent#0
+2a4c13b4a7633219  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.overheard#0
 9af4063dc563ee48  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.overheardEvents#0
 187d1a87cadd0875  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.prune#0
 286113821db7d4b9  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.reflected#0
 aca3123bdae24019  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.reportKind#0
-badd1881f042dca2  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.reset#0
+6c3092913fa8855a  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.reset#0
 b55dbe642528a775  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.save#0
 bec3da79e00727c0  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.shared#0
 44d991e2a5e0a03e  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.snapshot#0
+592b85bdba743f36  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.spoke#0
 160aac1ba5908e79  Volocal/Perception/PerceptionStore.swift :: PerceptionStore[hdr]#0
 4e95a2146c1ca523  Volocal/Perception/PerceptionStore.swift :: logger#0
 52b2b6324c89d191  Volocal/Perception/ReflectionJob.swift :: <rest>
@@ -671,13 +676,14 @@ ac2fbac17e437203  Volocal/Pipeline/IdleWork.swift :: IdleJob[hdr]#0
 7c59158c8def4da5  Volocal/Pipeline/IdleWork.swift :: IdleJob[hdr]#1
 7c59158c8def4da5  Volocal/Pipeline/IdleWork.swift :: IdleJob[hdr]#2
 bde548cebcb12162  Volocal/Pipeline/IdleWork.swift :: IdleSignals.appActive#0
-d4711821eae1f4a3  Volocal/Pipeline/IdleWork.swift :: IdleSignals.blocker#0
+bf39f8303843736d  Volocal/Pipeline/IdleWork.swift :: IdleSignals.blocker#0
 6017a3517b152c1f  Volocal/Pipeline/IdleWork.swift :: IdleSignals.cameraPreDecode#0
-c3a7b9dc1acef448  Volocal/Pipeline/IdleWork.swift :: IdleSignals.isBreak#0
+7ead654a7ae906bd  Volocal/Pipeline/IdleWork.swift :: IdleSignals.isBreak#0
 fbb5abab2b97fa9d  Volocal/Pipeline/IdleWork.swift :: IdleSignals.isPaused#0
 091816e352853f39  Volocal/Pipeline/IdleWork.swift :: IdleSignals.llmGenerating#0
 643074f52b76d415  Volocal/Pipeline/IdleWork.swift :: IdleSignals.lowPower#0
 4a94722731242c84  Volocal/Pipeline/IdleWork.swift :: IdleSignals.modelLoading#0
+eeff19d376526c75  Volocal/Pipeline/IdleWork.swift :: IdleSignals.perception#0
 2b1cd0eff62272b9  Volocal/Pipeline/IdleWork.swift :: IdleSignals.ttsSynthesising#0
 8f1fa9ac516151cf  Volocal/Pipeline/IdleWork.swift :: IdleSignals.turnInProgress#0
 b7c651646af0cb85  Volocal/Pipeline/IdleWork.swift :: IdleSignals.userSpeaking#0

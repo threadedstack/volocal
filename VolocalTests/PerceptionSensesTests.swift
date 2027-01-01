@@ -117,13 +117,13 @@ final class PerceptionSensesTests: XCTestCase {
         XCTAssertEqual(pokes, 3)
     }
 
-    func testLastSpokeSurvivesARelaunchAndResetsWithThePhone() {
-        let u = FileManager.default.temporaryDirectory.appendingPathComponent("p-\(UUID().uuidString)/perception.json")
-        let a = PerceptionStore(fileURL: u)
+    func testResetForgetsWhoSpoke() {
+        let a = PerceptionStore(fileURL: FileManager.default.temporaryDirectory.appendingPathComponent("p-\(UUID().uuidString)/perception.json"))
         a.spoke(at: at(18, 0))
-        XCTAssertEqual(PerceptionStore(fileURL: u).snapshot.lastSpoke, at(18, 0))
+        XCTAssertTrue(a.isAddressed)
         a.reset()
-        XCTAssertNil(a.snapshot.lastSpoke)
+        XCTAssertNil(a.lastSpoke)
+        XCTAssertFalse(a.isAddressed)
     }
 
     // MARK: Sound scene
