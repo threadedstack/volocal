@@ -113,14 +113,6 @@ enum HarnessCommandsPerception {
             return ["addressed": PerceptionStore.shared.isAddressed]
         }
 
-        // remove_document {path}: deletes a file a check copied into Documents (path relative to Documents).
-        h.register("remove_document") { args in
-            guard let rel = args["path"] as? String, !rel.contains("..") else { throw HarnessError("missing or unsafe path") }
-            let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent(rel)
-            try FileManager.default.removeItem(at: url)
-            return ["removed": rel]
-        }
-
         // perception_mic {}: whether the microphone is live, as the app sees it (engine running, STT listening), and the app state.
         h.register("perception_mic") { _ in
             ["listening": pipeline.sttManager.isListening, "engineRunning": pipeline.sharedAudio.engineIsRunning,

@@ -46,7 +46,7 @@ restore() {
   xcrun devicectl device process launch --device "$DEV" "$BUNDLE" >/dev/null 2>&1
   c r99-isolate mic_isolate '{"on":false}'
   c r99-camera camera "{\"force\":false,\"mode\":\"$CAM\"}"
-  c r99-rm1 remove_document '{"path":"senses-bg.aiff"}'; c r99-rm2 remove_document '{"path":"senses-addr.aiff"}'
+  c r99-rm1 remove_file '{"path":"senses-bg.aiff"}'; c r99-rm2 remove_file '{"path":"senses-addr.aiff"}'
   c r99-mode set_llm_mode "{\"mode\":\"$MODE\"}"
   c r99-remote set_remote "{\"baseURL\":\"$BASE\",\"modelName\":\"$MODEL\"}"
   c r99-chat reset_chat '{}'
