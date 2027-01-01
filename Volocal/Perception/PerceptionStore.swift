@@ -49,6 +49,12 @@ final class PerceptionStore: ObservableObject {
     }
 
     @Published private(set) var snapshot = Snapshot()
+    /// A sense wrote a reading, an overheard line or a glance: a report is due (the loop sets it).
+    var onEvent: (() -> Void)?
+    /// When the companion last finished speaking (any reply or proactive line). The senses split an utterance as addressed when this is after
+    /// the last report, overheard when not.
+    private(set) var lastSpoke: Date?
+    func spoke(at: Date = Date()) { lastSpoke = at }
     private let fileURL: URL
     /// The order of the senses in a report: the order they are listed in the spec's senses table.
     static let senseOrder = ["location", "calendar", "motion", "phone", "network", "audio", "sound", "weather", "health", "focus", "playing", "photos"]
@@ -65,13 +71,13 @@ final class PerceptionStore: ObservableObject {
     /// A sense's current reading; an unchanged text keeps its time (the report shows states, not repeats).
     func observe(_ sense: String, _ text: String, at: Date = Date()) {
         if snapshot.readings[sense]?.text == text { return }
-        snapshot.readings[sense] = Reading(text: text, at: at); save()
+        snapshot.readings[sense] = Reading(text: text, at: at); save(); onEvent?()
     }
     func clear(sense: String) { if snapshot.readings.removeValue(forKey: sense) != nil { save() } }
     func overheard(_ text: String, speaker: String, at: Date = Date()) {
-        snapshot.overheard.append(Overheard(time: at, speaker: speaker, text: text)); save()
+        snapshot.overheard.append(Overheard(time: at, speaker: speaker, text: text)); save(); onEvent?()
     }
-    func glanced(_ text: String, at: Date = Date()) { snapshot.glance = Glance(time: at, text: text); save() }
+    func glanced(_ text: String, at: Date = Date()) { snapshot.glance = Glance(time: at, text: text); save(); onEvent?() }
     /// Records an unprompted act, outcome pending, and returns it.
     @discardableResult func acted(_ kind: Act.Kind, at: Date = Date()) -> Act {
         let a = Act(time: at, kind: kind); snapshot.acts.append(a); save(); return a
@@ -91,7 +97,7 @@ final class PerceptionStore: ObservableObject {
     }
     func reportBuilt(at: Date, timeZone: TimeZone = .current) { snapshot.lastReport = at; prune(now: at, timeZone: timeZone); save() }
     /// A fresh install's state (the harness `phone_reset`).
-    func reset() { snapshot = Snapshot(); save() }
+    func reset() { snapshot = Snapshot(); lastSpoke = nil; save() }
 
     // MARK: Reads
 

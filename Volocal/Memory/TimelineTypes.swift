@@ -42,6 +42,8 @@ struct TurnMeta: Codable, Equatable, Sendable {
     var tokenizer: String?
     /// A `tool` row: the call it answers, how it ended and the step it belongs to (`text` is the result as the tool returned it).
     var tool: ToolRowMeta?
+    /// An assistant row the companion spoke on its own, in answer to a situation report (perception mode), not to the user.
+    var proactive: Bool?
 
     var isEmpty: Bool { self == TurnMeta() }
 }

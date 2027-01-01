@@ -74,15 +74,18 @@ struct IdleSignals: Equatable {
     /// Continuous camera frames are being pre-decoded into the chat model (V05): the model is that work's, so no job that decodes
     /// with it starts or keeps running; the search-model jobs are not affected.
     var cameraPreDecode = false
+    /// Perception mode (spec K): the loop runs with the screen off, so the app being inactive is not a reason to wait (no local model exists
+    /// in this mode to protect).
+    var perception = false
 
     /// A break (plan 4.5): the app is active, the LLM is not generating, TTS has finished synthesising and no turn
     /// is in progress.
-    var isBreak: Bool { appActive && !llmGenerating && !ttsSynthesising && !turnInProgress && !userSpeaking && !modelLoading }
+    var isBreak: Bool { (appActive || perception) && !llmGenerating && !ttsSynthesising && !turnInProgress && !userSpeaking && !modelLoading }
     /// Low Power Mode: the running job pauses, nothing new starts.
     var isPaused: Bool { lowPower }
 
     var blocker: String? {
-        if !appActive { return "inactive" }
+        if !appActive && !perception { return "inactive" }
         if turnInProgress { return "turn" }
         if llmGenerating { return "generating" }
         if ttsSynthesising { return "synthesising" }
@@ -216,7 +219,7 @@ final class IdleWork {
         hedgeWarmup()
         await settle()
     }
-    func appResignedActive() { requestStop("inactive") }
+    func appResignedActive() { if !signals().perception { requestStop("inactive") } }
 
     /// Reset chat: running work stops and partial work is discarded.
     func reset() { breaks.reset(); discard("reset") }

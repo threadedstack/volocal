@@ -179,6 +179,101 @@ final class VoicePipeline: ObservableObject {
 
     var metrics: SystemMetrics?
 
+    // MARK: - Perception loop (spec K)
+
+    /// The job that sends the situation reports in perception mode.
+    private(set) lazy var perceptionJob = PerceptionJob()
+    /// The proactive turn in progress (from the report going out until the turn ends).
+    private(set) var proactive: ProactiveTurn?
+    /// When the user and the companion last exchanged words.
+    private var lastExchangeAt: Date?
+
+    /// A proactive turn can start now: listening, no turn, nobody speaking (the user, or the companion), and the history does not end with a user
+    /// message (the report would stack on it).
+    var proactiveReady: Bool {
+        tracker.phase == .listening && !tracker.isTurnActive && proactive == nil && !sharedAudio.isSpeaking && !speechHasWork
+            && sttManager.partialResult.isEmpty && conversationHistory.last?.role != .user
+    }
+
+    /// Sends the situation report as a user message through the normal reply path (tools, speech, face, barge-in and the timeline all work).
+    /// The answer is held until it is clear whether it is `[quiet]` or speech: quiet drops the report from the history again, nothing is
+    /// spoken; speech flows on, the report stays as the message before it and the line is an act. Returns the turn, nil when it could not start.
+    @discardableResult
+    func beginProactiveTurn(report: SituationReport, store: PerceptionStore = .shared) -> ProactiveTurn? {
+        guard proactiveReady else { return nil }
+        let now = report.now
+        let message = ConversationMessage(role: .user, text: report.text, timestamp: now)
+        let turn = ProactiveTurn(reportID: message.id, reportText: report.text, saidToday: PerceptionLoop.saidToday(store.snapshot.acts, now: now, timeZone: report.timeZone),
+                                 suppressed: perceptionJob.suppressed)
+        proactive = turn
+        conversationHistory.append(message)
+        logger.info("[perception] proactive turn begins suppressed=\(turn.suppressed)")
+        beginReply(proactive: turn) { [weak self] offerTools in self?.proactiveStream(turn, offerTools: offerTools) ?? AsyncThrowingStream { $0.finish() } }
+        return turn
+    }
+
+    /// The reply stream of a report turn (`ProactiveTurn.gated`).
+    private func proactiveStream(_ turn: ProactiveTurn, offerTools: Bool) -> AsyncThrowingStream<LLMEvent, Error> {
+        turn.gated(replyStream(offerTools: offerTools))
+    }
+
+    /// The report turn's generation is over and nothing was spoken: the report leaves the history again (the history policy: a quiet report is
+    /// not kept), nothing is saved, the turn ends.
+    private func finishQuietTurn(_ turn: ProactiveTurn, revision: Int, reason: ProactiveGate.Reason) {
+        generatingRevision = nil
+        isReasoning = false
+        removeReport(turn)
+        currentResponse = ""; rawResponse = ""; rawWire = ""
+        sentenceBuffer.reset(); actionFilter.reset(); pendingMood = nil
+        moodParser.resetForNewTurn(expectTag: true)
+        turn.settle(.quiet(reason))
+        proactive = nil
+        _ = tracker.generationEnded(revision: revision)
+        logger.info("[turn] end reason=quiet rev=\(revision) why=\(reason.rawValue)")
+        idle.poke()
+    }
+
+    /// The report and everything after it (its tool steps) leave the history.
+    private func removeReport(_ turn: ProactiveTurn) {
+        if let i = conversationHistory.firstIndex(where: { $0.id == turn.reportID }) { conversationHistory.removeSubrange(i...) }
+    }
+
+    /// The report turn's reply is complete (generation, not yet its speech): what it did becomes an act. Called after the reply is in the history.
+    private func settleProactive(_ turn: ProactiveTurn, words: String, raw: String?) {
+        let store = PerceptionStore.shared
+        if !words.isEmpty {
+            store.acted(.said(words))
+            turn.settle(.said(words))
+        } else if let mood = replyMood?.split(separator: ":").first.map(String.init) {
+            // Only a mood tag: a silent face change. The tag is the model's whole reply, kept in the history after the report.
+            conversationHistory.append(ConversationMessage(role: .assistant, text: "", rawText: raw, timestamp: Date()))
+            store.acted(.face(mood))
+            turn.settle(.face(mood))
+        } else {
+            removeReport(turn)
+            turn.settle(.quiet(.empty))
+        }
+    }
+
+    /// A barge-in, a tap or an audio interruption ended the report turn: the report leaves the history (the user's words must not merge into it).
+    /// What it had said so far is an act.
+    private func abortProactive() {
+        guard let turn = proactive else { return }
+        let words = currentResponse.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !words.isEmpty, turn.outcome == nil { PerceptionStore.shared.acted(.said(words)) }
+        if turn.outcome == nil { removeReport(turn) }   // a reply that was settled stays with the report before it
+        turn.settle(.interrupted)
+        proactive = nil
+    }
+
+    /// The turn ended (played to its end): the companion finished speaking, the exchange is the time since.
+    private func turnEndedComplete() {
+        if proactive == nil { lastExchangeAt = Date() }
+        proactive = nil
+        if SettingsStore.shared.llm.mode == .perception, segmentsBegun > 0 { PerceptionStore.shared.spoke(at: Date()) }
+        idle.poke()
+    }
+
     // MARK: - Idle work (context plan 4.5)
 
     /// Background jobs that run in the breaks of the conversation.
@@ -257,7 +352,8 @@ final class VoicePipeline: ObservableObject {
                     userSpeaking: !sttManager.partialResult.isEmpty && !sharedAudio.isSpeaking,
                     modelLoading: llmManager.local.isLoadingModel,
                     lowPower: PowerMonitor.shared.isLowPower,
-                    cameraPreDecode: continuousFrames.active && SettingsStore.shared.llm.mode == .localOnly && llmManager.local.isVisionLoaded)
+                    cameraPreDecode: continuousFrames.active && SettingsStore.shared.llm.mode == .localOnly && llmManager.local.isVisionLoaded,
+                    perception: SettingsStore.shared.llm.mode == .perception)
     }
 
     /// Search vectors are written in the breaks from here on (called once the models are up).
@@ -291,6 +387,19 @@ final class VoicePipeline: ObservableObject {
         let final: () -> Bool = { [weak self] in self?.exchangesFinal ?? false }
         idle.register(PrewarmJob(engine: local, exchangesFinal: final))
         idle.register(BuildReadJob(engine: local, exchangesFinal: final))
+        // Perception mode (spec K): the situation reports, before the note jobs. The Mac answers, so it holds no model.
+        let job = perceptionJob
+        job.inFlight = { [weak self] in self?.proactive != nil }
+        job.ready = { [weak self] in self?.proactiveReady ?? false }
+        job.lastExchange = { [weak self] in self?.lastExchangeAt }
+        job.start = { [weak self] report in self?.beginProactiveTurn(report: report) != nil }
+        job.poke = { [weak self] in self?.idle.poke() }
+        job.store.onEvent = { [weak job] in job?.eventArrived() }
+        idle.register(job)
+        job.refreshTicker()
+        NotificationCenter.default.addObserver(forName: .llmModeChanged, object: nil, queue: .main) { [weak job] _ in
+            MainActor.assumeIsolated { job?.refreshTicker() }
+        }
         // The memory (4.2, 4.3): the prompt reads the notes through `memoryContext`, and the note job writes them in the breaks, after the
         // compaction read and before the embedding.
         local.memory = memoryContext
@@ -414,6 +523,7 @@ final class VoicePipeline: ObservableObject {
             // A turn taken while the store was being read comes after the restored ones, and only once.
             let live = Set(self.conversationHistory.map(\.id))
             self.conversationHistory = restored.filter { !live.contains($0.id) } + self.conversationHistory
+            if self.lastExchangeAt == nil { self.lastExchangeAt = restored.last(where: { $0.role == .user })?.timestamp }
         }
         attaching = task
         await task.value
@@ -421,8 +531,10 @@ final class VoicePipeline: ObservableObject {
     private var attaching: Task<Void, Never>?
 
     private func replyMeta(interrupted: Bool) -> TurnMeta {
-        TurnMeta(mood: replyMood, model: activeRoute == "local" ? llmManager.effectiveModelID : SettingsStore.shared.llm.remote.modelName, route: activeRoute,
-                 interrupted: interrupted ? true : nil)
+        var meta = TurnMeta(mood: replyMood, model: activeRoute == "local" ? llmManager.effectiveModelID : SettingsStore.shared.llm.remote.modelName, route: activeRoute,
+                            interrupted: interrupted ? true : nil)
+        if proactive != nil { meta.proactive = true }
+        return meta
     }
 
     func configure(llmModelPath: String?, trusted: Bool = true) async {
@@ -711,6 +823,9 @@ final class VoicePipeline: ObservableObject {
         handleUtterance(text)
     }
 
+    /// Harness hook: the phase is listening without STT running (what `debugInjectUtterance` leaves), so a proactive turn can start.
+    func debugEnterListeningPhase() { if state == .idle { tracker.startListening() } }
+
     /// Harness hook: the mic feeds the ASR. `debugInjectUtterance` leaves the phase at `.listening` without STT running,
     /// so a phase check alone cannot tell; this starts STT whenever it is not capturing (a no-op while it is).
     func debugEnsureSTTListening() {
@@ -753,6 +868,7 @@ final class VoicePipeline: ObservableObject {
             let row = timeline?.recordAssistant(currentResponse, raw: writtenReply, meta: replyMeta(interrupted: true))
             countRow(row, text: writtenReply ?? currentResponse)
         }
+        abortProactive()
         speech.stop()
         llmManager.cancel()
         generationTask?.cancel()
@@ -1156,6 +1272,9 @@ final class VoicePipeline: ObservableObject {
             interrupt()
         }
         guard tracker.phase == .listening else { return }
+        // Perception mode: the user spoke to the companion, so its unprompted acts get their outcome.
+        if SettingsStore.shared.llm.mode == .perception { perceptionJob.userAddressed(text) }
+        lastExchangeAt = Date()
 
         // An interrupted turn leaves its user message dangling: merge instead of stacking user messages.
         // Images attached for this turn (harness `attach_image`; camera modes, V04/V05) ride on the user message.
@@ -1596,7 +1715,7 @@ final class VoicePipeline: ObservableObject {
     /// Starts a reply turn: resets the per-turn state and streams `makeStream()` through the parser, the sentence
     /// buffer and the ordered speech queue.
     /// `prepare` runs first, inside the turn (a barge-in cancels it): the prompt is built once it has returned.
-    private func beginReply(prepare: (@MainActor () async -> Void)? = nil, _ makeStream: @escaping @MainActor (_ offerTools: Bool) -> AsyncThrowingStream<LLMEvent, Error>) {
+    private func beginReply(prepare: (@MainActor () async -> Void)? = nil, proactive turn: ProactiveTurn? = nil, _ makeStream: @escaping @MainActor (_ offerTools: Bool) -> AsyncThrowingStream<LLMEvent, Error>) {
         let myRevision = tracker.beginTurn()
         idle.turnStarted()
         if let p = pendingLatency {
@@ -1657,6 +1776,8 @@ final class VoicePipeline: ObservableObject {
                     currentError = "The model failed: \(error.localizedDescription)"
                 }
                 guard !Task.isCancelled, myRevision == turnRevision else { return }
+                // A report answered with `[quiet]` (or a repeat, or while backing off) before anything was spoken: the turn ends silent.
+                if let turn, let reason = turn.quiet { finishQuietTurn(turn, revision: myRevision, reason: reason); return }
                 guard let calls = pendingToolCalls else { break }
                 pendingToolCalls = nil
                 guard offer else { logger.warning("[tool] calls ignored: no tool rounds left (\(calls.map(\.name).joined(separator: ",")))"); break }
@@ -1686,6 +1807,7 @@ final class VoicePipeline: ObservableObject {
                 countFromUsage(replySeq: row?.seq)
                 dropOutsideWindow()
             }
+            if let turn { settleProactive(turn, words: currentResponse.trimmingCharacters(in: .whitespacesAndNewlines), raw: writtenReply) }
             // Clear so the partial response bubble disappears
             // (the response is now in conversationHistory)
             currentResponse = ""
@@ -1696,6 +1818,7 @@ final class VoicePipeline: ObservableObject {
             if tracker.generationEnded(revision: myRevision) != nil {
                 continuousFrames.replyEnded()
                 logger.info("[turn] end reason=complete rev=\(myRevision)")
+                turnEndedComplete()
                 idle.replyBecameFinal()
             } else {
                 // Segments queued while the reply was still streaming: start speaking now.
@@ -1790,6 +1913,7 @@ final class VoicePipeline: ObservableObject {
         let results = await toolLoop.run(calls, context: toolContext())
         runningToolStep = nil
         guard !Task.isCancelled, revision == turnRevision else { logger.info("[tool] turn ended during the tools: step dropped"); return false }
+        if proactive != nil, calls.contains(where: { $0.name == lookTool.name }) { PerceptionStore.shared.acted(.looked) }
         rounds.record(results)
         toolSteps.append((calls, results))
         toolTurns += 1
@@ -2019,6 +2143,7 @@ final class VoicePipeline: ObservableObject {
             if tracker.segmentFinished(revision: myRevision) != nil {
                 continuousFrames.replyEnded()
                 logger.info("[turn] end reason=complete rev=\(myRevision)")
+                turnEndedComplete()
                 idle.replyBecameFinal()   // played to its end: final, and the break begins
                 return
             }

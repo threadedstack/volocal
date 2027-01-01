@@ -40,6 +40,7 @@ enum HarnessCommandsReset {
         await rec.erase()
         // Perception mode's store: readings, the overheard log, the glance, the acts and the agenda.
         PerceptionStore.shared.reset()
+        pipeline.perceptionJob.reset()
         rec.debugSavingOff = false   // timeline_saving {on: true}
 
         // Every setting, in one call (the keys are listed at `SettingsStore.resetToDefaults`).
