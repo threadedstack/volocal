@@ -469,8 +469,16 @@ final class VoicePipeline: ObservableObject {
         nc.publisher(for: UIApplication.willEnterForegroundNotification).receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 guard let self, self.stoppedForBackground else { return }
-                self.stoppedForBackground = false
-                if self.state == .idle, self.isReady { self.startListening() }
+                // The model's reload on return (`LocalLlamaProvider`'s own observer, which runs first) is timed against its budget; restarting
+                // the voice-processing engine takes the main thread for half a second, so the mic comes back once the reload is over.
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    await self.llmManager.local.awaitReload()
+                    // Gone to the background again during the reload: the flag stays set, so the next return restarts the mic.
+                    guard self.stoppedForBackground, UIApplication.shared.applicationState != .background else { return }
+                    self.stoppedForBackground = false
+                    if self.state == .idle, self.isReady { self.startListening() }
+                }
             }.store(in: &cancellables)
     }
     private var stoppedForBackground = false

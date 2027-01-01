@@ -50,6 +50,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private var reloadTask: Task<Void, Never>?
     /// True from the return to the foreground until the model (and its projector) are back.
     var reloadInFlight: Bool { reloadTask != nil }
+    /// Returns once the reload after a background (if one is running) is over.
+    func awaitReload() async { await reloadTask?.value }
     private(set) var memoryWarnings = 0
     private(set) var lastWarningDroppedMB = 0.0
     /// What the phone showed at the last memory warning (C01 evidence): the footprint, the memory still available to the app, and whether the projector was resident.
