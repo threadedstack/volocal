@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_wait",
-  "endMs" : 820819768.92079103,
-  "id" : "c17985172916129",
-  "launch" : "20261228-203421-9a6d",
+  "endMs" : 879147632.07187498,
+  "id" : "c179857562112549",
+  "launch" : "20261229-124141-0bdf",
   "ok" : true,
   "result" : {
     "background" : {
@@ -14,32 +14,32 @@
       "forced" : null,
       "inPlaceRewrites" : 0,
       "lastBuild" : {
-        "buildTokens" : 2066,
-        "cellsRead" : 1883,
-        "footprintMB" : 850.39999999999998,
+        "buildTokens" : 2038,
+        "cellsRead" : 1847,
+        "footprintMB" : 1076.9000000000001,
         "forced" : false,
         "k" : 2,
-        "leaving" : 23,
-        "readMs" : 7490.2359549999992
+        "leaving" : 24,
+        "readMs" : 6168.8002499999993
       },
       "lastSwap" : {
-        "entries" : 1883,
-        "ms" : 1.091,
-        "positions" : 1883,
+        "entries" : 1847,
+        "ms" : 1.2285410000000001,
+        "positions" : 1847,
         "way" : 1
       },
       "mechanism" : 2,
       "mechanismLabel" : "second sequence in shared cells",
       "plan" : {
-        "build" : 2066,
+        "build" : 2038,
         "due" : false,
         "k" : 2,
         "leaving" : 0,
         "path" : "sharedCells",
-        "threshold" : 2536.2222222222222
+        "threshold" : 2497.5
       },
-      "readCells" : 7184,
-      "readTokensPerSecond" : 206.25166211899054,
+      "readCells" : 7265,
+      "readTokensPerSecond" : 298.79526184325709,
       "stepInProgress" : false,
       "swaps" : 1,
       "swapWay" : 1
@@ -48,7 +48,7 @@
       "blocker" : null,
       "break" : true,
       "breakSamples" : 1,
-      "breakSeconds" : 6.0703689166111872,
+      "breakSeconds" : 6.0165664999512956,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -63,35 +63,39 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "build-read" : 15,
-        "notes" : 4,
-        "prewarm" : 28
+        "build-read" : 20,
+        "prewarm" : 31
       },
       "stops" : {
-        "configuration" : 10,
-        "input" : 2,
+        "configuration" : 9,
+        "input" : 1,
         "reset" : 6,
-        "speech" : 5,
-        "turn" : 3
+        "speech" : 4,
+        "turn" : 2
       },
       "stopStates" : {
+        "input" : {
+          "done" : 2268,
+          "job" : "build-read",
+          "total" : 3230
+        },
         "reset" : {
-          "job" : "notes"
+          "job" : "build-read"
         },
         "speech" : {
-          "done" : 2029,
+          "done" : 1372,
           "job" : "build-read",
-          "total" : 2833
+          "total" : 3156
         },
         "turn" : {
-          "done" : 128,
+          "done" : 1372,
           "job" : "build-read",
-          "total" : 792
+          "total" : 3179
         }
       }
     },
     "reached" : true,
-    "waitedMs" : 5284.8470211029053
+    "waitedMs" : 3832.3440551757812
   },
-  "startMs" : 820814483.93441606
+  "startMs" : 879143799.39358306
 }

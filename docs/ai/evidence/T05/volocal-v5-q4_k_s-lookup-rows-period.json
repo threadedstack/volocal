@@ -1,0 +1,83 @@
+{
+  "cmd" : "timeline_rows",
+  "endMs" : 1102478288.2533331,
+  "id" : "c179879895330689",
+  "launch" : "20270101-031721-0d96",
+  "ok" : true,
+  "result" : {
+    "count" : 8,
+    "rows" : [
+      {
+        "id" : "10BA8748-7424-406C-991F-FF82AD21C30C",
+        "role" : "user",
+        "seq" : 205,
+        "text" : "Look it up in your memory.",
+        "ts" : 1798798910.12621
+      },
+      {
+        "id" : "7A069F4E-FB90-43E9-A816-A845F110E022",
+        "role" : "tool",
+        "seq" : 206,
+        "text" : "[2026-11-28, user] My locker number is 4417, please remember it.\n[2026-11-28, assistant] Locker 4417, I'll remember it.",
+        "tool" : "search_memory",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798798921.483423
+      },
+      {
+        "id" : "E2562B63-94DF-49EF-8F81-567E9ABF3C87",
+        "model" : "volocal-v5-Q4_K_S.gguf",
+        "mood" : "neutral:2",
+        "raw" : "[mood:neutral] Your locker number is 4417.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 207,
+        "text" : "Your locker number is 4417.",
+        "ts" : 1798798922.753408
+      },
+      {
+        "id" : "55DCBED6-CF8C-43EB-95AA-0A6311F506FF",
+        "role" : "user",
+        "seq" : 208,
+        "text" : "A line for the long fact.",
+        "ts" : 1798798930.570262
+      },
+      {
+        "id" : "480DE741-BC53-4A70-A7E6-D53F2708B02E",
+        "role" : "assistant",
+        "seq" : 209,
+        "text" : "Noted.",
+        "ts" : 1798798930.5703712
+      },
+      {
+        "id" : "01A6E303-4F04-4191-9E93-622D1BF9C37F",
+        "role" : "user",
+        "seq" : 210,
+        "text" : "How many minutes did I spend with Pfixndrev? Look it up in your memory.",
+        "ts" : 1798798939.8427858
+      },
+      {
+        "id" : "78CA9AFB-55F1-4926-9376-A382AD1DB8EB",
+        "role" : "tool",
+        "seq" : 211,
+        "text" : "[2026-12-04, user] Today I spent 744 minutes swimming at the lake with Pfixndrev.\n[2026-12-04, assistant] That sounds like a good use of 744 minutes with Pfixndrev.",
+        "tool" : "search_memory",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798798945.744323
+      },
+      {
+        "id" : "806373D6-F5CE-4381-B260-185031DF59F4",
+        "model" : "volocal-v5-Q4_K_S.gguf",
+        "mood" : "happy:2",
+        "raw" : "[mood:happy] 744 minutes, swimming at the lake with it.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 212,
+        "text" : "744 minutes, swimming at the lake with it.",
+        "ts" : 1798798947.7610512
+      }
+    ]
+  },
+  "startMs" : 1102478287.083375
+}

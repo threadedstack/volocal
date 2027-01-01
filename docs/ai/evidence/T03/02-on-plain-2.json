@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 832901303.50716603,
-  "id" : "c179852935612645",
-  "launch" : "20261229-002751-8fda",
+  "endMs" : 1099578542.8859999,
+  "id" : "c179879603913766",
+  "launch" : "20270101-023201-0314",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 4615.7895416254178,
+    "firstTokenMs" : 6455.0040832255036,
     "history" : 14,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 1246,
-      "total" : 1539
+      "reused" : 1449,
+      "total" : 1526
     },
     "recall" : {
       "block" : "",
@@ -20,7 +20,7 @@
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 0,
-      "gap" : 2.1749274885849585,
+      "gap" : 2.1862457397257975,
       "gapRows" : [
 
       ],
@@ -33,9 +33,9 @@
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 33.529874985106289,
+      "searchMs" : 29.150791466236115,
       "seq" : 106,
-      "spread" : 0.099593654818716376,
+      "spread" : 0.099028249563195128,
       "termRows" : [
 
       ],
@@ -46,20 +46,20 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 33.532166620716453,
+      "totalMs" : 29.158833203837276,
       "used" : 0
     },
-    "reply" : "Exactly 299,792,458 metres a second, which is 670,616,629 miles a second. It's so precise that the metre is defined from",
+    "reply" : "I couldn't reach my knowledge, so I don't know. Ask me again in a moment and I'll try again.",
     "toolCalls" : [
       "knowledge_search"
     ],
     "toolResults" : [
       {
         "name" : "knowledge_search",
-        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Speed of Light Value: 299,792,458 m\/s and CODATA Constants\", \"text\": \"Speed of light value The speed of light in a vacuum, c, is exactly 299,792,458 meters per second. That is 299,792.458 km\/s, about 186,282 miles per second or 670,616,629 mph, and it is often rounded to 3 × 10⁸ m\/s.\"}, {\"title\": \"How fast is the speed of light? 670.6 million mph\", \"text\": \"The value is exact because the metre is defined from it. Since 1983 a metre has been the distance light covers in a vacuum in 1\/299,792,458 of a second, so NIST lists the speed of light, written c, with no uncertainty at all.\"}]}"
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
       }
     ],
-    "totalMs" : 21489.278083317913
+    "totalMs" : 13671.86608328484
   },
-  "startMs" : 832879813.85941601
+  "startMs" : 1099564870.6920829
 }

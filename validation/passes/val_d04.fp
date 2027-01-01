@@ -1,4 +1,4 @@
-5c746d17f49c21a319eb5a89e9409c4113317d66b0b85be4d1ac40fd41ba066a
+410c424ced7402d4e47dbd2d6efb001619526d2d860ad9babc8e4dff20b82ebe
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -142,7 +142,7 @@ bc188c26e4499dd0  Volocal/Models/LocalModelStore.swift :: CancelFlag.lock#0
 5d43ac5118d06ef7  Volocal/Models/LocalModelStore.swift :: CancelFlag[hdr]#0
 7e58aec3ef2f3c38  Volocal/Models/LocalModelStore.swift :: LLMManager.activate#0
 a276ff5e403361b5  Volocal/Models/LocalModelStore.swift :: LLMManager.activeModelFile#0
-64691e3c20765c05  Volocal/Models/LocalModelStore.swift :: LLMManager.unloadActive#0
+c3ad8f4c58129504  Volocal/Models/LocalModelStore.swift :: LLMManager.unloadActive#0
 f1118e3ee6ec55a1  Volocal/Models/LocalModelStore.swift :: LLMManager[hdr]#0
 21e313968b269beb  Volocal/Models/LocalModelStore.swift :: LocalModelStore.DeleteOutcome.fellBackTo#0
 6b249d6169450310  Volocal/Models/LocalModelStore.swift :: LocalModelStore.DeleteOutcome.freedBytes#0

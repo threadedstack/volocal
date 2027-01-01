@@ -1,103 +1,103 @@
 {
  "engine": {
   "arch": "qwen35",
-  "availableMB": 2143.9,
+  "availableMB": 2131.8,
   "build": "Perf",
   "buildOnUnified": {
-   "footprintMB": 1771.9,
+   "footprintMB": 1779.7,
    "growthOverFullUnifiedMB": 0,
    "growthOverParkedMB": 0,
-   "mainPositionMax": 28905,
-   "maxChunkMs": 1171.1,
-   "ms": 46189.9,
-   "sidePositionMax": 6165,
-   "tokens": 6166,
-   "tokensPerSecond": 133.5
+   "mainPositionMax": 29099,
+   "maxChunkMs": 863.7,
+   "ms": 40199.6,
+   "sidePositionMax": 6203,
+   "tokens": 6204,
+   "tokensPerSecond": 154.3
   },
   "checkpointsAtFull": [
    {
     "allowanceMB": 55.7,
-    "availableMB": 2826.8,
+    "availableMB": 2790.3,
     "fits": true,
-    "getMs": 8.4,
+    "getMs": 7.8,
     "headroomMB": 1441,
     "kind": "system",
     "marginMB": 1385.3,
     "mb": 55.7,
-    "restoreMs": 4.7,
+    "restoreMs": 5.3,
     "tokens": 3104
    },
    {
-    "allowanceMB": 412,
-    "availableMB": 2809.2,
+    "allowanceMB": 414.3,
+    "availableMB": 2772.2,
     "fits": true,
-    "getMs": 115.9,
+    "getMs": 109,
     "headroomMB": 1441,
     "kind": "rolling",
-    "marginMB": 1029,
-    "mb": 356.3,
-    "restoreMs": 33.1,
-    "tokens": 28712
+    "marginMB": 1026.7,
+    "mb": 358.6,
+    "restoreMs": 34.6,
+    "tokens": 28906
    },
    {
-    "allowanceMB": 412,
-    "availableMB": 2451.7,
+    "allowanceMB": 414.3,
+    "availableMB": 2771.9,
     "fits": true,
-    "getMs": 181.4,
+    "getMs": 91.7,
     "headroomMB": 1441,
     "kind": "turn",
-    "marginMB": 1029,
-    "mb": 357.4,
-    "restoreMs": 35,
-    "tokens": 28809
+    "marginMB": 1026.7,
+    "mb": 359.7,
+    "restoreMs": 33,
+    "tokens": 29003
    },
    {
-    "allowanceMB": 412,
-    "availableMB": 2416.2,
+    "allowanceMB": 414.3,
+    "availableMB": 2412,
     "fits": true,
-    "getMs": 156.2,
+    "getMs": 236.3,
     "headroomMB": 1441,
     "kind": "beforeLastFrame",
-    "marginMB": 1029,
-    "mb": 358.6,
-    "restoreMs": 33.5,
-    "tokens": 28906
+    "marginMB": 1026.7,
+    "mb": 360.8,
+    "restoreMs": 51.5,
+    "tokens": 29100
    }
   ],
   "checkpointsSmall": {
    "exchangeTokens": 182,
    "kinds": [
     {
-     "getMs": 11.2,
+     "getMs": 10.7,
      "kind": "system",
      "mb": 21.5,
-     "restoreMs": 2.5,
+     "restoreMs": 2.8,
      "tokens": 192
     },
     {
      "getMs": 12.7,
      "kind": "rolling",
      "mb": 25.7,
-     "restoreMs": 2.7,
+     "restoreMs": 4.2,
      "tokens": 546
     },
     {
-     "getMs": 14,
+     "getMs": 13.1,
      "kind": "turn",
      "mb": 26.7,
-     "restoreMs": 4.1,
+     "restoreMs": 3.2,
      "tokens": 637
     },
     {
-     "getMs": 10.3,
+     "getMs": 12.1,
      "kind": "beforeLastFrame",
      "mb": 27.8,
-     "restoreMs": 2.9,
+     "restoreMs": 3,
      "tokens": 728
     }
    ],
    "nCtx": 2048,
-   "readTokensPerSecond": 332.6,
+   "readTokensPerSecond": 332.5,
    "trigger": {
     "buildTokens": 628,
     "depth": 728,
@@ -123,133 +123,133 @@
    "bands": [
     {
      "from": 0,
-     "maxChunkMs": 701.9,
-     "ms": 11366.6,
+     "maxChunkMs": 627.3,
+     "ms": 11021.5,
      "to": 3104,
      "tokens": 3104,
-     "tokensPerSecond": 273.1
+     "tokensPerSecond": 281.6
     },
     {
      "from": 3104,
-     "maxChunkMs": 1713.4,
-     "ms": 225362,
-     "to": 28712,
-     "tokens": 25608,
-     "tokensPerSecond": 113.6
-    },
-    {
-     "from": 28712,
-     "maxChunkMs": 1141.8,
-     "ms": 1141.8,
-     "to": 28809,
-     "tokens": 97,
-     "tokensPerSecond": 85
-    },
-    {
-     "from": 28809,
-     "maxChunkMs": 1138,
-     "ms": 1138,
+     "maxChunkMs": 1474.2,
+     "ms": 213972,
      "to": 28906,
+     "tokens": 25802,
+     "tokensPerSecond": 120.6
+    },
+    {
+     "from": 28906,
+     "maxChunkMs": 1138.3,
+     "ms": 1138.3,
+     "to": 29003,
      "tokens": 97,
      "tokensPerSecond": 85.2
+    },
+    {
+     "from": 29003,
+     "maxChunkMs": 1115.8,
+     "ms": 1115.8,
+     "to": 29100,
+     "tokens": 97,
+     "tokensPerSecond": 86.9
     }
    ],
-   "ms": 228240.2,
-   "tokens": 28906
+   "ms": 216822.1,
+   "tokens": 29100
   },
-  "footprintFullSingleMB": 2073.3,
-  "footprintFullSingleOverParkedMB": 1098.3,
-  "footprintFullUnifiedMB": 1796.6,
-  "footprintParkedMB": 1502.8,
-  "footprintPeakMB": 2076.9,
-  "footprintPeakOverParkedMB": 574.1,
+  "footprintFullSingleMB": 2082.3,
+  "footprintFullSingleOverParkedMB": 1070.6,
+  "footprintFullUnifiedMB": 1800,
+  "footprintParkedMB": 1530.7,
+  "footprintPeakMB": 2082.5,
+  "footprintPeakOverParkedMB": 551.8,
   "model": "volocal-v4-Q4_K_S.gguf",
   "nCtx": 36864,
   "readBandsUsed": 2,
-  "readTokensPerSecondFull": 121.3,
+  "readTokensPerSecondFull": 128.5,
   "recurrent": true,
   "replyReserve": 160,
-  "restoreIntoUnifiedMs": 35.9,
+  "restoreIntoUnifiedMs": 31.2,
   "secondContextAtFull": {
-   "buildMs": 43281.8,
-   "buildTokens": 6166,
-   "createdMB": 105.2,
-   "footprintMB": 1827.8,
-   "growthOverFullSingleMB": 112.9,
+   "buildMs": 43074.3,
+   "buildTokens": 6204,
+   "createdMB": 105.4,
+   "footprintMB": 1831.9,
+   "growthOverFullSingleMB": 111.7,
    "nCtx": 6400,
-   "readTokensPerSecond": 142.5
+   "readTokensPerSecond": 144
   },
   "single": {
    "chunk": 128,
-   "createdMB": 432.2,
-   "footprintAfterCreateMB": 1407.1,
+   "createdMB": 433.1,
+   "footprintAfterCreateMB": 1444.8,
    "nCtx": 36864
   },
   "smallCtx": 2048,
   "stopAlone": {
-   "chunkMs": 1171.1,
+   "chunkMs": 863.7,
    "chunkTokens": 128,
-   "max": 645.2,
-   "mean": 436.6,
-   "min": 200,
+   "max": 717.6,
+   "mean": 548.5,
+   "min": 400.2,
    "n": 4,
-   "p50": 354,
-   "p95": 645.2
+   "p50": 454.9,
+   "p95": 717.6
   },
   "stopWithSTT": {
    "chunkTokens": 128,
-   "max": 1280.2,
-   "mean": 550.5,
-   "min": 103.4,
-   "n": 7,
-   "p50": 427.4,
-   "p95": 1280.2
+   "max": 2853.3,
+   "mean": 947.3,
+   "min": 35.1,
+   "n": 6,
+   "p50": 547.4,
+   "p95": 2853.3
   },
   "sttInjection": {
    "droppedFinals": [
     "tell me long story about a robot who learns to paint on a rainy afternoon and describe every color and every brush stroke with care"
    ],
-   "endedAt": 820208625.539784,
+   "endedAt": 820266655.544865,
    "error": null,
    "frames": 136604,
    "sampleRate": 16000,
-   "speechEndAt": 820208624.0396,
-   "startedAt": 820208615.500668,
-   "trialsInside": 5,
-   "trialsTotal": 7
+   "speechEndAt": 820266654.044857,
+   "startedAt": 820266645.498363,
+   "trialsInside": 4,
+   "trialsTotal": 6
   },
   "systemTokens": 192,
   "trigger": {
    "breakSeconds": 8,
-   "buildTokens": 6166,
-   "coveredExchanges": 147,
-   "depth": 28906,
+   "buildTokens": 6204,
+   "coveredExchanges": 148,
+   "depth": 29100,
    "exchangeTokens": 194,
    "k": 4,
    "memTokens": 0,
    "noteTokensPerExchange": 38,
-   "readTokensPerSecondUsed": 273.1,
+   "readTokensPerSecondUsed": 281.6,
    "toolsTokens": 0,
    "turnTokens": 25,
    "window": 36487
   },
   "turnAtFullWindow": {
-   "firstTokenMs": 367.2,
-   "readMs": 364.8,
-   "replyTokens": 32,
-   "replyTokensAsked": 32,
-   "replyTokensPerSecond": 11.5,
-   "tokensRead": 25
-  },
-  "turnAtFullWindowUnified": {
-   "firstTokenMs": 409,
-   "readMs": 406.4,
+   "firstTokenMs": 342.5,
+   "readMs": 339.4,
    "replyTokens": 32,
    "replyTokensAsked": 32,
    "replyTokensPerSecond": 12,
    "tokensRead": 25
   },
-  "unifiedCreatedMB": 0.1,
+  "turnAtFullWindowUnified": {
+   "firstTokenMs": 381.8,
+   "readMs": 378.8,
+   "replyTokens": 32,
+   "replyTokensAsked": 32,
+   "replyTokensPerSecond": 12.3,
+   "tokensRead": 25
+  },
+  "unifiedCreatedMB": 0,
   "unifiedFilledFrom": "single context state",
   "weightsMB": 1178.1
  }

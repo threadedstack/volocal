@@ -1,11 +1,11 @@
 {
   "cmd" : "models_state",
-  "endMs" : 872985878.00720799,
-  "id" : "c179856946211305",
-  "launch" : "20261229-113627-5698",
+  "endMs" : 1098068061.409416,
+  "id" : "c179879454218007",
+  "launch" : "20270101-020845-4d51",
   "ok" : true,
   "result" : {
-    "freeBytes" : 48249429686,
+    "freeBytes" : 40772794075,
     "importing" : false,
     "models" : [
       {
@@ -32,7 +32,7 @@
         "visionCapable" : false
       },
       {
-        "addedAt" : 1798466857.7305419,
+        "addedAt" : 1798605799.286787,
         "displayName" : "Gemma 3 1B",
         "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
         "meta" : {
@@ -254,10 +254,43 @@
         },
         "uiID" : "threadedstack_volocal_volocal-v4-Q4_K_S.gguf",
         "visionCapable" : true
+      },
+      {
+        "addedAt" : 1798692948.359585,
+        "displayName" : "Volocal v5",
+        "id" : "threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf",
+        "meta" : {
+          "arch" : "qwen35",
+          "hasTemplate" : true,
+          "name" : "Merged",
+          "nCtxTrain" : 262144,
+          "nParams" : 1881825088,
+          "paramsLabel" : "1.9B",
+          "tensorCount" : 320,
+          "version" : 3
+        },
+        "mmprojRelativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
+        "mmprojSizeBytes" : 668227136,
+        "origin" : "preset",
+        "params" : 1881825088,
+        "paramsLabel" : "1.9B",
+        "projectorStatus" : "downloaded",
+        "relativePath" : "hf\/threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf",
+        "sizeBytes" : 1080942208,
+        "templateVerdict" : {
+          "mismatched" : [
+
+          ],
+          "ok" : true,
+          "source" : "jinja",
+          "templateID" : "gguf"
+        },
+        "uiID" : "threadedstack_volocal_volocal-v5-Q4_K_S.gguf",
+        "visionCapable" : true
       }
     ],
     "partialBytes" : 0,
-    "totalBytes" : 11893120160
+    "totalBytes" : 12974062368
   },
-  "startMs" : 872985777.18195796
+  "startMs" : 1098067967.1378331
 }

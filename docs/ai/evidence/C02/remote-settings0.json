@@ -1,11 +1,11 @@
 {
   "cmd" : "get_settings",
-  "endMs" : 820485728.54908299,
-  "id" : "c179851696218726",
-  "launch" : "20261228-203421-9a6d",
+  "endMs" : 1093089382.5575831,
+  "id" : "c17987895641710",
+  "launch" : "20270101-001953-f4ee",
   "ok" : true,
   "result" : {
-    "activeModelID" : "volocal-v4-Q4_K_S.gguf",
+    "activeModelID" : "volocal-v5-Q4_K_S.gguf",
     "activePersonaID" : "00000000-0000-0000-0000-00000000D0F1",
     "apiKeyError" : null,
     "apiKeySet" : false,
@@ -29,39 +29,7 @@
     },
     "catalogRefresh" : false,
     "ctxByModelID" : {
-      "Llama-3.2-1B-Instruct-Q4_K_M.gguf" : {
-        "cacheTypeK" : "f16",
-        "cacheTypeV" : "f16",
-        "flashAttn" : "auto",
-        "kvUnified" : false,
-        "nBatch" : 512,
-        "nCtx" : 1024,
-        "nGpuLayers" : 99,
-        "nSeqMax" : 1,
-        "useMmap" : true
-      },
-      "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : {
-        "cacheTypeK" : "f16",
-        "cacheTypeV" : "f16",
-        "flashAttn" : "auto",
-        "kvUnified" : false,
-        "nBatch" : 512,
-        "nCtx" : 0,
-        "nGpuLayers" : 99,
-        "nSeqMax" : 1,
-        "useMmap" : true
-      },
-      "volocal-v3-Q4_K_S.gguf" : {
-        "cacheTypeK" : "f16",
-        "cacheTypeV" : "f16",
-        "flashAttn" : "auto",
-        "kvUnified" : false,
-        "nBatch" : 512,
-        "nCtx" : 0,
-        "nGpuLayers" : 99,
-        "nSeqMax" : 1,
-        "useMmap" : true
-      }
+
     },
     "debug" : {
       "moodPrefill" : true,
@@ -77,10 +45,10 @@
     },
     "file" : "settings.json",
     "knowledgeOffer" : "notShown",
-    "lastGoodModelID" : "volocal-v4-Q4_K_S.gguf",
+    "lastGoodModelID" : "volocal-v5-Q4_K_S.gguf",
     "lastSaveError" : null,
     "llm" : {
-      "localModelID" : "volocal-v4-Q4_K_S.gguf",
+      "localModelID" : "volocal-v5-Q4_K_S.gguf",
       "mode" : "localOnly",
       "remote" : {
         "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
@@ -129,10 +97,12 @@
     "staleSentinelAtLaunch" : null,
     "templateOverrideID" : "",
     "voice" : {
+      "breathing" : true,
+      "companionEffect" : true,
       "eouDebounceMs" : 300,
       "speed" : 1,
       "voiceName" : "alba"
     }
   },
-  "startMs" : 820485726.32354105
+  "startMs" : 1093089380.0148749
 }

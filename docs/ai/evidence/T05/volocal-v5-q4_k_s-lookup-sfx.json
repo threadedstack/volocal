@@ -1,0 +1,65 @@
+{
+  "cmd" : "timeline_turn",
+  "endMs" : 1102450545.467416,
+  "id" : "c179879890925623",
+  "launch" : "20270101-031721-0d96",
+  "ok" : true,
+  "result" : {
+    "backend" : "local",
+    "firstTokenMs" : 12081.084708450362,
+    "history" : 4,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 1477,
+      "total" : 1594
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 3.1549872653504707,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gap" : 0.9724937808569436,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "Look it up in your memory.",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 112,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 28.923166682943702,
+      "seq" : 205,
+      "spread" : 0.08428517473719048,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 28.92645844258368,
+      "used" : 0
+    },
+    "reply" : "Your locker number is 4417.",
+    "toolCalls" : [
+      "search_memory"
+    ],
+    "toolResults" : [
+      {
+        "name" : "search_memory",
+        "text" : "[2026-11-28, user] My locker number is 4417, please remember it.\n[2026-11-28, assistant] Locker 4417, I'll remember it."
+      }
+    ],
+    "totalMs" : 15513.982833363116
+  },
+  "startMs" : 1102435031.020083
+}

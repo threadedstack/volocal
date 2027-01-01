@@ -1,4 +1,4 @@
-b8f25f9182e8b0a7e451a63b169a2f59a5b39ae78a4aae51c25a5f3b15a049f8
+36856583fc82e96d47b6c70174136709a95e76bbb657202bdad8f0e47ef27431
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -93,7 +93,7 @@ c32af5c6784321d3  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entries#2
 4f0cdaf52eb069a0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#0
 dddf3140df2b213f  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#1
 d9c9f1d144a6971e  Volocal/Models/ModelCatalog.swift :: ModelCatalog.estimate#0
-afd18a925a68d207  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
+6b28291ef061757b  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
 7aa0b0fa17869699  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fit#0
 177ddd2f74cf6294  Volocal/Models/ModelCatalog.swift :: ModelCatalog.loadBundled#0
 40901933b685c6d0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.merging#0
@@ -175,7 +175,7 @@ cb3526d49f554df8  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType[
 094565b5e6538420  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#0
 a916254124264b5d  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#1
 3427deb3c0f96076  VolocalTests/ModelCatalogTests.swift :: <rest>
-721a6a072f104d93  VolocalTests/ModelCatalogTests.swift :: ModelCatalogTests.testBundledCatalogDecodesWithUniqueIDsAndPlausibleSizes#0
+8ed1e77fe5d638da  VolocalTests/ModelCatalogTests.swift :: ModelCatalogTests.testBundledCatalogDecodesWithUniqueIDsAndPlausibleSizes#0
 dac64a6dfd284e67  VolocalTests/ModelCatalogTests.swift :: ModelCatalogTests.testClassifyIPhone13ProMaxIsMid#0
 1a0bf597fe03ceb3  VolocalTests/ModelCatalogTests.swift :: ModelCatalogTests.testClassifyTable#0
 2adc8e11123481c4  VolocalTests/ModelCatalogTests.swift :: ModelCatalogTests.testDownloadSpecUsesTheEntrysOwnURL#0
@@ -186,9 +186,12 @@ dac64a6dfd284e67  VolocalTests/ModelCatalogTests.swift :: ModelCatalogTests.test
 a27a3654914d3b52  VolocalTests/ModelCatalogTests.swift :: ModelCatalogTests.testRegistryDefaultComesFromCatalog#0
 a771a983c9484d65  VolocalTests/ModelCatalogTests.swift :: ModelCatalogTests.testRejectsPathEscapingEntries#0
 992a70f0adcf9939  VolocalTests/ModelCatalogTests.swift :: ModelCatalogTests[hdr]#0
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
@@ -203,11 +206,16 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
-4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
+74987f8045e886b0  VolocalTests/Resources/perception-instruction.txt :: <file>
+ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
+4b16c78f194fe117  VolocalTests/Resources/reflection-input.txt :: <file>
+e12a98c61f1ef320  VolocalTests/Resources/reflection-prompt.txt :: <file>
 7ac2be4511318c88  VolocalTests/Resources/rules-memory-block.txt :: <file>
+c740d89a2a915fb8  VolocalTests/Resources/situation-report-quiet.txt :: <file>
+eb5811e7172ef60c  VolocalTests/Resources/situation-report.txt :: <file>
 9087f86a8a41bf9e  VolocalTests/Resources/tool-golden/tool-golden-templates.json :: <file>
 0276ae1d7250b121  VolocalTests/Resources/tool-golden/tool-golden.json :: <file>
 44c2f46b715f585c  VolocalTests/Resources/tool-golden/tool-vocab-qwen2.gguf :: <file>

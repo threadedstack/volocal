@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 832870886.93824995,
-  "id" : "c179852934031590",
-  "launch" : "20261229-002751-8fda",
+  "endMs" : 1099555707.8522501,
+  "id" : "c179879601929503",
+  "launch" : "20270101-023201-0314",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 4224.4951666798443,
+    "firstTokenMs" : 3384.9095415789634,
     "history" : 8,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 910,
-      "total" : 1103
+      "reused" : 1214,
+      "total" : 1290
     },
     "recall" : {
       "block" : "",
@@ -20,7 +20,7 @@
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 0,
-      "gap" : 2.2189254168745904,
+      "gap" : 2.2245841650997868,
       "gapRows" : [
 
       ],
@@ -33,9 +33,9 @@
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 36.173333413898945,
+      "searchMs" : 32.622916623950005,
       "seq" : 101,
-      "spread" : 0.083410401451425989,
+      "spread" : 0.082830219331977054,
       "termRows" : [
 
       ],
@@ -46,20 +46,20 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 36.176291760057211,
+      "totalMs" : 32.629708293825388,
       "used" : 0
     },
-    "reply" : "Canberra, tucked between Sydney and Melbourne.",
+    "reply" : "I couldn't reach my knowledge, so I don't know. Ask me again in a moment and I'll try again.",
     "toolCalls" : [
       "knowledge_search"
     ],
     "toolResults" : [
       {
         "name" : "knowledge_search",
-        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"What is the capital of Australia? | Britannica\", \"text\": \"The capital of Australia is Canberra, located in the southeast between the larger cities of Sydney and Melbourne. Canberra occupies part of the Australian Capital Territory (ACT), in southeastern Australia, and lies astride the Molonglo River, which is a tributary of the Murrumbidgee River.\"}, {\"title\": \"List of Australian capital cities - Wikipedia\", \"text\": \"There are eight capital cities in Australia, each of which functions as the seat of government for its state or territory.\"}]}"
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
       }
     ],
-    "totalMs" : 7837.9458333365619
+    "totalMs" : 11317.920041503385
   },
-  "startMs" : 832863048.51733303
+  "startMs" : 1099544389.490458
 }

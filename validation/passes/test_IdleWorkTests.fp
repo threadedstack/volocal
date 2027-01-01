@@ -1,4 +1,4 @@
-fe9629b1f57906f9dc96e3cf9582276c5c1d4568e1e2fa7d73cc06c43c21cc0e
+36f8048e42b90c607149a7ff18f36263f9e01831d9b4f5a009e8396bae69c807
 v2
 55aac2c2aa641984  Volocal/App/PowerMonitor.swift :: <rest>
 cceafed114c67b54  Volocal/App/PowerMonitor.swift :: PowerMonitor.deinit#0
@@ -101,13 +101,14 @@ ac2fbac17e437203  Volocal/Pipeline/IdleWork.swift :: IdleJob[hdr]#0
 7c59158c8def4da5  Volocal/Pipeline/IdleWork.swift :: IdleJob[hdr]#1
 7c59158c8def4da5  Volocal/Pipeline/IdleWork.swift :: IdleJob[hdr]#2
 bde548cebcb12162  Volocal/Pipeline/IdleWork.swift :: IdleSignals.appActive#0
-d4711821eae1f4a3  Volocal/Pipeline/IdleWork.swift :: IdleSignals.blocker#0
+bf39f8303843736d  Volocal/Pipeline/IdleWork.swift :: IdleSignals.blocker#0
 6017a3517b152c1f  Volocal/Pipeline/IdleWork.swift :: IdleSignals.cameraPreDecode#0
-c3a7b9dc1acef448  Volocal/Pipeline/IdleWork.swift :: IdleSignals.isBreak#0
+7ead654a7ae906bd  Volocal/Pipeline/IdleWork.swift :: IdleSignals.isBreak#0
 fbb5abab2b97fa9d  Volocal/Pipeline/IdleWork.swift :: IdleSignals.isPaused#0
 091816e352853f39  Volocal/Pipeline/IdleWork.swift :: IdleSignals.llmGenerating#0
 643074f52b76d415  Volocal/Pipeline/IdleWork.swift :: IdleSignals.lowPower#0
 4a94722731242c84  Volocal/Pipeline/IdleWork.swift :: IdleSignals.modelLoading#0
+eeff19d376526c75  Volocal/Pipeline/IdleWork.swift :: IdleSignals.perception#0
 2b1cd0eff62272b9  Volocal/Pipeline/IdleWork.swift :: IdleSignals.ttsSynthesising#0
 8f1fa9ac516151cf  Volocal/Pipeline/IdleWork.swift :: IdleSignals.turnInProgress#0
 b7c651646af0cb85  Volocal/Pipeline/IdleWork.swift :: IdleSignals.userSpeaking#0
@@ -119,7 +120,7 @@ c83f9d8e114e5b70  Volocal/Pipeline/IdleWork.swift :: IdleStop.onRequest#0
 700a488cb4ed0bf2  Volocal/Pipeline/IdleWork.swift :: IdleStop.request#0
 55d7efcf9be0731c  Volocal/Pipeline/IdleWork.swift :: IdleStop.requested#0
 7fa5795a6b76c8d5  Volocal/Pipeline/IdleWork.swift :: IdleStop[hdr]#0
-eb457f66f65ffc61  Volocal/Pipeline/IdleWork.swift :: IdleWork.appResignedActive#0
+154d92178b346eaa  Volocal/Pipeline/IdleWork.swift :: IdleWork.appResignedActive#0
 276ec59b1a5b1698  Volocal/Pipeline/IdleWork.swift :: IdleWork.awaitingBargeInWords#0
 a61eab9aea845272  Volocal/Pipeline/IdleWork.swift :: IdleWork.bargeInAt#0
 29c97a94375dcacd  Volocal/Pipeline/IdleWork.swift :: IdleWork.bargeInConfirmed#0
@@ -212,9 +213,12 @@ d62ffc47777b34f6  VolocalTests/IdleWorkTests.swift :: IdleWorkTests.testVoiceAct
 385dda6bc9b3c616  VolocalTests/IdleWorkTests.swift :: IdleWorkTests.testWorkRunsOnlyInABreak#0
 073cbcf66c9826d5  VolocalTests/IdleWorkTests.swift :: IdleWorkTests.wait#0
 849e3c70266d9f58  VolocalTests/IdleWorkTests.swift :: IdleWorkTests[hdr]#0
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
@@ -229,11 +233,16 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
-4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
+74987f8045e886b0  VolocalTests/Resources/perception-instruction.txt :: <file>
+ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
+4b16c78f194fe117  VolocalTests/Resources/reflection-input.txt :: <file>
+e12a98c61f1ef320  VolocalTests/Resources/reflection-prompt.txt :: <file>
 7ac2be4511318c88  VolocalTests/Resources/rules-memory-block.txt :: <file>
+c740d89a2a915fb8  VolocalTests/Resources/situation-report-quiet.txt :: <file>
+eb5811e7172ef60c  VolocalTests/Resources/situation-report.txt :: <file>
 9087f86a8a41bf9e  VolocalTests/Resources/tool-golden/tool-golden-templates.json :: <file>
 0276ae1d7250b121  VolocalTests/Resources/tool-golden/tool-golden.json :: <file>
 44c2f46b715f585c  VolocalTests/Resources/tool-golden/tool-vocab-qwen2.gguf :: <file>

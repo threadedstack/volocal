@@ -1,4 +1,4 @@
-543721c246690eadd2c22ec846ae4e07da52a645c7ab3ea2c2431a6417cbc2c0
+c1e722884bb6e9727cfea2b90bac19e7501a693c535e58c4a9f05e0cb8fd4875
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -363,7 +363,7 @@ cb3526d49f554df8  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType[
 094565b5e6538420  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#0
 a916254124264b5d  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#1
 3427deb3c0f96076  VolocalTests/ChatTemplatesTests.swift :: <rest>
-a89fb9d80736eb21  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesModelTests.ctx#0
+2f7415e5168963fb  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesModelTests.ctx#0
 f946888c74e060a9  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesModelTests.testRealMarkersAreSingleTokensAndInjectedOnesAreNot#0
 ef7b5d56d70acaa0  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesModelTests[hdr]#0
 e3cfc18b20c3e5b2  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesTests.conv#0
@@ -400,7 +400,7 @@ c78002b6c7a0463c  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesTests.te
 6b239a1e7b53d9f3  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesTests.testThinkFilterSplitTagBoundary#0
 fc37d7f47dfc968d  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesTests.testThinkFilterUnclosedBlockDiscardedAtEndOfStream#0
 5138c31405d541b4  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesTests[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
@@ -420,11 +420,16 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
+74987f8045e886b0  VolocalTests/Resources/perception-instruction.txt :: <file>
 ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
+4b16c78f194fe117  VolocalTests/Resources/reflection-input.txt :: <file>
+e12a98c61f1ef320  VolocalTests/Resources/reflection-prompt.txt :: <file>
 7ac2be4511318c88  VolocalTests/Resources/rules-memory-block.txt :: <file>
+c740d89a2a915fb8  VolocalTests/Resources/situation-report-quiet.txt :: <file>
+eb5811e7172ef60c  VolocalTests/Resources/situation-report.txt :: <file>
 9087f86a8a41bf9e  VolocalTests/Resources/tool-golden/tool-golden-templates.json :: <file>
 0276ae1d7250b121  VolocalTests/Resources/tool-golden/tool-golden.json :: <file>
 44c2f46b715f585c  VolocalTests/Resources/tool-golden/tool-vocab-qwen2.gguf :: <file>

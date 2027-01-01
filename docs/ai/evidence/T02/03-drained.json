@@ -1,24 +1,24 @@
 {
   "cmd" : "idle_state",
-  "endMs" : 810716853.77104104,
-  "id" : "c17985071935979",
-  "launch" : "20261228-181846-5f15",
+  "endMs" : 1104136613.6155829,
+  "id" : "c179880061112527",
+  "launch" : "20270101-034903-9545",
   "ok" : true,
   "result" : {
     "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 6.6779851913452148,
+      "lastEmbedMs" : 15.734076499938965,
       "loaded" : true,
-      "loadMs" : 185.85407733917236,
+      "loadMs" : 104.0118932723999,
       "maxTokens" : 512,
-      "meanEmbedMs" : 15.103718508844791,
+      "meanEmbedMs" : 13.931093008621879,
       "residentMB" : 20,
       "texts" : 23,
       "threads" : 2
     },
-    "footprintMB" : 1542.5999999999999,
+    "footprintMB" : 1589.2,
     "idle" : {
       "blocker" : null,
       "break" : true,
@@ -27,7 +27,9 @@
       "jobs" : [
         "prewarm",
         "build-read",
+        "perception",
         "notes",
+        "reflection",
         "topics",
         "embedding",
         "rollup"
@@ -70,5 +72,5 @@
     },
     "vectors" : 16
   },
-  "startMs" : 810716852.30900002
+  "startMs" : 1104136611.679666
 }

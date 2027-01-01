@@ -1,4 +1,4 @@
-786fa2ffd0f6a7ac59d551718abab666434e9578b84bb777d2c4e5d4c228da15
+8302192f7a66cc8b6e20b7c9f134b5e910e1eb98382b93b9615f0e911c42eaa6
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -54,7 +54,7 @@ f926b62db0346292  Volocal/App/SettingsStore.swift :: LLMConfig.remote#0
 65a0479d63f2b6f5  Volocal/App/SettingsStore.swift :: LLMConfig.sampling#0
 ca6572884a77b322  Volocal/App/SettingsStore.swift :: LLMConfig.thinking#0
 38a96de45240b757  Volocal/App/SettingsStore.swift :: LLMConfig[hdr]#0
-a4274f0cd27b4d7d  Volocal/App/SettingsStore.swift :: LLMMode[hdr]#0
+1c12f9dac2e096c5  Volocal/App/SettingsStore.swift :: LLMMode[hdr]#0
 42b8b90ecd18b56f  Volocal/App/SettingsStore.swift :: LenientDictionary.Box.init#0
 395ff3a357ef728d  Volocal/App/SettingsStore.swift :: LenientDictionary.Box.value#0
 5764280d9c891c62  Volocal/App/SettingsStore.swift :: LenientDictionary.Box[hdr]#0
@@ -73,6 +73,8 @@ fea85f7cf0a31bdf  Volocal/App/SettingsStore.swift :: MemorySettings.init#1
 a58cc5c03ca3e572  Volocal/App/SettingsStore.swift :: MemorySettings.longestWaitSeconds#0
 f49d14dab57cf5be  Volocal/App/SettingsStore.swift :: MemorySettings.summariseEvery#0
 d39da40e3be6ce9d  Volocal/App/SettingsStore.swift :: MemorySettings[hdr]#0
+2e16cd7d9cd9ebe2  Volocal/App/SettingsStore.swift :: Name.llmModeChanged#0
+c933c0a95d6c6b82  Volocal/App/SettingsStore.swift :: Name[hdr]#0
 dfd421323b3231a4  Volocal/App/SettingsStore.swift :: OrientationLock[hdr]#0
 f6955fb86bb78cf6  Volocal/App/SettingsStore.swift :: OverrideMarker.modelID#0
 04479846f886ca90  Volocal/App/SettingsStore.swift :: OverrideMarker.value#0
@@ -150,7 +152,7 @@ cccdbc5a5d0efa17  Volocal/App/SettingsStore.swift :: SettingsStore.knowledgeOffe
 a040271efe135baa  Volocal/App/SettingsStore.swift :: SettingsStore.lastGoodModelID#0
 6c049a37165c8dfd  Volocal/App/SettingsStore.swift :: SettingsStore.lastSaveError#0
 11288a364110863c  Volocal/App/SettingsStore.swift :: SettingsStore.llm#0
-105285acb56149ae  Volocal/App/SettingsStore.swift :: SettingsStore.llmChanged#0
+9ef6f3b7cabbc7b0  Volocal/App/SettingsStore.swift :: SettingsStore.llmChanged#0
 7fad6fa5c5898bf2  Volocal/App/SettingsStore.swift :: SettingsStore.loadedVersion#0
 4a5a09fa135d9fda  Volocal/App/SettingsStore.swift :: SettingsStore.loading#0
 645c51a3b975e9f4  Volocal/App/SettingsStore.swift :: SettingsStore.loadingModelSentinel#0
@@ -890,7 +892,7 @@ ff858eff3a73b05b  Volocal/TTS/TTSManager.swift :: TTSError.errorDescription#0
 35fbd08e0f36d27f  Volocal/TTS/TTSManager.swift :: TTSManager.SpokenStats.spokeMs#0
 da89f8478bf31f42  Volocal/TTS/TTSManager.swift :: TTSManager.SpokenStats[hdr]#0
 d53f9b03591cc56a  Volocal/TTS/TTSManager.swift :: TTSManager.didBecomeActive#0
-a64a49917eb4559f  Volocal/TTS/TTSManager.swift :: TTSManager.didEnterBackground#0
+8dae53ea53222dd6  Volocal/TTS/TTSManager.swift :: TTSManager.didEnterBackground#0
 187b9f45d9ce5f0b  Volocal/TTS/TTSManager.swift :: TTSManager.engine#0
 08a3e0d4f853d4bd  Volocal/TTS/TTSManager.swift :: TTSManager.ensureLoaded#0
 81b9e9ef3811b0d4  Volocal/TTS/TTSManager.swift :: TTSManager.error#0
@@ -927,7 +929,7 @@ f46ec264991827fc  Volocal/TTS/TTSManager.swift :: TTSManager.sharedAudio#0
 1decfdfb6297308c  Volocal/TTS/TTSManager.swift :: TTSManager.suppressedCount#0
 4bf5fba543979ea3  Volocal/TTS/TTSManager.swift :: TTSManager.voiceNames#0
 81b0b5d3c25b71be  Volocal/TTS/TTSManager.swift :: TTSManager.watchAudible#0
-0497620985dbf431  Volocal/TTS/TTSManager.swift :: TTSManager.willResignActive#0
+6744f7c66ee04008  Volocal/TTS/TTSManager.swift :: TTSManager.willResignActive#0
 e3787169d2e38a2f  Volocal/TTS/TTSManager.swift :: TTSManager[hdr]#0
 6e9c0381c77149c4  Volocal/TTS/TTSManager.swift :: logger#0
 a1d511bff463a637  Volocal/TTS/VoiceLibrary.swift :: <rest>

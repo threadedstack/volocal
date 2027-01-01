@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 832947571.28408301,
-  "id" : "c179852941110210",
-  "launch" : "20261229-002751-8fda",
+  "endMs" : 1099630424.108041,
+  "id" : "c179879609113922",
+  "launch" : "20270101-023201-0314",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 4432.8496666857973,
+    "firstTokenMs" : 7883.4816666785628,
     "history" : 10,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 956,
-      "total" : 1120
+      "reused" : 1260,
+      "total" : 1336
     },
     "recall" : {
       "block" : "",
@@ -49,17 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "Canberra, and there are eight capital cities in the whole country, each handling its own state or territory!",
+    "reply" : "I've got no connection right now, and I can't look it up. The capital is Canberra, though.",
     "toolCalls" : [
       "knowledge_search"
     ],
     "toolResults" : [
       {
         "name" : "knowledge_search",
-        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"What Is the Capital of Australia? Sydney or Canberra - NewsNative.org\", \"text\": \"The question seems simple, but the answer trips up most travelers: Canberra, not Sydney or Melbourne, is the capital of Australia.\"}, {\"title\": \"List of Australian capital cities - Wikipedia\", \"text\": \"There are eight capital cities in Australia, each of which functions as the seat of government for its state or territory.\"}]}"
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
       }
     ],
-    "totalMs" : 12674.203416681848
+    "totalMs" : 14083.361041732132
   },
-  "startMs" : 832934896.78699994
+  "startMs" : 1099616340.1577499
 }

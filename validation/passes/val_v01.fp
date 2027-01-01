@@ -1,4 +1,4 @@
-61f43bc6765b98463b2627c0126a91a61e64b5200024ff025a86694ece614677
+6e2bcb47b1b2e8861bd7e0917a0fce7f9292228a7b068c7fe4bf83a7dc1938e4
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -255,7 +255,7 @@ c32af5c6784321d3  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entries#2
 4f0cdaf52eb069a0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#0
 dddf3140df2b213f  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#1
 d9c9f1d144a6971e  Volocal/Models/ModelCatalog.swift :: ModelCatalog.estimate#0
-afd18a925a68d207  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
+6b28291ef061757b  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
 7aa0b0fa17869699  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fit#0
 177ddd2f74cf6294  Volocal/Models/ModelCatalog.swift :: ModelCatalog.loadBundled#0
 40901933b685c6d0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.merging#0
@@ -379,5 +379,5 @@ aa4de3096335e667  Volocal/Models/ModelRecord.swift :: ModelRecord.templateVerdic
 8ef0e8beee4cea94  Volocal/Models/ModelRecord.swift :: ModelRecord.verified#0
 1d9625e0c35b26b5  Volocal/Models/ModelRecord.swift :: ModelRecord.visionCapable#0
 48026f2430e614e9  Volocal/Models/ModelRecord.swift :: ModelRecord[hdr]#0
-c84c0540bf7e23bd  Volocal/Resources/model-catalog.json :: <file>
-e9d7c9409fd0742c  validation/v01.sh :: <file>
+452bb986e214b03d  Volocal/Resources/model-catalog.json :: <file>
+6b296c9a6a97bce3  validation/v01.sh :: <file>

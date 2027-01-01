@@ -1,4 +1,4 @@
-900b9d5e7540916e5b63124e3996ec8fc4424b5bcebc909a474ca6913941c0e7
+a9a360c0df45e4a5c71e4118f242f1aba3711867d481d8a2d67156ebca7ca45c
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 2d2c844936690688  Volocal/TTS/TTSManager.swift :: <rest>
@@ -8,7 +8,7 @@ ff858eff3a73b05b  Volocal/TTS/TTSManager.swift :: TTSError.errorDescription#0
 35fbd08e0f36d27f  Volocal/TTS/TTSManager.swift :: TTSManager.SpokenStats.spokeMs#0
 da89f8478bf31f42  Volocal/TTS/TTSManager.swift :: TTSManager.SpokenStats[hdr]#0
 d53f9b03591cc56a  Volocal/TTS/TTSManager.swift :: TTSManager.didBecomeActive#0
-a64a49917eb4559f  Volocal/TTS/TTSManager.swift :: TTSManager.didEnterBackground#0
+8dae53ea53222dd6  Volocal/TTS/TTSManager.swift :: TTSManager.didEnterBackground#0
 187b9f45d9ce5f0b  Volocal/TTS/TTSManager.swift :: TTSManager.engine#0
 81b9e9ef3811b0d4  Volocal/TTS/TTSManager.swift :: TTSManager.error#0
 3164d98c27dfa519  Volocal/TTS/TTSManager.swift :: TTSManager.failureCount#0
@@ -27,22 +27,23 @@ e42c00b5d2911983  Volocal/TTS/TTSManager.swift :: TTSManager.outputSpinUpTimeout
 44e5fb5ce8522c55  Volocal/TTS/TTSManager.swift :: TTSManager.playbackEpoch#0
 bf68081dbab1abd9  Volocal/TTS/TTSManager.swift :: TTSManager.rateBusy#0
 e137c97c2d69a647  Volocal/TTS/TTSManager.swift :: TTSManager.rateMargin#0
+50c82bf92af26814  Volocal/TTS/TTSManager.swift :: TTSManager.renderTask#0
 1b25d4bfe18f7548  Volocal/TTS/TTSManager.swift :: TTSManager.reportOutlook#0
 5ff18ffcacff758f  Volocal/TTS/TTSManager.swift :: TTSManager.resignCount#0
 65e5a6b05eda1a28  Volocal/TTS/TTSManager.swift :: TTSManager.selectedVoice#0
 f46ec264991827fc  Volocal/TTS/TTSManager.swift :: TTSManager.sharedAudio#0
 0c9ac1285e2edb39  Volocal/TTS/TTSManager.swift :: TTSManager.speak#0
-dabfc6dfe00a0d40  Volocal/TTS/TTSManager.swift :: TTSManager.speak#1
+114fcbbe297f62fd  Volocal/TTS/TTSManager.swift :: TTSManager.speak#1
 507e24c349e68b69  Volocal/TTS/TTSManager.swift :: TTSManager.speakTask#0
 17b326bbe87a0468  Volocal/TTS/TTSManager.swift :: TTSManager.speed#0
 6b5395b9806ddf32  Volocal/TTS/TTSManager.swift :: TTSManager.stop#0
 1decfdfb6297308c  Volocal/TTS/TTSManager.swift :: TTSManager.suppressedCount#0
 4bf5fba543979ea3  Volocal/TTS/TTSManager.swift :: TTSManager.voiceNames#0
 81b0b5d3c25b71be  Volocal/TTS/TTSManager.swift :: TTSManager.watchAudible#0
-0497620985dbf431  Volocal/TTS/TTSManager.swift :: TTSManager.willResignActive#0
+6744f7c66ee04008  Volocal/TTS/TTSManager.swift :: TTSManager.willResignActive#0
 e3787169d2e38a2f  Volocal/TTS/TTSManager.swift :: TTSManager[hdr]#0
 6e9c0381c77149c4  Volocal/TTS/TTSManager.swift :: logger#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
@@ -62,11 +63,16 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
+74987f8045e886b0  VolocalTests/Resources/perception-instruction.txt :: <file>
 ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
+4b16c78f194fe117  VolocalTests/Resources/reflection-input.txt :: <file>
+e12a98c61f1ef320  VolocalTests/Resources/reflection-prompt.txt :: <file>
 7ac2be4511318c88  VolocalTests/Resources/rules-memory-block.txt :: <file>
+c740d89a2a915fb8  VolocalTests/Resources/situation-report-quiet.txt :: <file>
+eb5811e7172ef60c  VolocalTests/Resources/situation-report.txt :: <file>
 9087f86a8a41bf9e  VolocalTests/Resources/tool-golden/tool-golden-templates.json :: <file>
 0276ae1d7250b121  VolocalTests/Resources/tool-golden/tool-golden.json :: <file>
 44c2f46b715f585c  VolocalTests/Resources/tool-golden/tool-vocab-qwen2.gguf :: <file>

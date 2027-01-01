@@ -1,4 +1,4 @@
-391095622f2c95da6ea1fae1c86b6bf1702132719a9aeeb03d66ff471cdc1dc6
+104ff72f53d7fca22b6e289e7f2995ca7f0fe47af312731926b30b5722b313ca
 v2
 6e6828d696424e58  Volocal/App/DrawerOverlay.swift :: <rest>
 85c5655c006b5776  Volocal/App/DrawerOverlay.swift :: DrawerOverlay.body#0
@@ -49,10 +49,10 @@ b38aae56e62c7258  Volocal/App/NetworkGate.swift :: NetworkGate[hdr]#0
 39b29ec7c80edf7c  Volocal/App/NetworkGate.swift :: logger#0
 6e6828d696424e58  Volocal/App/VolocalApp.swift :: <rest>
 0a6fbc6a15cd260e  Volocal/App/VolocalApp.swift :: VolocalApp.appDelegate#0
-4185c2e111fd58c4  Volocal/App/VolocalApp.swift :: VolocalApp.body#0
+a9ccd031988c4ce1  Volocal/App/VolocalApp.swift :: VolocalApp.body#0
 895b4f707e42ba97  Volocal/App/VolocalApp.swift :: VolocalApp.bootStart#0
 a0d033b533e4fe6e  Volocal/App/VolocalApp.swift :: VolocalApp.debugScreen#0
-7b88d27d52858859  Volocal/App/VolocalApp.swift :: VolocalApp.init#0
+ae7b1cdfcbd1511b  Volocal/App/VolocalApp.swift :: VolocalApp.init#0
 4293fe124397ce52  Volocal/App/VolocalApp.swift :: VolocalApp.isTestHost#0
 568746dc1661f4dd  Volocal/App/VolocalApp.swift :: VolocalApp.isUIFaceHost#0
 9572fda3196b9e2b  Volocal/App/VolocalApp.swift :: VolocalApp.logBootReady#0
@@ -336,7 +336,7 @@ aa9a7be7920e3f7d  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManage
 7559b2ee63e08829  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.retryModel#0
 6d0f66ac110ac1d5  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager[hdr]#0
 e4eaa09ef16eb559  Volocal/Models/UnifiedModelManager.swift :: logger#0
-fb1a1ed99b72e7c6  Volocal/STT/STTManager.swift :: <rest>
+c254febe2d3e71f2  Volocal/STT/STTManager.swift :: <rest>
 56115079451ec721  Volocal/STT/STTManager.swift :: STTManager.eouCount#0
 5258e23fe53c99a0  Volocal/STT/STTManager.swift :: STTManager.eouDebounceMs#0
 81b9e9ef3811b0d4  Volocal/STT/STTManager.swift :: STTManager.error#0
@@ -356,7 +356,7 @@ ff858eff3a73b05b  Volocal/TTS/TTSManager.swift :: TTSError.errorDescription#0
 35fbd08e0f36d27f  Volocal/TTS/TTSManager.swift :: TTSManager.SpokenStats.spokeMs#0
 da89f8478bf31f42  Volocal/TTS/TTSManager.swift :: TTSManager.SpokenStats[hdr]#0
 d53f9b03591cc56a  Volocal/TTS/TTSManager.swift :: TTSManager.didBecomeActive#0
-a64a49917eb4559f  Volocal/TTS/TTSManager.swift :: TTSManager.didEnterBackground#0
+8dae53ea53222dd6  Volocal/TTS/TTSManager.swift :: TTSManager.didEnterBackground#0
 81b9e9ef3811b0d4  Volocal/TTS/TTSManager.swift :: TTSManager.error#0
 3164d98c27dfa519  Volocal/TTS/TTSManager.swift :: TTSManager.failureCount#0
 1af4992a3c75bd8e  Volocal/TTS/TTSManager.swift :: TTSManager.init#0
@@ -378,9 +378,9 @@ f46ec264991827fc  Volocal/TTS/TTSManager.swift :: TTSManager.sharedAudio#0
 6b5395b9806ddf32  Volocal/TTS/TTSManager.swift :: TTSManager.stop#0
 1decfdfb6297308c  Volocal/TTS/TTSManager.swift :: TTSManager.suppressedCount#0
 4bf5fba543979ea3  Volocal/TTS/TTSManager.swift :: TTSManager.voiceNames#0
-0497620985dbf431  Volocal/TTS/TTSManager.swift :: TTSManager.willResignActive#0
+6744f7c66ee04008  Volocal/TTS/TTSManager.swift :: TTSManager.willResignActive#0
 e3787169d2e38a2f  Volocal/TTS/TTSManager.swift :: TTSManager[hdr]#0
 6e9c0381c77149c4  Volocal/TTS/TTSManager.swift :: logger#0
 29c4d75fb982fb0a  scripts/make-utterance.sh :: <file>
 37c9573c01b73c64  scripts/offline-capture.sh :: <file>
-26fffc88f04018c1  validation/x01.sh :: <file>
+808fb9530da902fe  validation/x01.sh :: <file>

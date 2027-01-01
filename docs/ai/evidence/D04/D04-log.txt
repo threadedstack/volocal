@@ -1,3 +1,21 @@
-770504882.6 20261228-070822-ad4f INFO [models] [models] imported size=1185376 arch=llama params=0M name=stories260K.gguf ms=33
-770506823.1 20261228-070822-ad4f WARN [models] [models] import rejected: Tensor blk.1.ffn_up.weight lies outside the file
-770515029.6 20261228-070822-ad4f INFO [models] [models] deleted id=local/stories260K.gguf freed=1185376 projector=0 active=true fallback=volocal-v3-Q4_K_S.gguf
+1090479256.4 20270101-000223-318c INFO [models] [models] deleted id=local/x.gguf freed=4 projector=0 active=false fallback=none
+1090654907.1 20270101-000223-318c INFO [models] [models] imported size=128 arch=llama params=0M name=a.gguf ms=8
+1090654920.4 20270101-000223-318c INFO [models] [models] deleted id=local/a.gguf freed=128 projector=0 active=true fallback=default.gguf
+1090654933.1 20270101-000223-318c INFO [models] [models] imported size=128 arch=llama params=0M name=a.gguf ms=8
+1090654942.8 20270101-000223-318c INFO [models] [models] deleted id=local/a.gguf freed=128 projector=0 active=false fallback=none
+1090654954.9 20270101-000223-318c INFO [models] [models] imported size=128 arch=llama params=0M name=tiny.gguf ms=8
+1090654965.1 20270101-000223-318c INFO [models] [models] imported size=128 arch=llama params=0M name=tiny-1.gguf ms=9
+1090654971.4 20270101-000223-318c WARN [models] [models] import rejected: sha256 mismatch
+1090654980.5 20270101-000223-318c INFO [models] [models] imported size=128 arch=llama params=0M name=m.gguf ms=8
+1090654990.7 20270101-000223-318c INFO [models] [models] imported size=128 arch=llama params=0M name=m-1.gguf ms=9
+1090654995.0 20270101-000223-318c WARN [models] [models] import rejected: Implausible metadata count (1152921504606846976)
+1090654998.7 20270101-000223-318c INFO [models] [models] orphan cleanup removed=2
+1091024939.8 20270101-000223-318c INFO [models] [models] projector download id=bartowski/Qwen_Qwen3.5-2B-GGUF/mmproj-Qwen_Qwen3.5-2B-f16.gguf for=threadedstack/volocal/volocal-v5-Q4_K_S.gguf
+1091024960.1 20270101-000223-318c INFO [models] [models] deleted id=threadedstack/volocal/volocal-v5-Q4_K_S.gguf freed=4100 projector=0 active=false fallback=none
+1091024984.0 20270101-000223-318c INFO [models] [models] deleted id=threadedstack/volocal/volocal-v5-Q4_K_S.gguf freed=12296 projector=8196 active=false fallback=none
+1091024992.9 20270101-000223-318c INFO [models] [models] projector download id=bartowski/Qwen_Qwen3.5-2B-GGUF/mmproj-Qwen_Qwen3.5-2B-f16.gguf for=threadedstack/volocal/volocal-v5-Q4_K_S.gguf
+1091025009.7 20270101-000223-318c INFO [models] [models] projector download id=bartowski/Qwen_Qwen3.5-2B-GGUF/mmproj-Qwen_Qwen3.5-2B-f16.gguf for=threadedstack/volocal/volocal-v5-Q4_K_S.gguf
+1091025067.4 20270101-000223-318c INFO [models] [models] projector download id=bartowski/Qwen_Qwen3.5-2B-GGUF/mmproj-Qwen_Qwen3.5-2B-f16.gguf for=threadedstack/volocal/volocal-v5-Q4_K_S.gguf
+1095573992.1 20270101-012712-2c9f INFO [models] [models] imported size=1185376 arch=llama params=0M name=stories260K.gguf ms=31
+1095575934.5 20270101-012712-2c9f WARN [models] [models] import rejected: Tensor blk.1.ffn_up.weight lies outside the file
+1095583533.4 20270101-012712-2c9f INFO [models] [models] deleted id=local/stories260K.gguf freed=1185376 projector=0 active=true fallback=volocal-v5-Q4_K_S.gguf

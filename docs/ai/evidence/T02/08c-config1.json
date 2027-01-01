@@ -1,33 +1,35 @@
 {
   "cmd" : "idle_state",
-  "endMs" : 810959414.48054099,
-  "id" : "c179850743524404",
-  "launch" : "20261228-181846-5f15",
+  "endMs" : 1104434993.776458,
+  "id" : "c179880090915568",
+  "launch" : "20270101-034903-9545",
   "ok" : true,
   "result" : {
-    "backlog" : 19269,
-    "ceilingMB" : 4095.9000000000001,
+    "backlog" : 19383,
+    "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 34.608006477355957,
+      "lastEmbedMs" : 14.549016952514648,
       "loaded" : true,
-      "loadMs" : 185.85407733917236,
+      "loadMs" : 104.0118932723999,
       "maxTokens" : 512,
-      "meanEmbedMs" : 22.743497635270916,
+      "meanEmbedMs" : 22.59932602605512,
       "residentMB" : 20,
-      "texts" : 7187,
+      "texts" : 7068,
       "threads" : 2
     },
-    "footprintMB" : 1728.9000000000001,
+    "footprintMB" : 1722.4000000000001,
     "idle" : {
       "blocker" : null,
       "break" : true,
       "breakSamples" : 2,
-      "breakSeconds" : 96.294651416654233,
+      "breakSeconds" : 118.24998558335938,
       "jobs" : [
         "prewarm",
         "build-read",
+        "perception",
         "notes",
+        "reflection",
         "topics",
         "embedding",
         "rollup"
@@ -36,10 +38,10 @@
       "maxConcurrent" : 1,
       "paused" : false,
       "pending" : true,
-      "running" : null,
+      "running" : "embedding",
       "runs" : {
-        "embedding" : 21,
-        "prewarm" : 7
+        "embedding" : 22,
+        "prewarm" : 8
       },
       "stops" : {
         "barge-in" : 1,
@@ -67,11 +69,11 @@
       }
     },
     "job" : {
-      "cursor" : 57168,
-      "embedded" : 7157,
+      "cursor" : 57052,
+      "embedded" : 7041,
       "embeddedEntries" : 0,
       "failed" : 0,
-      "stoppedMidText" : 12
+      "stoppedMidText" : 10
     },
     "model" : {
       "file" : "bge-small-en-v1.5-q8_0.gguf",
@@ -86,7 +88,7 @@
       "lowPower" : false,
       "system" : false
     },
-    "vectors" : 57159
+    "vectors" : 57044
   },
-  "startMs" : 810958725.07045805
+  "startMs" : 1104434362.1094999
 }

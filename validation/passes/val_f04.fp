@@ -1,4 +1,4 @@
-57aaf3cdea8bb50f3dc93388e5d59bf1a94c86ce6e9afb4a35311512b009471c
+7037f5a33f5188a07897f937283269da3b45d6f62f14fdda6bc8bff087916fed
 v2
 6e6828d696424e58  Volocal/App/ContentView.swift :: <rest>
 e0e9a8835ef93301  Volocal/App/ContentView.swift :: ContentView.body#0
@@ -180,7 +180,7 @@ c9e06d05184e0d2d  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace
 f0aa0b943e10a90d  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.cmd:set_mood#0
 97522028807a470e  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.heapInUse#0
 6bb6ced4bb91b426  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.install#0
-95593c91d6cd7629  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.local:faceDump#0
+734c6e8b90357f6e  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.local:faceDump#0
 50cac79bd936e7a1  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.local:h#0
 025524a96cbb4b11  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.local:holder#0
 b78ea5f4d4a542fc  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.local:withAfter#0
@@ -228,8 +228,9 @@ fd726838319763fe  Volocal/Face/FaceClock.swift :: SeededRandom.next#0
 2699416b4acc05d2  Volocal/Face/FaceClock.swift :: SeededRandom[hdr]#0
 60e1ee3a437f9361  Volocal/Face/FaceController.swift :: <rest>
 0f2f79f1d609cc09  Volocal/Face/FaceController.swift :: FaceController.accent#0
+5a312337ea237539  Volocal/Face/FaceController.swift :: FaceController.ackCount#0
 b40e0fb73fa6096c  Volocal/Face/FaceController.swift :: FaceController.activityLevel#0
-edd27a2381d2d1cf  Volocal/Face/FaceController.swift :: FaceController.apply#0
+a215788c31634b3a  Volocal/Face/FaceController.swift :: FaceController.apply#0
 e6bf403c732c165c  Volocal/Face/FaceController.swift :: FaceController.bag#0
 c0fbea1fd3ab1d0b  Volocal/Face/FaceController.swift :: FaceController.bindSettings#0
 82fa009f967a05e1  Volocal/Face/FaceController.swift :: FaceController.blinkCount#0
@@ -242,7 +243,7 @@ d8c383a799a6e602  Volocal/Face/FaceController.swift :: FaceController.clock#0
 5ac716d6f1541545  Volocal/Face/FaceController.swift :: FaceController.dirty#0
 c3f9070f2bcfc51a  Volocal/Face/FaceController.swift :: FaceController.drawClock#0
 e951f22327d93584  Volocal/Face/FaceController.swift :: FaceController.drift#0
-aaffe396f77ddf37  Volocal/Face/FaceController.swift :: FaceController.enter#0
+819b717130ac597b  Volocal/Face/FaceController.swift :: FaceController.enter#0
 c6e7d5f80191b963  Volocal/Face/FaceController.swift :: FaceController.extrasOff#0
 27d53b32bde895e1  Volocal/Face/FaceController.swift :: FaceController.forcedUntil#0
 d9cc9d15c163b138  Volocal/Face/FaceController.swift :: FaceController.frozenNow#0
@@ -252,12 +253,15 @@ c5e37b0e3a652248  Volocal/Face/FaceController.swift :: FaceController.init#0
 6758e441ff2d63ed  Volocal/Face/FaceController.swift :: FaceController.intensity#0
 594bcda1f7a3f47b  Volocal/Face/FaceController.swift :: FaceController.interrupted#0
 d1a74036351d2462  Volocal/Face/FaceController.swift :: FaceController.interruptedSec#0
+c5a399194af873f3  Volocal/Face/FaceController.swift :: FaceController.lastAck#0
 07abfe87c2c359bc  Volocal/Face/FaceController.swift :: FaceController.lastActivity#0
 79d5a5b0269b1e19  Volocal/Face/FaceController.swift :: FaceController.lastBlinkAt#0
 f8e865eda3b6d6f5  Volocal/Face/FaceController.swift :: FaceController.lastBlinkGap#0
 954b3e511578d395  Volocal/Face/FaceController.swift :: FaceController.lastNow#0
+c00ab5279e35b6b9  Volocal/Face/FaceController.swift :: FaceController.lastTagMood#0
+ff2de6d82e174f2c  Volocal/Face/FaceController.swift :: FaceController.lastThinking#0
 72cc6cad226538f3  Volocal/Face/FaceController.swift :: FaceController.lastTickMedia#0
-bf82409fd151fdd8  Volocal/Face/FaceController.swift :: FaceController.layer#0
+9efbef145e6ae4e9  Volocal/Face/FaceController.swift :: FaceController.layer#0
 953d98c9c9be42ef  Volocal/Face/FaceController.swift :: FaceController.layeredTarget#0
 d8dfb33f45dd7e90  Volocal/Face/FaceController.swift :: FaceController.levelAttack#0
 d0d17dea59294994  Volocal/Face/FaceController.swift :: FaceController.levelRelease#0
@@ -271,6 +275,7 @@ dd0faff65c942539  Volocal/Face/FaceController.swift :: FaceController.log#0
 60d9b53c72d09823  Volocal/Face/FaceController.swift :: FaceController.outLevel#0
 cde983a2ea46982a  Volocal/Face/FaceController.swift :: FaceController.output#0
 5ad1f1dbecc8fb96  Volocal/Face/FaceController.swift :: FaceController.parse#0
+b8d5315d053bc3a0  Volocal/Face/FaceController.swift :: FaceController.pendingForm#0
 72e563494a38df8b  Volocal/Face/FaceController.swift :: FaceController.phase#0
 3eda6ab90028c2a0  Volocal/Face/FaceController.swift :: FaceController.phaseSince#0
 7a69000221b65cc4  Volocal/Face/FaceController.swift :: FaceController.pipelinePhase#0
@@ -291,11 +296,18 @@ a6c43e4d3c9dcfbf  Volocal/Face/FaceController.swift :: FaceController.shared#0
 733de6c307c643d8  Volocal/Face/FaceController.swift :: FaceController.sleepRampSec#0
 860b75cc6d21aa6f  Volocal/Face/FaceController.swift :: FaceController.sleepStart#0
 9398d973e928250c  Volocal/Face/FaceController.swift :: FaceController.smoothK#0
-d1c17d7fd4b138e0  Volocal/Face/FaceController.swift :: FaceController.snap#0
+1c24348943c3764f  Volocal/Face/FaceController.swift :: FaceController.snap#0
 a78545a12bcc52c1  Volocal/Face/FaceController.swift :: FaceController.spring#0
 4b56717516fcb3de  Volocal/Face/FaceController.swift :: FaceController.startBlink#0
 47180515d1a4c6e6  Volocal/Face/FaceController.swift :: FaceController.target#0
-d6da8e7c8dfa1ef5  Volocal/Face/FaceController.swift :: FaceController.tick#0
+815684d0d97ee757  Volocal/Face/FaceController.swift :: FaceController.thinking#0
+81115d5a0ebb6c93  Volocal/Face/FaceController.swift :: FaceController.thinkingForm#0
+38a8a4e2c77033a3  Volocal/Face/FaceController.swift :: FaceController.thinkingMinWeight#0
+aea621886021adf2  Volocal/Face/FaceController.swift :: FaceController.thinkingRampSec#0
+bca689d0085f5e21  Volocal/Face/FaceController.swift :: FaceController.thinkingTurns#0
+227c6ff039581cd0  Volocal/Face/FaceController.swift :: FaceController.thinkingWait#0
+45a1624db411c913  Volocal/Face/FaceController.swift :: FaceController.thinkingWeight#0
+3df6106c3b0c26cf  Volocal/Face/FaceController.swift :: FaceController.tick#0
 4bc5cf7f97abbe65  Volocal/Face/FaceController.swift :: FaceController.trigger#0
 772166b85f0bfdc7  Volocal/Face/FaceController.swift :: FaceController[hdr]#0
 6e6828d696424e58  Volocal/Face/FaceExtras.swift :: <rest>
@@ -495,4 +507,14 @@ dc2f8820b9bff31b  Volocal/Face/RobotFaceView.swift :: RobotFaceView.debugPaused#
 702f129c5d3903be  Volocal/Face/RobotFaceView.swift :: RobotFaceView.scenePhase#0
 b107351ad7ba73be  Volocal/Face/RobotFaceView.swift :: RobotFaceView.scratch#0
 d4404036e87f033b  Volocal/Face/RobotFaceView.swift :: RobotFaceView[hdr]#0
+55aac2c2aa641984  Volocal/Face/ThinkingExpression.swift :: <rest>
+3317c0dab8fd6018  Volocal/Face/ThinkingExpression.swift :: ThinkingChooser.choose#0
+cb8391f6ab25d6f2  Volocal/Face/ThinkingExpression.swift :: ThinkingChooser.formScore#0
+24a6c6136d608689  Volocal/Face/ThinkingExpression.swift :: ThinkingChooser.moodScore#0
+20cbdeab9ea0cc13  Volocal/Face/ThinkingExpression.swift :: ThinkingChooser[hdr]#0
+b8d0bf5ca17e6032  Volocal/Face/ThinkingExpression.swift :: ThinkingExpression.blinkRhythm#0
+48183dd01fc2ae15  Volocal/Face/ThinkingExpression.swift :: ThinkingExpression.motion#0
+6a74945fe60251ae  Volocal/Face/ThinkingExpression.swift :: ThinkingExpression.pose#0
+04e6c267d2d0c926  Volocal/Face/ThinkingExpression.swift :: ThinkingExpression[hdr]#0
+b20ab3bf37085fe3  Volocal/Face/ThinkingExpression.swift :: ThinkingForm[hdr]#0
 e7b6bbb75f31ac6c  validation/f04.sh :: <file>

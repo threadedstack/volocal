@@ -1,34 +1,36 @@
 {
   "cmd" : "inject_audio_during_job",
-  "endMs" : 810944130.64349997,
-  "id" : "c179850741125462",
-  "launch" : "20261228-181846-5f15",
+  "endMs" : 1104414306.498708,
+  "id" : "c179880087732502",
+  "launch" : "20270101-034903-9545",
   "ok" : true,
   "result" : {
     "atInject" : {
-      "backlog" : 19518,
+      "backlog" : 19621,
       "ceilingMB" : 4096,
       "embedder" : {
         "dims" : 384,
-        "lastEmbedMs" : 12.451052665710449,
+        "lastEmbedMs" : 13.069033622741699,
         "loaded" : true,
-        "loadMs" : 185.85407733917236,
+        "loadMs" : 104.0118932723999,
         "maxTokens" : 512,
-        "meanEmbedMs" : 22.774541525915051,
+        "meanEmbedMs" : 22.644176895882417,
         "residentMB" : 20,
-        "texts" : 6932,
+        "texts" : 6828,
         "threads" : 2
       },
-      "footprintMB" : 1517,
+      "footprintMB" : 1573,
       "idle" : {
         "blocker" : null,
         "break" : true,
         "breakSamples" : 1,
-        "breakSeconds" : 190.93748170835897,
+        "breakSeconds" : 234.80354079161771,
         "jobs" : [
           "prewarm",
           "build-read",
+          "perception",
           "notes",
+          "reflection",
           "topics",
           "embedding",
           "rollup"
@@ -60,11 +62,11 @@
         }
       },
       "job" : {
-        "cursor" : 56916,
-        "embedded" : 6905,
+        "cursor" : 56812,
+        "embedded" : 6801,
         "embeddedEntries" : 0,
         "failed" : 0,
-        "stoppedMidText" : 10
+        "stoppedMidText" : 9
       },
       "model" : {
         "file" : "bge-small-en-v1.5-q8_0.gguf",
@@ -79,13 +81,13 @@
         "lowPower" : false,
         "system" : false
       },
-      "vectors" : 56908
+      "vectors" : 56804
     },
-    "endedAt" : 820200221.525159,
+    "endedAt" : 820493689.40955305,
     "frames" : 40658,
     "sampleRate" : 16000,
-    "speechEndAt" : 820200220.02482998,
-    "startedAt" : 820200217.48255897
+    "speechEndAt" : 820493687.90928602,
+    "startedAt" : 820493685.36776304
   },
-  "startMs" : 810934633.382833
+  "startMs" : 1104403278.885958
 }

@@ -1,0 +1,92 @@
+{
+  "cmd" : "bg_wait",
+  "endMs" : 1092915606.947458,
+  "id" : "c17987893891785",
+  "launch" : "20270101-001953-f4ee",
+  "ok" : true,
+  "result" : {
+    "background" : {
+      "build" : {
+        "cellsRead" : 512,
+        "footprintMB" : 1446.7,
+        "readMs" : 3469.9986250000002
+      },
+      "forced" : null,
+      "inPlaceRewrites" : 0,
+      "lastBuild" : {
+        "buildTokens" : 11707,
+        "cellsRead" : 11496,
+        "footprintMB" : 1494.3,
+        "forced" : false,
+        "k" : 24,
+        "leaving" : 26,
+        "readMs" : 73288.492288000023
+      },
+      "lastSwap" : {
+        "entries" : 11496,
+        "ms" : 2.7598750000000001,
+        "positions" : 11496,
+        "way" : 1
+      },
+      "mechanism" : 2,
+      "mechanismLabel" : "second sequence in shared cells",
+      "plan" : {
+        "build" : 17293,
+        "due" : true,
+        "k" : 5,
+        "leaving" : 2,
+        "path" : "sharedCells",
+        "threshold" : 19071.666666666668
+      },
+      "readCells" : 34786,
+      "readTokensPerSecond" : 150.9043752733335,
+      "stepInProgress" : true,
+      "swaps" : 1,
+      "swapWay" : 1
+    },
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 4,
+      "breakSeconds" : 27.132323666650336,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "perception",
+        "notes",
+        "reflection",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : "configuration",
+      "maxConcurrent" : 1,
+      "paused" : false,
+      "pending" : true,
+      "running" : "build-read",
+      "runs" : {
+        "build-read" : 7,
+        "prewarm" : 12
+      },
+      "stops" : {
+        "configuration" : 6,
+        "input" : 1,
+        "reset" : 3,
+        "speech" : 3
+      },
+      "stopStates" : {
+        "reset" : {
+          "job" : "build-read"
+        },
+        "speech" : {
+          "done" : 384,
+          "job" : "build-read",
+          "total" : 1089
+        }
+      }
+    },
+    "reached" : true,
+    "waitedMs" : 857.79500007629395
+  },
+  "startMs" : 1092914748.2059579
+}

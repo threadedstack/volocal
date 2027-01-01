@@ -1,42 +1,53 @@
 {
   "cmd" : "memory_search",
-  "endMs" : 810646480.135625,
-  "id" : "c179850712329026",
-  "launch" : "20261228-181807-35a0",
+  "endMs" : 1104066289.617708,
+  "id" : "c17988005402222",
+  "launch" : "20270101-034817-9be4",
   "ok" : true,
   "result" : {
-    "embedMs" : 28.556958999999999,
+    "embedMs" : 27.318791999999998,
     "excluded" : [
 
     ],
     "fts" : "\"hello\"*",
     "hits" : [
       {
-        "cosine" : 0.80827730894088745,
-        "id" : "C3B5E9D5-F71B-4D1A-855E-6219934E4FC2",
+        "cosine" : 0.67310106754302979,
+        "id" : "9A368570-BAD8-473E-9483-2A76EE66FDE9",
+        "score" : 0.032786885245901641,
+        "seq" : 1,
+        "speaker" : "assistant",
+        "text" : "The user asked for a three-word hello; the assistant said it.",
+        "textRank" : 1,
+        "ts" : 1798800527.3165169,
+        "vectorRank" : 1
+      },
+      {
+        "cosine" : 0.79300129413604736,
+        "id" : "13F86085-F689-4B01-AA55-2E3AB948018B",
         "neighbour" : {
-          "id" : "A71AB999-0EAC-4151-9B93-F68E6C6EC11C",
+          "id" : "3CEDA7CB-E477-4E2A-929A-160029BCA0F9",
           "seq" : 1,
           "speaker" : "user",
           "text" : "Say hello in three words.",
-          "ts" : 1798507106.3123531
+          "ts" : 1798800516.1938
         },
-        "score" : 0.032786885245901641,
+        "score" : 0.03252247488101534,
         "seq" : 2,
         "speaker" : "assistant",
-        "text" : "Hello there, friend.",
-        "textRank" : 1,
-        "ts" : 1798507114.54561,
+        "text" : "Hello! Good to hear your voice.",
+        "textRank" : 2,
+        "ts" : 1798800527.3165169,
         "vectorRank" : 1
       }
     ],
-    "scanMs" : 0.69012499999999999,
+    "scanMs" : 1.698,
     "textCandidates" : 2,
-    "textMs" : 11.457042,
-    "totalMs" : 65.221333410590887,
+    "textMs" : 3.0394580000000002,
+    "totalMs" : 46.262458432465792,
     "usedVectors" : true,
     "vectorCandidates" : 2,
     "vectorsScanned" : 2
   },
-  "startMs" : 810646397.29766595
+  "startMs" : 1104066242.763
 }

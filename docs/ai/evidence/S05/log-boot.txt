@@ -1,94 +1,79 @@
-2026-12-28T14:40:35.897Z [net] [net] path=satisfied interface=Wi-Fi expensive=false
-2026-12-28T14:40:35.916Z [settings] [settings] loaded v=4 migratedFrom=none path=settings.json apiKeySet=false
-2026-12-28T14:40:35.967Z [prompt] [prompt] composed persona=Default chars=803
-2026-12-28T14:40:36.001Z [ui] [ui] scene inactive
-2026-12-28T14:40:36.003Z [tts] [tts] become_active
-2026-12-28T14:40:36.024Z [persona] [persona] loaded count=1 active=Default
-2026-12-28T14:40:36.025Z [rules] [rules] loaded count=0
-2026-12-28T14:40:36.025Z [harness] [harness] started launch=20261228-074035-96eb root=/var/mobile/Containers/Data/Application/B649C0E6-7DDF-4772-BC4C-71C64CFE527E/Documents/harness
-2026-12-28T14:40:36.041Z [sentinel] [sentinel] clean launch=1979
-2026-12-28T14:40:36.664Z [model] [model] fit id=volocal-v3-Q4_K_S.gguf n_ctx=36864 chosen=36864 auto=36864 trained=262144 need_mb=1740.1 vision=false others_mb=12.0 ceiling_mb=4096.0 src=anchored fit=fits
-2026-12-28T14:40:36.664Z [model] [model] boot file=volocal-v3-Q4_K_S.gguf persisted=volocal-v3-Q4_K_S.gguf trusted=true badMarked=- notice=-
-2026-12-28T14:40:36.667Z [settings] [settings] applied model=volocal-v3-Q4_K_S.gguf ctx=true sampling=false voice=marius
-2026-12-28T14:40:36.668Z [prompt] [prompt] composed persona=Default chars=803
-2026-12-28T14:40:36.668Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.7 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
-2026-12-28T14:40:36.668Z [persona] [persona] applied name=Default tokens=73 truncated=false overrides=false model=none
-2026-12-28T14:40:36.685Z [camera] [camera] start position=front mode=onRequest foreground=true permission=authorized
-2026-12-28T14:40:36.689Z [harness] [harness] cmd id=c17984688366728 cmd=wait_ready t=772359415.3
-2026-12-28T14:40:36.689Z [stt] [stt] eou debounce=900ms
-2026-12-28T14:40:36.690Z [timeline] [timeline] open version=1 sqlite=3.54.0 turns=0
-2026-12-28T14:40:36.694Z [ui] [ui] scene active backgroundCount=129 foregroundCount=126
-2026-12-28T14:40:36.695Z [tts] [tts] become_active
-2026-12-28T14:40:36.699Z [timeline] [timeline] open version=2 sqlite=3.54.0 turns=40
-2026-12-28T14:40:36.711Z [timeline] [timeline] restored messages=0 rows=0 tokens=36864
-2026-12-28T14:40:36.777Z [llama] [llama] load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
-2026-12-28T14:40:36.802Z [mem] [mem] component=embedder delta_mb=20.2 footprint_mb=79.9
-2026-12-28T14:40:36.802Z [embed] [embed] loaded dims=384 n_ctx=512 threads=2 load_ms=89 resident_mb=20.2
-2026-12-28T14:40:36.805Z [audio] [audio] mic permission=granted
-2026-12-28T14:40:36.811Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
-2026-12-28T14:40:36.839Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
-2026-12-28T14:40:36.839Z [audio] [audio.out] tap installed rate=44100 hint=1470
-2026-12-28T14:40:36.916Z [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
-2026-12-28T14:40:36.916Z [audio] [audio] SharedAudioEngine started (TTS ready)
-2026-12-28T14:40:36.916Z [metrics] [STT (Parakeet EOU)] loading... snapshot: 81.7 MB
-2026-12-28T14:40:36.917Z [audio] [audio] route notification reason=3 (no recovery needed)
-2026-12-28T14:40:36.933Z [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/B649C0E6-7DDF-4772-BC4C-71C64CFE527E/Documents/models/parakeet-eou-streaming/320ms...
-2026-12-28T14:40:42.352Z [face] [face] blink dt=5.7s
-2026-12-28T14:40:47.206Z [stt] [stt] eou debounce=900ms
-2026-12-28T14:40:47.206Z [stt] Parakeet EOU ready
-2026-12-28T14:40:47.206Z [mem] [mem] component=stt delta_mb=101.9 footprint_mb=183.6
-2026-12-28T14:40:47.206Z [metrics] [STT (Parakeet EOU)] loaded. delta: 101.9 MB, total app: 183.6 MB
-2026-12-28T14:40:47.652Z [tts] [tts] voice fallback persisted=marius using=alba (not on disk)
-2026-12-28T14:40:47.652Z [tts] TTS warmup: running dummy generation...
-2026-12-28T14:40:47.763Z [tts] [tts] voice=alba loaded ms=110 cu=cpu model=stateful
-2026-12-28T14:40:47.763Z [tts] TTS warmup done
-2026-12-28T14:40:47.763Z [mem] [mem] component=tts delta_mb=73.7 footprint_mb=257.2
-2026-12-28T14:40:47.763Z [metrics] [LLM (llama.cpp)] loading... snapshot: 257.2 MB
-2026-12-28T14:40:47.766Z [settings] [settings] sentinel begin model=volocal-v3-Q4_K_S.gguf staleLaunches=0
-2026-12-28T14:40:48.185Z [llm] [llm.local] old context freed before the new one is created footprint_mb=256.5 live_contexts=0
-2026-12-28T14:40:48.206Z [sentinel] [sentinel] begin op=loading path=volocal-v3-Q4_K_S.gguf
-2026-12-28T14:40:48.508Z [llama] [llama] model has unused tensor blk.24.attn_norm.weight (size = 8192 bytes) -- ignoring
-2026-12-28T14:40:48.508Z [llama] [llama] model has unused tensor blk.24.post_attention_norm.weight (size = 8192 bytes) -- ignoring
-2026-12-28T14:40:48.508Z [llama] [llama] model has unused tensor blk.24.attn_q.weight (size = 4718592 bytes) -- ignoring
-2026-12-28T14:40:48.508Z [llama] [llama] model has unused tensor blk.24.attn_k.weight (size = 589824 bytes) -- ignoring
-2026-12-28T14:40:48.508Z [llama] [llama] model has unused tensor blk.24.attn_v.weight (size = 589824 bytes) -- ignoring
-2026-12-28T14:40:48.508Z [llama] [llama] model has unused tensor blk.24.attn_output.weight (size = 2359296 bytes) -- ignoring
-2026-12-28T14:40:48.508Z [llama] [llama] model has unused tensor blk.24.attn_q_norm.weight (size = 1024 bytes) -- ignoring
-2026-12-28T14:40:48.508Z [llama] [llama] model has unused tensor blk.24.attn_k_norm.weight (size = 1024 bytes) -- ignoring
-2026-12-28T14:40:48.508Z [llama] [llama] model has unused tensor blk.24.ffn_gate.weight (size = 7077888 bytes) -- ignoring
-2026-12-28T14:40:48.508Z [llama] [llama] model has unused tensor blk.24.ffn_down.weight (size = 7077888 bytes) -- ignoring
-2026-12-28T14:40:48.508Z [llama] [llama] model has unused tensor blk.24.ffn_up.weight (size = 7077888 bytes) -- ignoring
-2026-12-28T14:40:48.508Z [llama] [llama] model has unused tensor blk.24.nextn.eh_proj.weight (size = 4718592 bytes) -- ignoring
-2026-12-28T14:40:48.508Z [llama] [llama] model has unused tensor blk.24.nextn.enorm.weight (size = 8192 bytes) -- ignoring
-2026-12-28T14:40:48.508Z [llama] [llama] model has unused tensor blk.24.nextn.hnorm.weight (size = 8192 bytes) -- ignoring
-2026-12-28T14:40:48.508Z [llama] [llama] model has unused tensor blk.24.nextn.shared_head_norm.weight (size = 8192 bytes) -- ignoring
-2026-12-28T14:40:48.628Z [llm] [llm.local] n_ctx=36864 automatic=0 trained=262144 reserve_mb=653.3
-2026-12-28T14:40:48.791Z [llm] [llm.local] ctx n_ctx=36864 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=497.7
-2026-12-28T14:40:48.805Z [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
-2026-12-28T14:40:48.805Z [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
-2026-12-28T14:40:48.807Z [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-2026-12-28T14:40:49.118Z [llm] [mem] est=551.6 actual=567.6 err=-2.8% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=497.7 weights_mb=1178.1
-2026-12-28T14:40:49.120Z [llm] [llm.local] load ms=1040 footprint=824 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
-2026-12-28T14:40:49.123Z [llm] [model] load id=volocal-v3-Q4_K_S.gguf ms=1356 via=load size_mb=1178.1
-2026-12-28T14:40:49.129Z [settings] [settings] sentinel cleared
-2026-12-28T14:40:49.130Z [mem] [mem] component=llm delta_mb=566.9 footprint_mb=824.1
-2026-12-28T14:40:49.141Z [idle] [idle] run job=notes
-2026-12-28T14:40:50.090Z [vision] [vision] load ms=957 footprint_delta_mb=708.6 gpu=true mrope=true path=mmproj-Qwen_Qwen3.5-2B-f16.gguf
-2026-12-28T14:40:50.098Z [vision] [vision] coordinator loaded projector=mmproj-Qwen_Qwen3.5-2B-f16.gguf llm_mode=localOnly camera=onRequest
-2026-12-28T14:40:50.104Z [llm] [prompt] tokens=192 instr_tokens=146
-2026-12-28T14:40:50.104Z [metrics] [LLM (llama.cpp)] loaded. delta: 1279.3 MB, total app: 1536.5 MB
-2026-12-28T14:40:50.105Z [pipeline] [mem] boot_order=stt,tts,llm coreml_first=true
-2026-12-28T14:40:50.105Z [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1178.1
-2026-12-28T14:40:50.106Z [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=1536.5 footprint_mb=1536.5 available_mb=2559.5
-2026-12-28T14:40:50.107Z [boot] [boot] online ready_ms=14212
-2026-12-28T14:40:50.123Z [idle] [idle] stop job=notes reason=configuration
-2026-12-28T14:40:50.175Z [ui] [ui] keepAwake=on
-2026-12-28T14:40:50.515Z [prompt] [prompt] composed persona=Default chars=803
-2026-12-28T14:40:50.517Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.7 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
-2026-12-28T14:40:50.517Z [persona] [persona] applied name=Default tokens=45 truncated=false overrides=false model=none
-2026-12-28T14:40:50.523Z [idle] [idle] run job=notes
-2026-12-28T14:40:50.616Z [harness] [harness] done id=c17984688366728 cmd=wait_ready ok=true ms=13927.3
-2026-12-28T14:40:52.387Z [harness] [harness] cmd id=c179846885231748 cmd=state t=772375113.1
-2026-12-28T14:40:58.822Z [tool] [tool] format=qwen35 source=template arch=qwen35
-2026-12-28T14:40:58.829Z [harness] [harness] done id=c179846885231748 cmd=state ok=true ms=6441.8
-2026-12-28T14:40:59.859Z [harness] [harness] cmd id=c179846885927593 cmd=logs t=772382585.4
+2027-01-01T09:15:33.239Z [net] [net] path=satisfied interface=Wi-Fi expensive=false
+2027-01-01T09:15:33.278Z [settings] [settings] loaded v=4 migratedFrom=none path=settings.json apiKeySet=false
+2027-01-01T09:15:33.360Z [prompt] [prompt] composed persona=Default chars=1074
+2027-01-01T09:15:33.421Z [ui] [ui] scene inactive
+2027-01-01T09:15:33.422Z [tts] [tts] become_active
+2027-01-01T09:15:33.457Z [persona] [persona] loaded count=1 active=Default
+2027-01-01T09:15:33.458Z [rules] [rules] loaded count=0
+2027-01-01T09:15:33.460Z [harness] [harness] started launch=20270101-021533-9ac7 root=/var/mobile/Containers/Data/Application/B836C0E0-0D98-4F45-AE1F-32C52D7DD8DC/Documents/harness
+2027-01-01T09:15:33.490Z [sentinel] [sentinel] clean launch=2639
+2027-01-01T09:15:34.412Z [model] [model] fit id=volocal-v5-Q4_K_S.gguf n_ctx=36864 chosen=36864 auto=36864 trained=262144 need_mb=1581.1 vision=false others_mb=12.1 ceiling_mb=4096.0 src=anchored fit=fits
+2027-01-01T09:15:34.412Z [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+2027-01-01T09:15:34.416Z [settings] [settings] applied model=volocal-v5-Q4_K_S.gguf ctx=true sampling=false voice=marius
+2027-01-01T09:15:34.418Z [prompt] [prompt] composed persona=Default chars=1074
+2027-01-01T09:15:34.418Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.7 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
+2027-01-01T09:15:34.418Z [persona] [persona] applied name=Default tokens=163 truncated=false overrides=false model=none
+2027-01-01T09:15:34.443Z [camera] [camera] start position=front mode=onRequest foreground=true permission=authorized
+2027-01-01T09:15:34.449Z [timeline] [timeline] open version=1 sqlite=3.54.0 turns=0
+2027-01-01T09:15:34.450Z [harness] [harness] cmd id=c179879493312838 cmd=wait_ready t=1098459392.3
+2027-01-01T09:15:34.451Z [stt] [stt] eou debounce=900ms
+2027-01-01T09:15:34.453Z [ui] [ui] scene active backgroundCount=170 foregroundCount=158
+2027-01-01T09:15:34.454Z [tts] [tts] become_active
+2027-01-01T09:15:34.458Z [timeline] [timeline] open version=2 sqlite=3.54.0 turns=7
+2027-01-01T09:15:34.483Z [timeline] [timeline] restored messages=0 rows=0 tokens=36864
+2027-01-01T09:15:34.580Z [llama] [llama] load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+2027-01-01T09:15:34.610Z [mem] [mem] component=embedder delta_mb=34.3 footprint_mb=80.6
+2027-01-01T09:15:34.610Z [embed] [embed] loaded dims=384 n_ctx=512 threads=2 load_ms=126 resident_mb=34.3
+2027-01-01T09:15:34.614Z [audio] [audio] mic permission=granted
+2027-01-01T09:15:34.623Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2027-01-01T09:15:34.685Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2027-01-01T09:15:34.694Z [audio] [audio.out] tap installed rate=44100 hint=1470
+2027-01-01T09:15:34.769Z [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
+2027-01-01T09:15:34.769Z [audio] [audio] SharedAudioEngine started (TTS ready)
+2027-01-01T09:15:34.769Z [metrics] [STT (Parakeet EOU)] loading... snapshot: 107.1 MB
+2027-01-01T09:15:34.778Z [audio] [audio] route notification reason=3 (no recovery needed)
+2027-01-01T09:15:34.801Z [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/B836C0E0-0D98-4F45-AE1F-32C52D7DD8DC/Documents/models/parakeet-eou-streaming/320ms...
+2027-01-01T09:15:40.106Z [face] [face] blink dt=5.7s
+2027-01-01T09:15:45.484Z [stt] [stt] eou debounce=900ms
+2027-01-01T09:15:45.484Z [stt] Parakeet EOU ready
+2027-01-01T09:15:45.484Z [mem] [mem] component=stt delta_mb=99.1 footprint_mb=206.2
+2027-01-01T09:15:45.484Z [metrics] [STT (Parakeet EOU)] loaded. delta: 99.1 MB, total app: 206.2 MB
+2027-01-01T09:15:45.883Z [tts] [tts] voice fallback persisted=marius using=alba (not on disk)
+2027-01-01T09:15:45.883Z [tts] TTS warmup: running dummy generation...
+2027-01-01T09:15:45.985Z [tts] [tts] voice=alba loaded ms=102 cu=cpu model=stateful
+2027-01-01T09:15:45.986Z [tts] TTS warmup done
+2027-01-01T09:15:45.986Z [mem] [mem] component=tts delta_mb=73.8 footprint_mb=280.0
+2027-01-01T09:15:45.986Z [metrics] [LLM (llama.cpp)] loading... snapshot: 280.0 MB
+2027-01-01T09:15:45.988Z [settings] [settings] sentinel begin model=volocal-v5-Q4_K_S.gguf staleLaunches=0
+2027-01-01T09:15:46.415Z [llm] [llm.local] old context freed before the new one is created footprint_mb=279.3 live_contexts=0
+2027-01-01T09:15:46.433Z [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+2027-01-01T09:15:46.788Z [llm] [llm.local] n_ctx=36864 automatic=0 trained=262144 reserve_mb=653.3
+2027-01-01T09:15:46.913Z [llm] [llm.local] ctx n_ctx=36864 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=501.9
+2027-01-01T09:15:46.925Z [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
+2027-01-01T09:15:46.925Z [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
+2027-01-01T09:15:46.927Z [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+2027-01-01T09:15:47.236Z [llm] [mem] est=550.3 actual=573.9 err=-4.1% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=501.9 weights_mb=1020.4
+2027-01-01T09:15:47.237Z [llm] [llm.local] load ms=937 footprint=853 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
+2027-01-01T09:15:47.237Z [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1249 via=load size_mb=1020.4
+2027-01-01T09:15:47.243Z [settings] [settings] sentinel cleared
+2027-01-01T09:15:47.243Z [mem] [mem] component=llm delta_mb=573.2 footprint_mb=853.2
+2027-01-01T09:15:47.256Z [idle] [idle] run job=notes
+2027-01-01T09:15:48.170Z [vision] [vision] load ms=921 footprint_delta_mb=708.6 gpu=true mrope=true path=mmproj-Qwen_Qwen3.5-2B-f16.gguf
+2027-01-01T09:15:48.175Z [vision] [vision] coordinator loaded projector=mmproj-Qwen_Qwen3.5-2B-f16.gguf llm_mode=localOnly camera=onRequest
+2027-01-01T09:15:48.180Z [llm] [prompt] tokens=252 instr_tokens=146
+2027-01-01T09:15:48.180Z [metrics] [LLM (llama.cpp)] loaded. delta: 1285.6 MB, total app: 1565.6 MB
+2027-01-01T09:15:48.180Z [pipeline] [mem] boot_order=stt,tts,llm coreml_first=true
+2027-01-01T09:15:48.180Z [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1020.4
+2027-01-01T09:15:48.181Z [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=1565.6 footprint_mb=1565.6 available_mb=2530.4
+2027-01-01T09:15:48.183Z [boot] [boot] online ready_ms=14948
+2027-01-01T09:15:48.215Z [idle] [idle] stop job=notes reason=configuration
+2027-01-01T09:15:48.254Z [ui] [ui] keepAwake=on
+2027-01-01T09:15:48.583Z [prompt] [prompt] composed persona=Default chars=1074
+2027-01-01T09:15:48.585Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.7 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
+2027-01-01T09:15:48.585Z [persona] [persona] applied name=Default tokens=105 truncated=false overrides=false model=none
+2027-01-01T09:15:48.588Z [idle] [idle] run job=notes
+2027-01-01T09:15:48.636Z [harness] [harness] done id=c179879493312838 cmd=wait_ready ok=true ms=14185.3
+2027-01-01T09:15:50.027Z [harness] [harness] cmd id=c179879494925868 cmd=state t=1098474968.9
+2027-01-01T09:15:50.034Z [tool] [tool] format=qwen35 source=template arch=qwen35
+2027-01-01T09:15:56.695Z [harness] [harness] done id=c179879494925868 cmd=state ok=true ms=6667.9
+2027-01-01T09:15:57.711Z [harness] [harness] cmd id=c179879495719391 cmd=logs t=1098482652.9

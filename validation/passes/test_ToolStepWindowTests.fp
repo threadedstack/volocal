@@ -1,4 +1,4 @@
-47e912f839c7b71eff0a5a3529ea3f53cd4ec8977a74a24d3fce9297de0bc105
+e8fb7e94469f9573a782ea38caf649d08d5e93813fcd45d3f880cbc007c18515
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -178,12 +178,12 @@ d344a2122f48dc43  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.dro
 0ff2b77d3eb148c7  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.fittedMessage#0
 ce8ed59316455393  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.generationTask#0
 f50a86b9054807bb  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.ggufMeta#0
-8e4be5157a397543  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.handleMemoryWarning#0
+04f26dfc7d119c23  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.handleMemoryWarning#0
 318231a48cc5f85d  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.historyAnchor#0
 e44f2e2123346f0f  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.historyStart#0
 badc96f22a09e21c  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.init#0
 0f3e15593d97a2bc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.isBackgrounded#0
-ee1f0578384119a2  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.isGenerating#0
+0ff983cb679f9a46  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.isGenerating#0
 7b72de944c6dfd0b  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.isInactive#0
 fc838aea08b15d61  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.isVisionLoaded#0
 4aeb19c584e4b59b  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.lastBudgetCapture#0
@@ -205,7 +205,7 @@ f57b57222b14313f  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.las
 e0dc07a61069f07a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.lastWarningProjectorLoaded#0
 619ab67479bf9fe7  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.lastWarningShed#0
 e6195f217e280e03  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.liveContextsAtLastCreate#0
-f4a291f3244fbf06  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.llamaContext#0
+2b8f0b6ea8b2b3dd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.llamaContext#0
 e313b81a03c1c8bc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.loadGeneration#0
 4fcaed84bbeca294  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.loadModel#0
 9632472b545c70eb  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.loadModel#1
@@ -251,9 +251,12 @@ f39fc0ad88fccfbc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.reb
 5ff18ffcacff758f  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.resignCount#0
 bbd1e10fd650f652  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.response#0
 5f4ede713fdeff9a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.retainedID#0
+001f4963db96a96c  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.runDeferredWarning#0
 a0633984101d4090  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.sampling#0
 496518316ceb89c7  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.samplingIsUserSet#0
 cd3ae691fdbde9f9  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.selectGGUFTemplate#0
+b0beff08ea3b7279  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.settlePending#0
+f9086606521d11ff  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.settleTurn#0
 82a34057551d5cd2  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.settledDefaults#0
 eca216ffd6c206a3  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.settledExtraKey#0
 d0e6c6645ca98094  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.settledThisLoad#0
@@ -281,6 +284,7 @@ bc22917054f8d0e0  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.vis
 3e44a19e3d7e5822  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.visionDropPending#0
 f57ce91e23054180  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.visionDroppedByWarning#0
 8e1ff4947e663223  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.visionPath#0
+fce47cb9294c1fbc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.warningDeferred#0
 ef3aefe8050a9afd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.warningHistory#0
 7a52f51085e0c08f  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.willResignActive#0
 2b500241f8dc2aec  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider[hdr]#0
@@ -338,18 +342,19 @@ ae818ba22d7d7f60  Volocal/LLM/PromptFitter.swift :: PromptFitter[hdr]#0
 0e13a98c2c01402f  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.full#0
 21f21ec04764cafc  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.instruction#0
 bc14ca6a799f901b  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.memory#0
+eeff19d376526c75  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.perception#0
 cfa506f62268af19  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.persona#0
 baa79e2f1d8dee73  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.personaName#0
 d940532de3eacee8  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.personaSide#0
 6a7f5a622f272064  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.rules#0
-787d913d30292cb0  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.suffix#0
+f7ae40821e2d857c  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.suffix#0
 958b1d6e82e10a24  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed[hdr]#0
-2153f9f44f67bc40  Volocal/Persona/PromptComposer.swift :: PromptComposer.compose#0
+282ea1d1a368e6bc  Volocal/Persona/PromptComposer.swift :: PromptComposer.compose#0
 ef607919326ab2f0  Volocal/Persona/PromptComposer.swift :: PromptComposer.debugLead#0
 d1eae26c1e0e7694  Volocal/Persona/PromptComposer.swift :: PromptComposer.defaultPersonaName#0
-e9163c61097a44de  Volocal/Persona/PromptComposer.swift :: PromptComposer.defaultPersonaText#0
+9201792a8453addf  Volocal/Persona/PromptComposer.swift :: PromptComposer.defaultPersonaText#0
 a020856f1785213b  Volocal/Persona/PromptComposer.swift :: PromptComposer.render#0
-a1311516a0e58559  Volocal/Persona/PromptComposer.swift :: PromptComposer.sanitizePersona#0
+91bd91f227c8f9b3  Volocal/Persona/PromptComposer.swift :: PromptComposer.sanitizePersona#0
 d7805f9943c5f091  Volocal/Persona/PromptComposer.swift :: PromptComposer.separator#0
 dd7b79280d1bf545  Volocal/Persona/PromptComposer.swift :: PromptComposer.suffix#0
 f5c51784d74f0dc3  Volocal/Persona/PromptComposer.swift :: PromptComposer[hdr]#0
@@ -534,9 +539,12 @@ d428a0a1d03e0f03  Volocal/Vision/ContinuousFrames.swift :: FrameEncoder.isVision
 3a7233a1f9480734  Volocal/Vision/ContinuousFrames.swift :: FrameEncoder.visionPath#0
 d8207e5619cc394a  Volocal/Vision/ContinuousFrames.swift :: FrameEncoder[hdr]#0
 76f603fd4c68b911  Volocal/Vision/ContinuousFrames.swift :: LocalLlamaProvider[hdr]#0
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
@@ -551,11 +559,16 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
-4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
+74987f8045e886b0  VolocalTests/Resources/perception-instruction.txt :: <file>
+ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
+4b16c78f194fe117  VolocalTests/Resources/reflection-input.txt :: <file>
+e12a98c61f1ef320  VolocalTests/Resources/reflection-prompt.txt :: <file>
 7ac2be4511318c88  VolocalTests/Resources/rules-memory-block.txt :: <file>
+c740d89a2a915fb8  VolocalTests/Resources/situation-report-quiet.txt :: <file>
+eb5811e7172ef60c  VolocalTests/Resources/situation-report.txt :: <file>
 9087f86a8a41bf9e  VolocalTests/Resources/tool-golden/tool-golden-templates.json :: <file>
 0276ae1d7250b121  VolocalTests/Resources/tool-golden/tool-golden.json :: <file>
 44c2f46b715f585c  VolocalTests/Resources/tool-golden/tool-vocab-qwen2.gguf :: <file>

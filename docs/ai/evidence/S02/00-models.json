@@ -1,17 +1,17 @@
 {
   "cmd" : "list_models",
-  "endMs" : 823661052.72099996,
-  "id" : "c17985201387098",
-  "launch" : "20261228-215523-7723",
+  "endMs" : 1098115940.4580829,
+  "id" : "c179879459019477",
+  "launch" : "20270101-020935-87b2",
   "ok" : true,
   "result" : {
-    "active" : "volocal-v4-Q4_K_S.gguf",
-    "activeModelID" : "volocal-v4-Q4_K_S.gguf",
+    "active" : "volocal-v5-Q4_K_S.gguf",
+    "activeModelID" : "volocal-v5-Q4_K_S.gguf",
     "chip" : "A15",
     "deviceTier" : "mid",
     "identifier" : "iPhone14,3",
     "local" : {
-      "freeBytes" : 46798270281,
+      "freeBytes" : 40529101723,
       "importing" : false,
       "models" : [
         {
@@ -38,7 +38,7 @@
           "visionCapable" : false
         },
         {
-          "addedAt" : 1798466857.7305419,
+          "addedAt" : 1798605799.286787,
           "displayName" : "Gemma 3 1B",
           "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
           "meta" : {
@@ -260,17 +260,50 @@
           },
           "uiID" : "threadedstack_volocal_volocal-v4-Q4_K_S.gguf",
           "visionCapable" : true
+        },
+        {
+          "addedAt" : 1798692948.359585,
+          "displayName" : "Volocal v5",
+          "id" : "threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf",
+          "meta" : {
+            "arch" : "qwen35",
+            "hasTemplate" : true,
+            "name" : "Merged",
+            "nCtxTrain" : 262144,
+            "nParams" : 1881825088,
+            "paramsLabel" : "1.9B",
+            "tensorCount" : 320,
+            "version" : 3
+          },
+          "mmprojRelativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
+          "mmprojSizeBytes" : 668227136,
+          "origin" : "preset",
+          "params" : 1881825088,
+          "paramsLabel" : "1.9B",
+          "projectorStatus" : "downloaded",
+          "relativePath" : "hf\/threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf",
+          "sizeBytes" : 1080942208,
+          "templateVerdict" : {
+            "mismatched" : [
+
+            ],
+            "ok" : true,
+            "source" : "jinja",
+            "templateID" : "gguf"
+          },
+          "uiID" : "threadedstack_volocal_volocal-v5-Q4_K_S.gguf",
+          "visionCapable" : true
         }
       ],
       "partialBytes" : 0,
-      "totalBytes" : 11893120160
+      "totalBytes" : 12974062368
     },
     "ramBand" : "4-6",
     "ramBytes" : 5913853952,
     "selector" : {
-      "active" : "volocal-v4-Q4_K_S.gguf",
+      "active" : "volocal-v5-Q4_K_S.gguf",
       "failure" : null,
-      "loadState" : "ready:volocal-v4-Q4_K_S.gguf",
+      "loadState" : "ready:volocal-v5-Q4_K_S.gguf",
       "notice" : null,
       "pending" : null,
       "selectCount" : 0,
@@ -278,5 +311,5 @@
     },
     "socClass" : "mid"
   },
-  "startMs" : 823660968.05287504
+  "startMs" : 1098115840.0587909
 }

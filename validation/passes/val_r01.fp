@@ -1,4 +1,4 @@
-0adfef0674e045457841b9003c812676c26262bfb36c568a46f786bb7814f522
+5fe3194a53a0cabe189d1097f0c2ba6023f94ca3704d073b35e1915c5612614d
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -142,25 +142,37 @@ c23157c90d9e32bc  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore
 12f6d749d3a34ade  Volocal/Debug/HarnessCommandsCore.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/LLMManager.swift :: <rest>
 0f8cadc73f7f1d7e  Volocal/LLM/LLMManager.swift :: LLMManager.alwaysRules#0
-70f09b9045de942a  Volocal/LLM/LLMManager.swift :: LLMManager.applyPrompt#0
+3d1317c4678b2da4  Volocal/LLM/LLMManager.swift :: LLMManager.applyPrompt#0
 9e8be14abf692734  Volocal/LLM/LLMManager.swift :: LLMManager.backend#0
 77b0fb729686fa61  Volocal/LLM/LLMManager.swift :: LLMManager.backendOverride#0
 5c5ee1307b2e2a2a  Volocal/LLM/LLMManager.swift :: LLMManager.cancel#0
 eaeb02e66f745b80  Volocal/LLM/LLMManager.swift :: LLMManager.composed#0
-80fe20bd3193d558  Volocal/LLM/LLMManager.swift :: LLMManager.effectiveBackendID#0
-9e067580aa844aed  Volocal/LLM/LLMManager.swift :: LLMManager.init#0
+97941abcd9050dcc  Volocal/LLM/LLMManager.swift :: LLMManager.effectiveBackendID#0
+9488a46e210c4db1  Volocal/LLM/LLMManager.swift :: LLMManager.effectiveModelID#0
+9112101edde953c5  Volocal/LLM/LLMManager.swift :: LLMManager.followMode#0
+ec0ca71d517e85d5  Volocal/LLM/LLMManager.swift :: LLMManager.init#0
 b73c63d33b20a26e  Volocal/LLM/LLMManager.swift :: LLMManager.isModelLoaded#0
+72c82b62b07badf2  Volocal/LLM/LLMManager.swift :: LLMManager.lastMode#0
+33b60034419221f8  Volocal/LLM/LLMManager.swift :: LLMManager.loadModel#0
+b67a134f871d698f  Volocal/LLM/LLMManager.swift :: LLMManager.loadSeq#0
 1064f7a1f500a755  Volocal/LLM/LLMManager.swift :: LLMManager.loadState#0
 84b50e307be1153a  Volocal/LLM/LLMManager.swift :: LLMManager.loadedModelID#0
 1b466e0a4f186de7  Volocal/LLM/LLMManager.swift :: LLMManager.local#0
+4a3f978dfee88824  Volocal/LLM/LLMManager.swift :: LLMManager.modelSizeBytes#0
+ae093b77bf5647ea  Volocal/LLM/LLMManager.swift :: LLMManager.pendingModelID#0
 a3d69ea7c66068b9  Volocal/LLM/LLMManager.swift :: LLMManager.remote#0
 202c584632f42999  Volocal/LLM/LLMManager.swift :: LLMManager.remoteCut#0
 746440fe705643ae  Volocal/LLM/LLMManager.swift :: LLMManager.remoteIfBuilt#0
 75028a257f92a840  Volocal/LLM/LLMManager.swift :: LLMManager.remoteRuleCount#0
 e001cc31ba9d2e84  Volocal/LLM/LLMManager.swift :: LLMManager.remoteWindowTokens#0
 eb38d0d30f0c217d  Volocal/LLM/LLMManager.swift :: LLMManager.router#0
+83a7bdb97208c69d  Volocal/LLM/LLMManager.swift :: LLMManager.swapModel#0
 921a118364c4b9d6  Volocal/LLM/LLMManager.swift :: LLMManager.systemPrompt#0
+cf8d642471003c87  Volocal/LLM/LLMManager.swift :: LLMManager.trackedLoad#0
+49a6d556275302da  Volocal/LLM/LLMManager.swift :: LLMManager.unloadModel#0
+92d53b8803188e23  Volocal/LLM/LLMManager.swift :: LLMManager.wanted#0
 4b87aaadec974bd6  Volocal/LLM/LLMManager.swift :: LLMManager[hdr]#0
+c53f2f6281522d61  Volocal/LLM/LLMManager.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/RemoteOpenAIProvider.swift :: <rest>
 e1c9adff3b55355f  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteError.errorDescription#0
 28ff8be439326855  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteError.reason#0
@@ -203,5 +215,5 @@ c773952117afc220  Volocal/LLM/RemoteOpenAIProvider.swift :: StallClock[hdr]#0
 55aac2c2aa641984  Volocal/LLM/SSEParser.swift :: <rest>
 b027fd0669d06c6f  Volocal/LLM/SSEParser.swift :: SSEEvent.data#0
 7d618e5c32943ad5  Volocal/LLM/SSEParser.swift :: SSEEvent[hdr]#0
-8a5cfc89b49c89a1  scripts/mac-llm-server.sh :: <file>
+4e1b6a2ebf7c13ab  scripts/mac-llm-server.sh :: <file>
 cc23b1b7b1d436a7  validation/r01.sh :: <file>

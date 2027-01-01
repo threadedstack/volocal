@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 806721946.21166599,
-  "id" : "c179850318420267",
-  "launch" : "20261228-171130-ef79",
+  "endMs" : 1093622796.2790411,
+  "id" : "c179879007721732",
+  "launch" : "20270101-005324-c563",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 7720.8461667178199,
-    "history" : 2,
+    "firstTokenMs" : 12338.713791687042,
+    "history" : 4,
     "prefix" : {
-      "mode" : "full",
+      "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 0,
-      "total" : 771
+      "reused" : 920,
+      "total" : 1001
     },
     "recall" : {
       "block" : "",
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 100,
+      "seq" : 99,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "Sorry, I don't know that one. I can't make things out from here, so I can't name a colour for it.",
+    "reply" : "I don't know, my connection is down and I have no knowledge stored. I can't say right now, so I'll go on guessing.",
     "toolCalls" : [
-
+      "knowledge_search"
     ],
     "toolResults" : [
-
+      {
+        "name" : "knowledge_search",
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}"
+      }
     ],
-    "totalMs" : 14840.415625018068
+    "totalMs" : 19970.072791678831
   },
-  "startMs" : 806707105.34195805
+  "startMs" : 1093602825.8126659
 }

@@ -1,251 +1,491 @@
-982100815.3 20261230-175617-126d INFO [sentinel] [sentinel] clean launch=2522
-982101318.7 20261230-175617-126d INFO [model] [model] boot file=volocal-v4-Q4_K_S.gguf persisted=volocal-v4-Q4_K_S.gguf trusted=true badMarked=- notice=-
-982175134.9 20261230-175617-126d INFO [sentinel] [sentinel] begin op=loading path=volocal-v4-Q4_K_S.gguf
-982176656.5 20261230-175617-126d INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-982177170.6 20261230-175617-126d INFO [llm] [model] load id=volocal-v4-Q4_K_S.gguf ms=2476 via=load size_mb=1178.1
-982343653.2 20261230-180020-746e INFO [sentinel] [sentinel] clean launch=2523
-982343681.5 20261230-180020-746e INFO [model] [model] boot file=volocal-v4-Q4_K_S.gguf persisted=volocal-v4-Q4_K_S.gguf trusted=true badMarked=- notice=-
-982418592.2 20261230-180020-746e INFO [sentinel] [sentinel] begin op=loading path=volocal-v4-Q4_K_S.gguf
-982420464.6 20261230-180020-746e INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-982420777.6 20261230-180020-746e INFO [llm] [model] load id=volocal-v4-Q4_K_S.gguf ms=2929 via=load size_mb=1178.1
-982434203.1 20261230-180150-692c INFO [sentinel] [sentinel] clean launch=2524
-982434224.8 20261230-180150-692c INFO [model] [model] boot file=volocal-v4-Q4_K_S.gguf persisted=volocal-v4-Q4_K_S.gguf trusted=true badMarked=- notice=-
-982447702.8 20261230-180150-692c INFO [sentinel] [sentinel] begin op=loading path=volocal-v4-Q4_K_S.gguf
-982448306.1 20261230-180150-692c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-982448619.1 20261230-180150-692c INFO [llm] [model] load id=volocal-v4-Q4_K_S.gguf ms=1457 via=load size_mb=1178.1
-996482165.1 20261230-215558-5b1a INFO [sentinel] [sentinel] clean launch=2525
-996482188.9 20261230-215558-5b1a INFO [model] [model] boot file=volocal-v4-Q4_K_S.gguf persisted=volocal-v4-Q4_K_S.gguf trusted=false badMarked=- notice=-
-996538042.3 20261230-215558-5b1a INFO [sentinel] [sentinel] begin op=loading path=volocal-v4-Q4_K_S.gguf
-996540117.7 20261230-215558-5b1a INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996540432.2 20261230-215558-5b1a INFO [llm] [model] load id=volocal-v4-Q4_K_S.gguf ms=2812 via=load size_mb=1178.1
-996561628.4 20261230-215558-5b1a INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v4-Q4_K_S.gguf fit=fits trusted=true
-996561633.7 20261230-215558-5b1a INFO [llm] [model] unload id=volocal-v4-Q4_K_S.gguf freed_mb=1178.1
-996561668.2 20261230-215558-5b1a INFO [sentinel] [sentinel] begin op=reading-meta path=volocal-v5-Q4_K_S.gguf
-996562413.0 20261230-215558-5b1a INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996564136.4 20261230-215558-5b1a INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996565366.1 20261230-215558-5b1a INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=3732 via=swap size_mb=1020.4
-996565394.5 20261230-215558-5b1a INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=3757
-996589903.4 20261230-215558-5b1a INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
-996590661.0 20261230-215558-5b1a INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996591039.5 20261230-215558-5b1a INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996591552.3 20261230-215558-5b1a INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1222 via=swap size_mb=1020.4
-996596805.6 20261230-215558-5b1a INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
-996597742.1 20261230-215558-5b1a INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996598100.5 20261230-215558-5b1a INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996598621.1 20261230-215558-5b1a INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1400 via=swap size_mb=1020.4
-996603726.0 20261230-215558-5b1a INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
-996604685.6 20261230-215558-5b1a INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996605041.0 20261230-215558-5b1a INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996605556.6 20261230-215558-5b1a INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1401 via=swap size_mb=1020.4
-996627467.3 20261230-215823-73b8 INFO [sentinel] [sentinel] clean launch=2526
-996627486.8 20261230-215823-73b8 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-996638788.7 20261230-215823-73b8 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996639357.3 20261230-215823-73b8 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996639665.6 20261230-215823-73b8 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1310 via=load size_mb=1020.4
-996645833.3 20261230-215823-73b8 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
-996646575.7 20261230-215823-73b8 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996646951.3 20261230-215823-73b8 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996647264.1 20261230-215823-73b8 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1017 via=swap size_mb=1020.4
-996653422.6 20261230-215849-508e INFO [sentinel] [sentinel] clean launch=2527
-996653439.7 20261230-215849-508e INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-996664787.4 20261230-215849-508e INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996665321.3 20261230-215849-508e INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996665739.4 20261230-215849-508e INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1394 via=load size_mb=1020.4
-996672058.4 20261230-215849-508e INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
-996672797.5 20261230-215849-508e INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996673177.7 20261230-215849-508e INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996673487.9 20261230-215849-508e INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1014 via=swap size_mb=1020.4
-996679630.4 20261230-215915-77bc INFO [sentinel] [sentinel] clean launch=2528
-996679649.6 20261230-215915-77bc INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-996690970.1 20261230-215915-77bc INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996691503.1 20261230-215915-77bc INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996691817.4 20261230-215915-77bc INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1286 via=load size_mb=1020.4
-996698005.6 20261230-215915-77bc INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
-996698746.4 20261230-215915-77bc INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996699121.9 20261230-215915-77bc INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996699438.8 20261230-215915-77bc INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1014 via=swap size_mb=1020.4
-996722547.1 20261230-215958-5f85 INFO [sentinel] [sentinel] clean launch=2529
-996722563.2 20261230-215958-5f85 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-996733962.2 20261230-215958-5f85 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996734498.3 20261230-215958-5f85 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996734915.1 20261230-215958-5f85 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1490 via=load size_mb=1020.4
-996741434.7 20261230-220017-41e3 INFO [sentinel] [sentinel] clean launch=2530
-996741479.3 20261230-220017-41e3 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-996752517.2 20261230-220017-41e3 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996753023.5 20261230-220017-41e3 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996753333.7 20261230-220017-41e3 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1252 via=load size_mb=1020.4
-996760436.2 20261230-220036-bbb3 INFO [sentinel] [sentinel] clean launch=2531
-996760466.9 20261230-220036-bbb3 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-996771468.3 20261230-220036-bbb3 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996771963.2 20261230-220036-bbb3 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996772270.2 20261230-220036-bbb3 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1243 via=load size_mb=1020.4
-996794416.9 20261230-220110-7fc5 INFO [sentinel] [sentinel] clean launch=2532
-996794453.4 20261230-220110-7fc5 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-996805357.8 20261230-220110-7fc5 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996805759.2 20261230-220110-7fc5 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996806070.6 20261230-220110-7fc5 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1137 via=load size_mb=1020.4
-996813298.8 20261230-220129-8458 INFO [sentinel] [sentinel] clean launch=2533
-996813329.3 20261230-220129-8458 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-996824208.8 20261230-220129-8458 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996824697.2 20261230-220129-8458 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996825008.7 20261230-220129-8458 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1228 via=load size_mb=1020.4
-996831657.1 20261230-220148-db3a INFO [sentinel] [sentinel] clean launch=2534
-996831692.3 20261230-220148-db3a INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-996842687.9 20261230-220148-db3a INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996843189.3 20261230-220148-db3a INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996843504.2 20261230-220148-db3a INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1248 via=load size_mb=1020.4
-996878429.1 20261230-220234-ff74 INFO [sentinel] [sentinel] clean launch=2535
-996878461.8 20261230-220234-ff74 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-996889418.8 20261230-220234-ff74 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996889800.1 20261230-220234-ff74 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996890224.8 20261230-220234-ff74 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1232 via=load size_mb=1020.4
-996897855.3 20261230-220254-bef7 INFO [sentinel] [sentinel] clean launch=2536
-996897890.7 20261230-220254-bef7 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-996908386.1 20261230-220254-bef7 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996908860.3 20261230-220254-bef7 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996909167.9 20261230-220254-bef7 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1215 via=load size_mb=1020.4
-996930734.1 20261230-220327-55a8 INFO [sentinel] [sentinel] clean launch=2537
-996930768.4 20261230-220327-55a8 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-996943615.4 20261230-220327-55a8 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-996944284.6 20261230-220327-55a8 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-996944603.8 20261230-220327-55a8 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1414 via=load size_mb=1020.4
-997008987.4 20261230-220445-cc01 INFO [sentinel] [sentinel] clean launch=2538
-997009010.0 20261230-220445-cc01 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-997072871.6 20261230-220445-cc01 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-997075752.6 20261230-220445-cc01 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-997076062.1 20261230-220445-cc01 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=3643 via=load size_mb=1020.4
-997084344.8 20261230-220600-7466 INFO [sentinel] [sentinel] clean launch=2539
-997084382.0 20261230-220600-7466 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-997095922.5 20261230-220600-7466 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-997096507.0 20261230-220600-7466 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-997096822.3 20261230-220600-7466 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1336 via=load size_mb=1020.4
-997103670.3 20261230-220620-89c0 INFO [sentinel] [sentinel] clean launch=2540
-997103700.8 20261230-220620-89c0 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-997115253.0 20261230-220620-89c0 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-997115786.3 20261230-220620-89c0 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-997116103.6 20261230-220620-89c0 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1279 via=load size_mb=1020.4
-998189893.3 20261230-222426-b905 INFO [sentinel] [sentinel] clean launch=2541
-998189931.2 20261230-222426-b905 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-998254337.2 20261230-222426-b905 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-998256189.0 20261230-222426-b905 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-998256504.2 20261230-222426-b905 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=2600 via=load size_mb=1020.4
-998423231.3 20261230-222819-ad60 INFO [sentinel] [sentinel] clean launch=2542
-998423248.1 20261230-222819-ad60 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-998485214.6 20261230-222819-ad60 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-998487037.0 20261230-222819-ad60 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-998487351.4 20261230-222819-ad60 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=2579 via=load size_mb=1020.4
-998510115.1 20261230-222819-ad60 INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
-998510120.3 20261230-222819-ad60 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
-998510628.7 20261230-222819-ad60 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-998511039.3 20261230-222819-ad60 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-998511347.4 20261230-222819-ad60 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1226 via=swap size_mb=1020.4
-998511368.5 20261230-222819-ad60 INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1246
-998765047.0 20261230-223401-6e47 INFO [sentinel] [sentinel] clean launch=2543
-998765091.7 20261230-223401-6e47 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-998780528.9 20261230-223401-6e47 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-998781077.1 20261230-223401-6e47 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-998781394.2 20261230-223401-6e47 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1410 via=load size_mb=1020.4
-998782742.0 20261230-223401-6e47 INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
-998782746.6 20261230-223401-6e47 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
-998783247.0 20261230-223401-6e47 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-998783660.3 20261230-223401-6e47 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-998783974.1 20261230-223401-6e47 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1227 via=swap size_mb=1020.4
-998783989.4 20261230-223401-6e47 INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1239
-998820339.9 20261230-223401-6e47 INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
-998820343.3 20261230-223401-6e47 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
-998820839.6 20261230-223401-6e47 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-998821228.9 20261230-223401-6e47 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-998821536.0 20261230-223401-6e47 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1192 via=swap size_mb=1020.4
-998821557.7 20261230-223401-6e47 INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1210
-998951355.5 20261230-223707-3383 INFO [sentinel] [sentinel] clean launch=2544
-998951378.6 20261230-223707-3383 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-999014699.3 20261230-223707-3383 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-999016564.7 20261230-223707-3383 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-999016885.2 20261230-223707-3383 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=2622 via=load size_mb=1020.4
-999039577.1 20261230-223707-3383 INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
-999039582.1 20261230-223707-3383 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
-999040084.0 20261230-223707-3383 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-999040498.7 20261230-223707-3383 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-999040806.2 20261230-223707-3383 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1223 via=swap size_mb=1020.4
-999040823.6 20261230-223707-3383 INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1239
-999700049.3 20261230-224936-61c4 INFO [sentinel] [sentinel] clean launch=2545
-999700075.9 20261230-224936-61c4 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-999774296.6 20261230-224936-61c4 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-999776234.7 20261230-224936-61c4 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-999776547.1 20261230-224936-61c4 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=2690 via=load size_mb=1020.4
-999779084.3 20261230-224936-61c4 INFO [model] [model] select already id=volocal-v5-Q4_K_S.gguf
-999941216.7 20261230-225337-5df1 INFO [sentinel] [sentinel] clean launch=2546
-999941258.1 20261230-225337-5df1 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-999957229.7 20261230-225337-5df1 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-999957794.9 20261230-225337-5df1 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-999958111.6 20261230-225337-5df1 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1315 via=load size_mb=1020.4
-1000025510.1 20261230-225337-5df1 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-1000027153.6 20261230-225337-5df1 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-1000031812.8 20261230-225508-f31a INFO [sentinel] [sentinel] clean launch=2547
-1000031857.7 20261230-225508-f31a INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
-1000050874.2 20261230-225508-f31a INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-1000051455.2 20261230-225508-f31a INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-1000051763.1 20261230-225508-f31a INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1331 via=load size_mb=1020.4
-1000121910.8 20261230-225508-f31a INFO [model] [model] select already id=volocal-v5-Q4_K_S.gguf
-1000126657.8 20261230-225508-f31a WARN [model] [model] select rejected id=gemma-3-1b-it-Q4_K_M.gguf reason=wontFit
-1000128672.7 20261230-225508-f31a WARN [model] [model] select rejected id=does-not-exist.gguf reason=notDownloaded
-1000145253.4 20261230-225508-f31a INFO [model] [model] select id=gemma-3-1b-it-Q4_K_M.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
-1000145257.4 20261230-225508-f31a INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
-1000145968.2 20261230-225508-f31a INFO [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
-1000147348.6 20261230-225508-f31a INFO [llm] [tmpl] auto id=gguf source=llama_chat_apply known=gemma-3-1b-it ok=true thinking_policy=none
-1000147660.7 20261230-225508-f31a INFO [llm] [model] load id=gemma-3-1b-it-Q4_K_M.gguf ms=2403 via=swap size_mb=762.5
-1000147683.5 20261230-225508-f31a INFO [model] [model] select done id=gemma-3-1b-it-Q4_K_M.gguf ms=2420
-1000158733.4 20261230-225508-f31a INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=gemma-3-1b-it-Q4_K_M.gguf fit=fits trusted=true
-1000158738.4 20261230-225508-f31a INFO [llm] [model] unload id=gemma-3-1b-it-Q4_K_M.gguf freed_mb=762.5
-1000158786.7 20261230-225508-f31a INFO [model] [model] select id=gemma-3-1b-it-Q4_K_M.gguf from=volocal-v5-Q4_K_S.gguf fit=tight trusted=true
-1000158880.9 20261230-225508-f31a ERROR [llm] [model] load id=volocal-v5-Q4_K_S.gguf failed via=swap: The operation couldn’t be completed. (Swift.CancellationError error 1.)
-1000158881.1 20261230-225508-f31a INFO [model] [model] select superseded id=volocal-v5-Q4_K_S.gguf by=gemma-3-1b-it-Q4_K_M.gguf
-1000159209.0 20261230-225508-f31a INFO [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
-1000159532.6 20261230-225508-f31a INFO [llm] [tmpl] auto id=gguf source=llama_chat_apply known=gemma-3-1b-it ok=true thinking_policy=none
-1000159838.1 20261230-225508-f31a INFO [llm] [model] load id=gemma-3-1b-it-Q4_K_M.gguf ms=1049 via=swap size_mb=762.5
-1000159855.1 20261230-225508-f31a INFO [model] [model] select done id=gemma-3-1b-it-Q4_K_M.gguf ms=1060
-1000161366.2 20261230-225508-f31a INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=gemma-3-1b-it-Q4_K_M.gguf fit=fits trusted=true
-1000161371.8 20261230-225508-f31a INFO [llm] [model] unload id=gemma-3-1b-it-Q4_K_M.gguf freed_mb=762.5
-1000161405.4 20261230-225508-f31a INFO [model] [model] select id=gemma-3-1b-it-Q4_K_M.gguf from=volocal-v5-Q4_K_S.gguf fit=tight trusted=true
-1000161446.2 20261230-225508-f31a INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=gemma-3-1b-it-Q4_K_M.gguf fit=tight trusted=true
-1000161501.2 20261230-225508-f31a ERROR [llm] [model] load id=volocal-v5-Q4_K_S.gguf failed via=swap: The operation couldn’t be completed. (Swift.CancellationError error 1.)
-1000161501.4 20261230-225508-f31a INFO [model] [model] select superseded id=volocal-v5-Q4_K_S.gguf by=volocal-v5-Q4_K_S.gguf
-1000161501.6 20261230-225508-f31a ERROR [llm] [model] load id=gemma-3-1b-it-Q4_K_M.gguf failed via=swap: The operation couldn’t be completed. (Swift.CancellationError error 1.)
-1000161501.7 20261230-225508-f31a INFO [model] [model] select superseded id=gemma-3-1b-it-Q4_K_M.gguf by=volocal-v5-Q4_K_S.gguf
-1000161828.9 20261230-225508-f31a INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-1000162371.6 20261230-225508-f31a INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-1000162686.9 20261230-225508-f31a INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1238 via=swap size_mb=1020.4
-1000162708.8 20261230-225508-f31a INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1252
-1000165007.1 20261230-225508-f31a INFO [model] [model] select id=gemma-3-1b-it-Q4_K_M.gguf from=volocal-v5-Q4_K_S.gguf fit=tight trusted=true
-1000165012.2 20261230-225508-f31a INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
-1000165560.5 20261230-225508-f31a INFO [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
-1000166896.4 20261230-225508-f31a INFO [llm] [tmpl] auto id=gguf source=llama_chat_apply known=gemma-3-1b-it ok=true thinking_policy=none
-1000167308.9 20261230-225508-f31a INFO [llm] [model] load id=gemma-3-1b-it-Q4_K_M.gguf ms=2296 via=swap size_mb=762.5
-1000167330.7 20261230-225508-f31a INFO [model] [model] select done id=gemma-3-1b-it-Q4_K_M.gguf ms=2313
-1000171198.5 20261230-225727-8bd7 INFO [sentinel] [sentinel] clean launch=2548
-1000171209.1 20261230-225727-8bd7 INFO [model] [model] boot file=gemma-3-1b-it-Q4_K_M.gguf persisted=gemma-3-1b-it-Q4_K_M.gguf trusted=true badMarked=- notice=-
-1000182291.9 20261230-225727-8bd7 INFO [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
-1000182714.0 20261230-225727-8bd7 INFO [llm] [tmpl] auto id=gguf source=llama_chat_apply known=gemma-3-1b-it ok=true thinking_policy=none
-1000183025.9 20261230-225727-8bd7 INFO [llm] [model] load id=gemma-3-1b-it-Q4_K_M.gguf ms=1165 via=load size_mb=762.5
-1000185398.2 20261230-225727-8bd7 INFO [model] [model] select id=gemma-3-1b-it-Q4_K_M.gguf from=gemma-3-1b-it-Q4_K_M.gguf fit=fits trusted=true
-1000185402.0 20261230-225727-8bd7 INFO [llm] [model] unload id=gemma-3-1b-it-Q4_K_M.gguf freed_mb=762.5
-1000185857.8 20261230-225727-8bd7 INFO [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
-1000186178.2 20261230-225727-8bd7 INFO [llm] [tmpl] auto id=gguf source=llama_chat_apply known=gemma-3-1b-it ok=true thinking_policy=none
-1000192588.0 20261230-225748-a8ed INFO [sentinel] [sentinel] clean launch=2549
-1000192598.5 20261230-225748-a8ed INFO [model] [model] boot file=gemma-3-1b-it-Q4_K_M.gguf persisted=gemma-3-1b-it-Q4_K_M.gguf trusted=true badMarked=- notice=The last launch died while loading gemma-3-1b-it-Q4_K_M.gguf; loading it again.
-1000202698.7 20261230-225748-a8ed INFO [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
-1000203113.0 20261230-225748-a8ed INFO [llm] [tmpl] auto id=gguf source=llama_chat_apply known=gemma-3-1b-it ok=true thinking_policy=none
-1000203426.4 20261230-225748-a8ed INFO [llm] [model] load id=gemma-3-1b-it-Q4_K_M.gguf ms=1155 via=load size_mb=762.5
-1000210687.8 20261230-225748-a8ed INFO [model] [model] select id=LFM2.5-1.2B-Instruct-Q4_K_M.gguf from=gemma-3-1b-it-Q4_K_M.gguf fit=fits trusted=false
-1000210690.9 20261230-225748-a8ed INFO [llm] [model] unload id=gemma-3-1b-it-Q4_K_M.gguf freed_mb=762.5
-1000210697.4 20261230-225748-a8ed INFO [sentinel] [sentinel] begin op=reading-meta path=LFM2.5-1.2B-Instruct-Q4_K_M.gguf
-1000211214.6 20261230-225748-a8ed INFO [sentinel] [sentinel] begin op=loading path=LFM2.5-1.2B-Instruct-Q4_K_M.gguf
-1000212590.7 20261230-225748-a8ed INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=none
-1000213008.9 20261230-225748-a8ed INFO [llm] [model] load id=LFM2.5-1.2B-Instruct-Q4_K_M.gguf ms=2317 via=swap size_mb=694.8
-1000213029.4 20261230-225748-a8ed INFO [model] [model] select done id=LFM2.5-1.2B-Instruct-Q4_K_M.gguf ms=2329
-1000217715.7 20261230-225814-3118 INFO [sentinel] [sentinel] clean launch=2550
-1000217726.6 20261230-225814-3118 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=LFM2.5-1.2B-Instruct-Q4_K_M.gguf trusted=true badMarked=LFM2.5-1.2B-Instruct-Q4_K_M.gguf notice=LFM2.5-1.2B-Instruct-Q4_K_M.gguf crashed while loading twice and was marked bad. Using the default model.
-1000228025.4 20261230-225814-3118 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
-1000229759.1 20261230-225814-3118 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-1000230073.4 20261230-225814-3118 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=2473 via=load size_mb=1020.4
-1000234173.0 20261230-225814-3118 WARN [model] [model] select rejected id=LFM2.5-1.2B-Instruct-Q4_K_M.gguf reason=badModel
+1088241694.7 20261231-232516-965c INFO [sentinel] [sentinel] clean launch=2583
+1088242164.2 20261231-232516-965c INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1088297787.2 20261231-232516-965c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1088299616.1 20261231-232516-965c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1088299927.3 20261231-232516-965c INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=2782 via=load size_mb=1020.4
+1088304232.5 20261231-232516-965c INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1088530930.7 20261231-232516-965c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1088532724.2 20261231-232516-965c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1088533137.3 20261231-232516-965c INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=2764 via=swap size_mb=1020.4
+1088727454.0 20261231-233322-41a9 INFO [sentinel] [sentinel] clean launch=2584
+1088727922.4 20261231-233322-41a9 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1088782401.1 20261231-233322-41a9 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1088784299.6 20261231-233322-41a9 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1088784609.9 20261231-233322-41a9 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=2643 via=load size_mb=1020.4
+1088786902.0 20261231-233322-41a9 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1089860291.0 20261231-235215-7244 INFO [sentinel] [sentinel] clean launch=2585
+1089860747.8 20261231-235215-7244 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1089864461.8 20261231-235215-7244 INFO [llm] [model] load skipped id=volocal-v5-Q4_K_S.gguf via=load mode=perception
+1089870205.1 20261231-235225-8d88 INFO [sentinel] [sentinel] clean launch=2586
+1089870656.3 20261231-235225-8d88 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1089871496.5 20261231-235225-8d88 INFO [llm] [model] load skipped id=volocal-v5-Q4_K_S.gguf via=load mode=perception
+1089963890.1 20261231-235225-8d88 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1089965754.8 20261231-235225-8d88 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1089966112.4 20261231-235225-8d88 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=2763 via=swap size_mb=1020.4
+1090025370.0 20261231-235225-8d88 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1090035597.6 20261231-235225-8d88 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090036075.2 20261231-235225-8d88 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090036381.2 20261231-235225-8d88 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1309 via=swap size_mb=1020.4
+1090503230.6 20270101-000223-318c INFO [sentinel] [sentinel] clean launch=2587
+1090503236.8 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090503674.5 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090522743.7 20270101-000223-318c INFO [sentinel] [sentinel] begin op=reading-meta path=volocal-v5-Q4_K_S.gguf
+1090523240.7 20270101-000223-318c INFO [sentinel] [sentinel] begin op=reading-meta path=gemma-3-1b-it-Q4_K_M.gguf
+1090523999.6 20270101-000223-318c INFO [sentinel] [sentinel] begin op=reading-meta path=Llama-3.2-1B-Instruct-Q4_K_M.gguf
+1090524461.7 20270101-000223-318c INFO [sentinel] [sentinel] begin op=reading-meta path=LFM2.5-1.2B-Instruct-Q4_K_M.gguf
+1090525003.7 20270101-000223-318c INFO [sentinel] [sentinel] begin op=reading-meta path=gemma-3-1b-it-Q4_K_M.gguf
+1090525751.7 20270101-000223-318c INFO [sentinel] [sentinel] begin op=reading-meta path=Llama-3.2-1B-Instruct-Q4_K_M.gguf
+1090526140.0 20270101-000223-318c INFO [sentinel] [sentinel] begin op=reading-meta path=unknown-arch.gguf
+1090526153.0 20270101-000223-318c INFO [sentinel] [sentinel] begin op=reading-meta path=unknown-arch.gguf
+1090526398.7 20270101-000223-318c INFO [sentinel] [sentinel] begin op=reading-meta path=gemma-3-1b-it-Q4_K_M.gguf
+1090526969.0 20270101-000223-318c INFO [sentinel] [sentinel] begin op=reading-meta path=Llama-3.2-1B-Instruct-Q4_K_M.gguf
+1090527468.4 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090527818.5 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090529204.6 20270101-000223-318c INFO [sentinel] [sentinel] begin op=reading-meta path=volocal-v5-Q4_K_S.gguf
+1090530064.2 20270101-000223-318c INFO [sentinel] [sentinel] begin op=reading-meta path=volocal-v5-Q4_K_S.gguf
+1090530939.7 20270101-000223-318c INFO [sentinel] [sentinel] begin op=reading-meta path=volocal-v5-Q4_K_S.gguf
+1090604392.4 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090604751.9 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090618118.1 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090618557.8 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090624906.8 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090625250.7 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090630508.0 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090630898.0 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090634796.5 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090635157.1 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090637611.7 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090637956.9 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090655349.5 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090655717.1 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090658145.2 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090658600.0 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090660599.2 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090660949.1 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090662602.1 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090662955.9 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090667309.0 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090667691.6 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090672469.2 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090672819.2 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090709263.4 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090709627.5 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090719584.6 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090719932.7 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090725380.2 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090725761.9 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090730563.3 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090731306.5 20270101-000223-318c INFO [sentinel] [sentinel] begin op=reading-meta path=gemma-3-1b-it-Q4_K_M.gguf
+1090732115.9 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
+1090733780.3 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=llama_chat_apply known=gemma-3-1b-it ok=true thinking_policy=none
+1090734576.3 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090735477.8 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090735829.4 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090737682.9 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090738030.6 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090740210.7 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090740545.8 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090808281.5 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
+1090808655.3 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=llama_chat_apply known=gemma-3-1b-it ok=true thinking_policy=none
+1090813748.3 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090814174.8 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090815211.3 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
+1090815521.9 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=llama_chat_apply known=gemma-3-1b-it ok=true thinking_policy=none
+1090816328.6 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
+1090816630.4 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=llama_chat_apply known=gemma-3-1b-it ok=true thinking_policy=none
+1090817487.0 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
+1090817788.1 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=llama_chat_apply known=gemma-3-1b-it ok=true thinking_policy=none
+1090820180.0 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
+1090820592.1 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=llama_chat_apply known=gemma-3-1b-it ok=true thinking_policy=none
+1090823149.8 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090824705.3 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090829314.0 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090829700.7 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090834862.8 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090835212.6 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1090841479.5 20270101-000223-318c INFO [sentinel] [sentinel] clean launch=1
+1090841481.7 20270101-000223-318c INFO [sentinel] [sentinel] begin op=reading-meta path=a.gguf
+1090841483.1 20270101-000223-318c INFO [sentinel] [sentinel] clean launch=2
+1090841485.6 20270101-000223-318c INFO [sentinel] [sentinel] clean launch=1
+1090841487.5 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=a.gguf
+1090841488.0 20270101-000223-318c WARN [sentinel] [sentinel] stale op=loading path=a.gguf consecutive=1 crashLog=false bad=false launch=2
+1090841490.1 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=a.gguf
+1090841492.0 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=a.gguf
+1090841492.4 20270101-000223-318c WARN [sentinel] [sentinel] stale op=loading path=a.gguf consecutive=1 crashLog=false bad=false launch=3
+1090841494.6 20270101-000223-318c INFO [sentinel] [sentinel] clean launch=1
+1090841496.2 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=a.gguf
+1090841496.5 20270101-000223-318c WARN [sentinel] [sentinel] stale op=loading path=a.gguf consecutive=1 crashLog=false bad=false launch=2
+1090841498.2 20270101-000223-318c INFO [sentinel] [sentinel] begin op=reading-meta path=a.gguf
+1090841499.8 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=a.gguf
+1090841500.1 20270101-000223-318c WARN [sentinel] [sentinel] stale op=loading path=a.gguf consecutive=2 crashLog=false bad=true launch=3
+1090841502.0 20270101-000223-318c INFO [sentinel] [sentinel] clean launch=1
+1090841503.4 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=a.gguf
+1090841503.7 20270101-000223-318c WARN [sentinel] [sentinel] stale op=loading path=a.gguf consecutive=1 crashLog=false bad=false launch=2
+1090841505.2 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=a.gguf
+1090841505.6 20270101-000223-318c WARN [sentinel] [sentinel] stale op=loading path=a.gguf consecutive=2 crashLog=false bad=true launch=3
+1090841507.3 20270101-000223-318c INFO [sentinel] [sentinel] clean launch=1
+1090841508.6 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=a.gguf
+1090841509.4 20270101-000223-318c INFO [sentinel] [sentinel] begin op=reading-meta path=b.gguf
+1090841511.3 20270101-000223-318c INFO [sentinel] [sentinel] clean launch=1
+1090841512.5 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=a.gguf
+1090841512.8 20270101-000223-318c WARN [sentinel] [sentinel] stale op=loading path=a.gguf consecutive=1 crashLog=false bad=false launch=2
+1090841514.0 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=a.gguf
+1090841514.5 20270101-000223-318c WARN [sentinel] [sentinel] stale op=loading path=a.gguf consecutive=2 crashLog=false bad=true launch=3
+1090841516.7 20270101-000223-318c INFO [sentinel] [sentinel] clean launch=1
+1090841517.7 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=a.gguf
+1090841518.0 20270101-000223-318c WARN [sentinel] [sentinel] stale op=loading path=a.gguf consecutive=1 crashLog=false bad=false launch=2
+1090841519.2 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=a.gguf
+1090841519.5 20270101-000223-318c WARN [sentinel] [sentinel] stale op=loading path=a.gguf consecutive=2 crashLog=false bad=true launch=3
+1090841520.1 20270101-000223-318c WARN [sentinel] [sentinel] bad verdict ignored (trusted) path=a.gguf
+1090841520.7 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=a.gguf
+1090841525.4 20270101-000223-318c INFO [model] [model] select id=b.gguf from=a.gguf fit=fits trusted=true
+1090841830.9 20270101-000223-318c ERROR [model] [model] select failed id=b.gguf: the load did not finish in time
+1090841837.6 20270101-000223-318c INFO [model] [model] select reverted to=a.gguf
+1090841887.1 20270101-000223-318c INFO [sentinel] [sentinel] clean launch=1
+1090841889.2 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=x.gguf
+1090841891.1 20270101-000223-318c WARN [sentinel] [sentinel] stale op=loading path=x.gguf consecutive=1 crashLog=true bad=true launch=2
+1090841899.4 20270101-000223-318c INFO [sentinel] [sentinel] clean launch=1
+1090841910.1 20270101-000223-318c INFO [model] [model] select id=b.gguf from=a.gguf fit=fits trusted=true
+1090841916.5 20270101-000223-318c ERROR [model] [model] select failed id=b.gguf: boom
+1090841922.8 20270101-000223-318c INFO [model] [model] select reverted to=a.gguf
+1090841923.8 20270101-000223-318c INFO [model] [model] retry id=b.gguf
+1090841923.9 20270101-000223-318c INFO [model] [model] select id=b.gguf from=a.gguf fit=fits trusted=true
+1090841932.4 20270101-000223-318c INFO [model] [model] select done id=b.gguf ms=5
+1090841943.3 20270101-000223-318c INFO [model] [model] select id=b.gguf from=a.gguf fit=fits trusted=true
+1090841964.9 20270101-000223-318c INFO [model] [model] select id=c.gguf from=none fit=fits trusted=true
+1090841979.1 20270101-000223-318c INFO [model] [model] select done id=c.gguf ms=11
+1090842028.9 20270101-000223-318c INFO [model] [model] select superseded id=b.gguf by=?
+1090842036.4 20270101-000223-318c INFO [model] [model] select already id=a.gguf
+1090842036.5 20270101-000223-318c INFO [model] [model] select id=a.gguf from=a.gguf fit=fits trusted=true
+1090842046.6 20270101-000223-318c INFO [model] [model] select done id=a.gguf ms=7
+1090842054.2 20270101-000223-318c INFO [model] [model] select id=c.gguf from=a.gguf fit=fits trusted=true
+1090842056.4 20270101-000223-318c INFO [model] [model] select done id=c.gguf ms=0
+1090842078.8 20270101-000223-318c INFO [model] [model] select id=a.gguf from=none fit=fits trusted=true
+1090842089.9 20270101-000223-318c INFO [model] [model] select id=b.gguf from=none fit=fits trusted=true
+1090842101.0 20270101-000223-318c INFO [model] [model] select id=c.gguf from=none fit=fits trusted=true
+1090842115.1 20270101-000223-318c INFO [model] [model] select done id=c.gguf ms=11
+1090842143.0 20270101-000223-318c INFO [model] [model] select superseded id=a.gguf by=?
+1090842154.2 20270101-000223-318c INFO [model] [model] select superseded id=b.gguf by=?
+1090842166.9 20270101-000223-318c WARN [model] [model] select rejected id=big.gguf reason=wontFit
+1090842166.9 20270101-000223-318c WARN [model] [model] select rejected id=nope.gguf reason=notDownloaded
+1090846783.9 20270101-000223-318c INFO [llm] [model] load skipped id=gemma.gguf via=swap mode=perception
+1090914401.4 20270101-000223-318c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1090914834.8 20270101-000223-318c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1091060662.2 20270101-001215-cb92 INFO [sentinel] [sentinel] clean launch=2588
+1091061120.7 20270101-001215-cb92 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1091082283.4 20270101-001237-0382 INFO [sentinel] [sentinel] clean launch=2589
+1091082681.6 20270101-001237-53fa INFO [sentinel] [sentinel] clean launch=2590
+1091083179.9 20270101-001237-53fa INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1091084445.7 20270101-001239-36e8 INFO [sentinel] [sentinel] clean launch=2591
+1091084950.4 20270101-001239-36e8 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1091147423.8 20270101-001239-36e8 INFO [sentinel] [sentinel] begin op=reading-meta path=volocal-v5-Q4_K_S.gguf
+1091148105.7 20270101-001239-36e8 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1091149910.1 20270101-001239-36e8 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1091150222.2 20270101-001239-36e8 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=3360 via=load size_mb=1020.4
+1091165890.7 20270101-001239-36e8 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1091203256.0 20270101-001239-36e8 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1091203775.1 20270101-001239-36e8 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1091204402.0 20270101-001239-36e8 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1791 via=swap size_mb=1020.4
+1091220828.7 20270101-001455-eb9c INFO [sentinel] [sentinel] clean launch=2592
+1091221327.8 20270101-001455-eb9c INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1091232099.2 20270101-001455-eb9c INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1091232654.0 20270101-001455-eb9c INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1091232967.2 20270101-001455-eb9c INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1310 via=load size_mb=1020.4
+1091308640.9 20270101-001623-2256 INFO [sentinel] [sentinel] clean launch=2593
+1091310292.8 20270101-001623-2256 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1091323811.7 20270101-001623-2256 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1091324336.3 20270101-001623-2256 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1091324648.3 20270101-001623-2256 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1281 via=load size_mb=1020.4
+1091518875.2 20270101-001953-f4ee INFO [sentinel] [sentinel] clean launch=2594
+1091518900.3 20270101-001953-f4ee INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1091576232.3 20270101-001953-f4ee INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1091578017.5 20270101-001953-f4ee INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1091578336.1 20270101-001953-f4ee INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=2540 via=load size_mb=1020.4
+1091714390.0 20270101-001953-f4ee INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1091714733.7 20270101-001953-f4ee INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1091716388.5 20270101-001953-f4ee INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1091716701.3 20270101-001953-f4ee INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=2306 via=swap size_mb=1020.4
+1091716720.3 20270101-001953-f4ee INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=2323
+1092106575.4 20270101-001953-f4ee INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1092106905.5 20270101-001953-f4ee INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1092107274.3 20270101-001953-f4ee INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1092107582.9 20270101-001953-f4ee INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1000 via=swap size_mb=1020.4
+1092107602.7 20270101-001953-f4ee INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1020
+1092180060.1 20270101-001953-f4ee INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1092180064.6 20270101-001953-f4ee INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1092180552.7 20270101-001953-f4ee INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1092180942.8 20270101-001953-f4ee INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1092181562.6 20270101-001953-f4ee INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1497 via=swap size_mb=1020.4
+1092181581.2 20270101-001953-f4ee INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1514
+1092205445.1 20270101-001953-f4ee INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1092205450.0 20270101-001953-f4ee INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1092205935.2 20270101-001953-f4ee INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1092206314.0 20270101-001953-f4ee INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1092206631.6 20270101-001953-f4ee INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1181 via=swap size_mb=1020.4
+1092206649.2 20270101-001953-f4ee INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1196
+1092608327.1 20270101-001953-f4ee INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1092608332.6 20270101-001953-f4ee INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1092608841.3 20270101-001953-f4ee INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1092609240.7 20270101-001953-f4ee INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1092609552.6 20270101-001953-f4ee INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1219 via=swap size_mb=1020.4
+1092609572.5 20270101-001953-f4ee INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1238
+1093081107.1 20270101-001953-f4ee INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1093081112.6 20270101-001953-f4ee INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1093082378.9 20270101-001953-f4ee INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1093082769.6 20270101-001953-f4ee INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1093083089.1 20270101-001953-f4ee INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1976 via=swap size_mb=1020.4
+1093083106.8 20270101-001953-f4ee INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1992
+1093139864.3 20270101-001953-f4ee INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1093139872.3 20270101-001953-f4ee INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1093140349.6 20270101-001953-f4ee INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1093140735.0 20270101-001953-f4ee INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1093141046.0 20270101-001953-f4ee INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1175 via=swap size_mb=1020.4
+1093141064.6 20270101-001953-f4ee INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1194
+1093336350.1 20270101-001953-f4ee INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1093336716.3 20270101-001953-f4ee INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1093379146.0 20270101-001953-f4ee INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1093379150.6 20270101-001953-f4ee INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1093379641.7 20270101-001953-f4ee INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1093380036.7 20270101-001953-f4ee INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1093380549.3 20270101-001953-f4ee INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1398 via=swap size_mb=1020.4
+1093380569.8 20270101-001953-f4ee INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1417
+1093396963.2 20270101-001953-f4ee INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1093396971.0 20270101-001953-f4ee INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1093397437.2 20270101-001953-f4ee INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1093397805.4 20270101-001953-f4ee INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1093398117.7 20270101-001953-f4ee INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1146 via=swap size_mb=1020.4
+1093398135.9 20270101-001953-f4ee INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1165
+1093524101.1 20270101-001953-f4ee INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1093524104.4 20270101-001953-f4ee INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1093524590.9 20270101-001953-f4ee INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1093524984.8 20270101-001953-f4ee INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1093525301.6 20270101-001953-f4ee INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1197 via=swap size_mb=1020.4
+1093525320.4 20270101-001953-f4ee INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1212
+1093529310.9 20270101-005324-c563 INFO [sentinel] [sentinel] clean launch=2595
+1093529339.1 20270101-005324-c563 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1093541026.1 20270101-005324-c563 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1093541555.0 20270101-005324-c563 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1093541969.1 20270101-005324-c563 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1698 via=load size_mb=1020.4
+1093559268.9 20270101-005324-c563 INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1093559304.4 20270101-005324-c563 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1093559761.4 20270101-005324-c563 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1093560133.6 20270101-005324-c563 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1093560443.2 20270101-005324-c563 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1138 via=swap size_mb=1020.4
+1093560451.4 20270101-005324-c563 INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1178
+1093566344.9 20270101-005324-c563 INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1093566348.6 20270101-005324-c563 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1093566836.5 20270101-005324-c563 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1093567193.1 20270101-005324-c563 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1093567520.4 20270101-005324-c563 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1171 via=swap size_mb=1020.4
+1093567569.5 20270101-005324-c563 INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1221
+1093666660.5 20270101-005541-c69a INFO [sentinel] [sentinel] clean launch=2596
+1093666685.2 20270101-005541-c69a INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1093680306.3 20270101-005541-c69a INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1093680759.3 20270101-005541-c69a INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1093681379.4 20270101-005541-c69a INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1503 via=load size_mb=1020.4
+1093716358.3 20270101-005541-c69a INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1093716394.2 20270101-005541-c69a INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1093717139.5 20270101-005541-c69a INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1093717547.6 20270101-005541-c69a INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1093718190.3 20270101-005541-c69a INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1796 via=swap size_mb=1020.4
+1093718246.1 20270101-005541-c69a INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1883
+1093723075.1 20270101-005637-cc0b INFO [sentinel] [sentinel] clean launch=2597
+1093723111.9 20270101-005637-cc0b INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1093738796.5 20270101-005637-cc0b INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1093739293.4 20270101-005637-cc0b INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1093739600.1 20270101-005637-cc0b INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1237 via=load size_mb=1020.4
+1093771595.4 20270101-005637-cc0b INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1093771599.8 20270101-005637-cc0b INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1093772120.7 20270101-005637-cc0b INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1093772475.9 20270101-005637-cc0b INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1093772801.3 20270101-005637-cc0b INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1201 via=swap size_mb=1020.4
+1093772826.9 20270101-005637-cc0b INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1226
+1093792141.6 20270101-005637-cc0b INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1093792169.3 20270101-005637-cc0b INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1093792628.5 20270101-005637-cc0b INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1093793019.1 20270101-005637-cc0b INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1093793660.7 20270101-005637-cc0b INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1491 via=swap size_mb=1020.4
+1093793716.0 20270101-005637-cc0b INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1570
+1093848341.8 20270101-005843-524a INFO [sentinel] [sentinel] clean launch=2598
+1093848369.9 20270101-005843-524a INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1093859444.1 20270101-005843-524a INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1093859931.7 20270101-005843-524a INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1093860244.6 20270101-005843-524a INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1234 via=load size_mb=1020.4
+1094286801.9 20270101-010601-4122 INFO [sentinel] [sentinel] clean launch=2599
+1094286848.6 20270101-010601-4122 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1094302033.9 20270101-010601-4122 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1094302585.5 20270101-010601-4122 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1094302889.7 20270101-010601-4122 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1292 via=load size_mb=1020.4
+1094384281.6 20270101-010601-4122 INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1094384287.0 20270101-010601-4122 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1094384957.8 20270101-010601-4122 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1094385340.9 20270101-010601-4122 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1094385651.7 20270101-010601-4122 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1364 via=swap size_mb=1020.4
+1094385672.3 20270101-010601-4122 INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1383
+1094491268.0 20270101-010601-4122 INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1094491270.4 20270101-010601-4122 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1094491735.5 20270101-010601-4122 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1094492118.8 20270101-010601-4122 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1094492428.4 20270101-010601-4122 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1157 via=swap size_mb=1020.4
+1094492449.0 20270101-010601-4122 INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1174
+1094533544.6 20270101-010601-4122 INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1094533550.4 20270101-010601-4122 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1094534035.3 20270101-010601-4122 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1094534427.3 20270101-010601-4122 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1094534735.9 20270101-010601-4122 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1185 via=swap size_mb=1020.4
+1094534756.6 20270101-010601-4122 INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1205
+1094550879.2 20270101-010601-4122 INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1094550884.4 20270101-010601-4122 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1094551370.0 20270101-010601-4122 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1094551744.3 20270101-010601-4122 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1094552053.2 20270101-010601-4122 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1168 via=swap size_mb=1020.4
+1094552076.1 20270101-010601-4122 INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1189
+1094877593.4 20270101-011552-3b25 INFO [sentinel] [sentinel] clean launch=2600
+1094877632.7 20270101-011552-3b25 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1094891945.8 20270101-011552-3b25 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1094892442.0 20270101-011552-3b25 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1094892754.9 20270101-011552-3b25 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1245 via=load size_mb=1020.4
+1094894134.7 20270101-011552-3b25 INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1094894138.3 20270101-011552-3b25 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1094894627.1 20270101-011552-3b25 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1094895037.7 20270101-011552-3b25 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1094895346.1 20270101-011552-3b25 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1207 via=swap size_mb=1020.4
+1094895365.4 20270101-011552-3b25 INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1223
+1094939485.6 20270101-011552-3b25 INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1094939491.9 20270101-011552-3b25 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1094939988.0 20270101-011552-3b25 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1094940372.1 20270101-011552-3b25 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1094940683.6 20270101-011552-3b25 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1191 via=swap size_mb=1020.4
+1094940703.0 20270101-011552-3b25 INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1210
+1094944814.1 20270101-011659-96b5 INFO [sentinel] [sentinel] clean launch=2601
+1094944841.2 20270101-011659-96b5 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1094957015.0 20270101-011659-96b5 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1094957501.7 20270101-011659-96b5 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1094957810.2 20270101-011659-96b5 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1226 via=load size_mb=1020.4
+1094960413.2 20270101-011659-96b5 INFO [model] [model] select already id=volocal-v5-Q4_K_S.gguf
+1095125583.2 20270101-012000-bfdd INFO [sentinel] [sentinel] clean launch=2602
+1095125608.2 20270101-012000-bfdd INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1095136914.1 20270101-012000-bfdd INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1095137424.4 20270101-012000-bfdd INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1095137741.2 20270101-012000-bfdd INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1270 via=load size_mb=1020.4
+1095140353.8 20270101-012000-bfdd INFO [model] [model] select already id=volocal-v5-Q4_K_S.gguf
+1095256017.9 20270101-012210-7604 INFO [sentinel] [sentinel] clean launch=2603
+1095256046.4 20270101-012210-7604 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1095267647.7 20270101-012210-7604 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1095268139.3 20270101-012210-7604 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1095268552.0 20270101-012210-7604 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1337 via=load size_mb=1020.4
+1095286186.7 20270101-012210-7604 INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1095286191.3 20270101-012210-7604 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1095286685.7 20270101-012210-7604 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1095287081.9 20270101-012210-7604 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1095287393.4 20270101-012210-7604 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1201 via=swap size_mb=1020.4
+1095287416.5 20270101-012210-7604 INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1222
+1095487943.0 20270101-012602-ef56 INFO [sentinel] [sentinel] clean launch=2604
+1095487969.4 20270101-012602-ef56 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1095498179.7 20270101-012602-ef56 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1095498677.7 20270101-012602-ef56 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1095498996.4 20270101-012602-ef56 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1355 via=load size_mb=1020.4
+1095505546.5 20270101-012602-ef56 INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1095505581.6 20270101-012602-ef56 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1095506017.2 20270101-012602-ef56 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1095506547.6 20270101-012602-ef56 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1095506873.5 20270101-012602-ef56 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1291 via=swap size_mb=1020.4
+1095506935.6 20270101-012602-ef56 INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1386
+1095510003.7 20270101-012624-867d INFO [sentinel] [sentinel] clean launch=2605
+1095510018.0 20270101-012624-867d INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1095520345.9 20270101-012624-867d INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1095520808.5 20270101-012624-867d INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1095521112.4 20270101-012624-867d INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1204 via=load size_mb=1020.4
+1095528242.6 20270101-012624-867d INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1095528279.5 20270101-012624-867d INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1095528729.6 20270101-012624-867d INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1095529101.6 20270101-012624-867d INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1095529745.9 20270101-012624-867d INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1466 via=swap size_mb=1020.4
+1095529761.4 20270101-012624-867d INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1511
+1095539661.6 20270101-012654-2079 INFO [sentinel] [sentinel] clean launch=2606
+1095539676.1 20270101-012654-2079 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1095550226.9 20270101-012654-2079 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1095550638.7 20270101-012654-2079 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1095551260.3 20270101-012654-2079 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1458 via=load size_mb=1020.4
+1095557117.1 20270101-012712-2c9f INFO [sentinel] [sentinel] clean launch=2607
+1095557144.9 20270101-012712-2c9f INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1095569270.3 20270101-012712-2c9f INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1095569743.9 20270101-012712-2c9f INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1095570049.7 20270101-012712-2c9f INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1526 via=load size_mb=1020.4
+1095573970.7 20270101-012712-2c9f INFO [sentinel] [sentinel] begin op=reading-meta path=stories260K.gguf
+1095579357.8 20270101-012712-2c9f INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1095579857.3 20270101-012712-2c9f INFO [sentinel] [sentinel] begin op=loading path=stories260K.gguf
+1095579886.3 20270101-012712-2c9f INFO [llm] [tmpl] auto id=chatml source=chatml known=- ok=false thinking_policy=none
+1095580611.6 20270101-012712-2c9f INFO [llm] [model] load id=stories260K.gguf ms=1253 via=swap size_mb=1.1
+1095581968.1 20270101-012712-2c9f INFO [llm] [model] unload id=stories260K.gguf freed_mb=1.1
+1095582724.7 20270101-012712-2c9f INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1095583161.6 20270101-012712-2c9f INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1095583478.5 20270101-012712-2c9f INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1497 via=swap size_mb=1020.4
+1095589681.8 20270101-012744-e350 INFO [sentinel] [sentinel] clean launch=2608
+1095589694.9 20270101-012744-e350 INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=volocal-v5-Q4_K_S.gguf trusted=true badMarked=- notice=-
+1095600878.6 20270101-012744-e350 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1095601379.5 20270101-012744-e350 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1095601696.4 20270101-012744-e350 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1245 via=load size_mb=1020.4
+1095656301.4 20270101-012744-e350 INFO [model] [model] select already id=volocal-v5-Q4_K_S.gguf
+1095661159.3 20270101-012744-e350 WARN [model] [model] select rejected id=gemma-3-1b-it-Q4_K_M.gguf reason=wontFit
+1095663167.1 20270101-012744-e350 WARN [model] [model] select rejected id=does-not-exist.gguf reason=notDownloaded
+1095677987.2 20270101-012744-e350 INFO [model] [model] select id=gemma-3-1b-it-Q4_K_M.gguf from=volocal-v5-Q4_K_S.gguf fit=fits trusted=true
+1095677991.9 20270101-012744-e350 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1095678539.2 20270101-012744-e350 INFO [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
+1095679913.4 20270101-012744-e350 INFO [llm] [tmpl] auto id=gguf source=llama_chat_apply known=gemma-3-1b-it ok=true thinking_policy=none
+1095680222.7 20270101-012744-e350 INFO [llm] [model] load id=gemma-3-1b-it-Q4_K_M.gguf ms=2230 via=swap size_mb=762.5
+1095680245.9 20270101-012744-e350 INFO [model] [model] select done id=gemma-3-1b-it-Q4_K_M.gguf ms=2246
+1095695437.6 20270101-012744-e350 INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=gemma-3-1b-it-Q4_K_M.gguf fit=fits trusted=true
+1095695442.3 20270101-012744-e350 INFO [llm] [model] unload id=gemma-3-1b-it-Q4_K_M.gguf freed_mb=762.5
+1095695487.3 20270101-012744-e350 INFO [model] [model] select id=gemma-3-1b-it-Q4_K_M.gguf from=volocal-v5-Q4_K_S.gguf fit=tight trusted=true
+1095695583.4 20270101-012744-e350 ERROR [llm] [model] load id=volocal-v5-Q4_K_S.gguf failed via=swap: The operation couldn’t be completed. (Swift.CancellationError error 1.)
+1095695583.9 20270101-012744-e350 INFO [model] [model] select superseded id=volocal-v5-Q4_K_S.gguf by=gemma-3-1b-it-Q4_K_M.gguf
+1095696026.2 20270101-012744-e350 INFO [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
+1095696345.1 20270101-012744-e350 INFO [llm] [tmpl] auto id=gguf source=llama_chat_apply known=gemma-3-1b-it ok=true thinking_policy=none
+1095696658.0 20270101-012744-e350 INFO [llm] [model] load id=gemma-3-1b-it-Q4_K_M.gguf ms=1168 via=swap size_mb=762.5
+1095696678.1 20270101-012744-e350 INFO [model] [model] select done id=gemma-3-1b-it-Q4_K_M.gguf ms=1182
+1095698162.0 20270101-012744-e350 INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=gemma-3-1b-it-Q4_K_M.gguf fit=fits trusted=true
+1095698167.0 20270101-012744-e350 INFO [llm] [model] unload id=gemma-3-1b-it-Q4_K_M.gguf freed_mb=762.5
+1095698200.4 20270101-012744-e350 INFO [model] [model] select id=gemma-3-1b-it-Q4_K_M.gguf from=volocal-v5-Q4_K_S.gguf fit=tight trusted=true
+1095698243.6 20270101-012744-e350 INFO [model] [model] select id=volocal-v5-Q4_K_S.gguf from=gemma-3-1b-it-Q4_K_M.gguf fit=fits trusted=true
+1095698297.6 20270101-012744-e350 ERROR [llm] [model] load id=volocal-v5-Q4_K_S.gguf failed via=swap: The operation couldn’t be completed. (Swift.CancellationError error 1.)
+1095698297.7 20270101-012744-e350 ERROR [llm] [model] load id=gemma-3-1b-it-Q4_K_M.gguf failed via=swap: The operation couldn’t be completed. (Swift.CancellationError error 1.)
+1095698297.8 20270101-012744-e350 INFO [model] [model] select superseded id=volocal-v5-Q4_K_S.gguf by=volocal-v5-Q4_K_S.gguf
+1095698297.9 20270101-012744-e350 INFO [model] [model] select superseded id=gemma-3-1b-it-Q4_K_M.gguf by=volocal-v5-Q4_K_S.gguf
+1095698627.9 20270101-012744-e350 INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1095699241.7 20270101-012744-e350 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1095699548.6 20270101-012744-e350 INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=1303 via=swap size_mb=1020.4
+1095699570.1 20270101-012744-e350 INFO [model] [model] select done id=volocal-v5-Q4_K_S.gguf ms=1316
+1095701705.2 20270101-012744-e350 INFO [model] [model] select id=gemma-3-1b-it-Q4_K_M.gguf from=volocal-v5-Q4_K_S.gguf fit=tight trusted=true
+1095701710.7 20270101-012744-e350 INFO [llm] [model] unload id=volocal-v5-Q4_K_S.gguf freed_mb=1020.4
+1095702152.2 20270101-012744-e350 INFO [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
+1095703504.8 20270101-012744-e350 INFO [llm] [tmpl] auto id=gguf source=llama_chat_apply known=gemma-3-1b-it ok=true thinking_policy=none
+1095703815.9 20270101-012744-e350 INFO [llm] [model] load id=gemma-3-1b-it-Q4_K_M.gguf ms=2105 via=swap size_mb=762.5
+1095703835.9 20270101-012744-e350 INFO [model] [model] select done id=gemma-3-1b-it-Q4_K_M.gguf ms=2120
+1095707942.4 20270101-012942-3e54 INFO [sentinel] [sentinel] clean launch=2609
+1095707953.6 20270101-012942-3e54 INFO [model] [model] boot file=gemma-3-1b-it-Q4_K_M.gguf persisted=gemma-3-1b-it-Q4_K_M.gguf trusted=true badMarked=- notice=-
+1095718590.6 20270101-012942-3e54 INFO [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
+1095719020.1 20270101-012942-3e54 INFO [llm] [tmpl] auto id=gguf source=llama_chat_apply known=gemma-3-1b-it ok=true thinking_policy=none
+1095719336.9 20270101-012942-3e54 INFO [llm] [model] load id=gemma-3-1b-it-Q4_K_M.gguf ms=1181 via=load size_mb=762.5
+1095721966.9 20270101-012942-3e54 INFO [model] [model] select id=gemma-3-1b-it-Q4_K_M.gguf from=gemma-3-1b-it-Q4_K_M.gguf fit=fits trusted=true
+1095721970.6 20270101-012942-3e54 INFO [llm] [model] unload id=gemma-3-1b-it-Q4_K_M.gguf freed_mb=762.5
+1095722431.6 20270101-012942-3e54 INFO [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
+1095722747.5 20270101-012942-3e54 INFO [llm] [tmpl] auto id=gguf source=llama_chat_apply known=gemma-3-1b-it ok=true thinking_policy=none
+1095729063.8 20270101-013004-5f27 INFO [sentinel] [sentinel] clean launch=2610
+1095729074.2 20270101-013004-5f27 INFO [model] [model] boot file=gemma-3-1b-it-Q4_K_M.gguf persisted=gemma-3-1b-it-Q4_K_M.gguf trusted=true badMarked=- notice=The last launch died while loading gemma-3-1b-it-Q4_K_M.gguf; loading it again.
+1095738895.3 20270101-013004-5f27 INFO [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
+1095739304.0 20270101-013004-5f27 INFO [llm] [tmpl] auto id=gguf source=llama_chat_apply known=gemma-3-1b-it ok=true thinking_policy=none
+1095739612.7 20270101-013004-5f27 INFO [llm] [model] load id=gemma-3-1b-it-Q4_K_M.gguf ms=1459 via=load size_mb=762.5
+1095748726.9 20270101-013004-5f27 INFO [model] [model] select id=LFM2.5-1.2B-Instruct-Q4_K_M.gguf from=gemma-3-1b-it-Q4_K_M.gguf fit=fits trusted=false
+1095748729.5 20270101-013004-5f27 INFO [llm] [model] unload id=gemma-3-1b-it-Q4_K_M.gguf freed_mb=762.5
+1095748735.3 20270101-013004-5f27 INFO [sentinel] [sentinel] begin op=reading-meta path=LFM2.5-1.2B-Instruct-Q4_K_M.gguf
+1095749244.8 20270101-013004-5f27 INFO [sentinel] [sentinel] begin op=loading path=LFM2.5-1.2B-Instruct-Q4_K_M.gguf
+1095750609.7 20270101-013004-5f27 INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=none
+1095750919.0 20270101-013004-5f27 INFO [llm] [model] load id=LFM2.5-1.2B-Instruct-Q4_K_M.gguf ms=2189 via=swap size_mb=694.8
+1095750936.6 20270101-013004-5f27 INFO [model] [model] select done id=LFM2.5-1.2B-Instruct-Q4_K_M.gguf ms=2200
+1095755698.1 20270101-013030-29fa INFO [sentinel] [sentinel] clean launch=2611
+1095755709.5 20270101-013030-29fa INFO [model] [model] boot file=volocal-v5-Q4_K_S.gguf persisted=LFM2.5-1.2B-Instruct-Q4_K_M.gguf trusted=true badMarked=LFM2.5-1.2B-Instruct-Q4_K_M.gguf notice=LFM2.5-1.2B-Instruct-Q4_K_M.gguf crashed while loading twice and was marked bad. Using the default model.
+1095765618.5 20270101-013030-29fa INFO [sentinel] [sentinel] begin op=loading path=volocal-v5-Q4_K_S.gguf
+1095767311.1 20270101-013030-29fa INFO [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+1095767630.0 20270101-013030-29fa INFO [llm] [model] load id=volocal-v5-Q4_K_S.gguf ms=2454 via=load size_mb=1020.4
+1095772096.7 20270101-013030-29fa WARN [model] [model] select rejected id=LFM2.5-1.2B-Instruct-Q4_K_M.gguf reason=badModel

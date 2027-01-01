@@ -1,4 +1,4 @@
-de6fec0faa84ca260f2660ef2c82772ab354d33f03fe9ec135597b4bb7fa61fa
+aa5fd422154420bd041488e172c6ccadca3922bbd47229dbf697ad85e5c9073c
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -90,7 +90,7 @@ e62386917ad5ae5f  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.cmd:res
 3db30c2f5fd3db3a  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.install#0
 c23157c90d9e32bc  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.installed#0
 50cac79bd936e7a1  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.local:h#0
-471b40c7448c01d7  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.savedSampling#0
+fb9073b411224323  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.savedSampling#0
 73a7db7ea2ce47a8  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.state:audio#0
 ad8d631cebb27289  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.state:barge#0
 67c26c7ba012a557  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.state:llm#0
@@ -748,6 +748,7 @@ d25cf68ddb6238a5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.bargeIns
 ef78d31db19e4b5f  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.beganLog#0
 b0f006422e3084e5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.beginReply#0
 70ed12279a0925ab  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.bootLLM#0
+c770637787a61bb0  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.calculateTool#0
 907394e61c4d215b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.cancelTurnWork#0
 5a66c0f05c7ad864  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.cancellables#0
 5be3951d74aa3938  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.clearLiveWindow#0
@@ -795,7 +796,7 @@ af9cc47ddb1950c2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleSe
 2e7a8915a52e10a4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.historyRevision#0
 713b4e941eb5a311  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idle#0
 930fd10a2ffbb4f5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
-d1d7aee4ce7ba1ba  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
+b25f2cfcef8858ca  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
 dd5fd5f4229309bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interrupt#0
 fd65d3e00f44bfc6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interruptEvents#0
 e5d0516641c86a58  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.isReady#0

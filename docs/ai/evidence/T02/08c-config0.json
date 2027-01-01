@@ -1,33 +1,35 @@
 {
   "cmd" : "idle_state",
-  "endMs" : 810955000.27604103,
-  "id" : "c17985074311398",
-  "launch" : "20261228-181846-5f15",
+  "endMs" : 1104430813.05475,
+  "id" : "c179880090421619",
+  "launch" : "20270101-034903-9545",
   "ok" : true,
   "result" : {
-    "backlog" : 19308,
+    "backlog" : 19459,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 30.913949012756348,
+      "lastEmbedMs" : 27.341961860656738,
       "loaded" : true,
-      "loadMs" : 185.85407733917236,
+      "loadMs" : 104.0118932723999,
       "maxTokens" : 512,
-      "meanEmbedMs" : 22.712020064841187,
+      "meanEmbedMs" : 22.674575533283111,
       "residentMB" : 20,
-      "texts" : 7148,
+      "texts" : 6992,
       "threads" : 2
     },
-    "footprintMB" : 1725,
+    "footprintMB" : 1768.4000000000001,
     "idle" : {
       "blocker" : null,
       "break" : true,
       "breakSamples" : 2,
-      "breakSeconds" : 96.294651416654233,
+      "breakSeconds" : 118.24998558335938,
       "jobs" : [
         "prewarm",
         "build-read",
+        "perception",
         "notes",
+        "reflection",
         "topics",
         "embedding",
         "rollup"
@@ -63,11 +65,11 @@
       }
     },
     "job" : {
-      "cursor" : 57128,
-      "embedded" : 7117,
+      "cursor" : 56976,
+      "embedded" : 6965,
       "embeddedEntries" : 0,
       "failed" : 0,
-      "stoppedMidText" : 11
+      "stoppedMidText" : 10
     },
     "model" : {
       "file" : "bge-small-en-v1.5-q8_0.gguf",
@@ -82,7 +84,7 @@
       "lowPower" : false,
       "system" : false
     },
-    "vectors" : 57120
+    "vectors" : 56968
   },
-  "startMs" : 810954362.01595795
+  "startMs" : 1104429907.078625
 }

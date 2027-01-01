@@ -1,104 +1,104 @@
 {
   "cmd" : "timeline_rows",
-  "endMs" : 852023579.97291601,
-  "id" : "c17985485005659",
-  "launch" : "20261229-054627-5dfb",
+  "endMs" : 1095232401.8034999,
+  "id" : "c17987917078481",
+  "launch" : "20270101-012000-bfdd",
   "ok" : true,
   "result" : {
     "count" : 10,
     "rows" : [
       {
-        "id" : "033F9368-25D4-4E14-8225-B7157C1B9176",
+        "id" : "BCC97EA6-BD29-4C0C-B36E-FE9429DF7E14",
         "role" : "tool",
-        "seq" : 110,
-        "text" : "{\"source\": \"web\", \"results\": [{\"title\": \"Canada | History, Population, Immigration, Capital, & Currency | Britannica\", \"text\": \"What is the capital city of Canada and why is it important? Ottawa is the capital of Canada. Chosen by Queen Victoria in 1857, Ottawa's location on the boundary between English-speaking Ontario and French-speaking Quebec made it an ideal compromise.\"}, {\"title\": \"Capital City of Canada: Why Ottawa? · PrepScholar\", \"text\": \"What is the capital of Canada? How did Ottawa become capital? Learn the history of the capital city of Canada and the capitals of each province.\"}, {\"title\": \"Ottawa - Wikipedia\", \"text\": \"This article is about the capital of Canada. For the namesake Indigenous people, see Odawa. Not to be confused with Ottawan, Outaouais, Oshawa, Otawa, Ottoa, or Ottumwa. For other uses, see Ottawa (disambiguation). Ottawa City and federal capital City of Ottawa Ville d'Ottawa (French)\"}]}",
+        "seq" : 14,
+        "text" : "{\"error\": \"no connection, no offline knowledge installed\"}",
         "tool" : "knowledge_search",
         "toolIndex" : 0,
-        "toolKind" : "ok",
-        "ts" : 1798548460.4051671
+        "toolKind" : "error",
+        "ts" : 1798791667.2102599
       },
       {
-        "id" : "B32DAA8E-71B4-4194-BC65-476ED108241D",
+        "id" : "5CE998CD-F975-4F43-9F93-6C38955A495E",
         "model" : "local",
-        "mood" : "neutral:2",
-        "raw" : "[mood:neutral] Ottawa. Queen Victoria chose it in 1857, right on the border between English-speaking Ontario and French-speaking Quebec.",
+        "mood" : "frustrated:2",
+        "raw" : "[mood:frustrated] I couldn't reach my knowledge, so I don't know. A map or a travel guide would settle it quickly.",
         "role" : "assistant",
         "route" : "remote",
-        "seq" : 111,
-        "text" : "Ottawa. Queen Victoria chose it in 1857, right on the border between English-speaking Ontario and French-speaking Quebec.",
-        "ts" : 1798548461.1901841
+        "seq" : 15,
+        "text" : "I couldn't reach my knowledge, so I don't know. A map or a travel guide would settle it quickly.",
+        "ts" : 1798791669.4220209
       },
       {
-        "id" : "7B1A9E13-2DF1-48AD-BCC8-AC39FCC57B98",
+        "id" : "158F1FF6-6A33-44F3-9A8B-AC2025C07495",
         "role" : "reset",
-        "seq" : 112,
+        "seq" : 16,
         "text" : "",
-        "ts" : 1798548473.232044
+        "ts" : 1798791678.897928
       },
       {
-        "id" : "55229115-2837-4C63-8992-859F447C9BDA",
+        "id" : "7D844362-0B14-4C54-8E0C-9212D577E4A6",
         "role" : "user",
-        "seq" : 113,
+        "seq" : 17,
         "text" : "What is 8 divided by 0?",
-        "ts" : 1798548474.279953
+        "ts" : 1798791679.96134
       },
       {
-        "id" : "6EF516CA-50B5-45EA-B39B-2B6C1D40045B",
+        "id" : "829B0351-C5A0-4872-B537-79A77B7E8EEB",
         "role" : "tool",
-        "seq" : 114,
+        "seq" : 18,
         "text" : "{\"error\": \"cannot divide by zero\"}",
         "tool" : "calculate",
         "toolIndex" : 0,
         "toolKind" : "error",
-        "ts" : 1798548474.858484
+        "ts" : 1798791681.7090878
       },
       {
-        "id" : "C98F09ED-BBAB-4E75-9B8D-AA014A839D7B",
+        "id" : "9BE6A0B3-21EC-4787-9347-6E382991854E",
         "model" : "local",
-        "mood" : "frustrated:2",
-        "raw" : "[mood:frustrated] The calculator just gives up on me, and I can't explain why. Dividing by zero has no answer, because you can't share something out into no piles at all.",
+        "mood" : "confused:2",
+        "raw" : "[mood:confused] Dividing by zero simply has no answer, because you can't share something among nobody.",
         "role" : "assistant",
         "route" : "remote",
-        "seq" : 115,
-        "text" : "The calculator just gives up on me, and I can't explain why. Dividing by zero has no answer, because you can't share something out into no piles at all.",
-        "ts" : 1798548475.517288
+        "seq" : 19,
+        "text" : "Dividing by zero simply has no answer, because you can't share something among nobody.",
+        "ts" : 1798791682.5149209
       },
       {
-        "id" : "C938A336-95C5-4268-90FB-C28081B2278E",
+        "id" : "AAEC4448-F71A-4EFF-A970-A6CA676AC234",
         "role" : "reset",
-        "seq" : 116,
+        "seq" : 20,
         "text" : "",
-        "ts" : 1798548488.6659379
+        "ts" : 1798791692.5061579
       },
       {
-        "id" : "F18478A5-2918-4E3B-A5AD-F1FC8C94AB71",
+        "id" : "263D4A1A-8951-45C9-AD95-B0A2EA14A9BF",
         "role" : "user",
-        "seq" : 117,
+        "seq" : 21,
         "text" : "What is 9 to the power of 99?",
-        "ts" : 1798548489.724695
+        "ts" : 1798791693.5553069
       },
       {
-        "id" : "2B4555D5-C1FA-4374-9580-741E422DF972",
+        "id" : "E73F80D5-C164-4485-BDC1-8292800BD9E3",
         "role" : "tool",
-        "seq" : 118,
+        "seq" : 22,
         "text" : "{\"error\": \"number too large\"}",
         "tool" : "calculate",
         "toolIndex" : 0,
         "toolKind" : "error",
-        "ts" : 1798548490.4115701
+        "ts" : 1798791695.7454009
       },
       {
-        "id" : "43E13F67-7A5F-448F-8B61-89CB82F4A679",
+        "id" : "45693DA0-7E66-4463-91DF-59EE999FA96B",
         "model" : "local",
         "mood" : "frustrated:2",
-        "raw" : "[mood:frustrated] The calculator gives up on me, the number is far too big to hold. I can try a smaller version, if you fancy a go.",
+        "raw" : "[mood:frustrated] The number is far too large for me to hold, so I couldn't get it. I can try a smaller version, and I'll take it from there.",
         "role" : "assistant",
         "route" : "remote",
-        "seq" : 119,
-        "text" : "The calculator gives up on me, the number is far too big to hold. I can try a smaller version, if you fancy a go.",
-        "ts" : 1798548490.9876571
+        "seq" : 23,
+        "text" : "The number is far too large for me to hold, so I couldn't get it. I can try a smaller version, and I'll take it from there.",
+        "ts" : 1798791698.5727139
       }
     ]
   },
-  "startMs" : 852023577.70891595
+  "startMs" : 1095232399.534833
 }

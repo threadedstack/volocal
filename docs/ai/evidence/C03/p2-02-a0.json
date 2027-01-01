@@ -1,16 +1,20 @@
 {
   "cmd" : "tts_capture",
-  "endMs" : 821658942.60504103,
-  "id" : "c1798518125920",
-  "launch" : "20261228-211057-a707",
+  "endMs" : 1094255235.365416,
+  "id" : "c179879071827831",
+  "launch" : "20270101-005843-524a",
   "ok" : true,
   "result" : {
-    "audioS" : 4.8799999999999999,
-    "chunkGaps" : 1,
-    "chunks" : 61,
+    "audioS" : 6.0800000000000001,
+    "breathing" : true,
+    "chainSamples" : 276720,
+    "chunkGaps" : 2,
+    "chunks" : 63,
     "clipped" : 0,
-    "firstAudioMs" : 3938.7180805206299,
+    "companionEffect" : true,
+    "firstAudioMs" : 6.5810680389404297,
     "gapsMs" : [
+      3789.155011177063,
       0,
       0,
       0,
@@ -44,7 +48,8 @@
       0,
       0,
       0,
-      2367.1350908279419,
+      0,
+      2468.3880043029785,
       0,
       0,
       0,
@@ -73,26 +78,52 @@
       0
     ],
     "holdPausesMs" : [
-      885.39803028106689
+      848.45495223999023
     ],
-    "maxGapMs" : 2367.1350908279419,
+    "loudness" : {
+      "clippedSamples" : 55737,
+      "levelDb" : -21.624851226806641,
+      "limitedSamples" : 1078,
+      "limiterCeiling" : 0.89999997615814209,
+      "maxGainDb" : 23.433588027954102,
+      "maxReductionDb" : 0.37640160322189331,
+      "minGainDb" : 17.703845977783203,
+      "peak" : 0.89999997615814209,
+      "speechBlocks" : 383,
+      "targetDb" : 1,
+      "totalSamples" : 277440
+    },
+    "loudnessBypass" : false,
+    "loudnessRender" : {
+      "calls" : 1156,
+      "cpuFractionOfAudioTime" : 0.0024125559688581316,
+      "frames" : 277440,
+      "maxUsPerCall" : 54.915999999999997,
+      "meanUsPerCall" : 24.125559688581315
+    },
+    "maxGapMs" : 3789.155011177063,
     "pausesMs" : [
-      895.25997638702393
+      3836.8129730224609,
+      852.3029088973999
     ],
-    "pcmSamples" : 117120,
-    "peak" : 0.66578513383865356,
-    "rateBusy" : 1.6695284418190335,
-    "rateIdle" : 1.5313217311429392,
+    "pcmSamples" : 145920,
+    "peak" : 0.76909083127975464,
+    "postPeak" : 0.91347432136535645,
+    "postSamples" : 278400,
+    "postTapRate" : 48000,
+    "rateBusy" : 1.9289091924018629,
+    "rateIdle" : 1.6563504767128778,
     "reply" : "The number 0 is a number you can count to, and that is all I will say about it.",
     "segments" : 2,
     "sentencePauses" : 1,
     "sr" : 24000,
     "starvations" : 0,
-    "sumGapS" : 2.3671350908279418,
+    "sumGapS" : 6.2575430154800413,
     "text" : "The quick brown fox jumps over the lazy dog while the sun sets slowly behind the hills.",
+    "thermal" : "Serious",
     "underruns" : 0,
-    "wallS" : 10.117013096809387,
-    "worstPauseMs" : 885.39803028106689
+    "wallS" : 11.224684000015259,
+    "worstPauseMs" : 848.45495223999023
   },
-  "startMs" : 821648811.26679099
+  "startMs" : 1094243664.414958
 }

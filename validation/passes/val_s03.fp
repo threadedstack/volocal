@@ -1,4 +1,4 @@
-1363f31dfeb30267d0249a20e55a35320f446447bb06d34bf4419a4cef00db1a
+3f67999b44f32626741a71ebab28e300f79fd023c0777ed3e3ed851bdffb17de
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -130,7 +130,7 @@ c23157c90d9e32bc  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore
 8b4e6c9b6e2d4037  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.cmd:close_settings#0
 da22a1b4ddc64cab  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.cmd:open_settings#0
 6bb6ced4bb91b426  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.install#0
-95593c91d6cd7629  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.local:faceDump#0
+734c6e8b90357f6e  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.local:faceDump#0
 50cac79bd936e7a1  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.local:h#0
 025524a96cbb4b11  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.local:holder#0
 47b608ab22ad40a4  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.orientationState#0
@@ -232,29 +232,31 @@ f18cb4e2105fef2a  Volocal/Persona/PersonaStore.swift :: PersonaStore.resolveMode
 a2d1da2d7b5c08d2  Volocal/Persona/PersonaStore.swift :: PersonaStore.settings#0
 178f37ca7f0ac924  Volocal/Persona/PersonaStore.swift :: PersonaStore.shared#0
 5bb03aa42b62924a  Volocal/Persona/PersonaStore.swift :: PersonaStore.stateJSON#0
-665fc4da968ce2fe  Volocal/Persona/PersonaStore.swift :: PersonaStore.switchModel#0
+a351fc6752c0cf3e  Volocal/Persona/PersonaStore.swift :: PersonaStore.switchModel#0
 cf18f9c18ee11861  Volocal/Persona/PersonaStore.swift :: PersonaStore.tokenLimit#0
 3a48da95e60d29a7  Volocal/Persona/PersonaStore.swift :: PersonaStore.update#0
 54b4a085555d991a  Volocal/Persona/PersonaStore.swift :: PersonaStore[hdr]#0
 d167feff1ed5fa1a  Volocal/Persona/PersonaStore.swift :: logger#0
+55aac2c2aa641984  Volocal/Persona/PersonaVocabulary.swift :: <rest>
 55aac2c2aa641984  Volocal/Persona/PromptComposer.swift :: <rest>
 0e13a98c2c01402f  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.full#0
 21f21ec04764cafc  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.instruction#0
 bc14ca6a799f901b  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.memory#0
+eeff19d376526c75  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.perception#0
 cfa506f62268af19  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.persona#0
 baa79e2f1d8dee73  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.personaName#0
 d940532de3eacee8  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.personaSide#0
 6a7f5a622f272064  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.rules#0
-787d913d30292cb0  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.suffix#0
+f7ae40821e2d857c  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.suffix#0
 958b1d6e82e10a24  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed[hdr]#0
-2153f9f44f67bc40  Volocal/Persona/PromptComposer.swift :: PromptComposer.compose#0
+282ea1d1a368e6bc  Volocal/Persona/PromptComposer.swift :: PromptComposer.compose#0
 a62e3a7a65a019b3  Volocal/Persona/PromptComposer.swift :: PromptComposer.composeFitted#0
 ef607919326ab2f0  Volocal/Persona/PromptComposer.swift :: PromptComposer.debugLead#0
 d1eae26c1e0e7694  Volocal/Persona/PromptComposer.swift :: PromptComposer.defaultPersonaName#0
-e9163c61097a44de  Volocal/Persona/PromptComposer.swift :: PromptComposer.defaultPersonaText#0
+9201792a8453addf  Volocal/Persona/PromptComposer.swift :: PromptComposer.defaultPersonaText#0
 b319b9fbbe224459  Volocal/Persona/PromptComposer.swift :: PromptComposer.personaTokenLimit#0
 a020856f1785213b  Volocal/Persona/PromptComposer.swift :: PromptComposer.render#0
-a1311516a0e58559  Volocal/Persona/PromptComposer.swift :: PromptComposer.sanitizePersona#0
+91bd91f227c8f9b3  Volocal/Persona/PromptComposer.swift :: PromptComposer.sanitizePersona#0
 d7805f9943c5f091  Volocal/Persona/PromptComposer.swift :: PromptComposer.separator#0
 dd7b79280d1bf545  Volocal/Persona/PromptComposer.swift :: PromptComposer.suffix#0
 f25ded6cd425e844  Volocal/Persona/PromptComposer.swift :: PromptComposer.truncate#0
@@ -411,8 +413,8 @@ cf1c1d31413fee9a  Volocal/Settings/BrainSettingsModel.swift :: BrainSettingsMode
 216503f34796853c  Volocal/Settings/BrainSettingsModel.swift :: BrainSettingsModel.loadStateLabel#0
 8ad29f82a918a224  Volocal/Settings/BrainSettingsModel.swift :: BrainSettingsModel.message#0
 78cc9f7c725fb3ab  Volocal/Settings/BrainSettingsModel.swift :: BrainSettingsModel.messageIsError#0
-efeb818aa29b63a8  Volocal/Settings/BrainSettingsModel.swift :: BrainSettingsModel.modeID#0
-ba0ea96fffd9a3d9  Volocal/Settings/BrainSettingsModel.swift :: BrainSettingsModel.modeTitle#0
+4736058953d7efbe  Volocal/Settings/BrainSettingsModel.swift :: BrainSettingsModel.modeID#0
+3a8621b45fb074e1  Volocal/Settings/BrainSettingsModel.swift :: BrainSettingsModel.modeTitle#0
 e19539deb6e33ed0  Volocal/Settings/BrainSettingsModel.swift :: BrainSettingsModel.nCtx#0
 31fcdd5135942642  Volocal/Settings/BrainSettingsModel.swift :: BrainSettingsModel.openRepo#0
 b48e3f452c7dc44b  Volocal/Settings/BrainSettingsModel.swift :: BrainSettingsModel.othersBytes#0

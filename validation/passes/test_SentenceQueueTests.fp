@@ -1,4 +1,4 @@
-4f565d2a88c907bbf95ded141d9ba2aadec4545b85ee2af4e14d2a220cfe7f7e
+530b828811b4a7f31e4201904c445f65a18541d3c77253253e42af38dbe5dfb2
 v2
 94bccfe5f9e717b8  Volocal/Audio/AudioLevels.swift :: <rest>
 1e02da9d09cae474  Volocal/Audio/AudioLevels.swift :: AudibleSpanTracker.first#0
@@ -244,7 +244,7 @@ a4521517df89471b  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.res
 0a0627ff7ea39036  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.routeSnapshot#0
 705472a795f960d3  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.scheduleRestart#0
 b20c962f3d187e45  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.scheduleRetry#0
-e381d96fea6dfff9  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.scheduleTTSBuffer#0
+cf8ef7ccd05dbc0a  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.scheduleTTSBuffer#0
 7874650211b97d89  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.sentencePauses#0
 94b3f291882c1c75  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.sessionOptions#0
 95ba0938e2b50bd8  Volocal/Audio/SharedAudioEngine.swift :: SharedAudioEngine.silenceSeconds#0
@@ -360,7 +360,7 @@ ac307eb0a86786c1  Volocal/STT/ASRControl.swift :: SilenceArming.S[hdr]#0
 f61b516114eca164  Volocal/STT/ASRControl.swift :: SilenceArming.bridge#0
 13bc2350f2d0bc6d  Volocal/STT/ASRControl.swift :: SilenceArming.state#0
 f24549ea59bb66ca  Volocal/STT/ASRControl.swift :: SilenceArming[hdr]#0
-62342d239b3edb86  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
 086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
 918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
@@ -380,11 +380,16 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
-4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
+74987f8045e886b0  VolocalTests/Resources/perception-instruction.txt :: <file>
+ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
+4b16c78f194fe117  VolocalTests/Resources/reflection-input.txt :: <file>
+e12a98c61f1ef320  VolocalTests/Resources/reflection-prompt.txt :: <file>
 7ac2be4511318c88  VolocalTests/Resources/rules-memory-block.txt :: <file>
+c740d89a2a915fb8  VolocalTests/Resources/situation-report-quiet.txt :: <file>
+eb5811e7172ef60c  VolocalTests/Resources/situation-report.txt :: <file>
 9087f86a8a41bf9e  VolocalTests/Resources/tool-golden/tool-golden-templates.json :: <file>
 0276ae1d7250b121  VolocalTests/Resources/tool-golden/tool-golden.json :: <file>
 44c2f46b715f585c  VolocalTests/Resources/tool-golden/tool-vocab-qwen2.gguf :: <file>

@@ -1,4 +1,4 @@
-e58b4c520545eae72c8d9394fdd38b354f3eaadc9fbe9bfea616b8b5eeccff53
+eb52f80406bf85d5533c2fabe3567c5c8ab1758c6b77b59edce2b30fa58b72cb
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -196,7 +196,7 @@ c32af5c6784321d3  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entries#2
 4f0cdaf52eb069a0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#0
 dddf3140df2b213f  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#1
 d9c9f1d144a6971e  Volocal/Models/ModelCatalog.swift :: ModelCatalog.estimate#0
-0c4c1b9d973c1bd2  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
+6b28291ef061757b  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
 7aa0b0fa17869699  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fit#0
 177ddd2f74cf6294  Volocal/Models/ModelCatalog.swift :: ModelCatalog.loadBundled#0
 40901933b685c6d0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.merging#0
@@ -217,6 +217,6 @@ ca9ccd6b2e6e7e5b  Volocal/Models/ModelCatalog.swift :: ProjectorRef.sha256#0
 d3b26999fa2d2f04  Volocal/Models/ModelCatalog.swift :: ProjectorRef.sizeBytes#0
 2e61d658a0ef7c75  Volocal/Models/ModelCatalog.swift :: ProjectorRef[hdr]#0
 856dcb87225e929a  Volocal/Models/ModelCatalog.swift :: logger#0
-0f3b800a9efa20a3  Volocal/Resources/model-catalog.json :: <file>
+452bb986e214b03d  Volocal/Resources/model-catalog.json :: <file>
 ed5b43cb0fd18008  scripts/verify-catalog.sh :: <file>
 a0c88ebdfd91bfb0  validation/d01.sh :: <file>

@@ -1,33 +1,35 @@
 {
   "cmd" : "idle_state",
-  "endMs" : 810998768.30741596,
-  "id" : "c179850747428976",
-  "launch" : "20261228-181846-5f15",
+  "endMs" : 1104463038.8660829,
+  "id" : "c17988009368512",
+  "launch" : "20270101-034903-9545",
   "ok" : true,
   "result" : {
-    "backlog" : 18975,
+    "backlog" : 18958,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 59.273958206176758,
+      "lastEmbedMs" : 30.516982078552246,
       "loaded" : true,
-      "loadMs" : 185.85407733917236,
+      "loadMs" : 104.0118932723999,
       "maxTokens" : 512,
-      "meanEmbedMs" : 22.991542553162983,
+      "meanEmbedMs" : 22.522922880064094,
       "residentMB" : 20,
-      "texts" : 7488,
+      "texts" : 7497,
       "threads" : 2
     },
-    "footprintMB" : 1709.3,
+    "footprintMB" : 1772.8,
     "idle" : {
-      "blocker" : null,
-      "break" : true,
+      "blocker" : "generating",
+      "break" : false,
       "breakSamples" : 3,
-      "breakSeconds" : 70.684459249954671,
+      "breakSeconds" : 85.556310083251446,
       "jobs" : [
         "prewarm",
         "build-read",
+        "perception",
         "notes",
+        "reflection",
         "topics",
         "embedding",
         "rollup"
@@ -36,9 +38,9 @@
       "maxConcurrent" : 1,
       "paused" : false,
       "pending" : true,
-      "running" : "embedding",
+      "running" : null,
       "runs" : {
-        "embedding" : 25,
+        "embedding" : 24,
         "prewarm" : 10
       },
       "stops" : {
@@ -75,11 +77,11 @@
       }
     },
     "job" : {
-      "cursor" : 57462,
-      "embedded" : 7451,
+      "cursor" : 57480,
+      "embedded" : 7469,
       "embeddedEntries" : 0,
       "failed" : 0,
-      "stoppedMidText" : 17
+      "stoppedMidText" : 15
     },
     "model" : {
       "file" : "bge-small-en-v1.5-q8_0.gguf",
@@ -94,7 +96,7 @@
       "lowPower" : false,
       "system" : false
     },
-    "vectors" : 57454
+    "vectors" : 57471
   },
-  "startMs" : 810997797.34041595
+  "startMs" : 1104462178.741375
 }

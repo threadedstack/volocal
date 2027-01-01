@@ -1,4 +1,4 @@
-5d52d54a3e94d03fc572091037ba11c4a2afd0bb3e9de1bd3ce4b7a0a8e0d273
+325c7f7cceb3abc9ac62d61a11fde4ee539e001f824b264199601511a7e05311
 v2
 f3bdecaa1fcfb3d5  Volocal/Debug/HarnessCommands.swift :: <rest>
 663c519b5498b74a  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.cmd:get_settings#0
@@ -45,8 +45,8 @@ b47936c2d45ea6b7  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsC
 2d2f9afc2dc9ac72  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.r1#0
 a5bcf4bec293dd9b  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.requireIsolatedMic#0
 0a374684595ef3b4  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.rounded#0
-8a3399ffbdc63b83  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.spokenTurn#0
-6986b0f649e11015  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.turns#0
+78a1eea96dd630d0  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.spokenTurn#0
+3a814134b3473cf2  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.turns#0
 c526a5aed1d9c9ab  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext[hdr]#0
 fb7c3a695974e853  Volocal/Debug/HarnessCommandsContext.swift :: UncheckedBox.init#0
 14958af4887f56da  Volocal/Debug/HarnessCommandsContext.swift :: UncheckedBox.value#0
@@ -209,7 +209,7 @@ c53f2f6281522d61  Volocal/LLM/ContextBudgetReader.swift :: logger#0
 6ea3217721ec9184  Volocal/LLM/LLMRouter.swift :: LLMRouter.cancel#0
 f70ecf5e87947f73  Volocal/LLM/LLMRouter.swift :: LLMRouter.firstContentBudget#0
 1b98e601f96182c8  Volocal/LLM/LLMRouter.swift :: LLMRouter.init#0
-6e60f4530b214c60  Volocal/LLM/LLMRouter.swift :: LLMRouter.isReady#0
+7ad1380fe17b2aee  Volocal/LLM/LLMRouter.swift :: LLMRouter.isReady#0
 03f495f68dac28aa  Volocal/LLM/LLMRouter.swift :: LLMRouter.lastCancelAt#0
 dfd47cd1445e8bfd  Volocal/LLM/LLMRouter.swift :: LLMRouter.local#0
 47e67733549787b3  Volocal/LLM/LLMRouter.swift :: LLMRouter.localBackend#0
@@ -281,5 +281,5 @@ bc188c26e4499dd0  Volocal/LLM/RemoteOpenAIProvider.swift :: StallClock.lock#0
 c773952117afc220  Volocal/LLM/RemoteOpenAIProvider.swift :: StallClock[hdr]#0
 6d4df360de7cc9fe  Volocal/LLM/RemoteOpenAIProvider.swift :: logger#0
 cf91b5433cabea8f  scripts/c01-install-check.sh :: <file>
-8a5cfc89b49c89a1  scripts/mac-llm-server.sh :: <file>
+4e1b6a2ebf7c13ab  scripts/mac-llm-server.sh :: <file>
 c82a882d43f7b613  validation/c02-remote.sh :: <file>

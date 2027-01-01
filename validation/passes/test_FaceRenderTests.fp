@@ -1,4 +1,4 @@
-3898c675d190fb7ad6df839a2bacb02284bb060b4a980b4a4302a0b253da26e6
+4a2fd3510b10a5f85d8f869642dd6969a9b9209a625d9c19b54399a18940e215
 v2
 6f2b6420d82dd2b7  Volocal/Debug/HarnessCommandsFace.swift :: <rest>
 22491e71a1dd71ed  Volocal/Debug/HarnessCommandsFace.swift :: HarnessCommandsFace.Pixels.data#0
@@ -39,17 +39,20 @@ d8c383a799a6e602  Volocal/Face/FaceController.swift :: FaceController.clock#0
 26326d9923eb1fb9  Volocal/Face/FaceController.swift :: FaceController.clock#1
 5ac716d6f1541545  Volocal/Face/FaceController.swift :: FaceController.dirty#0
 e951f22327d93584  Volocal/Face/FaceController.swift :: FaceController.drift#0
-aaffe396f77ddf37  Volocal/Face/FaceController.swift :: FaceController.enter#0
+819b717130ac597b  Volocal/Face/FaceController.swift :: FaceController.enter#0
 27d53b32bde895e1  Volocal/Face/FaceController.swift :: FaceController.forcedUntil#0
 6ec9bbf35b2d7317  Volocal/Face/FaceController.swift :: FaceController.idleMotion#0
 c5e37b0e3a652248  Volocal/Face/FaceController.swift :: FaceController.init#0
 6758e441ff2d63ed  Volocal/Face/FaceController.swift :: FaceController.intensity#0
 07abfe87c2c359bc  Volocal/Face/FaceController.swift :: FaceController.lastActivity#0
 954b3e511578d395  Volocal/Face/FaceController.swift :: FaceController.lastNow#0
+c00ab5279e35b6b9  Volocal/Face/FaceController.swift :: FaceController.lastTagMood#0
+ff2de6d82e174f2c  Volocal/Face/FaceController.swift :: FaceController.lastThinking#0
 dd0faff65c942539  Volocal/Face/FaceController.swift :: FaceController.log#0
 47cecaaf9eb393bd  Volocal/Face/FaceController.swift :: FaceController.mood#0
 5ded7a3513306e37  Volocal/Face/FaceController.swift :: FaceController.noteActivity#0
 5ad1f1dbecc8fb96  Volocal/Face/FaceController.swift :: FaceController.parse#0
+b8d5315d053bc3a0  Volocal/Face/FaceController.swift :: FaceController.pendingForm#0
 72e563494a38df8b  Volocal/Face/FaceController.swift :: FaceController.phase#0
 3eda6ab90028c2a0  Volocal/Face/FaceController.swift :: FaceController.phaseSince#0
 7a69000221b65cc4  Volocal/Face/FaceController.swift :: FaceController.pipelinePhase#0
@@ -60,6 +63,8 @@ a6c43e4d3c9dcfbf  Volocal/Face/FaceController.swift :: FaceController.shared#0
 03c7b67652988eee  Volocal/Face/FaceController.swift :: FaceController.sleepAfter#0
 860b75cc6d21aa6f  Volocal/Face/FaceController.swift :: FaceController.sleepStart#0
 a78545a12bcc52c1  Volocal/Face/FaceController.swift :: FaceController.spring#0
+815684d0d97ee757  Volocal/Face/FaceController.swift :: FaceController.thinking#0
+bca689d0085f5e21  Volocal/Face/FaceController.swift :: FaceController.thinkingTurns#0
 772166b85f0bfdc7  Volocal/Face/FaceController.swift :: FaceController[hdr]#0
 6e6828d696424e58  Volocal/Face/FaceShapes.swift :: <rest>
 aeede760539cb837  Volocal/Face/FaceShapes.swift :: FaceScratch.bg#0
@@ -161,9 +166,12 @@ bf5ccbc66b7941f7  VolocalTests/FaceRenderTests.swift :: <rest>
 f9de8dd298aaa2d7  VolocalTests/FaceRenderTests.swift :: FaceRenderTests.testClosedEyeIsThinLineNotBlank#0
 c2436b42a87f28ad  VolocalTests/FaceRenderTests.swift :: FaceRenderTests.testMoodsRenderBlackBackgroundGlowingEyesAndDiffer#0
 e638cd50fe288c29  VolocalTests/FaceRenderTests.swift :: FaceRenderTests[hdr]#0
+17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>
+086f21c3bd23b5ba  VolocalTests/Resources/calculate-phrases.json :: <file>
+918d5adbe9ba757c  VolocalTests/Resources/calculate-tool-section.txt :: <file>
 987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
-ede8f828f8de0a38  VolocalTests/Resources/control-manifest.json :: <file>
+91065c5848ade580  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
@@ -178,11 +186,16 @@ e987fa09c5316720  VolocalTests/Resources/knowledge-phrases.json :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
 9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
-4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
+74987f8045e886b0  VolocalTests/Resources/perception-instruction.txt :: <file>
+ca46d5e7fe0c0242  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
 5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
+4b16c78f194fe117  VolocalTests/Resources/reflection-input.txt :: <file>
+e12a98c61f1ef320  VolocalTests/Resources/reflection-prompt.txt :: <file>
 7ac2be4511318c88  VolocalTests/Resources/rules-memory-block.txt :: <file>
+c740d89a2a915fb8  VolocalTests/Resources/situation-report-quiet.txt :: <file>
+eb5811e7172ef60c  VolocalTests/Resources/situation-report.txt :: <file>
 9087f86a8a41bf9e  VolocalTests/Resources/tool-golden/tool-golden-templates.json :: <file>
 0276ae1d7250b121  VolocalTests/Resources/tool-golden/tool-golden.json :: <file>
 44c2f46b715f585c  VolocalTests/Resources/tool-golden/tool-vocab-qwen2.gguf :: <file>

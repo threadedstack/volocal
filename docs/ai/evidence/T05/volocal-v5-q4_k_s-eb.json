@@ -1,33 +1,35 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 1006005001.7165411,
-  "id" : "c17987024792990",
-  "launch" : "20261231-002908-0344",
+  "endMs" : 1102903316.4467499,
+  "id" : "c179879937812486",
+  "launch" : "20270101-031721-0d96",
   "ok" : true,
   "result" : {
     "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 6.8299770355224609,
+      "lastEmbedMs" : 9.4349384307861328,
       "loaded" : true,
-      "loadMs" : 100.70598125457764,
+      "loadMs" : 111.32800579071045,
       "maxTokens" : 512,
-      "meanEmbedMs" : 19.29888429991696,
-      "residentMB" : 31,
-      "texts" : 218,
+      "meanEmbedMs" : 18.223819860524561,
+      "residentMB" : 31.5,
+      "texts" : 634,
       "threads" : 2
     },
-    "footprintMB" : 960.79999999999995,
+    "footprintMB" : 982.60000000000002,
     "idle" : {
       "blocker" : null,
       "break" : true,
       "breakSamples" : 4,
-      "breakSeconds" : 30.084837208356475,
+      "breakSeconds" : 33.256281572917942,
       "jobs" : [
         "prewarm",
         "build-read",
+        "perception",
         "notes",
+        "reflection",
         "topics",
         "embedding",
         "rollup"
@@ -35,30 +37,36 @@
       "lastStop" : "turn",
       "maxConcurrent" : 1,
       "paused" : false,
-      "pending" : false,
-      "running" : null,
+      "pending" : true,
+      "running" : "notes",
       "runs" : {
-        "build-read" : 1,
-        "embedding" : 12,
-        "notes" : 16,
-        "prewarm" : 13,
-        "rollup" : 1
+        "build-read" : 3,
+        "embedding" : 29,
+        "notes" : 27,
+        "prewarm" : 22,
+        "rollup" : 6
       },
       "stops" : {
-        "configuration" : 2,
-        "model-load" : 1,
+        "configuration" : 6,
+        "reset" : 1,
         "turn" : 8
       },
       "stopStates" : {
+        "configuration" : {
+          "job" : "notes"
+        },
+        "reset" : {
+          "job" : "notes"
+        },
         "turn" : {
           "job" : "notes"
         }
       }
     },
     "job" : {
-      "cursor" : 345,
-      "embedded" : 120,
-      "embeddedEntries" : 86,
+      "cursor" : 452,
+      "embedded" : 348,
+      "embeddedEntries" : 268,
       "failed" : 0,
       "stoppedMidText" : 0
     },
@@ -78,7 +86,7 @@
     "seeded" : 0,
     "seededVectors" : 0,
     "vectors" : 114,
-    "waitedMs" : 2024.2925833445042
+    "waitedMs" : 4.8189167864620686
   },
-  "startMs" : 1006002972.967458
+  "startMs" : 1102903307.3986659
 }

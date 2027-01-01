@@ -1,0 +1,69 @@
+{
+  "cmd" : "timeline_turn",
+  "endMs" : 1102492368.5918331,
+  "id" : "c179879896014470",
+  "launch" : "20270101-031721-0d96",
+  "ok" : true,
+  "result" : {
+    "backend" : "local",
+    "firstTokenMs" : 1460.0173335056752,
+    "history" : 2,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 920,
+      "total" : 1112
+    },
+    "recall" : {
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2027-01-01, the user said: How many minutes did I spend with Pfixndrev? Look it up in your memory.\n2027-01-01, you replied: 744 minutes, swimming at the lake with it.\n2026-12-04, the user said: Today I spent 744 minutes swimming at the lake with Pfixndrev.\n2026-12-04, you replied: That sounds like a good use of 744 minutes with Pfixndrev.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 390,
+      "cut" : 3.1549872653504707,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 390,
+      "gap" : 1.5868893989857529,
+      "gapRows" : [
+
+      ],
+      "passed" : 2,
+      "query" : "How many minutes did I spend with Pfixndrev?",
+      "readSpeed" : 240.09017333721599,
+      "rows" : [
+        133,
+        134,
+        210,
+        212
+      ],
+      "rowsSearched" : 120,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 36.48279164917767,
+      "seq" : 216,
+      "spread" : 0.16611770314858845,
+      "termRows" : [
+        133,
+        134,
+        210
+      ],
+      "tokens" : 167,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 46.104041626676917,
+      "used" : 4,
+      "waitSeconds" : 60
+    },
+    "reply" : "744 minutes, swimming at the lake with it.",
+    "toolCalls" : [
+
+    ],
+    "toolResults" : [
+
+    ],
+    "totalMs" : 6198.5037501435727
+  },
+  "startMs" : 1102486169.5105829
+}
