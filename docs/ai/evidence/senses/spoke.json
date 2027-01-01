@@ -1,59 +1,75 @@
 {
   "cmd" : "perception_state",
-  "endMs" : 1088445105.717375,
-  "id" : "c179878491911534",
-  "launch" : "20261231-232516-965c",
+  "endMs" : 1089890614.7640829,
+  "id" : "c179878636518065",
+  "launch" : "20261231-235225-8d88",
   "ok" : true,
   "result" : {
     "addressed" : true,
-    "appState" : "inactive",
+    "appState" : "active",
     "glance" : {
-      "text" : "[mood:frustrated:3] Nearly pitch black, with just one tiny bright speck in the upper right corner, so I can't make out a single thing!",
-      "time" : 1798784913.7639799
+      "text" : "[mood:frustrated] Nearly pitch black, with just a few faint specks possibly in the upper right, so I can't make out anyone or what's being done.",
+      "time" : 1798786365.1719751
     },
-    "heardCount" : 0,
+    "heardCount" : 1,
     "lastFinal" : {
-      "overheard" : false,
-      "report" : 1798784913.7698731,
-      "spoke" : 1798784916.148613,
+      "overheard" : true,
+      "report" : 1798786362.1126699,
+      "spoke" : null,
       "text" : "I think we should order pizza tonight."
     },
     "lastGlanceError" : "",
-    "lastHeard" : "",
-    "lastHeardSpeaker" : "",
-    "lastReport" : 1798784913.7698731,
-    "lastSpoke" : 1798784919.4527678,
+    "lastHeard" : "I think we should order pizza tonight.",
+    "lastHeardSpeaker" : "the user",
+    "lastReport" : 1798786362.1126699,
+    "lastSpoke" : 1798786364.8306279,
     "mode" : "perception",
     "overheard" : [
-
+      {
+        "speaker" : "the user",
+        "text" : "I think we should order pizza tonight.",
+        "time" : 1798786362.317533
+      }
     ],
     "readings" : {
       "audio" : {
-        "at" : 1798784779.6127238,
+        "at" : 1798786194.53351,
         "text" : "phone speaker"
       },
       "calendar" : {
-        "at" : 1798784779.6613069,
+        "at" : 1798786194.5848589,
         "text" : "all day New Year's Eve, New Year’s Eve; nothing else today; Sunday 8:30 pm Chat - without judgement or getting mad; reminders: Buy Iphone 2026-10-16 5:00 am"
       },
+      "focus" : {
+        "at" : 1798786194.5661311,
+        "text" : "off"
+      },
       "location" : {
-        "at" : 1798784779.8068871,
-        "text" : "out in Marana since 11:25 pm"
+        "at" : 1798786346.0636621,
+        "text" : "out in Marana since 11:52 pm"
       },
       "motion" : {
-        "at" : 1798784839.5080981,
-        "text" : "still, 0 steps today"
+        "at" : 1798786335.8880119,
+        "text" : "still"
       },
       "network" : {
-        "at" : 1798784779.9340749,
+        "at" : 1798786345.8231878,
         "text" : "Wi-Fi, Mac reachable"
       },
       "phone" : {
-        "at" : 1798784779.5983429,
+        "at" : 1798786194.530587,
         "text" : "screen on, charging, battery 100 %"
       },
+      "photos" : {
+        "at" : 1798786199.32253,
+        "text" : "no new photos"
+      },
+      "playing" : {
+        "at" : 1798786196.0142829,
+        "text" : "nothing"
+      },
       "sound" : {
-        "at" : 1798784911.5721068,
+        "at" : 1798786359.916219,
         "text" : "nothing notable"
       }
     },
@@ -68,12 +84,12 @@
         "detail" : ""
       },
       "contacts" : {
-        "access" : "unknown",
+        "access" : "granted",
         "detail" : ""
       },
       "focus" : {
-        "access" : "unknown",
-        "detail" : ""
+        "access" : "granted",
+        "detail" : "status before the request 3, after 3"
       },
       "health" : {
         "access" : "unavailable",
@@ -96,11 +112,11 @@
         "detail" : ""
       },
       "photos" : {
-        "access" : "unknown",
+        "access" : "granted",
         "detail" : ""
       },
       "playing" : {
-        "access" : "unknown",
+        "access" : "granted",
         "detail" : ""
       },
       "weather" : {
@@ -110,5 +126,5 @@
     },
     "sound" : true
   },
-  "startMs" : 1088445105.4784579
+  "startMs" : 1089890614.568125
 }

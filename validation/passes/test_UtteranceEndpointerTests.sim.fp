@@ -1,4 +1,4 @@
-4bababa9f97be017fab8c8a79b8752406da4afc46f22b9dd651e7041872c5bbf
+5d5af04d5217043874554c97ee5ae060ba93fc0132789a10995b9308f37b4f16
 v2
 55aac2c2aa641984  Volocal/Audio/BargeGate.swift :: <rest>
 50573f0890ccaf01  Volocal/Audio/BargeGate.swift :: BargeGate.config#0
@@ -151,7 +151,7 @@ e84f362e7e790c26  Volocal/STT/ASRControl.swift :: SilenceArming.setListening#0
 29e37a748c15a9e3  Volocal/STT/ASRControl.swift :: SilenceArmingRule.startedDuringSpeech#0
 071ac16f87ac0e9d  Volocal/STT/ASRControl.swift :: SilenceArmingRule[hdr]#0
 f24549ea59bb66ca  Volocal/STT/ASRControl.swift :: SilenceArming[hdr]#0
-fb1a1ed99b72e7c6  Volocal/STT/STTManager.swift :: <rest>
+c254febe2d3e71f2  Volocal/STT/STTManager.swift :: <rest>
 c7938b021f0bcc10  Volocal/STT/STTManager.swift :: EouAsrAdapter.manager#0
 9f945482c9445c9c  Volocal/STT/STTManager.swift :: EouAsrAdapter.reset#0
 5207a253b422c388  Volocal/STT/STTManager.swift :: EouAsrAdapter[hdr]#0

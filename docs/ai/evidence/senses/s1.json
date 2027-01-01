@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 1088443181.2117081,
-  "id" : "c17987849172081",
-  "launch" : "20261231-232516-965c",
+  "endMs" : 1089888427.9325831,
+  "id" : "c179878636324541",
+  "launch" : "20261231-235225-8d88",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -11,16 +11,16 @@
       "engineRunning" : true,
       "input" : 0,
       "inputCaptureActive" : true,
-      "inputTapCount" : 1115,
+      "inputTapCount" : 801,
       "inputTapInstalled" : true,
       "isReconfiguring" : false,
-      "isSpeaking" : true,
+      "isSpeaking" : false,
       "micPermission" : "granted",
       "needsRestart" : false,
-      "output" : 1,
-      "playbackEpoch" : 1,
+      "output" : 0,
+      "playbackEpoch" : 0,
       "poolFormat" : "48000Hz\/1ch\/f32 x12x8192",
-      "queuedBuffers" : 11,
+      "queuedBuffers" : 0,
       "restartCount" : 1,
       "streamDrops" : 0
     },
@@ -45,19 +45,19 @@
       "lastGateReject" : "",
       "lastGateThreshold" : 0,
       "noUserExpected" : false,
-      "outputPeak" : 1,
+      "outputPeak" : 0,
       "playerTapInstalled" : true,
       "selfInterrupts" : 0,
-      "sinceRestartMs" : 11159.753918647766,
-      "sinceTTSStartMs" : 392.89700984954834,
+      "sinceRestartMs" : 8001.2880563735962,
+      "sinceTTSStartMs" : null,
       "tailKept" : 0
     },
     "camera" : {
       "blocker" : null,
       "deliveringFrames" : false,
       "forced" : true,
-      "framesPerSec" : 0,
-      "framesProduced" : 3,
+      "framesPerSec" : 10,
+      "framesProduced" : 2,
       "intervalMs" : 1000,
       "lastFrameSize" : [
         384,
@@ -66,7 +66,7 @@
       "mode" : "onRequest",
       "permission" : "authorized",
       "position" : "front",
-      "running" : false,
+      "running" : true,
       "sensorSize" : [
         640,
         480
@@ -85,57 +85,57 @@
     "face" : {
       "accent" : "#4FC3F7",
       "current" : {
-        "angerMark" : 0.33427885174751282,
-        "blinkRate" : 1.2217029333114624,
+        "angerMark" : 0,
+        "blinkRate" : 0.80585306882858276,
         "blinkSpeed" : 1,
         "blush" : 0,
-        "browAngle" : 0.3622649610042572,
-        "browY" : -0.16138741374015808,
-        "corner" : 0.68473142385482788,
+        "browAngle" : 0,
+        "browY" : 0.12203522026538849,
+        "corner" : 0.5,
         "dBrowAngle" : 0,
-        "dBrowY" : -2.3616240238352216e-27,
+        "dBrowY" : 0.099846996366977692,
         "dEyeH" : 0,
         "dLidTilt" : 0,
         "dLowerLid" : 0,
         "dPupil" : 0,
         "dUpperLid" : 0,
-        "eyeH" : 0.93828850984573364,
+        "eyeH" : 1,
         "eyeSpacing" : 1,
         "eyeW" : 1,
-        "gazeX" : 4.5920744999021841e-27,
-        "gazeY" : -4.4774475099984556e-05,
-        "glow" : 0.72315430641174316,
+        "gazeX" : -0.19414693117141724,
+        "gazeY" : -0.24961747229099274,
+        "glow" : 0.60000002384185791,
         "hearts" : 0,
-        "lidTilt" : 0.33427885174751282,
-        "lowerLid" : 0.15394286811351776,
-        "mouthCurve" : 0.14658790826797485,
-        "mouthOpen" : 0.20086000859737396,
-        "mouthWidth" : 1,
-        "pupil" : 0.99988806247711182,
+        "lidTilt" : 0,
+        "lowerLid" : 0,
+        "mouthCurve" : -0.033282332122325897,
+        "mouthOpen" : 0,
+        "mouthWidth" : 0.91679418087005615,
+        "pupil" : 1,
         "question" : 0,
         "sparkles" : 0,
-        "squash" : 0.055713143199682236,
-        "sweat" : 0.11142628639936447,
+        "squash" : 0,
+        "sweat" : 0,
         "tears" : 0,
-        "tintB" : 0.60414397716522217,
-        "tintG" : 0.72143423557281494,
+        "tintB" : 1,
+        "tintG" : 1,
         "tintR" : 1,
-        "tremble" : 0.19499598443508148,
-        "upperLid" : 0.16747523844242096,
-        "wobble" : 0.11142628639936447,
+        "tremble" : 0,
+        "upperLid" : 0.044376436620950699,
+        "wobble" : 0,
         "zzz" : 0
       },
       "drift" : {
-        "x" : 0.0036859766114503145,
-        "y" : 0.039882540702819824
+        "x" : -0.048230413347482681,
+        "y" : 0.037437282502651215
       },
       "extras" : {
-        "angerMark" : 0.33427885174751282,
+        "angerMark" : 0,
         "blush" : 0,
         "hearts" : 0,
         "question" : 0,
         "sparkles" : 0,
-        "sweat" : 0.11142628639936447,
+        "sweat" : 0,
         "tears" : 0,
         "zzz" : 0
       },
@@ -145,101 +145,101 @@
       "intensity" : 2,
       "layeredTarget" : {
         "angerMark" : 0,
-        "blinkRate" : 1,
+        "blinkRate" : 0.80340033769607544,
         "blinkSpeed" : 1,
         "blush" : 0,
         "browAngle" : 0,
-        "browY" : 0.10000000149011612,
-        "corner" : 0.80000001192092896,
+        "browY" : 0.12357693165540695,
+        "corner" : 0.5,
         "dBrowAngle" : 0,
-        "dBrowY" : 0,
+        "dBrowY" : 0.10110840201377869,
         "dEyeH" : 0,
         "dLidTilt" : 0,
         "dLowerLid" : 0,
         "dPupil" : 0,
         "dUpperLid" : 0,
-        "eyeH" : 0.89999997615814209,
+        "eyeH" : 1,
         "eyeSpacing" : 1,
         "eyeW" : 1,
-        "gazeX" : 0,
-        "gazeY" : 0,
-        "glow" : 0.80000001192092896,
+        "gazeX" : -0.19659966230392456,
+        "gazeY" : -0.25277099013328552,
+        "glow" : 0.60000002384185791,
         "hearts" : 0,
         "lidTilt" : 0,
-        "lowerLid" : 0.25,
-        "mouthCurve" : 0.60000002384185791,
-        "mouthOpen" : 0.10000000149011612,
-        "mouthWidth" : 1,
+        "lowerLid" : 0,
+        "mouthCurve" : -0.033702798187732697,
+        "mouthOpen" : 0,
+        "mouthWidth" : 0.91574299335479736,
         "pupil" : 1,
         "question" : 0,
         "sparkles" : 0,
         "squash" : 0,
         "sweat" : 0,
         "tears" : 0,
-        "tintB" : 0.89999997615814209,
+        "tintB" : 1,
         "tintG" : 1,
         "tintR" : 1,
         "tremble" : 0,
-        "upperLid" : 0,
+        "upperLid" : 0.044937066733837128,
         "wobble" : 0,
         "zzz" : 0
       },
       "levels" : {
-        "input" : 1.6550830328343326e-24,
-        "output" : 0.79519450664520264
+        "input" : 3.8841290006530471e-06,
+        "output" : 0
       },
-      "mood" : "happy",
+      "mood" : "neutral",
       "output" : {
-        "angerMark" : 0.33427885174751282,
-        "blinkRate" : 1.2217029333114624,
+        "angerMark" : 0,
+        "blinkRate" : 0.80585306882858276,
         "blinkSpeed" : 1,
         "blush" : 0,
-        "browAngle" : 0.3622649610042572,
-        "browY" : -0.16138741374015808,
-        "corner" : 0.68473142385482788,
+        "browAngle" : 0,
+        "browY" : 0.10041071474552155,
+        "corner" : 0.5,
         "dBrowAngle" : 0,
-        "dBrowY" : -2.3616240238352216e-27,
+        "dBrowY" : 0.099846996366977692,
         "dEyeH" : 0,
         "dLidTilt" : 0,
         "dLowerLid" : 0,
         "dPupil" : 0,
         "dUpperLid" : 0,
-        "eyeH" : 0.9860001802444458,
+        "eyeH" : 1,
         "eyeSpacing" : 1,
         "eyeW" : 1,
-        "gazeX" : -0.026845715939998627,
-        "gazeY" : 0.028511984273791313,
-        "glow" : 0.72315430641174316,
+        "gazeX" : -0.38843032717704773,
+        "gazeY" : -0.33291828632354736,
+        "glow" : 0.66712594032287598,
         "hearts" : 0,
-        "lidTilt" : 0.33427885174751282,
-        "lowerLid" : 0.15394286811351776,
-        "mouthCurve" : 0.14658790826797485,
-        "mouthOpen" : 0.75543475151062012,
-        "mouthWidth" : 1,
-        "pupil" : 0.99988806247711182,
+        "lidTilt" : 0,
+        "lowerLid" : 0,
+        "mouthCurve" : -0.033282332122325897,
+        "mouthOpen" : 0,
+        "mouthWidth" : 0.91679418087005615,
+        "pupil" : 1,
         "question" : 0,
         "sparkles" : 0,
-        "squash" : 0.051910672336816788,
-        "sweat" : 0.11142628639936447,
+        "squash" : 0.0010170473251491785,
+        "sweat" : 0,
         "tears" : 0,
-        "tintB" : 0.60414397716522217,
-        "tintG" : 0.72143423557281494,
+        "tintB" : 1,
+        "tintG" : 1,
         "tintR" : 1,
-        "tremble" : 0.19499598443508148,
-        "upperLid" : 0.16747523844242096,
-        "wobble" : 0.11142628639936447,
+        "tremble" : 0,
+        "upperLid" : 0.044376436620950699,
+        "wobble" : 0,
         "zzz" : 0
       },
-      "phase" : "speaking",
+      "phase" : "thinking",
       "reactions" : [
 
       ],
       "saccade" : {
-        "x" : -0.10177230834960938,
-        "y" : -0.037752605974674225
+        "x" : -0.068594358861446381,
+        "y" : -0.093112215399742126
       },
-      "secondsToSleep" : 119.97241401672363,
-      "settleMs" : 280,
+      "secondsToSleep" : 118.78130900859833,
+      "settleMs" : 250,
       "sleepAfter" : 120,
       "target" : {
         "angerMark" : 0,
@@ -247,8 +247,8 @@
         "blinkSpeed" : 1,
         "blush" : 0,
         "browAngle" : 0,
-        "browY" : 0.10000000149011612,
-        "corner" : 0.80000001192092896,
+        "browY" : 0,
+        "corner" : 0.5,
         "dBrowAngle" : 0,
         "dBrowY" : 0,
         "dEyeH" : 0,
@@ -256,17 +256,17 @@
         "dLowerLid" : 0,
         "dPupil" : 0,
         "dUpperLid" : 0,
-        "eyeH" : 0.89999997615814209,
+        "eyeH" : 1,
         "eyeSpacing" : 1,
         "eyeW" : 1,
         "gazeX" : 0,
         "gazeY" : 0,
-        "glow" : 0.80000001192092896,
+        "glow" : 0.60000002384185791,
         "hearts" : 0,
         "lidTilt" : 0,
-        "lowerLid" : 0.25,
-        "mouthCurve" : 0.60000002384185791,
-        "mouthOpen" : 0.10000000149011612,
+        "lowerLid" : 0,
+        "mouthCurve" : 0,
+        "mouthOpen" : 0,
         "mouthWidth" : 1,
         "pupil" : 1,
         "question" : 0,
@@ -274,7 +274,7 @@
         "squash" : 0,
         "sweat" : 0,
         "tears" : 0,
-        "tintB" : 0.89999997615814209,
+        "tintB" : 1,
         "tintG" : 1,
         "tintR" : 1,
         "tremble" : 0,
@@ -283,14 +283,14 @@
         "zzz" : 0
       },
       "thinking" : {
-        "ack" : "nod",
-        "ackCount" : 1,
-        "ackPhase" : "interrupted",
-        "expression" : null,
+        "ack" : null,
+        "ackCount" : 0,
+        "ackPhase" : null,
+        "expression" : "pondering",
         "form" : "statement",
-        "last" : "focused",
-        "turns" : 2,
-        "weight" : 0
+        "last" : "pondering",
+        "turns" : 1,
+        "weight" : 0.56171333789825439
       }
     },
     "fetch" : {
@@ -316,7 +316,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 2583,
+        "launches" : 2586,
         "pending" : {
 
         },
@@ -326,10 +326,10 @@
       }
     },
     "idle" : {
-      "blocker" : "generating",
+      "blocker" : "turn",
       "break" : false,
-      "breakSamples" : 1,
-      "breakSeconds" : 0.0018849584739655256,
+      "breakSamples" : 0,
+      "breakSeconds" : null,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -346,9 +346,10 @@
       "pending" : true,
       "running" : null,
       "runs" : {
-        "perception" : 8
+        "perception" : 4
       },
       "stops" : {
+        "configuration" : 2,
         "turn" : 1
       },
       "stopStates" : {
@@ -359,7 +360,7 @@
     },
     "launch" : {
       "config" : "Debug",
-      "id" : "20261231-232516-965c",
+      "id" : "20261231-235225-8d88",
       "inflight" : [
         "state"
       ],
@@ -367,26 +368,26 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261231-232516-965c.log",
-        "linesWritten" : 236,
+        "file" : "20261231-235225-8d88.log",
+        "linesWritten" : 118,
         "pending" : 0
       },
       "offline" : false,
       "pendingOutbox" : 0,
       "pump" : {
-        "accepted" : 25,
+        "accepted" : 10,
         "duplicates" : 0,
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 144.83141708374023,
-        "monoMs" : 1088443180.6165831,
+        "mainTickAgeMs" : 113.70525002479553,
+        "monoMs" : 1089888427.482583,
         "queued" : [
 
         ],
         "seenCapacity" : 1024,
-        "seenIDs" : 25,
-        "started" : 25
+        "seenIDs" : 10,
+        "started" : 10
       },
       "testHost" : false
     },
@@ -416,8 +417,8 @@
       "isGenerating" : false,
       "isInactive" : false,
       "isModelLoaded" : false,
-      "lastLoadFootprintMB" : 783,
-      "lastLoadMs" : 2470.0620174407959,
+      "lastLoadFootprintMB" : 0,
+      "lastLoadMs" : 0,
       "lastPromptChars" : 0,
       "lastPromptHash" : "1505",
       "lastPromptTail" : "",
@@ -609,7 +610,7 @@
         "models\/hf\/threadedstack\/volocal\/volocal-v4-Q4_K_S.gguf|ctx=167168|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
         "models\/hf\/threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 71.900000000000006,
         "models\/hf\/threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf|ctx=4096|ub=128|k=f16|v=f16|fa=false" : 89.299999999999997,
-        "models\/hf\/threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf|ctx=36864|ub=128|k=f16|v=f16|fa=false" : 474.89999999999998,
+        "models\/hf\/threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf|ctx=36864|ub=128|k=f16|v=f16|fa=false" : 472.60000000000002,
         "models\/hf\/threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf|ctx=45056|ub=128|k=f16|v=f16|fa=false" : 0.5,
         "models\/hf\/threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf|ctx=45568|ub=128|k=f16|v=f16|fa=false" : 588.70000000000005,
         "models\/hf\/threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf|ctx=50432|ub=128|k=f16|v=f16|fa=false" : 631.39999999999998,
@@ -631,7 +632,7 @@
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 19.300000000000001
       },
-      "peakLiveContexts" : 1,
+      "peakLiveContexts" : 0,
       "prefix" : {
         "historyKept" : 0,
         "lastTTFTms" : 0,
@@ -643,14 +644,14 @@
         ]
       },
       "remote" : {
-        "connectMs" : 1035,
-        "maxGapMs" : 181,
-        "outcome" : "ok",
+        "connectMs" : 0,
+        "maxGapMs" : 0,
+        "outcome" : "",
         "reasoningDeltas" : 0,
-        "requests" : 2,
-        "tokens" : 57,
-        "ttftMs" : 1049,
-        "usagePromptTokens" : 1467
+        "requests" : 1,
+        "tokens" : 0,
+        "ttftMs" : 0,
+        "usagePromptTokens" : null
       },
       "resignCount" : 0,
       "route" : {
@@ -683,11 +684,12 @@
       },
       "samplingIsUserSet" : false,
       "stopWords" : [
-        "<|im_end|>"
+        "<|im_end|>",
+        "<|endoftext|>"
       ],
       "supersededCount" : 0,
       "swapCount" : 0,
-      "template" : "gguf",
+      "template" : "qwen3",
       "templateRenderFailures" : 0,
       "templateSource" : "",
       "templateVerified" : false,
@@ -695,7 +697,7 @@
       "tokensPerSecond" : 0
     },
     "localModels" : {
-      "freeBytes" : 48894553243,
+      "freeBytes" : 52639410259,
       "importing" : false,
       "models" : [
         {
@@ -983,39 +985,38 @@
       "totalBytes" : 12974062368
     },
     "memory" : {
-      "availableMB" : 3908.3000000000002,
+      "availableMB" : 3897.4000000000001,
       "bootCeilingMB" : 4096,
       "bootOrder" : [
         "stt",
         "tts",
         "llm"
       ],
-      "bootPeakMB" : 1506.2,
+      "bootPeakMB" : 203.09999999999999,
       "bootPeakPass" : true,
-      "bootPeakPctOfCeiling" : 36.799999999999997,
+      "bootPeakPctOfCeiling" : 5,
       "ceilingMB" : 4096,
       "components" : {
-        "llm" : 521.39999999999998,
-        "stt" : 94.400000000000006,
-        "tts" : 75.5
+        "llm" : 0,
+        "stt" : 3.7000000000000002,
+        "tts" : 81.799999999999997
       },
       "coreMLFirst" : true,
       "entitled" : true,
-      "footprintMB" : 187.69999999999999,
+      "footprintMB" : 198.59999999999999,
       "llmCheckpointMB" : 0,
-      "llmModelSizeMB" : 1020.4,
+      "llmModelSizeMB" : 0,
       "noLLMCeilingMB" : 4096,
       "physicalMemoryMB" : 5639.8999999999996
     },
     "metrics" : {
       "components" : {
-        "LLM (llama.cpp)" : 1244.5954208374023,
-        "STT (Parakeet EOU)" : 94.406501770019531,
-        "TTS (PocketTTS)" : 1.2344207763671875
+        "LLM (llama.cpp)" : 0,
+        "STT (Parakeet EOU)" : 3.6562728881835938
       },
-      "cpuPercent" : 69.200000000000003,
-      "gpuMemoryMB" : 11.5,
-      "memoryMB" : 187.72126007080078,
+      "cpuPercent" : 38.799999999999997,
+      "gpuMemoryMB" : 33.640625,
+      "memoryMB" : 198.64297485351562,
       "thermal" : "Nominal"
     },
     "model" : {
@@ -1025,7 +1026,7 @@
       "lastGoodModelID" : "volocal-v5-Q4_K_S.gguf",
       "loadState" : "idle",
       "notice" : null,
-      "peakResidentCount" : 1,
+      "peakResidentCount" : 0,
       "pending" : null,
       "residentCount" : 0,
       "selectCount" : 0,
@@ -1037,7 +1038,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 2583,
+        "launches" : 2586,
         "pending" : {
 
         },
@@ -1088,7 +1089,7 @@
 
       },
       "checks" : {
-        "remote" : 3
+        "remote" : 2
       },
       "denied" : {
 
@@ -1100,65 +1101,81 @@
       "pathMonitorStarts" : 0
     },
     "perception" : {
-      "addressed" : true,
-      "appState" : "inactive",
+      "addressed" : false,
+      "appState" : "active",
       "glance" : {
-        "text" : "[mood:frustrated:3] Nearly pitch black, with just one tiny bright speck in the upper right corner, so I can't make out a single thing!",
-        "time" : 1798784913.7639799
+        "text" : "[mood:frustrated:3] Nearly pitch black, with just a few faint smudges at the top and a tiny bright speck on the right, so I can't make out anyone or what's being done.",
+        "time" : 1798786362.1071801
       },
-      "heardCount" : 0,
+      "heardCount" : 1,
       "lastFinal" : {
-        "overheard" : false,
-        "report" : 1798784913.7698731,
-        "spoke" : 1798784916.148613,
+        "overheard" : true,
+        "report" : 1798786362.1126699,
+        "spoke" : null,
         "text" : "I think we should order pizza tonight."
       },
       "lastGlanceError" : "",
-      "lastHeard" : "",
-      "lastHeardSpeaker" : "",
-      "lastReport" : 1798784913.7698731,
-      "lastSpoke" : 1798784918.0586109,
+      "lastHeard" : "I think we should order pizza tonight.",
+      "lastHeardSpeaker" : "the user",
+      "lastReport" : 1798786362.1126699,
+      "lastSpoke" : null,
       "loop" : {
-        "eventPending" : false,
-        "inFlight" : false,
+        "eventPending" : true,
+        "inFlight" : true,
         "intervalSeconds" : 60,
-        "inTurn" : false,
-        "lastReport" : 1798784913.7698731,
-        "lastSpoke" : 1798784918.0586109,
+        "inTurn" : true,
+        "lastReport" : 1798786362.1126699,
+        "lastSpoke" : null,
         "reports" : 1,
         "suppressed" : null
       },
       "mode" : "perception",
       "overheard" : [
-
+        {
+          "speaker" : "the user",
+          "text" : "I think we should order pizza tonight.",
+          "time" : 1798786362.317533
+        }
       ],
       "readings" : {
         "audio" : {
-          "at" : 1798784779.6127238,
+          "at" : 1798786194.53351,
           "text" : "phone speaker"
         },
         "calendar" : {
-          "at" : 1798784779.6613069,
+          "at" : 1798786194.5848589,
           "text" : "all day New Year's Eve, New Year’s Eve; nothing else today; Sunday 8:30 pm Chat - without judgement or getting mad; reminders: Buy Iphone 2026-10-16 5:00 am"
         },
+        "focus" : {
+          "at" : 1798786194.5661311,
+          "text" : "off"
+        },
         "location" : {
-          "at" : 1798784779.8068871,
-          "text" : "out in Marana since 11:25 pm"
+          "at" : 1798786346.0636621,
+          "text" : "out in Marana since 11:52 pm"
         },
         "motion" : {
-          "at" : 1798784839.5080981,
-          "text" : "still, 0 steps today"
+          "at" : 1798786335.8880119,
+          "text" : "still"
         },
         "network" : {
-          "at" : 1798784779.9340749,
+          "at" : 1798786345.8231878,
           "text" : "Wi-Fi, Mac reachable"
         },
         "phone" : {
-          "at" : 1798784779.5983429,
+          "at" : 1798786194.530587,
           "text" : "screen on, charging, battery 100 %"
         },
+        "photos" : {
+          "at" : 1798786199.32253,
+          "text" : "no new photos"
+        },
+        "playing" : {
+          "at" : 1798786196.0142829,
+          "text" : "nothing"
+        },
         "sound" : {
-          "at" : 1798784911.5721068,
+          "at" : 1798786359.916219,
           "text" : "nothing notable"
         }
       },
@@ -1181,12 +1198,12 @@
           "detail" : ""
         },
         "contacts" : {
-          "access" : "unknown",
+          "access" : "granted",
           "detail" : ""
         },
         "focus" : {
-          "access" : "unknown",
-          "detail" : ""
+          "access" : "granted",
+          "detail" : "status before the request 3, after 3"
         },
         "health" : {
           "access" : "unavailable",
@@ -1209,11 +1226,11 @@
           "detail" : ""
         },
         "photos" : {
-          "access" : "unknown",
+          "access" : "granted",
           "detail" : ""
         },
         "playing" : {
-          "access" : "unknown",
+          "access" : "granted",
           "detail" : ""
         },
         "weather" : {
@@ -1235,7 +1252,7 @@
         "modelSwitch" : "none",
         "persona" : "Default",
         "personaTruncated" : false,
-        "promptTokens" : 105,
+        "promptTokens" : 163,
         "samplingOverridden" : false,
         "superseded" : false
       },
@@ -1264,82 +1281,46 @@
       "saveError" : null
     },
     "pipeline" : {
-      "currentMood" : "happy:2",
-      "currentResponse" : "Situation: Good, I'm on that. I'd go for the big one, because a hot pizza is",
-      "currentTranscript" : "I think we should order pizza tonight.",
+      "currentMood" : "",
+      "currentResponse" : "",
+      "currentTranscript" : "",
       "error" : "",
       "history" : [
         {
           "role" : "user",
-          "text" : "Situation: Thursday 2026-12-31 11:28 pm. No exchange yet.\nOverheard since the last report:\nnone\nLast glance (11:28 pm): [mood:frustrated:3] Nearly pitch black, with just one tiny bright speck in the upper right corner, so I can't make out a single thing!\nSenses:\n- location: out in Marana since 11:25 pm\n- calendar: all day New Year's Eve, New Year’s Eve; nothing else today; Sunday 8:30 pm Chat - without judgement or getting mad; reminders: Buy Iphone 2026-10-16 5:00 am\n- motion: still, 0 steps today\n- phone: screen on, charging, battery 100 %\n- network: Wi-Fi, Mac reachable\n- audio: phone speaker\n- sound: nothing notable\nAgenda:\nnone\nMy recent acts:\nnone"
-        },
-        {
-          "role" : "assistant",
-          "text" : "Situation: I can't even read a single thing from that tiny speck against the pitch black, and it drives me up the wall! [quiet] Stay where you are, and I'll give you a real name when I can."
-        },
-        {
-          "role" : "user",
-          "text" : "I think we should order pizza tonight."
+          "text" : "Situation: Thursday 2026-12-31 11:52 pm. No exchange yet.\nOverheard since the last report:\nnone\nLast glance (11:52 pm): [mood:frustrated:3] Nearly pitch black, with just a few faint smudges at the top and a tiny bright speck on the right, so I can't make out anyone or what's being done.\nSenses:\n- location: out in Marana since 11:52 pm\n- calendar: all day New Year's Eve, New Year’s Eve; nothing else today; Sunday 8:30 pm Chat - without judgement or getting mad; reminders: Buy Iphone 2026-10-16 5:00 am\n- motion: still\n- phone: screen on, charging, battery 100 %\n- network: Wi-Fi, Mac reachable\n- audio: phone speaker\n- sound: nothing notable\n- focus: off\n- playing: nothing\n- photos: no new photos\nAgenda:\nnone\nMy recent acts:\nnone"
         }
       ],
       "isReady" : true,
-      "lastAssistant" : "Situation: I can't even read a single thing from that tiny speck against the pitch black, and it drives me up the wall! [quiet] Stay where you are, and I'll give you a real name when I can.",
-      "lastAssistantRaw" : "[mood:frustrated:3] Situation: I can't even read a single thing from that tiny speck against the pitch black, and it drives me up the wall! [quiet] Stay where you are, and I'll give you a real name when I can.",
-      "lastRawStream" : "[mood:happy] Situation: Good, I'm on that. I'd go for the big one, because a hot pizza is",
-      "lastTTSInput" : "Good, I'm on that.",
+      "lastAssistant" : "",
+      "lastAssistantRaw" : "",
+      "lastRawStream" : "",
+      "lastTTSInput" : "",
       "loadingStatus" : "",
-      "moodEvents" : 2,
+      "moodEvents" : 0,
       "moodFires" : [
-        {
-          "atMs" : 1088443008.150291,
-          "mood" : "happy:2",
-          "reason" : "playback",
-          "seg" : 0
-        }
+
       ],
       "moodLog" : [
-        "happy@2 seg=0"
+
       ],
       "partialTranscript" : "",
       "phaseTrace" : [
         {
           "label" : "listening",
-          "ms" : 1088432008.153625
+          "ms" : 1089880379.279125
         },
         {
           "label" : "processing",
-          "ms" : 1088438721.880208
-        },
-        {
-          "label" : "speaking",
-          "ms" : 1088440123.0574579
-        },
-        {
-          "label" : "end:interrupted:user",
-          "ms" : 1088442090.074208
-        },
-        {
-          "label" : "listening",
-          "ms" : 1088442090.1767499
-        },
-        {
-          "label" : "processing",
-          "ms" : 1088442093.679625
-        },
-        {
-          "label" : "speaking",
-          "ms" : 1088442675.6233749
+          "ms" : 1089887093.7744579
         }
       ],
       "replacementCharCount" : 0,
       "segmentsBegan" : [
-        {
-          "atMs" : 1088442775.0704999,
-          "seg" : 0
-        }
+
       ],
-      "segmentsBegun" : 1,
-      "state" : "speaking"
+      "segmentsBegun" : 0,
+      "state" : "processing"
     },
     "rules" : {
       "always" : [
@@ -1478,7 +1459,7 @@
       "samplingByModelID" : {
 
       },
-      "saveCount" : 8,
+      "saveCount" : 2,
       "schemaVersion" : 4,
       "staleSentinelAtLaunch" : null,
       "templateOverrideID" : "",
@@ -1497,42 +1478,10 @@
     },
     "timeline" : {
       "autoRecall" : true,
-      "nextSeq" : 3,
+      "nextSeq" : 1,
       "open" : true,
       "recall" : {
-        "block" : "",
-        "ceiling" : 0,
-        "cut" : 3.1549872653504707,
-        "embedder" : "bge-small-en-v1.5-q8_0",
-        "freeCells" : 0,
-        "gapRows" : [
 
-        ],
-        "passed" : 0,
-        "query" : "I think we should order pizza tonight.",
-        "rows" : [
-
-        ],
-        "rowsSearched" : 0,
-        "rulesBlock" : "",
-        "rulesTokens" : 0,
-        "rulesUsed" : 0,
-        "searchMs" : 74.364708503708243,
-        "seq" : 2,
-        "spread" : 0,
-        "termRows" : [
-
-        ],
-        "tokens" : 0,
-        "top" : [
-
-        ],
-        "topicMatched" : [
-
-        ],
-        "totalMs" : 74.386041844263673,
-        "undefined" : "fewer than two rows",
-        "used" : 0
       },
       "saving" : true,
       "turns" : 0,
@@ -1555,23 +1504,7 @@
           ],
           "result" : null,
           "role" : "user",
-          "text" : "Situation: Thursday 2026-12-31 11:28 pm. No exchange yet.\nOverheard since the last report:\nnone\nLast glance (11:28 pm): [mood:frustrated:3] Nearly pitch black, with just one tiny bright speck in the upper right corner, so I can't make out a single thing!\nSenses:\n- location: out in Marana since 11:25 pm\n- calendar: all day New Year's Eve, New Year’s Eve; nothing else today; Sunday 8:30 pm Chat - without judgement or getting mad; reminders: Buy Iphone 2026-10-16 5:00 am\n- motion: still, 0 steps today\n- phone: screen on, charging, battery 100 %\n- network: Wi-Fi, Mac reachable\n- audio: phone speaker\n- sound: nothing notable\nAgenda:\nnone\nMy recent acts:\nnone"
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "assistant",
-          "text" : "Situation: I can't even read a single thing from that tiny speck against the pitch black, and it drives me up the wall! [quiet] Stay where you are, and I'll give you a real name when I can."
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "user",
-          "text" : "I think we should order pizza tonight."
+          "text" : "Situation: Thursday 2026-12-31 11:52 pm. No exchange yet.\nOverheard since the last report:\nnone\nLast glance (11:52 pm): [mood:frustrated:3] Nearly pitch black, with just a few faint smudges at the top and a tiny bright speck on the right, so I can't make out anyone or what's being done.\nSenses:\n- location: out in Marana since 11:52 pm\n- calendar: all day New Year's Eve, New Year’s Eve; nothing else today; Sunday 8:30 pm Chat - without judgement or getting mad; reminders: Buy Iphone 2026-10-16 5:00 am\n- motion: still\n- phone: screen on, charging, battery 100 %\n- network: Wi-Fi, Mac reachable\n- audio: phone speaker\n- sound: nothing notable\n- focus: off\n- playing: nothing\n- photos: no new photos\nAgenda:\nnone\nMy recent acts:\nnone"
         }
       ],
       "lastCallText" : null,
@@ -1594,20 +1527,20 @@
       "toolTurns" : 0
     },
     "tts" : {
-      "appState" : "inactive",
+      "appState" : "active",
       "error" : "",
       "failureCount" : 0,
       "inactive" : false,
-      "isSpeaking" : true,
+      "isSpeaking" : false,
       "model" : "stateful",
       "resignCount" : 0,
       "scenes" : [
-        "1"
+        "0"
       ],
       "suppressedCount" : 0
     },
     "ui" : {
-      "backgroundCount" : 166,
+      "backgroundCount" : 167,
       "brain" : {
         "activeModel" : "volocal-v5-Q4_K_S.gguf",
         "autoCompact" : true,
@@ -1617,8 +1550,8 @@
 
         ],
         "fit" : {
-          "headroomMB" : 3940.5999999999999,
-          "needMB" : 1562.0999999999999,
+          "headroomMB" : 3925.6999999999998,
+          "needMB" : 1581.0999999999999,
           "verdict" : "fits"
         },
         "hfError" : null,
@@ -1641,7 +1574,7 @@
             "fit" : "fits",
             "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q8_0.gguf",
             "name" : "gemma-3-1b-it-Q8_0",
-            "needMB" : 1993.0999999999999,
+            "needMB" : 2012.2,
             "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q8_0.gguf"
           },
           {
@@ -1650,7 +1583,7 @@
             "fit" : "fits",
             "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
             "name" : "Gemma 3 1B",
-            "needMB" : 1742.0999999999999,
+            "needMB" : 1761.0999999999999,
             "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf"
           },
           {
@@ -1659,7 +1592,7 @@
             "fit" : "fits",
             "id" : "LiquidAI\/LFM2.5-2.6B-GGUF\/LFM2.5-2.6B-Q4_K_M.gguf",
             "name" : "LFM2.5 2.6B",
-            "needMB" : 2215.5999999999999,
+            "needMB" : 2234.6999999999998,
             "uiID" : "LiquidAI_LFM2.5-2.6B-GGUF_LFM2.5-2.6B-Q4_K_M.gguf"
           },
           {
@@ -1668,7 +1601,7 @@
             "fit" : "fits",
             "id" : "bartowski\/Llama-3.2-3B-Instruct-GGUF\/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
             "name" : "Llama 3.2 3B",
-            "needMB" : 2204.4000000000001,
+            "needMB" : 2223.5,
             "uiID" : "bartowski_Llama-3.2-3B-Instruct-GGUF_Llama-3.2-3B-Instruct-Q4_K_M.gguf"
           },
           {
@@ -1677,7 +1610,7 @@
             "fit" : "fits",
             "id" : "unsloth\/Qwen3-1.7B-GGUF\/Qwen3-1.7B-Q4_K_M.gguf",
             "name" : "Qwen3 1.7B",
-            "needMB" : 2207.5999999999999,
+            "needMB" : 2226.6999999999998,
             "uiID" : "unsloth_Qwen3-1.7B-GGUF_Qwen3-1.7B-Q4_K_M.gguf"
           },
           {
@@ -1686,7 +1619,7 @@
             "fit" : "fits",
             "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_M.gguf",
             "name" : "Qwen3.5 2B",
-            "needMB" : 1561.5,
+            "needMB" : 1580.5,
             "uiID" : "bartowski_Qwen_Qwen3.5-2B-GGUF_Qwen_Qwen3.5-2B-Q4_K_M.gguf"
           },
           {
@@ -1695,7 +1628,7 @@
             "fit" : "fits",
             "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
             "name" : "Qwen3.5 2B",
-            "needMB" : 1562.0999999999999,
+            "needMB" : 1581.2,
             "uiID" : "bartowski_Qwen_Qwen3.5-2B-GGUF_Qwen_Qwen3.5-2B-Q4_K_S.gguf"
           },
           {
@@ -1704,7 +1637,7 @@
             "fit" : "fits",
             "id" : "threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf",
             "name" : "Volocal v3",
-            "needMB" : 1562.5,
+            "needMB" : 1581.5999999999999,
             "uiID" : "threadedstack_volocal_volocal-v3-Q4_K_S.gguf"
           },
           {
@@ -1713,7 +1646,7 @@
             "fit" : "fits",
             "id" : "threadedstack\/volocal\/volocal-v4-Q4_K_S.gguf",
             "name" : "Volocal v4",
-            "needMB" : 1562.5,
+            "needMB" : 1581.5999999999999,
             "uiID" : "threadedstack_volocal_volocal-v4-Q4_K_S.gguf"
           },
           {
@@ -1722,7 +1655,7 @@
             "fit" : "fits",
             "id" : "threadedstack\/volocal\/volocal-v5-Q4_K_S.gguf",
             "name" : "Volocal v5",
-            "needMB" : 1562.0999999999999,
+            "needMB" : 1581.0999999999999,
             "uiID" : "threadedstack_volocal_volocal-v5-Q4_K_S.gguf"
           }
         ],
@@ -1754,12 +1687,12 @@
           "typicalP" : 1
         },
         "storage" : {
-          "free" : 48894553243,
+          "free" : 52639410259,
           "models" : 12974062368,
           "partial" : 0
         },
         "template" : "auto",
-        "templateID" : "gguf",
+        "templateID" : "qwen3",
         "templatePreview" : "<|im_start|>system\nYou are Volocal, a friendly voice assistant.<|im_end|>\n<|im_start|>user\nHello!<|im_end|>\n<|im_start|>assistant\nHi! How can I help?<|im_end|>\n<|im_start|>user\nWhat can you do?<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n",
         "thinking" : "off",
         "thinkingSupported" : true
@@ -1810,13 +1743,13 @@
       ],
       "transcriptVisible" : false
     },
-    "uptime" : 201.45129895210266,
+    "uptime" : 18.134385943412781,
     "vision" : {
       "droppedByWarning" : false,
       "encoderBufferBytesConstant" : 16777216,
-      "footprintMB" : 196.09999999999999,
+      "footprintMB" : 198.59999999999999,
       "loaded" : false,
-      "marker" : "<__media_29bef730b066b982__>",
+      "marker" : "<__media_56ce65c597a420dc__>",
       "nCtx" : 0,
       "path" : null,
       "pendingImages" : 0
@@ -1845,5 +1778,5 @@
       "speed" : 1
     }
   },
-  "startMs" : 1088443123.172416
+  "startMs" : 1089888334.0365
 }

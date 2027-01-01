@@ -1,4 +1,4 @@
-09fa271db780ad3eae882ce8f62eae52fdb01bb9988eb092601ea1b669970e13
+133a5ce57bfed6e97aac6fd19938b060ca5ecc94482bfcd9fc7ff34604adc6a5
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -381,7 +381,7 @@ a7e4144c4a3504fc  Volocal/Pipeline/TurnTracker.swift :: TurnTracker.segmentQueue
 d11a73ee344da9ab  Volocal/Pipeline/TurnTracker.swift :: TurnTracker.startListening#0
 471ed04403b57a69  Volocal/Pipeline/TurnTracker.swift :: TurnTracker.turnsBegun#0
 e29cfd76299aa911  Volocal/Pipeline/TurnTracker.swift :: TurnTracker[hdr]#0
-fb1a1ed99b72e7c6  Volocal/STT/STTManager.swift :: <rest>
+c254febe2d3e71f2  Volocal/STT/STTManager.swift :: <rest>
 c7938b021f0bcc10  Volocal/STT/STTManager.swift :: EouAsrAdapter.manager#0
 9f945482c9445c9c  Volocal/STT/STTManager.swift :: EouAsrAdapter.reset#0
 5207a253b422c388  Volocal/STT/STTManager.swift :: EouAsrAdapter[hdr]#0
