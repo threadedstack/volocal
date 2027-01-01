@@ -84,6 +84,8 @@ final class WarningSheddingTests: XCTestCase {
         XCTAssertEqual(Double(pa) / 1_048_576, 4096 - 1438.3 - 413 - 200, accuracy: 0.01)
         XCTAssertEqual(WarningShedding.excess(availableBytes: pa, plannedAvailableBytes: pa), 0)
         XCTAssertEqual(WarningShedding.excess(availableBytes: pa - 100 * mb, plannedAvailableBytes: pa), 100 * mb)
+        XCTAssertEqual(WarningShedding.excess(availableBytes: pa - 400_000, plannedAvailableBytes: pa), 0, "under the measurement band it is noise")
+        XCTAssertEqual(WarningShedding.excess(availableBytes: pa - 600_000, plannedAvailableBytes: pa), 600_000)
         // nothing measured yet: extra 0, the plan is stricter by exactly that much
         let none = WarningShedding.plannedAvailable(limitBytes: 4096 * mb, plannedFootprintBytes: plannedFootprint, checkpointBytes: 413 * mb, extraBytes: 0)
         XCTAssertEqual(none - pa, 200 * mb)

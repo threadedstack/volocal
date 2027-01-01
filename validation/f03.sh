@@ -39,7 +39,9 @@ ck "$EV/F03-idle.json" 'r["phase"]=="idle" and abs(r["current"]["gazeY"])<0.05 a
 ph listening
 ck "$EV/F03-listening.json" 'r["phase"]=="listening" and r["current"]["eyeH"]>1.05 and abs(r["current"]["gazeX"])<0.05' "listening: eyes wider, gaze centred"
 ph thinking
-ck "$EV/F03-thinking.json" 'r["phase"]=="thinking" and r["output"]["gazeY"]<-0.2 and r["current"]["gazeY"]<-0.3' "thinking: gazeY<0 (looking up)"
+# Since L3 the thinking pose is a look chosen per utterance (ThinkingExpression), held at the wait's weight: the face reaches the look's pose, and the
+# looks that look up clearly (pondering, amusedRecall) have their gaze above the centre line.
+ck "$EV/F03-thinking.json" 'r["phase"]=="thinking" and r["thinking"]["expression"] in ("pondering","curious","amusedRecall","concerned","focused") and r["thinking"]["weight"]>0 and abs(r["current"]["gazeY"]-r["layeredTarget"]["gazeY"])<0.05 and abs(r["current"]["gazeX"]-r["layeredTarget"]["gazeX"])<0.05 and (r["current"]["gazeY"]<-0.1 if r["thinking"]["expression"] in ("pondering","amusedRecall") else True)' "thinking: the chosen look's pose is held (looks that look up have gazeY<0)"
 ph speaking
 ck "$EV/F03-speaking.json" 'r["phase"]=="speaking" and abs(r["current"]["gazeY"])<0.05' "speaking: gaze centred"
 

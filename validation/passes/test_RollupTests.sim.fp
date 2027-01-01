@@ -1,4 +1,4 @@
-ddd79f40221faecaa06006900b130d2516b4adb021c4171995372eac84820426
+627ce63b2a08bd038e7e7435d4316a0b64bdc6f13b8d215b46e86467dd2a4770
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -368,7 +368,7 @@ a9b7ef03c8883489  Volocal/Memory/RollupJob.swift :: RollupJob.decisions#0
 c2fe05e637eb119c  Volocal/Memory/RollupJob.swift :: RollupJob.discardProgress#0
 bfb952dd174101fd  Volocal/Memory/RollupJob.swift :: RollupJob.due#0
 a868efd71bbe9372  Volocal/Memory/RollupJob.swift :: RollupJob.failures#0
-fe304d474a993e29  Volocal/Memory/RollupJob.swift :: RollupJob.hasWork#0
+2cafb6539207e5d9  Volocal/Memory/RollupJob.swift :: RollupJob.hasWork#0
 97729755225dcff6  Volocal/Memory/RollupJob.swift :: RollupJob.init#0
 438c470fa990481e  Volocal/Memory/RollupJob.swift :: RollupJob.jobName#0
 a51b8008e9ba2b40  Volocal/Memory/RollupJob.swift :: RollupJob.jobs#0
@@ -389,7 +389,7 @@ e0c1aeeff41237cc  Volocal/Memory/RollupJob.swift :: RollupJob.overflow#0
 87bcec70a73084a1  Volocal/Memory/RollupJob.swift :: RollupJob.rejections#0
 8977c512bcf39e9c  Volocal/Memory/RollupJob.swift :: RollupJob.resolve#0
 246a36fac1ffc989  Volocal/Memory/RollupJob.swift :: RollupJob.rules#0
-613251ecd5030330  Volocal/Memory/RollupJob.swift :: RollupJob.run#0
+a68197f0e3995103  Volocal/Memory/RollupJob.swift :: RollupJob.run#0
 f2fda523464a8c85  Volocal/Memory/RollupJob.swift :: RollupJob.splitLimit#0
 23cee1d39fe67337  Volocal/Memory/RollupJob.swift :: RollupJob.standing#0
 6dacf485f4cb6161  Volocal/Memory/RollupJob.swift :: RollupJob.state#0
@@ -1014,6 +1014,7 @@ a03167c345baab9c  VolocalTests/RollupTests.swift :: RollupTests.testTheEarlyFold
 acc16477e9fe0a46  VolocalTests/RollupTests.swift :: RollupTests.testThePeriodSummaryReadsNotesNeverADaySummaryAndTheJobsRunOldestFirst#0
 da5c16ffcadeb955  VolocalTests/RollupTests.swift :: RollupTests.testTheSettingsKeyAcceptsBothPeriodsAndRefusesOthers#0
 67a1374507bcf089  VolocalTests/RollupTests.swift :: RollupTests.testTheWriterIsTheOneThatAnsweredAndAFailedRemoteRequestFallsBackToTheLocalModel#0
+890545f543232405  VolocalTests/RollupTests.swift :: RollupTests.testWhatTheFirstWriterFindsStandingIsFinishedAndTheNextWriterIsNotAsked#0
 19e9aafd43fe6ac2  VolocalTests/RollupTests.swift :: RollupTests.tokens#0
 dfcd7a1c4848ae61  VolocalTests/RollupTests.swift :: RollupTests.utc#0
 6e11e7faca93f7f2  VolocalTests/RollupTests.swift :: RollupTests[hdr]#0

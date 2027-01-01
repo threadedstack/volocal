@@ -238,7 +238,7 @@ final class AudioBridge: @unchecked Sendable {
             // The barge-in gate's detectors (peak rings, echo return) read the block as the canceller delivered it; the
             // recogniser and the published level read it after the residual echo suppressor (a detector before the gate).
             let detected = r
-            if !silent, suppress, lastSuppression != nil, suppressor.process(ch0 + start, frames: len, sampleRate: rate, level: AudioLevels.normalized(rms: r), threshold: threshold) {
+            if !silent, suppress, lastSuppression != nil, suppressor.process(ch0 + start, frames: len, sampleRate: rate, level: AudioLevels.normalizedUncapped(rms: r), threshold: threshold) {
                 r = AudioLevels.rms(ch0 + start, count: len)
             }
             // Each sub-block at its own moment (the buffer ends at `nowSec`), so a long buffer fills every level bucket it spans.

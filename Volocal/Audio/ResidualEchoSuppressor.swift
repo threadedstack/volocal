@@ -4,8 +4,8 @@ import Foundation
 /// from the mic, but while the assistant speaks at the loudness stage's speech level it lets low-level bursts through
 /// (-45 to -25 dBFS, 150 to 550 Hz, uncorrelated with the played signal: measured on the iPhone) that the barge-in gate,
 /// the recogniser and the level meter then read as someone talking. While the assistant is speaking, a 10 ms block of
-/// the mic passes only when it reaches what the barge-in gate asks of a voice (`BargeGate.threshold`: the floor, raised
-/// to the held output level minus the margin); every other block is faded out (1 ms ramps) of what the recogniser and the published
+/// the mic passes only when it reaches the bar (`threshold`: the floor, raised to the output level minus the margin, the output level being the held
+/// meter peak or, while the player has audio queued, at least the speech level past the top of the map); every other block is faded out (1 ms ramps) of what the recogniser and the published
 /// mic level read. The barge-in gate's own detectors (`PeakHoldRing`s, `EchoReturnEstimator`) keep reading the block as
 /// the canceller delivered it, so ducking and the calibrated gate work as before.
 ///
@@ -20,8 +20,8 @@ struct ResidualEchoSuppressor {
         var holdSeconds = 0.35
     }
 
-    /// Where the loudness stage's speech output (`Loudness.outputTargetDb`) sits on the level map.
-    static let speechLevel: Float = AudioLevels.normalized(rms: powf(10, Loudness.outputTargetDb / 20))
+    /// Where the loudness stage's speech output (`Loudness.outputTargetDb`) sits on the level map, past the map's top (the bar a mic block must reach follows the real output level).
+    static let speechLevel: Float = AudioLevels.normalizedUncapped(rms: powf(10, Loudness.outputTargetDb / 20))
     /// Linear fade length. Shorter than the 10 ms block, so a decision made on a block applies to all of it.
     static let fadeSeconds = 0.001
 

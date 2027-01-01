@@ -49,7 +49,7 @@ enum MemoryBudget {
             try? await Task.sleep(for: .milliseconds(intervalMs))
             waited += intervalMs
             let now = footprint()
-            stable = (now > last ? now - last : last - now) < 524_288 ? stable + 1 : 0
+            stable = (now > last ? now - last : last - now) < WarningShedding.measurementToleranceBytes ? stable + 1 : 0
             last = now
         }
         return (last, stable >= stableReads)

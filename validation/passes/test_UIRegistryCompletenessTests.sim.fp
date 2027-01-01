@@ -1,4 +1,4 @@
-70fcacc51a2d6617e216b88cd8d0357621211e10faa934d47603bbeca05570be
+178946ab15c6ad615b143c43ca4d0bdf7c51e5bdcddd9f2bc06886ed28960930
 v2
 6e6828d696424e58  Volocal/App/DrawerOverlay.swift :: <rest>
 85c5655c006b5776  Volocal/App/DrawerOverlay.swift :: DrawerOverlay.body#0
@@ -257,7 +257,7 @@ bbb13e6a08170025  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSupp
 7d6877568ae14e2c  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.Settings[hdr]#0
 54a99b758f6659d2  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.gain#0
 c556c1ac3b400127  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.reset#0
-bdcb8a14a0f0b9a9  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.speechLevel#0
+ce280ba7b20524b3  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.speechLevel#0
 f49cdf6df2ad89d4  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.threshold#0
 9887be0934a103ae  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor[hdr]#0
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>

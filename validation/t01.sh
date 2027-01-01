@@ -97,6 +97,10 @@ c 05b-route2 reset_route '{}'
 ck "$EV/05b-rows.json" '[x["role"] for x in r["rows"] if x["role"]!="tool"][-2:]==["user","assistant"] and [x for x in r["rows"] if x["role"]=="assistant"][-1].get("route")=="remote" and [x for x in r["rows"] if x["role"]=="assistant"][-1].get("model")=="local" and len([x for x in r["rows"] if x["role"]=="assistant"][-1]["text"])>0' "a remote reply is saved with route remote and the remote model name"
 
 # 6. Saving does not delay the first token: 8 turns off, 8 on, alternating, each from an empty window.
+# Every turn starts from an empty window, so each saved turn is one the window no longer holds: its note would change the memory block of the next
+# turn's prompt (whichever arm that is) and that turn would read its whole system part again. The note job is held for the comparison, so the prompt of
+# every turn is the same and what is measured is what saving itself costs.
+c 06-hold idle_hold '{"jobs":["notes"]}'
 Q=("Name a colour." "Name an animal." "Name a fruit." "Name a city." "Name a planet." "Name a metal." "Name a sport." "Name a tree.")
 for i in 0 1 2 3 4 5 6 7; do
   for arm in off on; do
@@ -106,6 +110,7 @@ for i in 0 1 2 3 4 5 6 7; do
   done
 done
 c 06-flag timeline_saving '{"on":true}'
+c 06-release idle_hold '{"jobs":[]}'
 python3 -I - "$EV" <<'PY' || fail=1
 import json,sys,statistics
 ev=sys.argv[1]

@@ -1,4 +1,4 @@
-387647b2fd582a6d23b15dcae657b6c96c0f6da41a1c519248d6443111fbc0b2
+7278bf4d891056c7c58d7651edaa626503fcdf09e02d20d97aadd840bf5b56c6
 v2
 94bccfe5f9e717b8  Volocal/Audio/AudioLevels.swift :: <rest>
 7495b7d0dbe78cb7  Volocal/Audio/AudioLevels.swift :: AudibleSpanTracker.feed#0
@@ -62,6 +62,7 @@ e98cabfef8a81f68  Volocal/Audio/AudioLevels.swift :: AudioLevels.clearOutput#0
 ec055407891da6a7  Volocal/Audio/AudioLevels.swift :: AudioLevels.inputPeak#0
 6fa28a5c4cdfb080  Volocal/Audio/AudioLevels.swift :: AudioLevels.intervalRingSize#0
 c6e5f97d672ecfd3  Volocal/Audio/AudioLevels.swift :: AudioLevels.normalized#0
+73bcf4c5dfb4d5c8  Volocal/Audio/AudioLevels.swift :: AudioLevels.normalizedUncapped#0
 b5bed29ac4bd05e5  Volocal/Audio/AudioLevels.swift :: AudioLevels.noteCallback#0
 0ed32f0ba74a9f4e  Volocal/Audio/AudioLevels.swift :: AudioLevels.output#0
 0d488c87745469d7  Volocal/Audio/AudioLevels.swift :: AudioLevels.outputNowIfAvailable#0
@@ -105,7 +106,7 @@ bbb13e6a08170025  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSupp
 54a99b758f6659d2  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.gain#0
 470cc0985a75781d  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.process#0
 c556c1ac3b400127  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.reset#0
-bdcb8a14a0f0b9a9  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.speechLevel#0
+ce280ba7b20524b3  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.speechLevel#0
 f49cdf6df2ad89d4  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor.threshold#0
 9887be0934a103ae  Volocal/Audio/ResidualEchoSuppressor.swift :: ResidualEchoSuppressor[hdr]#0
 94bccfe5f9e717b8  Volocal/Audio/SharedAudioEngine.swift :: <rest>
@@ -146,7 +147,7 @@ ad54db982225caaf  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.lockMisse
 855ddbffdeee31a0  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.micIsolated#0
 43b459ba6a0dd179  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.micMuted#0
 130d0f2a6e63e583  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.poolRebuilds#0
-7b1ccb58cd074424  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.publishLevels#0
+3334ffcca9f60a28  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.publishLevels#0
 f568c40e61919bba  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.resetPool#0
 5442f2e3dd2c289a  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.rms#0
 ca5e7900993540b1  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.setDuckDrop#0
@@ -270,10 +271,11 @@ fb36ce26a45136bb  Volocal/Debug/OfflineGuard.swift :: OfflineGuard.reset#0
 73ed6b7214038806  VolocalTests/ResidualEchoSuppressorTests.swift :: ResidualEchoSuppressorTests.rate#0
 2a2747a41f89d377  VolocalTests/ResidualEchoSuppressorTests.swift :: ResidualEchoSuppressorTests.settings#0
 0a478c173961615b  VolocalTests/ResidualEchoSuppressorTests.swift :: ResidualEchoSuppressorTests.testBridgeSuppressesPublishedLevelButNotTheGateDetector#0
+3cd623b9ca6be985  VolocalTests/ResidualEchoSuppressorTests.swift :: ResidualEchoSuppressorTests.testEchoJustOverTheClampedBarIsRemovedNow#0
 0748363b7cd3bc4e  VolocalTests/ResidualEchoSuppressorTests.swift :: ResidualEchoSuppressorTests.testInjectedAudioIsUntouchedAndAECOffLeavesTheMic#0
 6a22a57ecb18bc92  VolocalTests/ResidualEchoSuppressorTests.swift :: ResidualEchoSuppressorTests.testNothingQueuedPassesEverything#0
-8e586e37f0a63276  VolocalTests/ResidualEchoSuppressorTests.swift :: ResidualEchoSuppressorTests.testResidualUnderTheGateIsRemovedAndAVoiceOverItPasses#0
-fbaa93397b507146  VolocalTests/ResidualEchoSuppressorTests.swift :: ResidualEchoSuppressorTests.testThresholdFollowsHeldOutputAndSpeechLevel#0
+e65be681ec6c3045  VolocalTests/ResidualEchoSuppressorTests.swift :: ResidualEchoSuppressorTests.testResidualUnderTheGateIsRemovedAndAVoiceOverItPasses#0
+edc0be109bd4f86c  VolocalTests/ResidualEchoSuppressorTests.swift :: ResidualEchoSuppressorTests.testThresholdFollowsHeldOutputAndSpeechLevel#0
 1e12ae111704bed3  VolocalTests/ResidualEchoSuppressorTests.swift :: ResidualEchoSuppressorTests.tone#0
 cc4994ccc0551d85  VolocalTests/ResidualEchoSuppressorTests.swift :: ResidualEchoSuppressorTests[hdr]#0
 17561548839291b7  VolocalTests/Resources/calculate-call-calibration.json :: <file>

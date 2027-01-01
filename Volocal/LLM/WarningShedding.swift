@@ -33,8 +33,12 @@ enum WarningShedding {
     /// How far the process is short of its design point: 0 inside it (a warning at the design point frees nothing), and exactly what it
     /// exceeds the plan by otherwise.
     static func excess(availableBytes: UInt64, plannedAvailableBytes: UInt64) -> UInt64 {
-        plannedAvailableBytes > availableBytes ? plannedAvailableBytes - availableBytes : 0
+        plannedAvailableBytes >= availableBytes + measurementToleranceBytes ? plannedAvailableBytes - availableBytes : 0
     }
+
+    /// `MemoryBudget.settledReading` calls two footprint reads equal when they differ by less than this, and the settled extra behind the design point is recorded
+    /// from such a read: a shortfall under it is reading noise, not memory the process is short of.
+    static let measurementToleranceBytes: UInt64 = 524_288
 
     /// The excess after the background build was dropped (4.5: on every warning the side sequence and the job's progress go): the bytes it held
     /// (`buildBytes`: its second context and its checkpoints) are given back, so the cheapest set only has to cover what is left of the excess.

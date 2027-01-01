@@ -1,4 +1,4 @@
-b86ed69e7c68595c92c3e42f4597014cbd2a272d895b65937efe20fb07643528
+a33fabda1dea9f4bccf91b3ec59410f2b0bc93f2ee63a618b9e3d4f6eb816f8b
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -373,8 +373,9 @@ ed449efadf4d80cd  Volocal/LLM/WarningShedding.swift :: WarningShedding.Plan.drop
 a094dc42dc1e3490  Volocal/LLM/WarningShedding.swift :: WarningShedding.Plan.freedBytes#0
 4e63e27a8781e786  Volocal/LLM/WarningShedding.swift :: WarningShedding.Plan.rebuildSeconds#0
 29e4b1bb09ed1aeb  Volocal/LLM/WarningShedding.swift :: WarningShedding.Plan[hdr]#0
-ab6c4159b5f7c964  Volocal/LLM/WarningShedding.swift :: WarningShedding.excess#0
+1acd36c178c5bb14  Volocal/LLM/WarningShedding.swift :: WarningShedding.excess#0
 1fc5a5719c22be46  Volocal/LLM/WarningShedding.swift :: WarningShedding.excess#1
+e8e05014e1597f44  Volocal/LLM/WarningShedding.swift :: WarningShedding.measurementToleranceBytes#0
 abc38a1e352cc114  Volocal/LLM/WarningShedding.swift :: WarningShedding.plan#0
 1ccc04fc957c1912  Volocal/LLM/WarningShedding.swift :: WarningShedding[hdr]#0
 55aac2c2aa641984  Volocal/Memory/RollupJob.swift :: <rest>
@@ -393,7 +394,7 @@ a9b7ef03c8883489  Volocal/Memory/RollupJob.swift :: RollupJob.decisions#0
 c2fe05e637eb119c  Volocal/Memory/RollupJob.swift :: RollupJob.discardProgress#0
 bfb952dd174101fd  Volocal/Memory/RollupJob.swift :: RollupJob.due#0
 a868efd71bbe9372  Volocal/Memory/RollupJob.swift :: RollupJob.failures#0
-fe304d474a993e29  Volocal/Memory/RollupJob.swift :: RollupJob.hasWork#0
+2cafb6539207e5d9  Volocal/Memory/RollupJob.swift :: RollupJob.hasWork#0
 97729755225dcff6  Volocal/Memory/RollupJob.swift :: RollupJob.init#0
 438c470fa990481e  Volocal/Memory/RollupJob.swift :: RollupJob.jobName#0
 a51b8008e9ba2b40  Volocal/Memory/RollupJob.swift :: RollupJob.jobs#0
@@ -414,7 +415,7 @@ e0c1aeeff41237cc  Volocal/Memory/RollupJob.swift :: RollupJob.overflow#0
 87bcec70a73084a1  Volocal/Memory/RollupJob.swift :: RollupJob.rejections#0
 8977c512bcf39e9c  Volocal/Memory/RollupJob.swift :: RollupJob.resolve#0
 246a36fac1ffc989  Volocal/Memory/RollupJob.swift :: RollupJob.rules#0
-613251ecd5030330  Volocal/Memory/RollupJob.swift :: RollupJob.run#0
+a68197f0e3995103  Volocal/Memory/RollupJob.swift :: RollupJob.run#0
 f2fda523464a8c85  Volocal/Memory/RollupJob.swift :: RollupJob.splitLimit#0
 23cee1d39fe67337  Volocal/Memory/RollupJob.swift :: RollupJob.standing#0
 bae5c5b6d211766b  Volocal/Memory/RollupJob.swift :: RollupJob.stepPending#0

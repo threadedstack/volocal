@@ -1,4 +1,4 @@
-47ef76e24a757575d7f852e4c8360fe743325650ca8f1f2c03dcae24fa34534c
+c0f013af3bdcbab9bd4336f0cb06cf7205f72a3f26fa5cad5aed1b80a2577c4c
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -405,8 +405,9 @@ ed449efadf4d80cd  Volocal/LLM/WarningShedding.swift :: WarningShedding.Plan.drop
 a094dc42dc1e3490  Volocal/LLM/WarningShedding.swift :: WarningShedding.Plan.freedBytes#0
 4e63e27a8781e786  Volocal/LLM/WarningShedding.swift :: WarningShedding.Plan.rebuildSeconds#0
 29e4b1bb09ed1aeb  Volocal/LLM/WarningShedding.swift :: WarningShedding.Plan[hdr]#0
-ab6c4159b5f7c964  Volocal/LLM/WarningShedding.swift :: WarningShedding.excess#0
+1acd36c178c5bb14  Volocal/LLM/WarningShedding.swift :: WarningShedding.excess#0
 1fc5a5719c22be46  Volocal/LLM/WarningShedding.swift :: WarningShedding.excess#1
+e8e05014e1597f44  Volocal/LLM/WarningShedding.swift :: WarningShedding.measurementToleranceBytes#0
 abc38a1e352cc114  Volocal/LLM/WarningShedding.swift :: WarningShedding.plan#0
 25aa9aa34d43a79a  Volocal/LLM/WarningShedding.swift :: WarningShedding.plannedAvailable#0
 1ccc04fc957c1912  Volocal/LLM/WarningShedding.swift :: WarningShedding[hdr]#0
@@ -445,7 +446,7 @@ e0c1aeeff41237cc  Volocal/Memory/RollupJob.swift :: RollupJob.overflow#0
 87bcec70a73084a1  Volocal/Memory/RollupJob.swift :: RollupJob.rejections#0
 8977c512bcf39e9c  Volocal/Memory/RollupJob.swift :: RollupJob.resolve#0
 246a36fac1ffc989  Volocal/Memory/RollupJob.swift :: RollupJob.rules#0
-613251ecd5030330  Volocal/Memory/RollupJob.swift :: RollupJob.run#0
+a68197f0e3995103  Volocal/Memory/RollupJob.swift :: RollupJob.run#0
 f2fda523464a8c85  Volocal/Memory/RollupJob.swift :: RollupJob.splitLimit#0
 23cee1d39fe67337  Volocal/Memory/RollupJob.swift :: RollupJob.standing#0
 6dacf485f4cb6161  Volocal/Memory/RollupJob.swift :: RollupJob.state#0
@@ -490,7 +491,7 @@ d57c1ebab969fc98  Volocal/Models/MemoryBudget.swift :: MemoryBudget.mb#0
 c145258ddf7ad479  Volocal/Models/MemoryBudget.swift :: MemoryBudget.orderLock#0
 913408b83a093859  Volocal/Models/MemoryBudget.swift :: MemoryBudget.settledFootprint#0
 75c8c66e216b052c  Volocal/Models/MemoryBudget.swift :: MemoryBudget.settledFootprintIfStable#0
-6de4fd203f961b9f  Volocal/Models/MemoryBudget.swift :: MemoryBudget.settledReading#0
+d77308ec7bde186c  Volocal/Models/MemoryBudget.swift :: MemoryBudget.settledReading#0
 06b47066b5f03b52  Volocal/Models/MemoryBudget.swift :: MemoryBudget.snapshot#0
 6f29077aaad1997b  Volocal/Models/MemoryBudget.swift :: MemoryBudget.systemAvailable#0
 7b0a0106c761ad2d  Volocal/Models/MemoryBudget.swift :: MemoryBudget.systemFootprint#0
@@ -836,7 +837,7 @@ a193b789a9de562d  VolocalTests/ContextSizingTests.swift :: WarningAccountingTest
 2285691de2b98326  VolocalTests/ContextSizingTests.swift :: WarningSheddingTests.testCheapCheckpointBeforeTheRollingOneWhenNoProjector#0
 429fd0b4baa3d867  VolocalTests/ContextSizingTests.swift :: WarningSheddingTests.testEqualCostFreesFewerBytes#0
 0b4f094c4096a8b0  VolocalTests/ContextSizingTests.swift :: WarningSheddingTests.testEverythingWhenNothingCoversTheExcess#0
-5363a1ed3c672e43  VolocalTests/ContextSizingTests.swift :: WarningSheddingTests.testNothingFreedAtTheDesignPoint#0
+6c0fc6581164fccb  VolocalTests/ContextSizingTests.swift :: WarningSheddingTests.testNothingFreedAtTheDesignPoint#0
 5d0756965110397c  VolocalTests/ContextSizingTests.swift :: WarningSheddingTests.testProjectorBeforeTheSystemCheckpointWhenTheProjectorIsCheaper#0
 25c138e921ed849c  VolocalTests/ContextSizingTests.swift :: WarningSheddingTests.testProjectorGoesBeforeAnyCheckpointWhenItCoversTheExcess#0
 1b24f94b579fa4f6  VolocalTests/ContextSizingTests.swift :: WarningSheddingTests.testRollingGoesOnlyWhenNothingCheaperCovers#0

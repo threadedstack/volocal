@@ -434,6 +434,23 @@ final class RollupTests: XCTestCase {
         XCTAssertTrue(days3.isEmpty, "no single-note day was summarised")
     }
 
+    func testWhatTheFirstWriterFindsStandingIsFinishedAndTheNextWriterIsNotAsked() async throws {
+        let s = try await store(days: 2, perDay: 1)
+        let one = try await s.entries().filter { $0.firstSeq <= 2 }
+        let c = tokens(CompactionJob.source(ofNotes: one))   // the raw turns do not fit the first writer: its input is the one note, which stands
+        let remote = Writer(route: "remote", model: "remote:small")
+        let local = Writer(route: "local")
+        let j = RollupJob(store: s, writers: { _ in [remote, local] }, limit: { w in w.route == "remote" ? c : 10_000 }, count: { [self] in tokens($0) },
+                          now: { [self] in at(day: 1, hour: 12) }, calendar: { [self] in utc }, period: { .twoWeeks })
+        let has = await j.hasWork()
+        XCTAssertFalse(has, "no work is announced for a due the first writer finds standing")
+        _ = await j.run(stop: IdleStop())
+        XCTAssertTrue(remote.requests.isEmpty)
+        XCTAssertTrue(local.requests.isEmpty, "a due the first writer finds standing is finished: the fallback writer is for a writer that is unavailable")
+        let days = try await s.entries().filter { $0.level == .day }
+        XCTAssertTrue(days.isEmpty)
+    }
+
     func testSummariesAreWrittenWithAutoCompactOff() async throws {
         let store = SettingsStore.shared
         let was = store.autoCompact(forModelID: "model.gguf")

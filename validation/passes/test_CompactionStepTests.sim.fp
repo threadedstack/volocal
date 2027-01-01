@@ -1,4 +1,4 @@
-4edab836dad4ede26a22a2a2d1e2f9580d4eb28c00952856b9acfcfaa60f48c0
+7a7dbf4d05cf699c80a594f1a548164c9b075c18c4d7b68f88e05fc00bc637ce
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/LLM/ContextBudget.swift :: <rest>
@@ -56,8 +56,9 @@ ed449efadf4d80cd  Volocal/LLM/WarningShedding.swift :: WarningShedding.Plan.drop
 a094dc42dc1e3490  Volocal/LLM/WarningShedding.swift :: WarningShedding.Plan.freedBytes#0
 4e63e27a8781e786  Volocal/LLM/WarningShedding.swift :: WarningShedding.Plan.rebuildSeconds#0
 29e4b1bb09ed1aeb  Volocal/LLM/WarningShedding.swift :: WarningShedding.Plan[hdr]#0
-ab6c4159b5f7c964  Volocal/LLM/WarningShedding.swift :: WarningShedding.excess#0
+1acd36c178c5bb14  Volocal/LLM/WarningShedding.swift :: WarningShedding.excess#0
 1fc5a5719c22be46  Volocal/LLM/WarningShedding.swift :: WarningShedding.excess#1
+e8e05014e1597f44  Volocal/LLM/WarningShedding.swift :: WarningShedding.measurementToleranceBytes#0
 abc38a1e352cc114  Volocal/LLM/WarningShedding.swift :: WarningShedding.plan#0
 1ccc04fc957c1912  Volocal/LLM/WarningShedding.swift :: WarningShedding[hdr]#0
 55aac2c2aa641984  Volocal/Memory/RollupJob.swift :: <rest>

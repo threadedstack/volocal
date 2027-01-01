@@ -71,6 +71,13 @@ final class AudioLevels: @unchecked Sendable {
         return min(max((db - floorDB) / (ceilingDB - floorDB), 0), 1)
     }
 
+    /// The same map without the top clamp: above `ceilingDB` the value goes past 1. The loudness stage plays speech at `Loudness.outputTargetDb` (-5 dBFS,
+    /// 1.1 on this map), where the clamped map cannot tell a level from the one 7 dB under it.
+    static func normalizedUncapped(rms: Float) -> Float {
+        guard rms > 0, rms.isFinite else { return 0 }
+        return max((20 * log10f(rms) - floorDB) / (ceilingDB - floorDB), 0)
+    }
+
     /// Number of equal sub-blocks a callback of `frames` at `sampleRate` is split into.
     static func subBlockCount(frames: Int, sampleRate: Double) -> Int {
         guard frames > 0, sampleRate > 0 else { return 0 }

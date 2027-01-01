@@ -26,7 +26,9 @@ final class ResidualEchoSuppressorTests: XCTestCase {
 
     func testThresholdFollowsHeldOutputAndSpeechLevel() {
         let speech = ResidualEchoSuppressor.speechLevel
-        XCTAssertEqual(ResidualEchoSuppressor.threshold(held: 1, queued: true, duckDrop: 0, settings: settings)!, 1 - settings.margin, accuracy: 1e-5)
+        XCTAssertGreaterThan(speech, 1, "the loudness stage plays speech past the top of the map: the bar follows the real level")
+        XCTAssertEqual(ResidualEchoSuppressor.threshold(held: 1, queued: true, duckDrop: 0, settings: settings)!, speech - settings.margin, accuracy: 1e-5, "the meter saturates at 1: the speech level is the reference")
+        XCTAssertEqual(ResidualEchoSuppressor.threshold(held: 1.3, queued: true, duckDrop: 0, settings: settings)!, 1.3 - settings.margin, accuracy: 1e-5)
         // The first blocks of a reply: the meter has not risen, the queued audio sets the bar.
         XCTAssertEqual(ResidualEchoSuppressor.threshold(held: 0.06, queued: true, duckDrop: 0, settings: settings)!, speech - settings.margin, accuracy: 1e-5)
         // Ducked: the bar falls with the playback.
@@ -40,7 +42,7 @@ final class ResidualEchoSuppressorTests: XCTestCase {
     func testResidualUnderTheGateIsRemovedAndAVoiceOverItPasses() {
         var s = ResidualEchoSuppressor()
         let threshold = ResidualEchoSuppressor.threshold(held: 1, queued: true, duckDrop: 0, settings: settings)
-        // A residual burst measured at 0.6 on the level map (the leak seen on the iPhone) is under the 0.85 bar.
+        // A residual burst measured at 0.6 on the level map (the leak seen on the iPhone) is under the bar (speech level less the margin, 0.95).
         let residualRMS = powf(10, (0.6 * 50 - 60) / 20)
         var out: [Float] = []
         for _ in 0..<5 {
@@ -51,13 +53,25 @@ final class ResidualEchoSuppressorTests: XCTestCase {
         }
         XCTAssertLessThan(level(out), 0.15, "the burst is gone")
         XCTAssertEqual(s.gain, 0, accuracy: 1e-6)
-        // A voice at 0.9 clears the bar: the gate opens within the 1 ms ramp and the block is the voice.
-        let voiceRMS = powf(10, (0.9 * 50 - 60) / 20)
+        // A voice at 1.0 clears the bar: the gate opens within the 1 ms ramp and the block is the voice.
+        let voiceRMS = powf(10, (1.0 * 50 - 60) / 20)
         var voice = tone(rms: voiceRMS)
         let original = voice
         s.process(&voice, frames: voice.count, sampleRate: rate, level: level(original), threshold: threshold)
         XCTAssertEqual(s.gain, 1, accuracy: 1e-6)
         XCTAssertEqual(level(voice), level(original), accuracy: 0.06)
+    }
+
+    func testEchoJustOverTheClampedBarIsRemovedNow() {
+        var s = ResidualEchoSuppressor()
+        let threshold = ResidualEchoSuppressor.threshold(held: 1, queued: true, duckDrop: 0, settings: settings)
+        // The echo loopback of the x03 check reaches 0.86 on the map: over the old bar (1 less the margin, 0.85), under the speech level's.
+        var block = tone(rms: powf(10, (0.86 * 50 - 60) / 20))
+        for _ in 0..<5 {
+            block = tone(rms: powf(10, (0.86 * 50 - 60) / 20))
+            s.process(&block, frames: block.count, sampleRate: rate, level: AudioLevels.normalizedUncapped(rms: powf(10, (0.86 * 50 - 60) / 20)), threshold: threshold)
+        }
+        XCTAssertLessThan(level(block), 0.15)
     }
 
     /// Through the bridge: the recogniser's chunk and the published level are suppressed while the assistant speaks, the gate's

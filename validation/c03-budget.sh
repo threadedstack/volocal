@@ -67,8 +67,19 @@ ev,out=sys.argv[1:3]
 def p(n):
     d=json.load(open(f"{ev}/{n}.json")); r=d.get("result",d); return r.get("lastPrompt") or r["prompt"]
 res={}
+import re,subprocess,os
+def persona(src):
+    m=re.search(r'defaultPersonaText = """\n(.*?)\n\s*"""',src,re.S)
+    return re.sub(r'\n\s*','',re.sub(r'\\\n\s*','',m.group(1))).strip() if m else None
+# The default persona was changed on purpose (platonic, 191900442). The baseline holds the prompts of the pinned commit with its persona, so the
+# current default persona text is swapped back for the pinned one: everything else in the prompt is still compared byte for byte.
+NEWP=persona(open("Volocal/Persona/PromptComposer.swift").read())
+OLDP=persona(subprocess.check_output(["git","show",open("scripts/c03-pin").read().strip()+":Volocal/Persona/PromptComposer.swift"],text=True))
+def same_persona(t):
+    assert t.count(NEWP)<=1 and (NEWP in t or t.count(OLDP)==1), "the default persona text is not in the prompt once"
+    return t.replace(NEWP,OLDP)
 for case,f in (("short","short-prompt"),("tools","tool-pass")):
-    t=p(f); res[case]={"sha256":hashlib.sha256(t.encode()).hexdigest(),"chars":len(t)}
+    t=same_persona(p(f)); res[case]={"sha256":hashlib.sha256(t.encode()).hexdigest(),"chars":len(t)}
 json.dump(res,open(out,"w"),indent=1,sort_keys=True); print(res)
 PY
 }
@@ -192,6 +203,15 @@ python3 -I - "$BASE" "$HASHFILE" "$EV/short-prompt.json" <<'PY' || fail=1
 import json,sys,hashlib
 b=json.load(open(sys.argv[1])); n=json.load(open(sys.argv[2])); ok=True
 d=json.load(open(sys.argv[3])); short=(d.get("result",d)).get("lastPrompt") or d["result"]["prompt"]
+import re,subprocess
+def persona(src):
+    m=re.search(r'defaultPersonaText = """\n(.*?)\n\s*"""',src,re.S)
+    return re.sub(r'\n\s*','',re.sub(r'\\\n\s*','',m.group(1))).strip() if m else None
+# The default persona was changed on purpose (platonic, 191900442): the pinned commit's persona text goes back in; the rest is compared as it is.
+NEWP=persona(open("Volocal/Persona/PromptComposer.swift").read())
+OLDP=persona(subprocess.check_output(["git","show",open("scripts/c03-pin").read().strip()+":Volocal/Persona/PromptComposer.swift"],text=True))
+assert short.count(NEWP)<=1 and (NEWP in short or short.count(OLDP)==1), "the default persona text is not in the short prompt once"
+short=short.replace(NEWP,OLDP)
 # The tool section (the memory tool, T04, `knowledge_search`, K05, and `calculate`, always on offer): from the system block's start through `</IMPORTANT>` and the blank line after it.
 head="<|im_start|>system\n"; end="</IMPORTANT>\n\n"
 assert short.startswith(head+"# Tools"), "the short prompt does not start with the tool section"

@@ -99,7 +99,14 @@ final class RollupJob: IdleJob {
     func hasWork() async -> Bool {
         if await stepPending() { return false }
         for d in await plannedDues() {
-            for w in await writersOf(d) { if case .plan = await resolve(d, for: w) { return true } }
+            // Only a writer that is unavailable gives way to the next one: what the first writer finds standing is finished (`run`).
+            writers: for w in await writersOf(d) {
+                switch await resolve(d, for: w) {
+                case .plan: return true
+                case .stands: break writers
+                case .unavailable: continue
+                }
+            }
         }
         return false
     }
@@ -197,6 +204,8 @@ final class RollupJob: IdleJob {
                     let resolution = await resolve(d, for: w)
                     decisions.append(["level": d.level.rawValue, "first": d.firstSeq, "last": d.lastSeq, "writer": w.route, "resolution": Self.name(resolution)])
                     if decisions.count > 64 { decisions.removeFirst() }
+                    // What the first writer finds standing is finished: only a writer that is unavailable gives way to the next one.
+                    if case .stands = resolution { break }
                     guard case .plan(let p) = resolution else { continue }
                     let all = rules(), unit = CompactionJob.source(ofNotes: [p.notes[0]])
                     let t0 = IdleWork.clock()
