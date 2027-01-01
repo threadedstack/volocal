@@ -91,7 +91,11 @@ print(("PASS" if ok else "FAIL"),"a final follows the rule (spoke since the repo
 PY
 # The final above asked the loop for a report: the companion speaks once that report is built and answered, so no report is built after it (the rule is
 # "spoke since the last report").
-until_state quiet 'not r["loop"]["eventPending"] and not r["loop"]["inFlight"]' 180
+for _ in $(seq 1 180); do
+  $D cmd state > "$EV/quiet.json" 2>&1
+  python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); l=r["perception"]["loop"]; sys.exit(0 if not l["eventPending"] and not l["inFlight"] else 1)' "$EV/quiet.json" && break
+done
+ck "$EV/quiet.json" 'not r["perception"]["loop"]["eventPending"] and not r["perception"]["loop"]["inFlight"]' "the loop has no report pending or in flight before the companion speaks"
 c say inject_assistant '{"text":"[happy] Sure, pizza sounds great."}'
 until_state spoke 'r["addressed"]' 60
 ck "$EV/spoke.json" 'r["addressed"] and r["lastSpoke"] is not None' "the companion having spoken makes the next final addressed to it"
