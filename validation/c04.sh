@@ -10,6 +10,7 @@
 #     inside the window; first token and first audio per spoken turn reached, the turn that interrupts a note job included;
 #   after a relaunch the notes and facts are in the first prompt and the planted items are still recalled; the raw turn count is never reduced by a step,
 #     and the notes written are never fewer than before.
+# The note size `c` is max(learned, shipped calibration) (CompactionJob), so for a model whose `noteChunkTokens` is shipped it is that value from the first note and the long exchanges cannot raise it; the check asserts that, and the raise only where none is shipped (the measurement path).
 # Usage: validation/c04.sh <model key>   (scripts/c01-model.py --list)
 # covers: Volocal/LLM/CompactionJob.swift Volocal/LLM/ContextAssembler.swift Volocal/LLM/NoteWriters.swift Volocal/LLM/LlamaContext+Notes.swift Volocal/LLM/LocalLlamaProvider+Memory.swift
 # covers: Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/BackgroundWork.swift Volocal/LLM/PromptFitter.swift Volocal/LLM/PromptAssembly.swift Volocal/LLM/ContextBudget.swift
@@ -141,7 +142,7 @@ PY
 done
 NOTES0="$(j ms0 'r["notes"]')"; C0="$(j ms0 'int((r["noteJob"]["c"] or {}).get("'"$FILE"'") or 0)')"
 ck "$EV/$KEY-ms0b.json" '"'"$NOTEDB"'"=="1" and r["notes"]>int("'"$NOTES0"'")' "the notes of the long exchanges were written too ($(j ms0b 'r["notes"]') notes, $NOTES0 before them)"
-python3 -I - "$EV/$KEY-ms0b.json" "$EV/$KEY-c.json" "$FILE" "$C0" <<'PY' || fail=1
+python3 -I - "$EV/$KEY-ms0b.json" "$EV/$KEY-c.json" "$FILE" "$C0" "$BASEKEY" "$LAST" <<'PY' || fail=1
 import json,sys
 d=json.load(open(sys.argv[1])); r=d.get("result",d)
 jobs=r["noteJob"]["jobs"]; ok=[x for x in jobs if x.get("accepted")]
@@ -149,8 +150,15 @@ jobs=r["noteJob"]["jobs"]; ok=[x for x in jobs if x.get("accepted")]
 c=int((r["noteJob"]["c"] or {}).get(sys.argv[3]) or 0); c0=int(sys.argv[4])
 json.dump({"noteChunkTokens":c,"jobs":jobs,"c":r["noteJob"]["c"],"seconds":sum(x["seconds"] for x in jobs)},open(sys.argv[2],"w"),indent=1)
 print("RECORD c =",c,"tokens of source (largest accepted source %d, %d after the planted exchanges alone); job time %.1f s over %d jobs; rejections %s"%(max([x["sourceTokens"] for x in ok] or [0]),c0,sum(x["seconds"] for x in jobs),len(jobs),r["noteJob"]["rejections"]))
-ok2=c>c0
-print(("PASS " if ok2 else "FAIL ")+"the long exchanges raised the model's note size c above the planted exchanges' (%d > %d)"%(c,c0)); sys.exit(0 if ok2 else 1)
+shipped=int((json.load(open("Volocal/Resources/context-calibration.json"))["models"].get(sys.argv[5],{}) or {}).get("noteChunkTokens") or 0)
+if shipped:
+    long=[x["sourceTokens"] for x in ok if x["first"]>int(sys.argv[6])]
+    ok2=c0==shipped and c==shipped and bool(long) and max(long)<=c and max(long)==c
+    print(("PASS " if ok2 else "FAIL ")+"the shipped calibration (%d) is c after the planted exchanges (%d) and after the long exchanges (%d), and their note jobs were cut at c (largest source %d)"%(shipped,c0,c,max(long or [0])))
+else:
+    ok2=c>c0
+    print(("PASS " if ok2 else "FAIL ")+"the long exchanges raised the model's note size c above the planted exchanges' (%d > %d)"%(c,c0))
+sys.exit(0 if ok2 else 1)
 PY
 echo "  (to ship it: scripts/c01-calibration.py chunk $BASEKEY $EV/$KEY-c.json)"
 
