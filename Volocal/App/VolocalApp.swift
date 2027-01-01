@@ -21,6 +21,7 @@ struct VolocalApp: App {
             Self.bootStart = DispatchTime.now().uptimeNanoseconds
             NetworkGate.shared.start()
             _ = CameraService.shared   // follows Settings > Camera and the scene from launch
+            PerceptionSenses.watchMode()   // the senses of perception mode run while the LLM mode is perception
             ModelDownloader.shared.resumeInterrupted()
         }
     }
@@ -168,7 +169,10 @@ struct VolocalApp: App {
                 if !isTestHost { await pipeline.attachTimeline(.shared) }
             }
             #if DEBUG
+            .overlay(alignment: .topLeading) { SenseAccessProbe() }
             .task {
+                // `-VolocalGrantSenses` (UI test): ask for every permission of perception mode now so the system alerts can be tapped.
+                if !Harness.isTestHost, ProcessInfo.processInfo.arguments.contains("-VolocalGrantSenses") { PerceptionSenses.shared.enter() }
                 // `-VolocalRequestCamera` (UI test): ask for camera access now so the system alert can be tapped.
                 if !Harness.isTestHost, ProcessInfo.processInfo.arguments.contains("-VolocalRequestCamera") {
                     await CameraService.shared.requestPermission()

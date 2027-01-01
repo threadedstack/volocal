@@ -25,12 +25,34 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Volocal reads what is playing in the Music app in perception mode.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Volocal reads your calendar in perception mode so the companion knows what is on now and next.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Volocal uses the camera so the AI can see what you show it.</string>
+	<key>NSFocusStatusUsageDescription</key>
+	<string>Volocal reads whether a Focus is on in perception mode so the companion knows when not to disturb you.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Volocal reads your sleep, heart rate and workouts in perception mode so the companion knows how you are doing.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Volocal connects to your own LLM server on your local network or tailnet.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Volocal uses your location in perception mode, also when the app is not in front, so the companion knows whether you are home, at work or out, and the weather there.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Volocal uses your location in perception mode so the companion knows whether you are home, at work or out, and the weather there.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Volocal needs microphone access for voice conversations.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Volocal uses motion and step data in perception mode so the companion knows whether you are walking, driving or still.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Volocal notices new photos in perception mode so the companion knows when you take one.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Volocal reads your reminders in perception mode so the companion knows what is due.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

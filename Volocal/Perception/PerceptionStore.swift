@@ -55,6 +55,11 @@ final class PerceptionStore: ObservableObject {
     /// the last report, overheard when not.
     private(set) var lastSpoke: Date?
     func spoke(at: Date = Date()) { lastSpoke = at }
+    /// A final transcript is an ordinary user turn (addressed) iff the companion spoke since the last report was built; otherwise it is overheard.
+    var isAddressed: Bool {
+        guard let spoke = lastSpoke else { return false }
+        return spoke > (snapshot.lastReport ?? .distantPast)
+    }
     private let fileURL: URL
     /// The order of the senses in a report: the order they are listed in the spec's senses table.
     static let senseOrder = ["location", "calendar", "motion", "phone", "network", "audio", "sound", "weather", "health", "focus", "playing", "photos"]

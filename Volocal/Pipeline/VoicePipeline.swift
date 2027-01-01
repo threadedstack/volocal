@@ -1228,7 +1228,9 @@ final class VoicePipeline: ObservableObject {
 
     /// `fromASR`: a real end-of-utterance. The echo guard (R3-10) may drop it; injected text bypasses it.
     private func handleUtterance(_ rawText: String, fromASR: Bool = false) {
-        idle.turnStarted()
+        // Perception mode (spec K): a final is a turn only while the companion is in conversation; otherwise it is overheard.
+        let overheard = PerceptionSenses.isPerception && !PerceptionStore.shared.isAddressed
+        if !overheard { idle.turnStarted() }
         // Turn flow clock: the final transcript is here now; the utterance ended when the recogniser decided so (an injected one ends now).
         let finalAt = Self.monotonicMs()
         let eouAt = sttManager.takeEouAtMs()
@@ -1267,6 +1269,13 @@ final class VoicePipeline: ObservableObject {
                 logger.info("[barge] kept tail turn text=\(text) input=\(String(format: "%.2f", inPeak))")
             }
         }
+        if overheard {
+            PerceptionSenses.shared.heard(text)
+            logger.info("[perception] overheard text=\(text)")
+            sttManager.resetForNextUtterance()
+            return
+        }
+        if PerceptionSenses.isPerception { PerceptionSenses.shared.userSpoke() }
         // If AI is still active, interrupt first
         if tracker.isTurnActive {
             interrupt()
@@ -1365,6 +1374,9 @@ final class VoicePipeline: ObservableObject {
         }
         if let sample { latencyPredictor.add(sample) }
     }
+
+    /// Perception mode: the companion is talking (or just did), so what is said next is said to it until the next report is built.
+    func noteCompanionSpoke() { if PerceptionSenses.isPerception { PerceptionStore.shared.spoke() } }
 
     private func noteSpeechStart(revision: Int) {
         updateLatency(revision: revision) { t in
@@ -2117,6 +2129,7 @@ final class VoicePipeline: ObservableObject {
                     onAudible: { [weak self] in
                         self?.fireMood(seg, revision: myRevision, reason: "playback")
                         self?.noteSpeechStart(revision: myRevision)
+                        self?.noteCompanionSpoke()
                     })
                 // Synthesis runs ahead of playback: with more sentences queued, return as soon as this one is
                 // generated so the next is synthesized while this one plays (no per-sentence gap). The LLM decodes while
@@ -2131,7 +2144,7 @@ final class VoicePipeline: ObservableObject {
                 // one still plays (waiting for the end first would leave the player dry for its whole start-up).
                 let completed = await speech.finishPlayback(until: { [unowned self] in !self.segmentQueue.isEmpty })
                 guard alive() else { return }
-                if completed { fireMood(seg, revision: myRevision, reason: "finished") }
+                if completed { fireMood(seg, revision: myRevision, reason: "finished"); noteCompanionSpoke() }
                 if !segmentQueue.isEmpty {   // more arrived while the tail played
                     _ = tracker.segmentFinished(revision: myRevision)
                     speakingTask = nil

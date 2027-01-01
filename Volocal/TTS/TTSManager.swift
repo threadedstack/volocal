@@ -84,12 +84,15 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
     /// Backgrounding: cancel in-flight synthesis and drop queued audio before the OS suspends us, so no
     /// CoreML call is left running against a revoked GPU/ANE.
     func didEnterBackground() {
+        // Perception mode is always on: the audio background mode keeps the app running and the companion keeps talking with the screen off.
+        guard !PerceptionSenses.isPerception else { return }
         guard !isInactive else { return }
         logger.info("[tts] enter_background")
         willResignActive()
     }
 
     func willResignActive() {
+        guard !PerceptionSenses.isPerception else { return }
         isInactive = true
         resignCount += 1
         let wasSpeaking = isSpeaking

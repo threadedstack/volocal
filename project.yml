@@ -98,11 +98,27 @@ targets:
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
         NSLocalNetworkUsageDescription: "Volocal connects to your own LLM server on your local network or tailnet."
+        # Perception mode: the always-on mode keeps listening with the screen off.
+        UIBackgroundModes:
+          - audio
+        NSLocationWhenInUseUsageDescription: "Volocal uses your location in perception mode so the companion knows whether you are home, at work or out, and the weather there."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "Volocal uses your location in perception mode, also when the app is not in front, so the companion knows whether you are home, at work or out, and the weather there."
+        NSMotionUsageDescription: "Volocal uses motion and step data in perception mode so the companion knows whether you are walking, driving or still."
+        NSCalendarsFullAccessUsageDescription: "Volocal reads your calendar in perception mode so the companion knows what is on now and next."
+        NSRemindersFullAccessUsageDescription: "Volocal reads your reminders in perception mode so the companion knows what is due."
+        NSHealthShareUsageDescription: "Volocal reads your sleep, heart rate and workouts in perception mode so the companion knows how you are doing."
+        NSPhotoLibraryUsageDescription: "Volocal notices new photos in perception mode so the companion knows when you take one."
+        NSAppleMusicUsageDescription: "Volocal reads what is playing in the Music app in perception mode."
+        NSFocusStatusUsageDescription: "Volocal reads whether a Focus is on in perception mode so the companion knows when not to disturb you."
     entitlements:
       path: Volocal/Volocal.entitlements
       properties:
         com.apple.security.device.audio-input: true
         com.apple.developer.kernel.increased-memory-limit: true
+        com.apple.developer.weatherkit: true
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+        com.apple.developer.networking.wifi-info: true
 
   VolocalTests:
     type: bundle.unit-test

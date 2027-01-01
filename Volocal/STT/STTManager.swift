@@ -283,6 +283,7 @@ struct EouAsrAdapter: AsrProcessing {
     let manager: StreamingEouAsrManager
 
     func process(_ buffer: AVAudioPCMBuffer) async throws {
+        SenseAudioTap.shared.feed(buffer)   // perception mode: the sound classifier hears what the recogniser hears
         _ = try await manager.process(audioBuffer: buffer)
     }
 

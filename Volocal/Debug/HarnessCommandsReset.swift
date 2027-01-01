@@ -41,6 +41,7 @@ enum HarnessCommandsReset {
         // Perception mode's store: readings, the overheard log, the glance, the acts and the agenda.
         PerceptionStore.shared.reset()
         pipeline.perceptionJob.reset()
+        PerceptionSenses.forgetLearned()   // the places and the home Wi-Fi it learned
         rec.debugSavingOff = false   // timeline_saving {on: true}
 
         // Every setting, in one call (the keys are listed at `SettingsStore.resetToDefaults`).

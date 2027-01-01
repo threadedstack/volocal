@@ -1,5 +1,21 @@
 #if DEBUG
 import Foundation
+import UIKit
+import SwiftUI
+
+/// `-VolocalGrantSenses` (UI test, DEBUG only): the senses' access states as one accessibility label, so `PerceptionPermissionsUITest` knows when
+/// every permission prompt has been answered.
+struct SenseAccessProbe: View {
+    @ObservedObject private var senses = PerceptionSenses.shared
+    var body: some View {
+        if ProcessInfo.processInfo.arguments.contains("-VolocalGrantSenses") {
+            Text("access").font(.system(size: 8)).frame(width: 40, height: 14).background(Color.white.opacity(0.02))
+                .accessibilityElement(children: .ignore).accessibilityIdentifier("perception.access").accessibilityLabel(senses.accessSummary)
+        }
+    }
+}
+
+
 
 /// Perception mode harness (spec section K). `perception_reflect` runs a reflection now; `perception_tick`, `perception_acts` and the seeding commands
 /// drive the loop; the `state` command's `perception` section carries what each part did (`reflection`, `loop`).
@@ -27,10 +43,11 @@ enum HarnessCommandsPerception {
 
     static func install(pipeline: VoicePipeline) {
         let h = Harness.shared
+        let senses = PerceptionSenses.shared
         func reflection() -> ReflectionJob? { pipeline.idle.jobs.compactMap { $0 as? ReflectionJob }.first }
 
         h.registerState("perception") {
-            ["reflection": reflection()?.json ?? NSNull(), "loop": loopState(pipeline: pipeline)] as [String: Any]
+            ["reflection": reflection()?.json ?? NSNull(), "loop": loopState(pipeline: pipeline)].merging(PerceptionSenses.shared.json) { a, _ in a } as [String: Any]
         }
 
         // `perception_reflect {}`: one reflection now, whether or not anything happened since the last one. Returns what was sent (`system`, `user`),
@@ -77,6 +94,39 @@ enum HarnessCommandsPerception {
         // perception_acts {}: the companion's acts with their outcomes, and whether it is backing off.
         h.register("perception_acts") { _ in
             ["acts": actsJSON(), "suppressed": pipeline.perceptionJob.suppressed] as [String: Any]
+        }
+
+        // perception_state {}: the same, as a command result.
+        h.register("perception_state") { _ in senses.json }
+
+
+        // perception_glance {force?}: a camera glance now; the text the Mac described, or why there is none.
+        h.register("perception_glance") { args in
+            switch await senses.glance(force: (args["force"] as? Bool) ?? true) {
+            case .text(let t): return ["text": t]
+            case .none(let why): throw HarnessError(why)
+            }
+        }
+
+        // perception_report {}: marks a report as built now (what the loop does), so the next final is judged against it.
+        h.register("perception_report") { _ in
+            senses.store.reportBuilt(at: Date())
+            return ["addressed": senses.store.isAddressed]
+        }
+
+        // remove_document {path}: deletes a file a check copied into Documents (path relative to Documents).
+        h.register("remove_document") { args in
+            guard let rel = args["path"] as? String, !rel.contains("..") else { throw HarnessError("missing or unsafe path") }
+            let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent(rel)
+            try FileManager.default.removeItem(at: url)
+            return ["removed": rel]
+        }
+
+        // perception_mic {}: whether the microphone is live, as the app sees it (engine running, STT listening), and the app state.
+        h.register("perception_mic") { _ in
+            ["listening": pipeline.sttManager.isListening, "engineRunning": pipeline.sharedAudio.engineIsRunning,
+             "appState": ["active", "inactive", "background"][UIApplication.shared.applicationState.rawValue],
+             "inputCallbacks": pipeline.sharedAudio.bridge.inputTapCount]
         }
     }
 }
