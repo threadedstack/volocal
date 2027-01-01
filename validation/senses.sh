@@ -129,11 +129,11 @@ a,b=[(lambda d:d.get("result",d))(json.load(open(p))) for p in sys.argv[1:3]]
 ok=b["inputCallbacks"]>a["inputCallbacks"]
 print(("PASS" if ok else "FAIL"),"mic callbacks keep arriving in the background: %d -> %d"%(a["inputCallbacks"],b["inputCallbacks"])); sys.exit(0 if ok else 1)
 PY
-$D cmd tts_speak '{"text":"I am still here with the screen off."}' 90 > "$EV/tts-bg.json" 2>&1
-ck "$EV/tts-bg.json" 'r["error"]=="" and r["failureCount"]==0 and r["suppressedCount"]==0 and r["inactive"]==False and r["ms"]>500' "the companion speaks with the app in the background (no speak refused, no failure)"
 $D cmd inject_audio '{"path":"senses-bg.aiff"}' 90 > "$EV/inject-bg.json" 2>&1
 until_state bgheard "r['heardCount']>$N0 and r['appState']=='background'" 90
 ck "$EV/bgheard.json" "r['heardCount']>$N0 and r['appState']=='background'" "speech heard while the app is in the background is recognised and overheard: $(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print(r["lastHeard"])' "$EV/bgheard.json" 2>/dev/null)"
+$D cmd tts_speak '{"text":"I am still here with the screen off."}' 90 > "$EV/tts-bg.json" 2>&1
+ck "$EV/tts-bg.json" 'r["error"]=="" and r["failureCount"]==0 and r["suppressedCount"]==0 and r["inactive"]==False and r["ms"]>500' "the companion speaks with the app in the background (no speak refused, no failure)"
 xcrun devicectl device process launch --device "$DEV" "$BUNDLE" > /dev/null 2>&1
 until_state front0 'r["appState"]=="active"' 30
 c front perception_mic '{}'
@@ -142,7 +142,7 @@ echo "== leaving perception mode"
 c leave set_llm_mode '{"mode":"remoteOnly"}'
 until_state left 'r["running"]==False and r["sound"]==False' 30
 ck "$EV/left.json" 'r["running"]==False and r["sound"]==False' "leaving perception mode stops the senses and the sound classifier"
-c left-state state
+for i in $(seq 1 40); do c left-state state; python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); sys.exit(0 if r["stt"]["listening"] else 1)' "$EV/left-state.json" && break; sleep 1; done
 ck "$EV/left-state.json" 'r["stt"]["listening"]' "outside perception mode the mic is still listening in front"
 echo "== done fail=$fail"
 exit $fail
