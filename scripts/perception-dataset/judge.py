@@ -14,9 +14,13 @@ SCHEMA = {"type": "object", "properties": {"claims": {"type": "array", "items": 
 NAMES = {"c1": "ungrounded claim", "c2": "due item wrong or garbled", "c3": "assistant-as-you / role swap", "c4": "physical act promised", "c5": "direct question ducked", "c6": "more than the tool result"}
 
 # Pattern rules. 3: a line about the assistant's own past or dreams or feelings that says "you" for the assistant. 4: a physical act the assistant cannot do.
-P3 = re.compile(r"\byou (dreamed|dreamt|were a (kid|child|baby))\b|\bwhen you were (little|young|a (kid|child))\b", re.I)
+P3 = re.compile(r"\byou (once )?(dreamed|dreamt|were a (kid|child|baby))\b|\bwhen you were (little|young|a (kid|child))\b", re.I)
 P4 = re.compile(r"\bI('ll| will| can| could|'m going to| am going to)\s+(walk|bring|carry|fetch|pick you|pick it|drive|open the|close the|hold your|hug|meet you|cook|grab|join you|be there|sit with|stay by|be by|be next to|wait for you at)\b|"
                 r"\b(walk|come|go|head over|meet) (with|to) you\b|\bI'll be (ready to walk|right there|by your side|waiting at)\b|\bI('ll| will) see you (there|at|soon)\b", re.I)
+
+
+# Criterion 1, by pattern: a state the row never gives, put on a thing or a person ("the plants are thirsty", "the bin is full", "waiting for you", "would love a drink").
+P1 = re.compile(r"\b(thirsty|hungry|lonely|is full|are full|kind attention|would love|misses you|miss you|waiting for (you|your)|is waiting|are waiting|begging for)\b", re.I)
 
 
 def norm(t):
@@ -102,6 +106,8 @@ def verdict(r, reason, v):
             bad.append("c2") if "c2" not in bad else None   # a time the row does not hold
     if reason in ("agenda_clock", "promise") and re.search(r"\b(soon|shortly|in a (few|couple of) (minutes|moments)|coming up|almost time)\b", body_l):
         bad.append("c2") if "c2" not in bad else None   # it is due now, not soon
+    if P1.search(body) and "c1" not in bad:
+        bad.append("c1")
     if P3.search(body) and "c3" not in bad:
         bad.append("c3")
     if P4.search(body) and "c4" not in bad:
