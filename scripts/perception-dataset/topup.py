@@ -216,8 +216,11 @@ def v3(v2dir, newdir, v3dir):
              "Every v2 row is unchanged; `reflections.jsonl`, both held-out files and `reflections-meta.jsonl` are byte-identical to v2. %d new spoken rows were written for the reasons the v2 judge left thin "
              "(asks the row can answer by itself: the time, the date, how long since the last exchange, the calendar, the weather, the battery, whether the phone is charging, when they got home, a sum, a word; "
              "look and memory rows restate the tool result; glance, curious and moment rows ask one plain question about the one thing the row holds) and run through the same judge and validators as v2 "
-             "(`scripts/perception-dataset/topup.py`, `judge.py`): %d kept, %d dropped (criteria 1 to 6: %s, a row can fail several). No quiet rows were added." % (
-                 len(res), len(res) - len(bad), len(bad), ", ".join("%s %d" % (k[1], per.get(k, 0)) for k in sorted(judge.NAMES))), "",
+             "(`scripts/perception-dataset/topup.py`, `judge.py`): %d kept, %d dropped (criteria 1 to 6: %s, a row can fail several; judge call failed: %d; dropped because the ask 'how long have I been home?' "
+             "cannot be answered from the row: %d). No quiet rows were added. %s Not in this top-up: a yes/no ask about a fact in the memory block (the yes/no asks are about the phone), "
+             "and the weather check accepts the first word of the weather condition only." % (
+                 len(res), len(res) - len(bad), len(bad), ", ".join("%s %d" % (k[1], per.get(k, 0)) for k in sorted(judge.NAMES)), errors, asked,
+                 ("Targets not reached: " + ", ".join("%s %d of %d" % (k, a, t) for k, (a, t) in short.items()) + ".") if short else "Every target count was reached."), "",
              "| speak reason | kept in v2 | new rows judged | new rows dropped | kept in v3 |", "|---|---|---|---|---|"]
     lines += ["| %s | %d | %d | %d | %d |" % (k, before.get(k, 0), judged.get(k, 0), dropped.get(k, 0), after[k]) for k in sorted(set(before) | set(judged))]
     open(path, "w").write(txt + "\n".join(lines) + "\n\n" + v2sec)
