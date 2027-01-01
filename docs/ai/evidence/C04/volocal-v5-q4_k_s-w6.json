@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_wait",
-  "endMs" : 1094762672.9906249,
-  "id" : "c179879122617054",
-  "launch" : "20270101-010601-4122",
+  "endMs" : 1122541648.3925409,
+  "id" : "c17988190119999",
+  "launch" : "20270101-085215-5ac6",
   "ok" : true,
   "result" : {
     "background" : {
@@ -13,27 +13,18 @@
       },
       "forced" : null,
       "inPlaceRewrites" : 0,
-      "lastBuild" : {
-        "buildTokens" : 942,
-        "cellsRead" : 2156,
-        "footprintMB" : 565.60000000000002,
-        "forced" : true,
-        "k" : null,
-        "leaving" : 19,
-        "readMs" : 14667.965041000001
-      },
       "mechanism" : 2,
       "mechanismLabel" : "second sequence in shared cells",
       "plan" : {
-        "build" : 3536,
+        "build" : 3623,
         "due" : false,
         "k" : 10,
         "leaving" : 6,
         "path" : "sharedCells",
-        "threshold" : 4104.5714285714284
+        "threshold" : 4191.5714285714284
       },
       "readCells" : 10391,
-      "readTokensPerSecond" : 146.42753729840751,
+      "readTokensPerSecond" : 154.40398949856029,
       "stepInProgress" : false,
       "swaps" : 0,
       "swapWay" : 1
@@ -42,7 +33,7 @@
       "blocker" : null,
       "break" : true,
       "breakSamples" : 6,
-      "breakSeconds" : 2.7713590971737481,
+      "breakSeconds" : 2.6199793958415589,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -59,31 +50,22 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "build-read" : 1,
-        "embedding" : 18,
-        "notes" : 34,
-        "prewarm" : 17,
-        "rollup" : 2
+        "embedding" : 11,
+        "notes" : 16,
+        "prewarm" : 9
       },
       "stops" : {
-        "configuration" : 6,
-        "reset" : 8,
-        "turn" : 16
+        "configuration" : 1,
+        "turn" : 11
       },
       "stopStates" : {
-        "configuration" : {
-          "job" : "notes"
-        },
-        "reset" : {
-          "job" : "rollup"
-        },
         "turn" : {
           "job" : "notes"
         }
       }
     },
     "reached" : true,
-    "waitedMs" : 10373.329043388367
+    "waitedMs" : 5102.8969287872314
   },
-  "startMs" : 1094752299.355916
+  "startMs" : 1122536544.2112911
 }
