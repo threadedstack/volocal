@@ -15,8 +15,15 @@ Mac serves an OpenAI-compatible endpoint with `llama-server` (llama.cpp).
 - `status` prints the `/v1/models` JSON (exit 1 with `{"ok":false,...}` when down).
 - Env: `VOLOCAL_LLM_HOST` (default `tailscale ip -4`, else `100.119.72.125`), `VOLOCAL_LLM_PORT`, `VOLOCAL_LLM_GGUF`,
   `VOLOCAL_LLM_ALIAS`, `VOLOCAL_LLM_CTX`, `VOLOCAL_LLM_MMPROJ` (a projector path, or `none`). The projector is on by
-  default; `VOLOCAL_LLM_GGUF` alone starts without one. `VOLOCAL_LLM_PROFILE=perception` serves perception mode's model instead of V5: Qwen3.5-9B Q4_K_M
-  (`unsloth/Qwen3.5-9B-GGUF`, cached in `~/.cache/volocal-9b`, sha256-verified) with its `mmproj-F16.gguf` projector, a 32,768 context
+  default; `VOLOCAL_LLM_GGUF` alone starts without one. `VOLOCAL_LLM_PROFILE=perception` serves perception mode's model instead of V5: the trained `volocal-9b-v1` Q4_K_M
+  (release `volocal-9b-v1` on threadedstack/volocal, cached as `~/.cache/volocal-mac/volocal-9b-v1-Q4_K_M.gguf`, 5629108800 bytes, sha256
+  `ad67e04f732f3398a1e3974875ded3360baed294b01ea906be3b9dcb917cc63e`). Because of GitHub's 2 GB limit the release holds three pieces; the script
+  downloads each (resumable), checks its sha256, joins them in order, checks the joined sha256 and removes the pieces:
+  `part-aa` 1992294400 bytes `4936fc869ce9d0aba7ee1f3052f25d25ab320d3cf5920f5a40cb1729f296f213`, `part-ab` 1992294400 bytes
+  `4648dcee5769ea8179d00bdac3a792a86c1e634c814885401b65ee33fe78b941`, `part-ac` 1644520000 bytes
+  `29249fe428e4ad5f29f648ed7f08889be5564ed699f818aba24ec42498d2018c`. A joined file already in the cache is used once it verifies (the `.verified` marker
+  keeps later starts from re-hashing). The projector is the stock `mmproj-Qwen_Qwen3.5-9B-f16.gguf` (`bartowski/Qwen_Qwen3.5-9B-GGUF`, 918165952 bytes,
+  sha256 `97f420245a85ce129bb764e86a5e21e27d782fe6d6056c6839b9c5fdb8f38289`). It starts with a 32,768 context
   in two slots (`VOLOCAL_LLM_CTX` still overrides it), the same host, port and alias; unset, the V5 profile starts exactly as before. The server uses the chat template inside the GGUF (`--jinja`,
   no template override).
 - Phone settings: base URL `http://100.119.72.125:8080/v1`, model `local`, no API key.
