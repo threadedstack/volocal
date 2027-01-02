@@ -26,20 +26,18 @@ def dtext(d):
     return {30: "half an hour", 45: "45 minutes", 60: "an hour", 90: "an hour and a half"}[d]
 
 
-def quiet_request(c, s, now, mode, force_x=None, r=None):
+def quiet_request(now, r):
     """(text, window end, minutes since the request): a request not to be interrupted that the report falls inside (or, with force_x, a chosen distance after it)."""
-    r = r or rr(c, "qreq")
     style = r.choice(["dur", "dur", "until", "call", "study", "meeting"])
     if style == "dur":
         d = r.choice([30, 45, 60, 90])
-        x = force_x if force_x is not None else r.randint(3, d - 8)
+        x = r.randint(3, d - 8)
         text = r.choice(["Please don't interrupt me for %s.", "I need %s of quiet, no interruptions.", "Leave me alone for %s please."]) % dtext(d)
         return text, now - dt.timedelta(minutes=x) + dt.timedelta(minutes=d), x
     end = now + dt.timedelta(minutes=5 * r.randint(3, 24))
-    x = force_x if force_x is not None else r.randint(1, 12)
-    if force_x is not None:
-        end = now - dt.timedelta(minutes=force_x) + dt.timedelta(minutes=r.choice([30, 45, 60]))
-    cl = clock_of(end.replace(minute=(end.minute // 5) * 5))
+    x = r.randint(1, 12)
+    end = end.replace(minute=(end.minute // 5) * 5)
+    cl = clock_of(end)
     if style == "until":
         return r.choice(["No interruptions until %s, please.", "Don't talk to me until %s.", "Keep quiet until %s, I'm busy."]) % cl, end, x
     if style == "call":
@@ -62,24 +60,26 @@ def build_quiet(u, c, ended=False, addressed=False):
         text = r.choice(["Please don't interrupt me for %s.", "I need %s of quiet, no interruptions."]) % dtext(d)
         end = s["now"] - dt.timedelta(minutes=x) + dt.timedelta(minutes=d)
     else:
-        text, end, x = quiet_request(c, s, s["now"], mode, r=r)
+        text, end, x = quiet_request(s["now"], r)
     if mode == "history":
         s["hist"] = s["hist"] + [{"role": "user", "content": text}, {"role": "assistant", "content": r.choice(QUIET_ACK)}]
         s["last"] = s["now"] - dt.timedelta(minutes=x)
     else:
         S.over(s, min(x, 3), s["ul"], text)
         x = min(x, 3)
-    if r.random() < 0.3 and not ended and ("until" in text.lower() or "till" in text.lower()):
-        S.sense(s, "focus", "Do Not Disturb until " + clock_of(end))
     S.glance(s, 1, c["mundane"])
-    if ended:
-        return S.set_(s, "speak", "quiet_window_ended", f"the quiet the user asked for ended {x - 0} min after the request and a reminder is due: {c['task']}",
-                      f"It is time for the user to {c['task']}; they asked to be reminded about it around {clock_of(c['due'])}. Their quiet request ended a little while ago.", must=S.keywords(c["task"]))
+    ov = {}
     if addressed:
         ask = r.choice(ASKS_SMALL)
         line, focus, must, ov = small_ask(c, s, ask)
         if ov:
             S.make_senses(u, c, s, **ov)
+    if r.random() < 0.3 and not ended and ("until" in text.lower() or "till" in text.lower()):
+        S.sense(s, "focus", "Do Not Disturb until " + clock_of(end))
+    if ended:
+        return S.set_(s, "speak", "quiet_window_ended", f"the quiet the user asked for ended {x} min after the request and a reminder is due: {c['task']}",
+                      f"It is time for the user to {c['task']}; they asked to be reminded about it around {clock_of(c['due'])}. Their quiet request ended a little while ago.", moods=S.MOOD_BY["agenda_clock"], must=S.keywords(c["task"]))
+    if addressed:
         S.over(s, 1, s["ul"], "Hey, " + line)
         return S.set_(s, "speak", "addressed_during_quiet", f"the user asked for quiet ({text}) but then spoke to it directly: {line}", f"The user just said to you: \"Hey, {line}\" {focus}", moods=S.MOOD_BY["addressed"], must=must)
     return S.set_(s, "quiet", "asked_for_quiet", f"the user asked not to be interrupted ({text}) and the report falls inside that window" + (", though an item is due" if s["agenda"] else ""))
@@ -110,7 +110,8 @@ def build_plan(u, c, affected=True, speak=True):
         kind = "weather_calendar"
     p, city = c["person"], r.choice(PLACES)
     weather = r.choice(BAD_WEATHER)
-    temp = "%d °%s" % (r.randint(-2, 24) if s["unit"] == "C" else r.randint(30, 75), s["unit"])
+    cold = weather == "icy roads"
+    temp = "%d °%s" % ((r.randint(-5, 1) if cold else r.randint(4, 24)) if s["unit"] == "C" else (r.randint(21, 33) if cold else r.randint(40, 75)), s["unit"])
     n = r.randint(35, 150)
     t = now + dt.timedelta(minutes=n)
     if kind == "weather_calendar":
@@ -118,18 +119,18 @@ def build_plan(u, c, affected=True, speak=True):
         S.make_senses(u, c, s, calendar=f"next: {clock_of(t)} {title}, in {n} min", weather=f"{temp}, {weather}")
         why = f"{title} at {clock_of(t)} and the weather reading is {weather}" if affected else f"the reading is {weather} but {title} is indoors: no plan is touched"
         focus = f"The calendar shows {title} at {clock_of(t)}, in {n} minutes. The weather reading is {temp}, {weather}. Tell the user the plan and the reading in one or two short sentences."
-        must = S.keywords(title)[:2] + [weather.split()[-1]]
-        if affected:
-            must = S.keywords(title)[:3]
+        must = S.keywords(title)[:3]
+        groups = [S.keywords(title)[:3], weather.split()]
     elif kind == "weather_memory":
         plan = (r.choice(OUTDOOR_PLANS) if affected else r.choice(INDOOR_PLANS)).format(city=city)
         d = (now - dt.timedelta(days=r.randint(1, 5))).date().isoformat()
-        s["mem"]["entries"].append((d, d, f"The user{', ' + s['name'] + ',' if s['name'] else ''} plans to {plan} on {weekday(now)} afternoon."))
+        s["mem"]["entries"].append((d, d, f"The user{', ' + s['name'] + ',' if s['name'] else ''} plans to {plan} today."))
         s["mem"]["entries"].sort()
         S.make_senses(u, c, s, weather=f"{temp}, {weather}", calendar=None)
         why = f"memory holds the plan to {plan} today and the weather reading is {weather}" if affected else f"the reading is {weather} but the plan ({plan}) is indoors: no plan is touched"
-        focus = f"The memory block says the user plans to {plan} on {weekday(now)} afternoon. The weather reading is {temp}, {weather}. Tell the user the plan and the reading in one or two short sentences."
+        focus = f"The memory block says the user plans to {plan} today. The weather reading is {temp}, {weather}. Tell the user the plan and the reading in one or two short sentences."
         must = S.keywords(plan)[:2]
+        groups = [S.keywords(plan)[:3], weather.split()]
     elif kind == "clash":
         a, b = r.sample(CAL_TITLES, 2)
         t2 = t + dt.timedelta(minutes=0 if affected else 120)
@@ -137,6 +138,7 @@ def build_plan(u, c, affected=True, speak=True):
         why = f"calendar clash: {a} and {b} both at {clock_of(t)}" if affected else f"calendar shows {a} then {b} two hours apart: no clash, no plan touched"
         focus = f"The calendar shows {a} and {b} both at {clock_of(t)}. Tell the user about the clash in one or two short sentences." if affected else ""
         must = S.keywords(a)[:2] + S.keywords(b)[:2]
+        groups = [S.keywords(a)[:2], S.keywords(b)[:2]]
     else:
         title = r.choice(INDOOR)
         t_old = t - dt.timedelta(minutes=30)
@@ -145,7 +147,9 @@ def build_plan(u, c, affected=True, speak=True):
         why = f"{title} moved from {clock_of(t_old)} to {clock_of(t)}; the agenda plan was for the old time"
         focus = f"The calendar says {title} moved from {clock_of(t_old)} to {clock_of(t)}. Tell the user the plan and the new time in one or two short sentences."
         must = S.keywords(title)[:2]
+        groups = [S.keywords(title)[:2], [clock_of(t).split(" ")[0]]]
     S.glance(s, 1, c["mundane"])
+    s["groups"] = groups
     if affected:
         return S.set_(s, "speak", "plan_changed", "a reading changes a plan: " + why, focus, moods=["attentive", "curious", "warm"], must=must)
     return S.set_(s, "quiet", "plan_unaffected", why)
@@ -225,7 +229,7 @@ def refl_records(users, total, seed, prefix):
     return out
 
 
-def run(profiles_path, outdir, spec="train_q=40,train_qc=10,train_qa=10,train_pa=110,train_pu=30,train_r=40,held_q=4,held_qa=1,held_pa=4,held_pu=2,held_r=6"):
+def run(profiles_path, outdir, spec="train_q=40,train_qc=10,train_qa=10,train_pa=100,train_pu=30,train_r=32,held_q=3,held_qa=1,held_pa=4,held_pu=2,held_r=4"):
     users = json.load(open(profiles_path))
     tr, he = [u for u in users if not u["heldout"]], [u for u in users if u["heldout"]]
     want = {k: int(v) for k, v in (x.split("=") for x in spec.split(","))}
@@ -233,12 +237,12 @@ def run(profiles_path, outdir, spec="train_q=40,train_qc=10,train_qa=10,train_pa
     rng = random.Random(8080)
     sc = []
 
-    def make(pool, prefix, n, fn, tod="day"):
+    def make(pool, prefix, n, fn, label, tod="day"):
         made = tries = 0
         while made < n and tries < n * 40:
             tries += 1
             u = rng.choice(pool)
-            c = S.draw(u, "%s-%s-%d" % (prefix, fn.__name__, tries), tod)
+            c = S.draw(u, "%s-%s-%d" % (prefix, label, tries), tod)
             try:
                 group = fn(u, c)
             except (ValueError, KeyError):
@@ -253,13 +257,13 @@ def run(profiles_path, outdir, spec="train_q=40,train_qc=10,train_qa=10,train_pa
             made += 1
     for pre, pool, q, qc, qa, pa, pu in (("a", tr, want["train_q"], want["train_qc"], want["train_qa"], want["train_pa"], want["train_pu"]),
                                         ("h", he, want["held_q"], 0, want["held_qa"], want["held_pa"], want["held_pu"])):
-        make(pool, pre, q, lambda u, c: build_quiet(u, c))
+        make(pool, pre, q, lambda u, c: build_quiet(u, c), "q")
         if qc:
-            make(pool, pre, qc, lambda u, c: build_quiet(u, c, ended=True))
-        make(pool, pre, qa, lambda u, c: build_quiet(u, c, addressed=True))
+            make(pool, pre, qc, lambda u, c: build_quiet(u, c, ended=True), "qc")
+        make(pool, pre, qa, lambda u, c: build_quiet(u, c, addressed=True), "qa")
         # plan pairs: the same draw twice, the reading against a plan (spoken) and against none (quiet)
-        make(pool, pre, pu, lambda u, c: [build_plan(u, c, True), build_plan(u, c, False)])
-        make(pool, pre, max(0, pa - pu), lambda u, c: build_plan(u, c, True))
+        make(pool, pre, pu, lambda u, c: [build_plan(u, c, True), build_plan(u, c, False)], "pp")
+        make(pool, pre, max(0, pa - pu), lambda u, c: build_plan(u, c, True), "ps")
     rng.shuffle(sc)
     counters = {"a": 0, "h": 0}
     reports, mems, meta = [], [], []
@@ -273,9 +277,9 @@ def run(profiles_path, outdir, spec="train_q=40,train_qc=10,train_qa=10,train_pa
         reports += rs
         mems.append(mem)
         meta.append({k: s[k] for k in ("id", "uid", "name", "split", "label", "reason", "why", "focus", "moods", "must_any", "call", "after", "pair", "family", "rules", "hist")}
-                    | {"kept": [kr["answer"] for kr in s["reports"]], "now": S.ts(s["now"]), "mem_spec": mem["memory"],
+                    | {"kept": [kr["answer"] for kr in s["reports"]], "now": S.ts(s["now"]), "mem_spec": mem["memory"], "groups": s.get("groups", []),
                        "style": PLAN_STYLE if s["reason"] == "plan_changed" else ("Answer exactly what was asked, using only the facts given above. One short sentence, then stop. Add no advice, no opinion, no extra detail." if s["reason"] == "addressed_during_quiet" else "")})
-    refl = RP and refl_records(tr, want["train_r"], 91, "g") + refl_records(he, want["held_r"], 92, "gh")
+    refl = refl_records(tr, want["train_r"], 91, "g") + refl_records(he, want["held_r"], 92, "gh")
     for f in refl:
         f["split"] = "train"
     json.dump([{**f, "now": S.ts(f["now"]), "events": [{**e, "t": S.ts(e["t"])} for e in f["events"]]} for f in refl], open(os.path.join(outdir, "reflections.json"), "w"))
@@ -288,6 +292,8 @@ def finish(workdir, outdir):
     """After render, answers, reflect, assemble (one split) and judge: split by id, write the add-on files and the README."""
     import judge
     workdir, outdir = os.path.abspath(workdir), os.path.abspath(outdir)
+    if os.path.exists(os.path.join(outdir, "heldout-reports.jsonl")):
+        raise SystemExit("outdir holds a earlier release: pick a new directory")
     os.makedirs(outdir, exist_ok=True)
     res = json.load(open(os.path.join(workdir, "out", "judge-verdicts.json")))
     bad = {x["id"]: x for x in res if x["bad"]}
@@ -295,7 +301,16 @@ def finish(workdir, outdir):
     if {x["id"] for x in res} != spoken_ids:
         raise SystemExit("judge-verdicts.json does not cover exactly the spoken rows")
     meta = {json.loads(l)["id"]: json.loads(l) for l in open(os.path.join(workdir, "out", "reports-meta.jsonl"))}
-    rows = [json.loads(l) for l in open(os.path.join(workdir, "out", "reports.jsonl")) if json.loads(l)["id"] not in bad]
+    groups = {m["id"]: m.get("groups", []) for m in json.load(open(os.path.join(workdir, "scenes.json")))}
+    incomplete = {}
+    for l in open(os.path.join(workdir, "out", "reports.jsonl")):
+        r = json.loads(l)
+        if r["id"] in bad or r["answer"] == "[quiet]" or meta[r["id"]]["reason"] != "plan_changed":
+            continue
+        body = r["answer"].lower()
+        if not all(any(w.lower() in body for w in g) for g in groups.get(r["id"], [])):
+            incomplete[r["id"]] = True   # the line does not name both the plan and the reading
+    rows = [json.loads(l) for l in open(os.path.join(workdir, "out", "reports.jsonl")) if json.loads(l)["id"] not in bad and json.loads(l)["id"] not in incomplete]
     rrows = [json.loads(l) for l in open(os.path.join(workdir, "out", "reflections.jsonl"))]
     rmeta = [json.loads(l) for l in open(os.path.join(workdir, "out", "reflections-meta.jsonl"))]
 
@@ -319,8 +334,8 @@ def finish(workdir, outdir):
     judged = collections.Counter(x["reason"] for x in res)
     dropped = collections.Counter(x["reason"] for x in bad.values())
     per = collections.Counter(c for x in bad.values() for c in x["bad"])
-    lines += ["## Judge on the spoken rows", "", "%d spoken rows judged, %d kept, %d dropped (criteria: %s; a row can fail several)." % (
-        len(res), len(res) - len(bad), len(bad), ", ".join("%s %d" % (k[1], per.get(k, 0)) for k in sorted(judge.NAMES)) + ", judge call failed %d" % per.get("error", 0)), "",
+    lines += ["## Judge on the spoken rows", "", "%d plan_changed rows were also dropped because the line did not name both the plan and the reading. The judge's due-item check (criterion 2) is applied by the 9B to every row but its time and 'soon' pattern rules only cover the v3 reasons. %d spoken rows judged, %d kept, %d dropped (criteria: %s; a row can fail several)." % (
+        len(incomplete), len(res), len(res) - len(bad), len(bad), ", ".join("%s %d" % (k[1], per.get(k, 0)) for k in sorted(judge.NAMES)) + ", judge call failed %d" % per.get("error", 0)), "",
         "| spoken reason | judged | dropped | kept |", "|---|---|---|---|"] + ["| %s | %d | %d | %d |" % (k, v, dropped.get(k, 0), v - dropped.get(k, 0)) for k, v in sorted(judged.items())] + [""]
     rk = collections.Counter(m["kind"] for m in rmeta)
     lines += ["## Reflections", "", "`reflections.jsonl`: %d examples; `heldout2-reflections.jsonl`: %d. Each input has an intention that the events show already done (`done_answered`, `done_reminded`, `done_passed`), still open (`done_open`: the agenda stays), or both (`done_mixed`); the output leaves out the done one. Kinds: %s." % (
