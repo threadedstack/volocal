@@ -1,4 +1,4 @@
-ddf22091c04cc1df68f35c3a13154df7c4088a07c68eba55365a5827a9898d5f
+34083044b624b93a0b81daad94fa507f06a4b027322a25d6526b40b623042bc6
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -323,7 +323,9 @@ a6714bf11b055b66  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.thinkingOff#
 73aaf42cc4672d12  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.window#0
 34e972a1fd21dbc0  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.write#0
 525ccb307d4a3c44  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter[hdr]#0
-c09f1b62e7a4cf0c  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider.complete#0
+22419de8aebccbc4  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider.complete#0
+5fcfcf4e1b6257e0  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider.complete#1
+038e42d15c157cc3  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider.completionBody#0
 899e84acf85e5835  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider[hdr]#0
 98a9b966656d8384  Volocal/Memory/TimelineHub.swift :: <rest>
 7dbd58d21b0873cb  Volocal/Memory/TimelineHub.swift :: TimelineStore.HubSum.count#0

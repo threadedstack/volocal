@@ -45,15 +45,32 @@ enum HarnessCommandsPerception {
                     "raw": o.raw ?? NSNull(), "system": o.system ?? NSNull(), "user": o.user ?? NSNull(), "dropped": o.dropped] as [String: Any]
         }
 
-        // perception_tick {}: builds a situation report now and sends it as a proactive turn; returns when the reply is decided (quiet, spoken or a
-        // face change; the speech itself may still be playing). {sent, quiet, spoke, outcome, text, reason?, report}
+        // perception_tick {}: builds a situation report now, asks the decision step and sends it as a proactive turn unless that said quiet; returns when the
+        // reply is decided (quiet, spoken or a face change; the speech itself may still be playing).
+        // {sent, quiet, spoke, outcome, text, reason?, report, decision?: {answer, text, ms, maxTokens}, requests: [decision|turn, ...] in the order sent}
         h.register("perception_tick") { _ in
             pipeline.debugEnterListeningPhase()
-            guard let report = pipeline.perceptionJob.send(), let turn = pipeline.proactive else {
+            let before = pipeline.llmManager.remoteIfBuilt?.debugRequestOrder.count ?? 0
+            @MainActor func order() -> [String] { Array((pipeline.llmManager.remoteIfBuilt?.debugRequestOrder ?? []).dropFirst(before)) }
+            guard let report = await pipeline.perceptionJob.send() else {
                 return ["sent": false, "reason": "a turn cannot start now (phase \(pipeline.state), speaking, or the user is talking)"] as [String: Any]
             }
+            var out: [String: Any] = ["sent": true, "quiet": false, "spoke": false, "text": "", "report": report.text]
+            if let d = pipeline.perceptionJob.lastDecision {
+                out["decision"] = ["answer": d.answer.rawValue, "text": d.text, "ms": d.ms, "maxTokens": d.maxTokens,
+                                   "longestTag": PerceptionDecision.longestTag] as [String: Any]
+            }
+            // Quiet by decision: no turn was started, so there is nothing more to wait for.
+            guard let turn = pipeline.proactive else {
+                out["quiet"] = true; out["outcome"] = "quiet"; out["reason"] = "decision"; out["requests"] = order()
+                return out
+            }
             let outcome = await turn.settled()
-            var out: [String: Any] = ["sent": true, "quiet": false, "spoke": false, "text": "", "outcome": outcome.name, "report": report.text]
+            out["outcome"] = outcome.name
+            out["requests"] = order()
+            out["spokeVia"] = pipeline.perceptionJob.spokeVia?.rawValue ?? NSNull()
+            out["paths"] = turn.paths.map(\.rawValue)
+            out["suppressed"] = turn.suppressed
             switch outcome {
             case .quiet(let r): out["quiet"] = true; out["reason"] = r.rawValue
             case .said(let t): out["spoke"] = true; out["text"] = t

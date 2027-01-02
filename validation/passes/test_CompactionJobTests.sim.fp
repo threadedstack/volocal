@@ -1,4 +1,4 @@
-c0dd646b2ef20f889af8e3f8b2f19635c3e650adb11f61390a49d62ce11bbeb7
+cf30b9f1cd70cbe379de82bf1f06a886634a4c0be95dd03497011a23f107f753
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -314,12 +314,16 @@ d437a5ead7753c03  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.sanitized#0
 b623c7372d3a08ad  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.smollm#0
 e1acee634734dfc5  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.zwj#0
 ff817f09d4ad5da1  Volocal/LLM/ChatTemplates.swift :: ChatTemplates[hdr]#0
+5af86e081ff4f89c  Volocal/LLM/ChatTemplates.swift :: OutputPipeline.feed#0
 a00ab70b01579054  Volocal/LLM/ChatTemplates.swift :: OutputPipeline.init#0
 052a20259ee92ee3  Volocal/LLM/ChatTemplates.swift :: OutputPipeline.matched#0
 fd7bc7da25a2abac  Volocal/LLM/ChatTemplates.swift :: OutputPipeline.matcher#0
 e8c9185aa35a74e7  Volocal/LLM/ChatTemplates.swift :: OutputPipeline.stopped#0
 38ac2132862809a3  Volocal/LLM/ChatTemplates.swift :: OutputPipeline.think#0
 deb7163be277b295  Volocal/LLM/ChatTemplates.swift :: OutputPipeline[hdr]#0
+b1228c3ab6098141  Volocal/LLM/ChatTemplates.swift :: StopWordMatcher.feed#0
+2f971a5936faa02c  Volocal/LLM/ChatTemplates.swift :: StopWordMatcher.find#0
+0a05b1276639307f  Volocal/LLM/ChatTemplates.swift :: StopWordMatcher.flush#0
 71f56996e8ccd7fe  Volocal/LLM/ChatTemplates.swift :: StopWordMatcher.held#0
 0347c36cfdb4b8f2  Volocal/LLM/ChatTemplates.swift :: StopWordMatcher.init#0
 882c16fd61d28ae3  Volocal/LLM/ChatTemplates.swift :: StopWordMatcher.matched#0
@@ -501,7 +505,9 @@ a6714bf11b055b66  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.thinkingOff#
 73aaf42cc4672d12  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.window#0
 34e972a1fd21dbc0  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.write#0
 525ccb307d4a3c44  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter[hdr]#0
-c09f1b62e7a4cf0c  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider.complete#0
+22419de8aebccbc4  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider.complete#0
+5fcfcf4e1b6257e0  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider.complete#1
+038e42d15c157cc3  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider.completionBody#0
 899e84acf85e5835  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider[hdr]#0
 55aac2c2aa641984  Volocal/Memory/TimelineTypes.swift :: <rest>
 2aced35a91fbc8c3  Volocal/Memory/TimelineTypes.swift :: TimelineError.description#0
@@ -563,6 +569,19 @@ c7fabc47525ab196  Volocal/Models/ConversationModel.swift :: ConversationMessage.
 792495fb22964dd2  Volocal/Models/ConversationModel.swift :: ConversationMessage.toolCalls#0
 e326445f6eb133b9  Volocal/Models/ConversationModel.swift :: ConversationMessage.toolResult#0
 2215b15ad0477af8  Volocal/Models/ConversationModel.swift :: ConversationMessage[hdr]#0
+55aac2c2aa641984  Volocal/Perception/PerceptionDecision.swift :: <rest>
+8b7a27d743821b15  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Answer[hdr]#0
+64ed0723eb68904f  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Path[hdr]#0
+1613885c340fcdcd  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Result.answer#0
+2938947d09ba60e2  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Result.maxTokens#0
+5d5f9342f17cdebf  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Result.ms#0
+e29dae25f09be5eb  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Result.text#0
+bd2e23b8d1e10a47  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Result[hdr]#0
+dac3aeaf96ffcd22  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.maxTokens#0
+da901b5db62ef8ce  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.next#0
+2e6af787604be0f5  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.read#0
+4b982e80e5d03a08  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.sampling#0
+c51b8bce315cbe73  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision[hdr]#0
 55aac2c2aa641984  Volocal/Pipeline/NoteJob.swift :: <rest>
 e0de6504f6bc49eb  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.available#0
 079503363c62bf89  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.chunk#0
@@ -771,6 +790,7 @@ de47b94f1cddf9ec  Volocal/Tools/ToolTypes.swift :: ToolCall.body#0
 707c455931005a39  Volocal/Tools/ToolTypes.swift :: ToolCall.init#0
 65a4442190438be6  Volocal/Tools/ToolTypes.swift :: ToolCall.invalidArguments#0
 14b2dba30f31a3f4  Volocal/Tools/ToolTypes.swift :: ToolCall.name#0
+3634502f647ea919  Volocal/Tools/ToolTypes.swift :: ToolCallStreamParser.feed#0
 fe102a17d59ccbd5  Volocal/Tools/ToolTypes.swift :: ToolCallStreamParser.finish#0
 51bf7c6ca1cd72f7  Volocal/Tools/ToolTypes.swift :: ToolCallStreamParser[hdr]#0
 278fe51169817b3b  Volocal/Tools/ToolTypes.swift :: ToolCall[hdr]#0

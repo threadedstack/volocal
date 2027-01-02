@@ -1,4 +1,4 @@
-05d263d8df41b1b0a830cc437a03bf1425655c9beb5141675bae9bbd7a5a2e56
+f87a8eb4b90f11708f9ba268e81b000991ca0f79f13b095f2b3a2d2cce69760f
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -221,7 +221,7 @@ b67a134f871d698f  Volocal/LLM/LLMManager.swift :: LLMManager.loadSeq#0
 1b466e0a4f186de7  Volocal/LLM/LLMManager.swift :: LLMManager.local#0
 4a3f978dfee88824  Volocal/LLM/LLMManager.swift :: LLMManager.modelSizeBytes#0
 ae093b77bf5647ea  Volocal/LLM/LLMManager.swift :: LLMManager.pendingModelID#0
-a3d69ea7c66068b9  Volocal/LLM/LLMManager.swift :: LLMManager.remote#0
+27c8fb87e85c5cb9  Volocal/LLM/LLMManager.swift :: LLMManager.remote#0
 202c584632f42999  Volocal/LLM/LLMManager.swift :: LLMManager.remoteCut#0
 746440fe705643ae  Volocal/LLM/LLMManager.swift :: LLMManager.remoteIfBuilt#0
 75028a257f92a840  Volocal/LLM/LLMManager.swift :: LLMManager.remoteRuleCount#0

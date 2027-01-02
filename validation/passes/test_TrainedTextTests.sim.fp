@@ -1,4 +1,4 @@
-cfdedeed3d5876ef43540af477f625a4b89001618123a6915f31dad7e5bf6f36
+2cbb6fb4c6cb19c429c08d25a43415207c2ac50e7b111772134228118d469f2f
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/LLM/ChatTemplates.swift :: <rest>
@@ -83,6 +83,7 @@ d5c0d069bdce0735  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider
 d6c31fd6bef427c1  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.systemPrompt#0
 a6714bf11b055b66  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.thinkingOff#0
 4889648ad097d250  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider[hdr]#0
+899e84acf85e5835  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider[hdr]#1
 e409612e350dd8ac  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.connectMs#0
 e6d11faee94f5def  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.maxGapMs#0
 fddbfe5d59098a5d  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.outcome#0
@@ -139,6 +140,17 @@ d41dccf96784e071  Volocal/LLM/SamplingParams.swift :: SamplingParams.tau#0
 9049307782176378  Volocal/LLM/SamplingParams.swift :: SamplingParams.typicalP#0
 efa07b24882c2048  Volocal/LLM/SamplingParams.swift :: SamplingParams.voiceDefault#0
 1a0c7dc91066a92b  Volocal/LLM/SamplingParams.swift :: SamplingParams[hdr]#0
+55aac2c2aa641984  Volocal/Perception/PerceptionDecision.swift :: <rest>
+8b7a27d743821b15  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Answer[hdr]#0
+64ed0723eb68904f  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Path[hdr]#0
+1613885c340fcdcd  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Result.answer#0
+2938947d09ba60e2  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Result.maxTokens#0
+5d5f9342f17cdebf  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Result.ms#0
+e29dae25f09be5eb  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Result.text#0
+bd2e23b8d1e10a47  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Result[hdr]#0
+dac3aeaf96ffcd22  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.maxTokens#0
+da901b5db62ef8ce  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.next#0
+c51b8bce315cbe73  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision[hdr]#0
 55aac2c2aa641984  Volocal/Persona/PromptComposer.swift :: <rest>
 21f21ec04764cafc  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.instruction#0
 bc14ca6a799f901b  Volocal/Persona/PromptComposer.swift :: PromptComposer.Composed.memory#0

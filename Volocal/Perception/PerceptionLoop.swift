@@ -140,6 +140,14 @@ final class ProactiveTurn {
     let suppressed: Bool
     /// Speech tokens went through to the reply (a later pass can no longer make the turn quiet).
     var released = false
+    /// The decision was speak: a `[quiet]` from the model is not the end (`PerceptionDecision.next`).
+    var decidedSpeak = false
+    /// The path the turn's answer is on.
+    var path: PerceptionDecision.Path = .first {
+        didSet { paths.append(path) }
+    }
+    /// Every path the answer has been on, in order (harness).
+    private(set) var paths: [PerceptionDecision.Path] = [.first]
     /// The answer was `[quiet]` (or repeated, or backed off) before anything was spoken.
     var quiet: ProactiveGate.Reason?
     private(set) var outcome: Outcome?
@@ -237,6 +245,9 @@ final class PerceptionJob: IdleJob {
     var lastExchange: () -> Date? = { nil }
     /// Starts the proactive turn for a report; false when it could not start.
     var start: (SituationReport) -> Bool = { _ in false }
+    /// Step one of the answer (`PerceptionDecision`): the plain decision request for a report; nil when none could be asked or it failed (step two
+    /// then runs as if it had said speak).
+    var decide: (SituationReport) async -> PerceptionDecision.Result? = { _ in nil }
     /// A camera glance, taken before each proactive turn when the senses can.
     var glance: () async -> Void = {}
     var poke: () -> Void = {}
@@ -247,6 +258,15 @@ final class PerceptionJob: IdleJob {
     /// The newest addressed user turn or new overheard line: ends a back-off.
     private(set) var releasedAt: Date?
     private(set) var reports = 0
+    /// The decision step of the report being built is in flight.
+    private(set) var deciding = false
+    /// What an addressed turn that came while the decision was asked makes of the pending acts (they were settled for the report, which is not sent).
+    private var addressedDuring: SituationReport.Act.Outcome?
+    private var decision: Task<PerceptionDecision.Result?, Never>?
+    /// What step one answered for the newest report (nil when it asked nothing) and what it cost.
+    private(set) var lastDecision: PerceptionDecision.Result?
+    /// The path that produced the reply of the newest report's turn (`first`, `retry`, `lowTemp`); nil until one did.
+    var spokeVia: PerceptionDecision.Path?
     private var ticker: Task<Void, Never>?
 
     init(store: PerceptionStore = .shared) {
@@ -260,7 +280,9 @@ final class PerceptionJob: IdleJob {
         var reason: Any = NSNull()
         if !modeOn() { reason = "not perception mode" } else if !remoteValid() { reason = "no valid remote" } else if suppressed { reason = "backing off" }
         return ["lastReport": store.snapshot.lastReport.map { $0.timeIntervalSince1970 } ?? NSNull(), "inFlight": inFlight(), "suppressed": reason,
-                "eventPending": eventPending, "reports": reports, "intervalSeconds": interval]
+                "eventPending": eventPending, "reports": reports, "intervalSeconds": interval,
+                "spokeVia": spokeVia?.rawValue ?? NSNull(),
+                "lastDecision": lastDecision.map { ["answer": $0.answer.rawValue, "ms": $0.ms, "maxTokens": $0.maxTokens, "text": $0.text] as [String: Any] } ?? NSNull()]
     }
 
     // MARK: Inputs
@@ -274,7 +296,9 @@ final class PerceptionJob: IdleJob {
 
     /// The user spoke to the companion (not overheard): its pending acts get their outcome.
     func userAddressed(_ text: String) {
-        store.settlePendingActs(PerceptionLoop.outcome(forUtterance: text))
+        let outcome = PerceptionLoop.outcome(forUtterance: text)
+        if deciding, addressedDuring == nil { addressedDuring = outcome }
+        store.settlePendingActs(outcome)
         releasedAt = clock()
     }
 
@@ -296,7 +320,7 @@ final class PerceptionJob: IdleJob {
     // MARK: IdleJob
 
     func hasWork() async -> Bool {
-        PerceptionLoop.hasWork(modeOn: modeOn(), remoteValid: remoteValid(), inFlight: inFlight(), eventPending: eventPending, now: clock(),
+        PerceptionLoop.hasWork(modeOn: modeOn(), remoteValid: remoteValid(), inFlight: inFlight() || deciding, eventPending: eventPending, now: clock(),
                                lastReport: store.snapshot.lastReport, interval: interval)
     }
 
@@ -305,17 +329,46 @@ final class PerceptionJob: IdleJob {
         guard ready() else { return false }
         await glance()
         guard !stop.requested else { return false }
-        return send() != nil
+        return await send(stop: stop) != nil
     }
 
-    /// Builds the report now and starts the turn (the scheduler's run, and the harness `perception_tick`). nil when no turn can start.
-    func send() -> SituationReport? {
-        guard ready() else { return nil }
+    private func unsettle(_ times: [Date], addressed: SituationReport.Act.Outcome?) {
+        store.unsettleActs(at: times)
+        if let addressed { store.settlePendingActs(addressed) }
+    }
+
+    /// A user turn began: a decision in flight is abandoned (it never competes with a reply).
+    func abandonDecision() { decision?.cancel() }
+
+    /// Builds the report now, asks step one and then, unless it said quiet, starts the turn (the scheduler's run, and the harness
+    /// `perception_tick`). A quiet decision ends the report there: it is built, nothing is spoken and no second request is sent. nil when no turn
+    /// can start, or when one began while the decision was asked (the report is then not built and the acts stay as they were).
+    func send(stop: IdleStop? = nil) async -> SituationReport? {
+        guard ready(), !deciding else { return nil }
         let now = clock()
         // No addressed turn came since these acts (an addressed turn settles them as it arrives): they were ignored.
+        let pending = store.snapshot.acts.filter { $0.outcome == .pending }.map(\.time)
         store.settlePendingActs(.ignored)
         let report = store.report(now: now, lastExchange: lastExchange())
-        guard start(report) else { return nil }
+        deciding = true
+        addressedDuring = nil
+        lastDecision = nil
+        spokeVia = nil
+        let asked = Task { @MainActor in await self.decide(report) }
+        decision = asked
+        stop?.onRequest { asked.cancel() }
+        let result = await asked.value
+        decision = nil
+        deciding = false
+        let during = addressedDuring
+        addressedDuring = nil
+        // Not sent: the acts settled for this report go back, and a user turn that addressed the companion meanwhile settles them as it would have.
+        guard ready(), !asked.isCancelled, during == nil, !(stop?.requested ?? false) else { unsettle(pending, addressed: during); return nil }
+        lastDecision = result
+        if let result { logger.info("[perception.loop] decision \(result.answer.rawValue) ms=\(result.ms) max_tokens=\(result.maxTokens)") }
+        if result?.answer != .quiet {
+            guard start(report) else { unsettle(pending, addressed: during); lastDecision = nil; return nil }
+        }
         store.reportBuilt(at: now)
         eventPending = false
         reports += 1
@@ -326,5 +379,5 @@ final class PerceptionJob: IdleJob {
     func discardProgress() {}
 
     /// The phone reset: what the loop remembers goes with the store.
-    func reset() { eventPending = false; releasedAt = nil; reports = 0 }
+    func reset() { eventPending = false; releasedAt = nil; reports = 0; lastDecision = nil; spokeVia = nil }
 }

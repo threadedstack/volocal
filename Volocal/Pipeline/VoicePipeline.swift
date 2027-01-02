@@ -205,6 +205,7 @@ final class VoicePipeline: ObservableObject {
         let message = ConversationMessage(role: .user, text: report.text, timestamp: now)
         let turn = ProactiveTurn(reportID: message.id, reportText: report.text, saidToday: PerceptionLoop.saidToday(store.snapshot.acts, now: now, timeZone: report.timeZone),
                                  suppressed: perceptionJob.suppressed)
+        turn.decidedSpeak = perceptionJob.lastDecision?.answer == .speak
         proactive = turn
         conversationHistory.append(message)
         logger.info("[perception] proactive turn begins suppressed=\(turn.suppressed)")
@@ -212,20 +213,60 @@ final class VoicePipeline: ObservableObject {
         return turn
     }
 
+    /// Step one of a report's answer (`PerceptionDecision`): the messages the proactive turn would send (the history, then the report) with the tools
+    /// the turn offers, asked once as a plain request. nil when the remote model is not the one answering or the request failed: step two runs
+    /// then, as the answer to a turn always has.
+    private func decideReport(_ report: SituationReport) async -> PerceptionDecision.Result? {
+        guard llmManager.backendOverride == nil, SettingsStore.shared.llm.mode == .perception else { return nil }
+        let messages = (conversationHistory + [ConversationMessage(role: .user, text: report.text, timestamp: report.now)]).chatMessages
+        let t0 = Date()
+        do {
+            let out = try await llmManager.remote.decide(messages: messages, tools: toolRegistry.enabledSpecs())
+            return PerceptionDecision.Result(answer: PerceptionDecision.read(out.text), text: out.text, ms: Int(Date().timeIntervalSince(t0) * 1000), maxTokens: out.maxTokens)
+        } catch {
+            if !(error is CancellationError), (error as? URLError)?.code != .cancelled { logger.warning("[perception.loop] decision request failed: \(error.localizedDescription)") }
+            return nil
+        }
+    }
+
     /// The reply stream of a report turn (`ProactiveTurn.gated`).
     private func proactiveStream(_ turn: ProactiveTurn, offerTools: Bool) -> AsyncThrowingStream<LLMEvent, Error> {
-        turn.gated(replyStream(offerTools: offerTools))
+        turn.gated(turn.path == .lowTemp ? lowTempStream() : replyStream(offerTools: offerTools))
+    }
+
+    /// The line of a decided report after two `[quiet]` answers of the turn: one plain request at the decision's lowest temperature with the turn's
+    /// full `max_tokens`, its text the reply (the gate still reads it).
+    private func lowTempStream() -> AsyncThrowingStream<LLMEvent, Error> {
+        let messages = conversationHistory.chatMessages
+        let tools = toolRegistry.enabledSpecs()
+        let bound = llmManager.local.sampling.maxTokens
+        return AsyncThrowingStream { c in
+            let task = Task { @MainActor [weak self] in
+                guard let self else { c.finish(); return }
+                do {
+                    let out = try await self.llmManager.remote.decide(messages: messages, tools: tools, maxTokens: bound)
+                    c.yield(.token(out.text))
+                    c.finish()
+                } catch { c.finish(throwing: error) }
+            }
+            c.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    /// What a pass of a report turn starts from again (the buffers of the answer that was held).
+    private func resetPassState() {
+        generatingRevision = nil
+        isReasoning = false
+        currentResponse = ""; rawResponse = ""; rawWire = ""
+        sentenceBuffer.reset(); actionFilter.reset(); pendingMood = nil
+        moodParser.resetForNewTurn(expectTag: true)
     }
 
     /// The report turn's generation is over and nothing was spoken: the report leaves the history again (the history policy: a quiet report is
     /// not kept), nothing is saved, the turn ends.
     private func finishQuietTurn(_ turn: ProactiveTurn, revision: Int, reason: ProactiveGate.Reason) {
-        generatingRevision = nil
-        isReasoning = false
+        resetPassState()
         removeReport(turn)
-        currentResponse = ""; rawResponse = ""; rawWire = ""
-        sentenceBuffer.reset(); actionFilter.reset(); pendingMood = nil
-        moodParser.resetForNewTurn(expectTag: true)
         turn.settle(.quiet(reason))
         proactive = nil
         _ = tracker.generationEnded(revision: revision)
@@ -241,6 +282,7 @@ final class VoicePipeline: ObservableObject {
     /// The report turn's reply is complete (generation, not yet its speech): what it did becomes an act. Called after the reply is in the history.
     private func settleProactive(_ turn: ProactiveTurn, words: String, raw: String?) {
         let store = PerceptionStore.shared
+        if !words.isEmpty || replyMood != nil { perceptionJob.spokeVia = turn.path }
         if !words.isEmpty {
             store.acted(.said(words))
             turn.settle(.said(words))
@@ -393,6 +435,7 @@ final class VoicePipeline: ObservableObject {
         job.ready = { [weak self] in self?.proactiveReady ?? false }
         job.lastExchange = { [weak self] in self?.lastExchangeAt }
         job.start = { [weak self] report in self?.beginProactiveTurn(report: report) != nil }
+        job.decide = { [weak self] report in await self?.decideReport(report) }
         job.poke = { [weak self] in self?.idle.poke() }
         job.store.onEvent = { [weak job] in job?.eventArrived() }
         job.glance = { _ = await PerceptionSenses.shared.glance() }
@@ -1773,6 +1816,7 @@ final class VoicePipeline: ObservableObject {
     /// `prepare` runs first, inside the turn (a barge-in cancels it): the prompt is built once it has returned.
     private func beginReply(prepare: (@MainActor () async -> Void)? = nil, proactive turn: ProactiveTurn? = nil, _ makeStream: @escaping @MainActor (_ offerTools: Bool) -> AsyncThrowingStream<LLMEvent, Error>) {
         let myRevision = tracker.beginTurn()
+        if turn == nil { perceptionJob.abandonDecision() }
         idle.turnStarted()
         if let p = pendingLatency {
             turnLatencies.append(p)
@@ -1833,7 +1877,16 @@ final class VoicePipeline: ObservableObject {
                 }
                 guard !Task.isCancelled, myRevision == turnRevision else { return }
                 // A report answered with `[quiet]` (or a repeat, or while backing off) before anything was spoken: the turn ends silent.
-                if let turn, let reason = turn.quiet { finishQuietTurn(turn, revision: myRevision, reason: reason); return }
+                if let turn, let reason = turn.quiet {
+                    // A decided report is not dropped on the model's `[quiet]`: the turn is asked again, then the low-temperature line.
+                    if let next = PerceptionDecision.next(after: turn.path, quiet: reason, decidedSpeak: turn.decidedSpeak, suppressed: turn.suppressed) {
+                        logger.info("[perception.loop] turn answered quiet after a speak decision: \(turn.path.rawValue) -> \(next.rawValue)")
+                        turn.path = next; turn.quiet = nil
+                        resetPassState(); generatingRevision = myRevision
+                        continue
+                    }
+                    finishQuietTurn(turn, revision: myRevision, reason: reason); return
+                }
                 guard let calls = pendingToolCalls else { break }
                 pendingToolCalls = nil
                 guard offer else { logger.warning("[tool] calls ignored: no tool rounds left (\(calls.map(\.name).joined(separator: ",")))"); break }

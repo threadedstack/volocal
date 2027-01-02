@@ -1,104 +1,104 @@
 {
   "cmd" : "timeline_rows",
-  "endMs" : 1126605799.2002079,
-  "id" : "c179882308030008",
-  "launch" : "20270101-100222-50ec",
+  "endMs" : 1161579588.9538751,
+  "id" : "c179885805425295",
+  "launch" : "20270101-194521-079d",
   "ok" : true,
   "result" : {
     "count" : 10,
     "rows" : [
       {
-        "id" : "44331CAE-B567-4556-B54D-869815F8F9FD",
+        "id" : "9B1E8298-093B-4417-AE9B-753A7F561FB0",
         "role" : "tool",
-        "seq" : 1531,
+        "seq" : 1757,
         "text" : "{\"result\": \"7 hours 25 minutes\"}",
         "tool" : "calculate",
         "toolIndex" : 0,
         "toolKind" : "ok",
-        "ts" : 1798823044.8020968
+        "ts" : 1798858017.8089981
       },
       {
-        "id" : "794ACFC2-0BA3-4C41-BF01-40E5BAAD2F4C",
+        "id" : "51703A45-8463-4176-BDBD-E05C047F0DAD",
         "model" : "volocal-v5-Q4_K_S.gguf",
         "mood" : "neutral:2",
         "raw" : "[mood:neutral] It's 7 hours 25 minutes.",
         "role" : "assistant",
         "route" : "local",
-        "seq" : 1532,
+        "seq" : 1758,
         "text" : "It's 7 hours 25 minutes.",
-        "ts" : 1798823045.7434139
+        "ts" : 1798858018.8119168
       },
       {
-        "id" : "0424B943-5904-430C-9579-5DA13A682455",
+        "id" : "3FAB8F87-BD76-4C5E-95AD-C4F2D9F77BAE",
         "role" : "reset",
-        "seq" : 1533,
+        "seq" : 1759,
         "text" : "",
-        "ts" : 1798823053.504261
+        "ts" : 1798858026.9135189
       },
       {
-        "id" : "BFC7775C-D5A6-47A5-BE7C-A4B67A2BF52D",
+        "id" : "B5BBDD91-9765-4677-ABC0-20B91EFEC6CD",
         "role" : "user",
-        "seq" : 1534,
+        "seq" : 1760,
         "text" : "What is the capital of Canada?",
-        "ts" : 1798823054.563992
+        "ts" : 1798858027.8641992
       },
       {
-        "id" : "0B2F636E-A046-4F24-B5DD-2CD2A0EE75E7",
+        "id" : "DBBAFEC5-8A07-4AA5-A5EC-B67F7BB3FDB3",
         "role" : "tool",
-        "seq" : 1535,
+        "seq" : 1761,
         "text" : "{\"error\": \"no connection, no offline knowledge installed\"}",
         "tool" : "knowledge_search",
         "toolIndex" : 0,
         "toolKind" : "error",
-        "ts" : 1798823056.7881389
+        "ts" : 1798858030.0997469
       },
       {
-        "id" : "AF64F0B5-3AAF-4227-8BA6-0F57C1A5C5B4",
+        "id" : "449F1CF1-4C3F-4ACA-8AB9-03E4AAB7A55D",
         "model" : "volocal-v5-Q4_K_S.gguf",
         "mood" : "frustrated:2",
         "raw" : "[mood:frustrated] I couldn't reach my knowledge, so I don't know. A map or a travel guide would settle it quickly.",
         "role" : "assistant",
         "route" : "local",
-        "seq" : 1536,
+        "seq" : 1762,
         "text" : "I couldn't reach my knowledge, so I don't know. A map or a travel guide would settle it quickly.",
-        "ts" : 1798823059.6620579
+        "ts" : 1798858033.121388
       },
       {
-        "id" : "377C2B8C-2FD1-4E68-A259-59CB4D4CD408",
+        "id" : "C2D598AB-F421-44F1-A9A9-1F49B155B5B6",
         "role" : "reset",
-        "seq" : 1537,
+        "seq" : 1763,
         "text" : "",
-        "ts" : 1798823067.8940639
+        "ts" : 1798858042.224159
       },
       {
-        "id" : "34AE8588-8B78-4588-A8C6-C6B93C33A595",
+        "id" : "9D45E6A5-EB30-4FE5-BF60-DA4ACCD847C0",
         "role" : "user",
-        "seq" : 1538,
+        "seq" : 1764,
         "text" : "What is 8 divided by 0?",
-        "ts" : 1798823068.9492002
+        "ts" : 1798858043.176661
       },
       {
-        "id" : "5B185BFE-5FE5-4F14-A16E-AAD9CAABE4C5",
+        "id" : "B02D7793-8915-46F4-8179-92ECC8E80EFB",
         "role" : "tool",
-        "seq" : 1539,
+        "seq" : 1765,
         "text" : "{\"error\": \"cannot divide by zero\"}",
         "tool" : "calculate",
         "toolIndex" : 0,
         "toolKind" : "error",
-        "ts" : 1798823071.2532589
+        "ts" : 1798858045.465096
       },
       {
-        "id" : "7C30C8AF-AF42-4177-989A-D14D45CF53A1",
+        "id" : "C924027C-7860-4A06-A55E-7490EE1645CF",
         "model" : "volocal-v5-Q4_K_S.gguf",
         "mood" : "confused:2",
         "raw" : "[mood:confused] Dividing by zero simply has no answer, because you can't share something among nobody.",
         "role" : "assistant",
         "route" : "local",
-        "seq" : 1540,
+        "seq" : 1766,
         "text" : "Dividing by zero simply has no answer, because you can't share something among nobody.",
-        "ts" : 1798823074.136102
+        "ts" : 1798858048.055423
       }
     ]
   },
-  "startMs" : 1126605797.4269159
+  "startMs" : 1161579586.9550409
 }

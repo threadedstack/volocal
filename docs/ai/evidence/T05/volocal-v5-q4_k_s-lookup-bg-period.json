@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_state",
-  "endMs" : 1102461490.2342501,
-  "id" : "c17987989365054",
-  "launch" : "20270101-031721-0d96",
+  "endMs" : 1169349844.816,
+  "id" : "c179886582428744",
+  "launch" : "20270101-215152-6e34",
   "ok" : true,
   "result" : {
     "build" : {
@@ -11,7 +11,7 @@
       "readMs" : 0
     },
     "exchangesFinal" : true,
-    "footprintMB" : 395.80000000000001,
+    "footprintMB" : 876.60000000000002,
     "forced" : null,
     "historyKept" : 3,
     "historyMessages" : 4,
@@ -38,16 +38,19 @@
       "running" : "notes",
       "runs" : {
         "build-read" : 1,
-        "embedding" : 9,
-        "notes" : 8,
-        "prewarm" : 7,
+        "embedding" : 10,
+        "notes" : 11,
+        "prewarm" : 10,
         "rollup" : 1
       },
       "stops" : {
-        "configuration" : 2,
-        "turn" : 2
+        "configuration" : 6,
+        "turn" : 3
       },
       "stopStates" : {
+        "configuration" : {
+          "job" : "notes"
+        },
         "turn" : {
           "job" : "notes"
         }
@@ -61,27 +64,50 @@
         "tokensRead" : 1452
       },
       "notes" : {
-        "accepted" : 8,
+        "accepted" : 10,
         "c" : {
           "volocal-v5-Q4_K_S.gguf" : 285
         },
         "exits" : {
-          "noPlan" : 4,
-          "stepPending" : 1,
-          "writerStopped: idleStop" : 2
+          "noPlan" : 6,
+          "writerStopped: idleStop" : 4
         },
         "facts" : 0,
         "failures" : 0,
         "jobs" : [
           {
+            "accepted" : true,
+            "cut" : false,
+            "exchanges" : 1,
+            "facts" : 0,
+            "first" : 212,
+            "last" : 213,
+            "noteTokens" : 22,
+            "route" : "local",
+            "seconds" : 0.44700054149143398,
+            "sourceTokens" : 27
+          },
+          {
+            "accepted" : true,
+            "cut" : false,
+            "exchanges" : 1,
+            "facts" : 0,
+            "first" : 214,
+            "last" : 215,
+            "noteTokens" : 11,
+            "route" : "local",
+            "seconds" : 2.3969404168892652,
+            "sourceTokens" : 14
+          },
+          {
             "accepted" : false,
             "cut" : false,
             "exchanges" : 3,
-            "first" : 189,
-            "last" : 194,
+            "first" : 315,
+            "last" : 320,
             "rejection" : "nameNotInOutput",
             "route" : "local",
-            "seconds" : 2.3613633334171027,
+            "seconds" : 2.2306455415673554,
             "sourceTokens" : 122
           },
           {
@@ -90,23 +116,23 @@
             "cut" : false,
             "exchanges" : 1,
             "facts" : 0,
-            "first" : 189,
-            "last" : 190,
+            "first" : 315,
+            "last" : 316,
             "noteTokens" : 39,
             "rejection" : "nameNotInOutput",
             "route" : "local",
-            "seconds" : 1.6455754165071994,
+            "seconds" : 1.6329584582708776,
             "sourceTokens" : 39
           },
           {
             "accepted" : false,
             "cut" : false,
             "exchanges" : 2,
-            "first" : 191,
-            "last" : 194,
+            "first" : 317,
+            "last" : 320,
             "rejection" : "nameNotInOutput",
             "route" : "local",
-            "seconds" : 1.6096192083787173,
+            "seconds" : 1.6135348752140999,
             "sourceTokens" : 82
           },
           {
@@ -114,11 +140,11 @@
             "cut" : false,
             "exchanges" : 1,
             "facts" : 0,
-            "first" : 191,
-            "last" : 192,
+            "first" : 317,
+            "last" : 318,
             "noteTokens" : 14,
             "route" : "local",
-            "seconds" : 2.1597059583291411,
+            "seconds" : 2.276697791647166,
             "sourceTokens" : 40
           },
           {
@@ -127,12 +153,12 @@
             "cut" : false,
             "exchanges" : 1,
             "facts" : 0,
-            "first" : 193,
-            "last" : 194,
+            "first" : 319,
+            "last" : 320,
             "noteTokens" : 41,
             "rejection" : "nameNotInOutput",
             "route" : "local",
-            "seconds" : 1.8237616666592658,
+            "seconds" : 5.4255079582799226,
             "sourceTokens" : 41
           },
           {
@@ -140,11 +166,11 @@
             "cut" : false,
             "exchanges" : 1,
             "facts" : 0,
-            "first" : 196,
-            "last" : 197,
+            "first" : 322,
+            "last" : 323,
             "noteTokens" : 29,
             "route" : "local",
-            "seconds" : 3.0017494165804237,
+            "seconds" : 4.700202374951914,
             "sourceTokens" : 39
           },
           {
@@ -152,11 +178,11 @@
             "cut" : false,
             "exchanges" : 1,
             "facts" : 0,
-            "first" : 198,
-            "last" : 199,
+            "first" : 324,
+            "last" : 325,
             "noteTokens" : 17,
             "route" : "local",
-            "seconds" : 1.2542496249079704,
+            "seconds" : 1.4436896666884422,
             "sourceTokens" : 21
           },
           {
@@ -164,11 +190,11 @@
             "cut" : false,
             "exchanges" : 1,
             "facts" : 0,
-            "first" : 200,
-            "last" : 201,
+            "first" : 326,
+            "last" : 327,
             "noteTokens" : 5,
             "route" : "local",
-            "seconds" : 2.3098296248354018,
+            "seconds" : 2.697495625121519,
             "sourceTokens" : 24
           },
           {
@@ -177,12 +203,12 @@
             "cut" : false,
             "exchanges" : 1,
             "facts" : 0,
-            "first" : 202,
-            "last" : 203,
+            "first" : 328,
+            "last" : 329,
             "noteTokens" : 29,
             "rejection" : "nameNotInOutput",
             "route" : "local",
-            "seconds" : 2.0962103749625385,
+            "seconds" : 2.3254684582352638,
             "sourceTokens" : 29
           },
           {
@@ -190,11 +216,11 @@
             "cut" : false,
             "exchanges" : 1,
             "facts" : 0,
-            "first" : 205,
-            "last" : 207,
+            "first" : 331,
+            "last" : 333,
             "noteTokens" : 7,
             "route" : "local",
-            "seconds" : 2.5386359165422618,
+            "seconds" : 2.7211058749817312,
             "sourceTokens" : 82
           }
         ],
@@ -209,8 +235,8 @@
       },
       "prewarm" : {
         "doneKey" : null,
-        "reads" : 4,
-        "tokensRead" : 153
+        "reads" : 5,
+        "tokensRead" : 177
       }
     },
     "lanes" : {
@@ -226,16 +252,16 @@
     "lastBuild" : {
       "buildTokens" : 3019,
       "cellsRead" : 1452,
-      "footprintMB" : 997.79999999999995,
+      "footprintMB" : 1027.3,
       "forced" : true,
       "k" : null,
       "leaving" : 2,
-      "readMs" : 10738.948873000003
+      "readMs" : 11148.195708000001
     },
     "lastPrefix" : {
-      "maxChunkMs" : 568.12504100000001,
+      "maxChunkMs" : 643.32945800000005,
       "mode" : "checkpoint",
-      "ms" : 568.157375,
+      "ms" : 643.35016599999994,
       "reused" : 1477,
       "total" : 1594
     },
@@ -250,5 +276,5 @@
     "swaps" : 0,
     "swapWay" : 1
   },
-  "startMs" : 1102461277.09675
+  "startMs" : 1169349587.0835409
 }

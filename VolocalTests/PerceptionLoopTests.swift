@@ -141,21 +141,21 @@ final class PerceptionLoopTests: XCTestCase {
         XCTAssertEqual(s.snapshot.acts.prefix(2).map(\.outcome), [.answered, .answered], "settled acts are not settled twice")
         // No addressed turn after this one: the next report settles it ignored.
         s.acted(.said("three"), at: t0.addingTimeInterval(600))
-        let report = job(s).send()
+        let report = await job(s).send()
         XCTAssertNotNil(report)
         XCTAssertEqual(s.snapshot.acts.last?.outcome, .ignored)
         XCTAssertEqual(report?.acts.last?.outcome, .ignored, "the report shows what came of the last act")
         XCTAssertEqual(s.snapshot.acts.prefix(3).map(\.outcome), [.answered, .answered, .toldToStop])
     }
 
-    func testATickWithNothingNewSettlesNothingAgainAndReportBuiltMovesTheLastReport() {
+    func testATickWithNothingNewSettlesNothingAgainAndReportBuiltMovesTheLastReport() async {
         let s = store()
         s.acted(.said("x"), at: t0)
         let j = job(s)
-        XCTAssertNotNil(j.send())
+        let sent1 = await j.send(); XCTAssertNotNil(sent1)
         XCTAssertEqual(s.snapshot.acts.map(\.outcome), [.ignored])
         XCTAssertEqual(s.snapshot.lastReport, t0.addingTimeInterval(1000))
-        XCTAssertNotNil(j.send())
+        let sent2 = await j.send(); XCTAssertNotNil(sent2)
         XCTAssertEqual(s.snapshot.acts.map(\.outcome), [.ignored], "unchanged")
         XCTAssertEqual(j.reports, 2)
     }
@@ -163,11 +163,11 @@ final class PerceptionLoopTests: XCTestCase {
     func testNothingIsSentWhenATurnCannotStartAndTheEventFlagClearsOnASentReport() async {
         let s = store()
         let blocked = job(s, ready: false)
-        XCTAssertNil(blocked.send()); XCTAssertNil(s.snapshot.lastReport)
+        let none = await blocked.send(); XCTAssertNil(none); XCTAssertNil(s.snapshot.lastReport)
         let j = job(s)
         j.eventArrived()
         XCTAssertTrue(j.eventPending)
-        XCTAssertNotNil(j.send())
+        let sent3 = await j.send(); XCTAssertNotNil(sent3)
         XCTAssertFalse(j.eventPending)
         let due = await j.hasWork()
         XCTAssertFalse(due, "a report was just built: not due for the interval")
@@ -229,5 +229,163 @@ final class PerceptionLoopTests: XCTestCase {
         let t = turn()
         _ = await drain(t, [], throwing: true)
         XCTAssertEqual(t.quiet, .failed)
+    }
+
+    // MARK: The decision step (spec K)
+
+    func testTheDecisionRequestSamplesAtTheLowestTemperatureAndOtherwiseAsTheVoiceDoes() {
+        let p = PerceptionDecision.sampling(maxTokens: 9)
+        XCTAssertEqual(p.temperature, SamplingParams.ranges["temperature"]?.min)
+        XCTAssertEqual(p.maxTokens, 9)
+        var expected = SamplingParams.voiceDefault
+        expected.temperature = p.temperature; expected.maxTokens = 9
+        XCTAssertEqual(p, expected)
+    }
+
+    func testTheTokenBoundIsTheTokensOfQuietPlusTheLongestTag() {
+        XCTAssertEqual(PerceptionDecision.maxTokens(quiet: 3, tag: 9), 12)
+        XCTAssertEqual(PerceptionDecision.maxTokens(quiet: 7, tag: 5), 12)
+        XCTAssertEqual(PerceptionDecision.longestTag.count, Mood.allCases.map { "[mood:\($0.rawValue):3]".count }.max())
+    }
+
+    func testADecidedReportIsAskedAgainOnQuietThenAtTheLowestTemperatureAndNeverDropped() {
+        typealias D = PerceptionDecision
+        XCTAssertEqual(D.next(after: .first, quiet: .quiet, decidedSpeak: true), .retry)
+        XCTAssertEqual(D.next(after: .retry, quiet: .quiet, decidedSpeak: true), .lowTemp)
+        XCTAssertNil(D.next(after: .lowTemp, quiet: .quiet, decidedSpeak: true), "the low-temperature line was the last try")
+        XCTAssertNil(D.next(after: .first, quiet: .quiet, decidedSpeak: false), "the decision was not speak: the answer stands")
+        XCTAssertNil(D.next(after: .first, quiet: .quiet, decidedSpeak: true, suppressed: true), "backing off: the words are silenced whatever the model says")
+        for r in [ProactiveGate.Reason.repeated, .suppressed, .empty, .failed] {
+            XCTAssertNil(D.next(after: .first, quiet: r, decidedSpeak: true), "\(r): a rule of the loop, not the model's `[quiet]`")
+        }
+    }
+
+    func testOnlyQuietIsQuietAndEverythingElseGoesOnToTheTurn() {
+        XCTAssertEqual(PerceptionDecision.read("[quiet]"), .quiet)
+        XCTAssertEqual(PerceptionDecision.read(" [quiet]\n"), .quiet)
+        XCTAssertEqual(PerceptionDecision.read("[mood:calm:2] [quiet]"), .quiet, "a tag in front is looked through")
+        XCTAssertEqual(PerceptionDecision.read("[mood:curious:3] Hey there"), .speak)
+        XCTAssertEqual(PerceptionDecision.read("[mood:curious:3]"), .speak, "a tag alone is a face change")
+        XCTAssertEqual(PerceptionDecision.read("Hello"), .speak)
+        XCTAssertEqual(PerceptionDecision.read("[qui"), .speak, "cut off before it was clear")
+        XCTAssertEqual(PerceptionDecision.read(""), .speak, "no answer: the turn decides")
+    }
+
+    private func decided(_ answer: PerceptionDecision.Answer?) -> PerceptionDecision.Result? {
+        answer.map { PerceptionDecision.Result(answer: $0, text: $0 == .quiet ? "[quiet]" : "Hi", ms: 12, maxTokens: 9) }
+    }
+
+    func testAQuietDecisionBuildsTheReportAndStartsNoTurn() async {
+        let s = store()
+        s.acted(.said("x"), at: t0)
+        let j = job(s)
+        var started = 0
+        j.start = { _ in started += 1; return true }
+        j.decide = { _ in self.decided(.quiet) }
+        let report = await j.send()
+        XCTAssertNotNil(report)
+        XCTAssertEqual(started, 0, "no second step")
+        XCTAssertEqual(s.snapshot.lastReport, t0.addingTimeInterval(1000))
+        XCTAssertEqual(j.reports, 1)
+        XCTAssertEqual(j.lastDecision?.answer, .quiet)
+        XCTAssertEqual(s.snapshot.acts.map(\.outcome), [.ignored])
+    }
+
+    func testASpeakDecisionAFailedOneAndNoDecisionAllStartTheTurn() async {
+        for answer in [PerceptionDecision.Answer.speak, nil] {
+            let s = store()
+            let j = job(s)
+            var started = 0
+            j.start = { _ in started += 1; return true }
+            j.decide = { _ in self.decided(answer) }
+            let report = await j.send()
+            XCTAssertNotNil(report)
+            XCTAssertEqual(started, 1)
+            XCTAssertEqual(j.lastDecision?.answer, answer)
+            XCTAssertEqual(j.reports, 1)
+        }
+    }
+
+    func testAUserTurnThatBeginsDuringTheDecisionAbandonsItAndLeavesTheActsPending() async {
+        let s = store()
+        s.acted(.said("x"), at: t0)
+        var ready = true
+        let j = job(s)
+        j.ready = { ready }
+        var started = 0
+        j.start = { _ in started += 1; return true }
+        j.decide = { _ in
+            XCTAssertTrue(j.deciding)
+            ready = false   // a user turn begins
+            j.abandonDecision()
+            return self.decided(.speak)
+        }
+        let report = await j.send()
+        XCTAssertNil(report)
+        XCTAssertEqual(started, 0)
+        XCTAssertNil(s.snapshot.lastReport, "the report was not built")
+        XCTAssertEqual(s.snapshot.acts.map(\.outcome), [.pending])
+        XCTAssertFalse(j.deciding)
+        XCTAssertNil(j.lastDecision)
+    }
+
+    func testTheSchedulerIsNotDueWhileADecisionIsInFlight() async {
+        let s = store()
+        let j = job(s)
+        let gate = expectation(description: "decision running")
+        let release = expectation(description: "release")
+        j.decide = { _ in gate.fulfill(); await self.fulfillment(of: [release]); return self.decided(.quiet) }
+        let sending = Task { @MainActor in await j.send() }
+        await fulfillment(of: [gate])
+        let due = await j.hasWork()
+        XCTAssertFalse(due)
+        release.fulfill()
+        _ = await sending.value
+    }
+
+    func testACancelledDecisionIsAbandonedEvenWhenTheGuardHoldsAgain() async {
+        let s = store()
+        s.acted(.said("x"), at: t0)
+        let j = job(s)
+        var started = 0
+        j.start = { _ in started += 1; return true }
+        j.decide = { _ in j.abandonDecision(); return nil }
+        let report = await j.send()
+        XCTAssertNil(report); XCTAssertEqual(started, 0)
+        XCTAssertEqual(s.snapshot.acts.map(\.outcome), [.pending])
+    }
+
+    func testAUserTurnThatAddressesTheCompanionDuringTheDecisionSettlesTheActsAsItWould() async {
+        let s = store()
+        s.acted(.said("x"), at: t0)
+        var ready = true
+        let j = job(s)
+        j.ready = { ready }
+        j.decide = { _ in
+            ready = false
+            j.userAddressed("yes, hello")   // settles what is pending: nothing is, the report settled it
+            j.abandonDecision()
+            return self.decided(.speak)
+        }
+        let report = await j.send()
+        XCTAssertNil(report)
+        XCTAssertEqual(s.snapshot.acts.map(\.outcome), [.answered])
+    }
+
+    func testAnAddressedTurnThatDidNotCancelTheDecisionStillAbandonsTheReportAndTheFirstOneSettlesTheActs() async {
+        let s = store()
+        s.acted(.said("x"), at: t0)
+        let j = job(s)
+        var started = 0
+        j.start = { _ in started += 1; return true }
+        j.decide = { _ in
+            j.userAddressed("stop")        // the first addressed turn
+            j.userAddressed("hello again")
+            return self.decided(.speak)
+        }
+        let report = await j.send()
+        XCTAssertNil(report); XCTAssertEqual(started, 0)
+        XCTAssertNil(s.snapshot.lastReport)
+        XCTAssertEqual(s.snapshot.acts.map(\.outcome), [.toldToStop])
     }
 }

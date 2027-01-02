@@ -219,7 +219,13 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     #if DEBUG
     /// Harness `last_remote_body`: the JSON of the newest request, as sent.
     var debugLastRequestBody: Data?
+    /// Harness `last_remote_body {decision: true}`: the JSON of the newest decision request (`decide`).
+    var debugLastDecisionBody: Data?
+    /// Harness: the requests sent, in order (`decision` or `turn`).
+    private(set) var debugRequestOrder: [String] = []
     #endif
+    /// The server's token counts of the decision's fixed texts, by endpoint and model.
+    fileprivate var decisionBounds: [String: Int] = [:]
 
     /// The definitions every request carries, as the on-device prompt does on every pass (the pass that follows a tool result offers no
     /// call, but the prompt still holds the tools): sent when a request offers none.
@@ -298,6 +304,9 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
         cancelActive(log: false)
         seq += 1
         requestCount += 1
+        #if DEBUG
+        debugRequestOrder.append("turn")
+        #endif
         liveTokens = 0
         let mySeq = seq
         let cfg = config()
@@ -650,5 +659,68 @@ private final class StallClock: @unchecked Sendable {
         if level == 1, gap >= RemoteOpenAIProvider.stallGap + RemoteOpenAIProvider.confirmAfter { level = 2; return .confirmed }
         if level == 0, gap >= RemoteOpenAIProvider.stallGap { level = 1; return .suspected }
         return nil
+    }
+}
+
+
+// MARK: The report decision (spec K, step one)
+
+extension RemoteOpenAIProvider {
+    /// A llama.cpp server counts tokens with its own `/tokenize`; nil when the server cannot (the caller counts characters, an upper bound).
+    nonisolated static func tokenCount(_ text: String, config cfg: RemoteServerConfig) async -> Int? {
+        guard cfg.serverType == .llamaCpp, let root = serverRoot(base: cfg.baseURL), let url = URL(string: root + "/tokenize"),
+              let body = try? JSONSerialization.data(withJSONObject: ["content": text, "parse_special": false]) else { return nil }
+        var req = URLRequest(url: url)
+        req.httpMethod = "POST"
+        req.httpBody = body
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if !cfg.apiKey.isEmpty { req.setValue("Bearer \(cfg.apiKey)", forHTTPHeaderField: "Authorization") }
+        let sc = URLSessionConfiguration.ephemeral
+        sc.waitsForConnectivity = false
+        sc.timeoutIntervalForRequest = cfg.timeoutSeconds
+        let session = URLSession(configuration: sc)
+        defer { session.finishTasksAndInvalidate() }
+        guard let (data, resp) = try? await session.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200,
+              let tokens = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["tokens"] as? [Any] else { return nil }
+        return tokens.count
+    }
+
+    /// The decision's `max_tokens` on this endpoint: the server's tokens of `[quiet]` plus those of the longest first mood tag. Only counts the
+    /// server gave are kept; a cancelled request throws.
+    private func decisionMaxTokens(_ cfg: RemoteServerConfig) async throws -> Int {
+        let key = cfg.baseURL + "|" + cfg.modelName
+        if let known = decisionBounds[key] { return known }
+        let quiet = await Self.tokenCount(PerceptionPrompt.quiet, config: cfg)
+        let tag = await Self.tokenCount(PerceptionDecision.longestTag, config: cfg)
+        try Task.checkCancellation()
+        let n = PerceptionDecision.maxTokens(quiet: quiet ?? PerceptionPrompt.quiet.count, tag: tag ?? PerceptionDecision.longestTag.count)
+        if quiet != nil, tag != nil { decisionBounds[key] = n }
+        return n
+    }
+
+    /// One plain request with the messages and tools a turn would send: the lowest temperature, a short `max_tokens`, thinking off, the tools in the
+    /// prompt and no call allowed. It touches no turn (its stream, its stats and its measurements are not used). Returns the model's text and the
+    /// `max_tokens` it carried.
+    /// `maxTokens` given: the same request with that bound instead (the low-temperature line of a decided report, `ProactiveRetry`).
+    func decide(messages: [ChatMessage], tools: [ToolSpec], maxTokens bound: Int? = nil) async throws -> (text: String, maxTokens: Int) {
+        let cfg = config()
+        guard Self.endpoint(base: cfg.baseURL, path: "chat/completions") != nil else { throw RemoteError.badURL(cfg.baseURL) }
+        do { try NetworkGate.allow(.remote) } catch { throw RemoteError.network(error.localizedDescription) }
+        let toolValues = tools.map(\.forLocal).map(\.openAIFunction)
+        let wired = wireMessages(messages, tools: tools)
+        let sent = await cutHistory?(wired) ?? wired   // the cut the turn's own request takes: the same messages, so the turn's request then repeats this one's prefix
+        let maxTokens: Int
+        if let bound { maxTokens = bound } else { maxTokens = try await decisionMaxTokens(cfg) }
+        var opener: Int?
+        if !toolValues.isEmpty, cfg.serverType == .llamaCpp { opener = await openerToken(cfg, timeout: cfg.timeoutSeconds) }
+        guard let data = Self.completionBody(messages: sent, params: PerceptionDecision.sampling(maxTokens: maxTokens), config: cfg, thinkingOff: true,
+                                             tools: toolValues, callsAllowed: false, openerToken: opener) else { throw RemoteError.badURL("request body") }
+        try Task.checkCancellation()
+        #if DEBUG
+        debugRequestOrder.append(bound == nil ? "decision" : "lowTemp")
+        if bound == nil { debugLastDecisionBody = data }
+        #endif
+        let out = try await Self.complete(body: data, config: cfg)
+        return (out.text, maxTokens)
     }
 }

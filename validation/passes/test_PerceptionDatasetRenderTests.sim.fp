@@ -1,4 +1,4 @@
-82ec7173a21d080c1d3b285a96d1f0b099affcc0a41da1c5b20ccec95059c3ec
+23b5c9cedd83c9188b7d8268ea786015734a323577d2325f44245c18968215a0
 v2
 55aac2c2aa641984  Volocal/App/RouteStatus.swift :: <rest>
 8debac6f3b58d741  Volocal/App/RouteStatus.swift :: RouteStatus.Kind[hdr]#0
@@ -343,14 +343,19 @@ df6b3fe105c6cdea  Volocal/Models/ModelFileStore.swift :: ModelFileStore.init#0
 99499987b677d5ce  Volocal/Models/ModelFileStore.swift :: ModelFileStore.size#0
 c646e8310937cc7a  Volocal/Models/ModelFileStore.swift :: ModelFileStore[hdr]#0
 55aac2c2aa641984  Volocal/Perception/PerceptionLoop.swift :: <rest>
+1477f3211268b510  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.addressedDuring#0
 d31a48de15521bea  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.clock#0
+f87754697417face  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.decide#0
+94982f96fa52bcb9  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.deciding#0
+5244825841c0ee80  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.decision#0
 d2ab0c496e3bf678  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.eventPending#0
 a4f0030607991a1b  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.glance#0
-9fef69cb753c7868  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.hasWork#0
+990b5f4f2f673857  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.hasWork#0
 b0ce38ba78818729  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.inFlight#0
 66cc736601b5efe2  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.init#0
 18849dbfeff2ae1d  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.interval#0
-507c28b84874ee8d  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.json#0
+6512273ed4010411  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.json#0
+2e7ae918f5484e9a  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.lastDecision#0
 33a70642f521a395  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.lastExchange#0
 813c9b0708baf3ff  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.modeOn#0
 39e48850e974cbcb  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.name#0
@@ -360,12 +365,14 @@ b0ce38ba78818729  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.inFli
 a2aaa09ea975ad7a  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.releasedAt#0
 b733107af5fcd5d4  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.remoteValid#0
 8b9526bb7a5af66f  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.reports#0
-21e6e5867ed1b1f0  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.reset#0
-0fd54b6414075268  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.run#0
-96f9fc4a973a6e54  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.send#0
+c4c287f3f7c82fbc  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.reset#0
+a424e762cacbbad1  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.run#0
+0af13ad1faece6b8  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.send#0
+19363d085b95ea7e  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.spokeVia#0
 dfc19929d8e7d3e0  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.start#0
 877717853cb74f37  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.store#0
 95aefc6f955d462f  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.suppressed#0
+1eb06ed8a7baf050  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob.unsettle#0
 7ab0d4c43353711c  Volocal/Perception/PerceptionLoop.swift :: PerceptionJob[hdr]#0
 0ee56e92159888f6  Volocal/Perception/PerceptionLoop.swift :: PerceptionLoop.hasWork#0
 882a0608f5c23958  Volocal/Perception/PerceptionLoop.swift :: PerceptionLoop.normalize#0
@@ -389,6 +396,8 @@ d5fcea585faad3da  Volocal/Perception/PerceptionLoop.swift :: ProactiveGate.text#
 9e2c778eaf056eb1  Volocal/Perception/PerceptionLoop.swift :: ProactiveTurn.Outcome[hdr]#0
 90e04bc7642ed72e  Volocal/Perception/PerceptionLoop.swift :: ProactiveTurn.init#0
 f0485ceab4d951e0  Volocal/Perception/PerceptionLoop.swift :: ProactiveTurn.outcome#0
+51b69a7467a817a0  Volocal/Perception/PerceptionLoop.swift :: ProactiveTurn.path#0
+c12aae6360f55b78  Volocal/Perception/PerceptionLoop.swift :: ProactiveTurn.paths#0
 e970cc7008b2f451  Volocal/Perception/PerceptionLoop.swift :: ProactiveTurn.quiet#0
 c49a56b857641c99  Volocal/Perception/PerceptionLoop.swift :: ProactiveTurn.reportID#0
 874d73a41a5d5aff  Volocal/Perception/PerceptionLoop.swift :: ProactiveTurn.reportText#0
@@ -534,6 +543,7 @@ b55dbe642528a775  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.sa
 bec3da79e00727c0  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.shared#0
 44d991e2a5e0a03e  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.snapshot#0
 592b85bdba743f36  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.spoke#0
+26f95ff554fff6f1  Volocal/Perception/PerceptionStore.swift :: PerceptionStore.unsettleActs#0
 160aac1ba5908e79  Volocal/Perception/PerceptionStore.swift :: PerceptionStore[hdr]#0
 4e95a2146c1ca523  Volocal/Perception/PerceptionStore.swift :: logger#0
 52b2b6324c89d191  Volocal/Perception/ReflectionJob.swift :: <rest>

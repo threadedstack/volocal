@@ -1,4 +1,4 @@
-b646da4847b73f75e126f0e4e4bb520aa97123c16c61344a89e5f970d5c28e78
+7e71090731797e6462ddea71cec3d86a8a914a5775f4ad1be0c674e82105c8ab
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -379,6 +379,7 @@ d164873677988168  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider
 d6c31fd6bef427c1  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.systemPrompt#0
 a6714bf11b055b66  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.thinkingOff#0
 4889648ad097d250  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider[hdr]#0
+899e84acf85e5835  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider[hdr]#1
 e409612e350dd8ac  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.connectMs#0
 e6d11faee94f5def  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.maxGapMs#0
 fddbfe5d59098a5d  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.outcome#0

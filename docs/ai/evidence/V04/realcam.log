@@ -1,82 +1,82 @@
-1129778424.6 20270101-105433-2d0a INFO [pipeline] [turn] begin rev=4
-1129778424.7 20270101-105433-2d0a INFO [stt] [stt] reset applied lag_ms=0.0
-1129778426.3 20270101-105433-2d0a INFO [pipeline] [backchannel] queued Good question. form=question predicted_ms=7589 ms=1040
-1129778466.2 20270101-105433-2d0a INFO [llm] [llm.prefix] snapshot kind=userEnd tokens=1049 mb=31.6 ms=44.3
-1129778468.0 20270101-105433-2d0a INFO [llm] [llm.prefill] chunks=2 tokens=1061 ms=48 min_chunk_ms=1.6 median_chunk_ms=2.2 max_chunk_ms=2.2 chunk_size=128 n_ubatch=128 mode=checkpoint reused=1048
-1129778468.1 20270101-105433-2d0a INFO [llm] [llm.local] warm done prefill_ms=48 tokens=1061 mode=checkpoint
-1129778470.0 20270101-105433-2d0a INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
-1129778484.4 20270101-105433-2d0a INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
-1129778699.3 20270101-105433-2d0a INFO [llm] [llm.prefill] chunks=1 tokens=1062 ms=116 min_chunk_ms=115.5 median_chunk_ms=115.5 max_chunk_ms=115.5 chunk_size=128 n_ubatch=128 mode=checkpoint reused=1049
-1129778699.8 20270101-105433-2d0a INFO [llm] [tool] first position top="<tool_call>" p_opener=0.9999 call=true
-1129778699.9 20270101-105433-2d0a INFO [llm] [tool] first position decided ms=0
-1129778702.1 20270101-105433-2d0a INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
-1129778722.4 20270101-105433-2d0a INFO [llm] [llm.prefill] chunks=1 tokens=1059 ms=4 min_chunk_ms=3.4 median_chunk_ms=3.4 max_chunk_ms=3.4 chunk_size=128 n_ubatch=128 mode=checkpoint reused=1049
-1129778834.6 20270101-105433-2d0a INFO [llm] [tool] grammar armed ms=0.1
-1129779773.1 20270101-105433-2d0a INFO [llm] [tool] pass format=qwen35 first="<tool_call>" call=true grammar=triggered calls=1 dropped_after_call=0
-1129779773.2 20270101-105433-2d0a INFO [llm] [think] stripped chars=0 blocks=0
-1129779773.2 20270101-105433-2d0a INFO [pipeline] [tool] calls=look
-1129779773.3 20270101-105433-2d0a INFO [llm] [llm.prefix] mode=checkpoint reused=1049/1059 ttft_ms=-1 prefill_ms=4 history=1
-1129779773.3 20270101-105433-2d0a INFO [llm] [llm.gen] done id=85 tokens=13 think_tokens=0 tps=10.08 reason=eog
-1129779779.7 20270101-105433-2d0a INFO [tool] [tool] look source=camera image=95E5DBC6-3F0A-4D8F-AC27-A19A460F64F7 size=384x512
-1129779779.8 20270101-105433-2d0a INFO [tool] [tool] look -> ok final=false chars=124 images=1
-1129779781.8 20270101-105433-2d0a INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
-1129779795.7 20270101-105433-2d0a INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
-1129779797.3 20270101-105433-2d0a INFO [llm] [vision] prompt tokens=1124+192 positions=1140 images=1
-1129780049.6 20270101-105433-2d0a INFO [harness] [harness] done id=c179882625125048 cmd=inject_audio ok=true ms=3722.2
-1129780478.5 20270101-105433-2d0a INFO [vision] [vision] encode ms=674 tokens=192 pos=16 footprint_delta_mb=7.3 thermal=2 avail_mb=2216.7 phases tok_ms=0 gpu_ms=673 copy_ms=1 gpu=true n_threads=2 qos=25
-1129780479.8 20270101-105433-2d0a WARN [llama] [llama] find_slot: non-consecutive token position 1080 after 1079 for sequence 0 with 128 new tokens
-1129780480.5 20270101-105433-2d0a WARN [llama] [llama] find_slot: non-consecutive token position 1080 after 1079 for sequence 0 with 128 new tokens
-1129780490.1 20270101-105433-2d0a WARN [llama] [llama] find_slot: non-consecutive token position 1080 after 1080 for sequence 0 with 64 new tokens
-1129780490.4 20270101-105433-2d0a WARN [llama] [llama] find_slot: non-consecutive token position 1080 after 1080 for sequence 0 with 64 new tokens
-1129780888.4 20270101-105433-2d0a WARN [llama] [llama] find_slot: non-consecutive token position 1139 after 1080 for sequence 0 with 44 new tokens
-1129780888.7 20270101-105433-2d0a WARN [llama] [llama] find_slot: non-consecutive token position 1139 after 1080 for sequence 0 with 44 new tokens
-1129781335.5 20270101-105433-2d0a INFO [llm] [llm.prefill] chunks=3 tokens=1316 ms=1533 min_chunk_ms=1.8 median_chunk_ms=446.7 max_chunk_ms=1083.4 chunk_size=128 n_ubatch=128 mode=checkpoint reused=1049
-1129781336.0 20270101-105433-2d0a INFO [llm] [tool] first position top="[m" p_opener=0.0000 call=false
-1129781336.0 20270101-105433-2d0a INFO [llm] [tool] first position decided ms=0
-1129781337.1 20270101-105433-2d0a INFO [llm] [tool] grammar armed ms=0.1
-1129781344.7 20270101-105433-2d0a INFO [face] [face] blink dt=5.2s
-1129781399.3 20270101-105433-2d0a INFO [harness] [harness] cmd id=c17988262561734 cmd=wait_turn t=1129781399.3
-1129781451.7 20270101-105433-2d0a INFO [pipeline] [mood] event=curious@2 seg=0
-1129782190.9 20270101-105433-2d0a INFO [face] [face] phase=thinking->speaking
-1129782191.6 20270101-105433-2d0a INFO [tts] [tts.in] raw="I see a ceiling fan with three blades and a round light," normalized="I see a ceiling fan with three blades and a round light,"
-1129782197.8 20270101-105433-2d0a INFO [tts] speak start: "I see a ceiling fan with three blades and a round light,"
-1129782201.5 20270101-105433-2d0a INFO [tts] [tts.stage] setup_ms=4
-1129782390.4 20270101-105433-2d0a INFO [pipeline] [tts] start seg=0 begun=1
-1129782885.0 20270101-105433-2d0a INFO [pipeline] [mood] fire seg=0 mood=curious@2 at_ms=1129782884 reason=playback
-1129782885.2 20270101-105433-2d0a INFO [pipeline] [turn.latency] turn=3 final=0 prefill=276 first_token=2925 first_audio=3966 speech_start=4461 first_token_after_final=2924 partial_prefill=true route=local backchannel=Good question. predicted=7589
-1129784601.5 20270101-105433-2d0a INFO [tts] [tts.stage] chars=56 frames=51 prefill_ms=109 flowlm_ms=1674 flowdec_ms=616 mimi_ms=829 wall_ms=2400 llmBusy=true
-1129784601.8 20270101-105433-2d0a INFO [tts] [tts.rt] audioS=4.08 rate=1.70 llmBusy=true
-1129784601.9 20270101-105433-2d0a INFO [tts] speak generation done: 51 chunks
-1129784601.9 20270101-105433-2d0a INFO [tts] speak end
-1129785373.4 20270101-105433-2d0a INFO [tts] [tts.in] raw="a square vent, grey walls and a few framed pictures along the bottom." normalized="a square vent, grey walls and a few framed pictures along the bottom."
-1129785375.6 20270101-105433-2d0a INFO [tts] speak start: "a square vent, grey walls and a few framed pictures along the bottom."
-1129785379.6 20270101-105433-2d0a INFO [tts] [tts.stage] setup_ms=4
-1129785583.0 20270101-105433-2d0a INFO [pipeline] [tts] start seg=1 begun=2
-1129785860.1 20270101-105433-2d0a INFO [face] [face] blink dt=4.5s
-1129788005.3 20270101-105433-2d0a INFO [audio] [audio.in] interval_ms=10.0 p95=10.5 max=11.5 level_step_ms=11.6 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
-1129790548.5 20270101-105433-2d0a INFO [tts] [tts.stage] chars=69 frames=63 prefill_ms=89 flowlm_ms=3581 flowdec_ms=1494 mimi_ms=1963 wall_ms=5169 llmBusy=true
-1129790548.8 20270101-105433-2d0a INFO [tts] [tts.rt] audioS=5.04 rate=0.97 llmBusy=true
-1129790548.9 20270101-105433-2d0a INFO [tts] speak generation done: 63 chunks
-1129790548.9 20270101-105433-2d0a INFO [tts] speak end
-1129791005.2 20270101-105433-2d0a INFO [llm] [tool] pass format=qwen35 first="[m" call=false grammar=armed calls=0 dropped_after_call=0
-1129791005.4 20270101-105433-2d0a INFO [llm] [think] stripped chars=0 blocks=0
-1129791005.7 20270101-105433-2d0a INFO [llm] [llm.prefix] mode=checkpoint reused=1049/1316 ttft_ms=1569 prefill_ms=1533 history=3
-1129791005.8 20270101-105433-2d0a INFO [llm] [llm.gen] done id=86 tokens=41 think_tokens=0 tps=3.66 reason=eog
-1129791010.6 20270101-105433-2d0a INFO [face] [face] blink dt=5.2s
-1129791017.0 20270101-105433-2d0a INFO [tts] [tts.in] raw="Is that an office, or somewhere for kids?" normalized="Is that an office, or somewhere for kids?"
-1129791018.5 20270101-105433-2d0a INFO [tts] speak start: "Is that an office, or somewhere for kids?"
-1129791023.0 20270101-105433-2d0a INFO [tts] [tts.stage] setup_ms=4
-1129791147.3 20270101-105433-2d0a INFO [pipeline] [tts] start seg=2 begun=3
-1129791723.5 20270101-105433-2d0a INFO [llm] [mem] settled extra_mb=226.6296510696411 observed_mb=226.6296510696411 key=volocal-v5-Q4_K_S.gguf#1080942208|36864|proj
-1129792953.2 20270101-105433-2d0a INFO [tts] [tts.stage] chars=41 frames=32 prefill_ms=36 flowlm_ms=1390 flowdec_ms=502 mimi_ms=729 wall_ms=1930 llmBusy=false
-1129792953.5 20270101-105433-2d0a INFO [tts] [tts.rt] audioS=2.56 rate=1.32 llmBusy=false
-1129792953.6 20270101-105433-2d0a INFO [tts] speak generation done: 32 chunks
-1129792953.7 20270101-105433-2d0a INFO [tts] speak end
-1129794488.0 20270101-105433-2d0a INFO [face] [face] phase=speaking->listening
-1129794489.9 20270101-105433-2d0a INFO [pipeline] [turn] end reason=complete rev=4
-1129794540.2 20270101-105433-2d0a INFO [harness] [harness] done id=c17988262561734 cmd=wait_turn ok=true ms=13140.8
-1129795939.7 20270101-105433-2d0a INFO [harness] [harness] cmd id=c179882627018881 cmd=tool_state t=1129795939.6
-1129795947.9 20270101-105433-2d0a INFO [harness] [harness] done id=c179882627018881 cmd=tool_state ok=true ms=8.2
-1129796511.0 20270101-105433-2d0a INFO [face] [face] blink dt=5.5s
-1129796780.8 20270101-105433-2d0a INFO [harness] [harness] cmd id=c179882627115189 cmd=state t=1129796780.7
-1129796871.8 20270101-105433-2d0a INFO [harness] [harness] done id=c179882627115189 cmd=state ok=true ms=91.0
+1165382938.8 20270101-204752-de2d INFO [pipeline] [turn] begin rev=4
+1165382938.9 20270101-204752-de2d INFO [stt] [stt] reset applied lag_ms=0.0
+1165382940.5 20270101-204752-de2d INFO [pipeline] [backchannel] queued Good question. form=question predicted_ms=8219 ms=1040
+1165382981.7 20270101-204752-de2d INFO [llm] [llm.prefix] snapshot kind=userEnd tokens=1049 mb=31.6 ms=45.1
+1165382983.6 20270101-204752-de2d INFO [llm] [llm.prefill] chunks=2 tokens=1061 ms=49 min_chunk_ms=1.7 median_chunk_ms=2.3 max_chunk_ms=2.3 chunk_size=128 n_ubatch=128 mode=checkpoint reused=1048
+1165382983.6 20270101-204752-de2d INFO [llm] [llm.local] warm done prefill_ms=49 tokens=1061 mode=checkpoint
+1165382986.0 20270101-204752-de2d INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+1165382998.7 20270101-204752-de2d INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+1165383214.0 20270101-204752-de2d INFO [llm] [llm.prefill] chunks=1 tokens=1062 ms=115 min_chunk_ms=114.8 median_chunk_ms=114.8 max_chunk_ms=114.8 chunk_size=128 n_ubatch=128 mode=checkpoint reused=1049
+1165383214.4 20270101-204752-de2d INFO [llm] [tool] first position top="<tool_call>" p_opener=0.9999 call=true
+1165383214.5 20270101-204752-de2d INFO [llm] [tool] first position decided ms=0
+1165383214.6 20270101-204752-de2d INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+1165383234.9 20270101-204752-de2d INFO [llm] [llm.prefill] chunks=1 tokens=1059 ms=3 min_chunk_ms=3.3 median_chunk_ms=3.3 max_chunk_ms=3.3 chunk_size=128 n_ubatch=128 mode=checkpoint reused=1049
+1165383346.1 20270101-204752-de2d INFO [llm] [tool] grammar armed ms=0.1
+1165384284.9 20270101-204752-de2d INFO [llm] [tool] pass format=qwen35 first="<tool_call>" call=true grammar=triggered calls=1 dropped_after_call=0
+1165384285.0 20270101-204752-de2d INFO [llm] [think] stripped chars=0 blocks=0
+1165384285.0 20270101-204752-de2d INFO [pipeline] [tool] calls=look
+1165384285.1 20270101-204752-de2d INFO [llm] [llm.prefix] mode=checkpoint reused=1049/1059 ttft_ms=-1 prefill_ms=3 history=1
+1165384285.1 20270101-204752-de2d INFO [llm] [llm.gen] done id=85 tokens=13 think_tokens=0 tps=10.11 reason=eog
+1165384289.4 20270101-204752-de2d INFO [tool] [tool] look source=camera image=881091F8-59E9-44BB-A96D-8316E67022E3 size=384x512
+1165384289.5 20270101-204752-de2d INFO [tool] [tool] look -> ok final=false chars=124 images=1
+1165384291.5 20270101-204752-de2d INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+1165384306.0 20270101-204752-de2d INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+1165384307.5 20270101-204752-de2d INFO [llm] [vision] prompt tokens=1124+192 positions=1140 images=1
+1165384562.8 20270101-204752-de2d INFO [harness] [harness] done id=c179886185524137 cmd=inject_audio ok=true ms=3677.7
+1165385009.5 20270101-204752-de2d INFO [vision] [vision] encode ms=694 tokens=192 pos=16 footprint_delta_mb=7.3 thermal=3 avail_mb=2229.0 phases tok_ms=0 gpu_ms=693 copy_ms=1 gpu=true n_threads=2 qos=25
+1165385011.2 20270101-204752-de2d WARN [llama] [llama] find_slot: non-consecutive token position 1080 after 1079 for sequence 0 with 128 new tokens
+1165385011.5 20270101-204752-de2d WARN [llama] [llama] find_slot: non-consecutive token position 1080 after 1079 for sequence 0 with 128 new tokens
+1165385019.4 20270101-204752-de2d WARN [llama] [llama] find_slot: non-consecutive token position 1080 after 1080 for sequence 0 with 64 new tokens
+1165385019.7 20270101-204752-de2d WARN [llama] [llama] find_slot: non-consecutive token position 1080 after 1080 for sequence 0 with 64 new tokens
+1165385455.2 20270101-204752-de2d WARN [llama] [llama] find_slot: non-consecutive token position 1139 after 1080 for sequence 0 with 44 new tokens
+1165385455.5 20270101-204752-de2d WARN [llama] [llama] find_slot: non-consecutive token position 1139 after 1080 for sequence 0 with 44 new tokens
+1165385707.6 20270101-204752-de2d INFO [face] [face] blink dt=5.4s
+1165385871.9 20270101-204752-de2d INFO [harness] [harness] cmd id=c179886186022687 cmd=wait_turn t=1165385871.8
+1165385943.4 20270101-204752-de2d INFO [llm] [llm.prefill] chunks=3 tokens=1316 ms=1629 min_chunk_ms=1.7 median_chunk_ms=487.9 max_chunk_ms=1139.1 chunk_size=128 n_ubatch=128 mode=checkpoint reused=1049
+1165385943.9 20270101-204752-de2d INFO [llm] [tool] first position top="[m" p_opener=0.0000 call=false
+1165385944.0 20270101-204752-de2d INFO [llm] [tool] first position decided ms=0
+1165385944.5 20270101-204752-de2d INFO [llm] [tool] grammar armed ms=0.1
+1165386173.8 20270101-204752-de2d INFO [pipeline] [mood] event=disappointed@1 seg=0
+1165386656.2 20270101-204752-de2d INFO [face] [face] phase=thinking->speaking
+1165386657.0 20270101-204752-de2d INFO [tts] [tts.in] raw="All I got is nearly black darkness," normalized="All I got is nearly black darkness,"
+1165386663.2 20270101-204752-de2d INFO [tts] speak start: "All I got is nearly black darkness,"
+1165386666.7 20270101-204752-de2d INFO [tts] [tts.stage] setup_ms=3
+1165386825.6 20270101-204752-de2d INFO [pipeline] [tts] start seg=0 begun=1
+1165387102.9 20270101-204752-de2d INFO [pipeline] [mood] fire seg=0 mood=disappointed@1 at_ms=1165387102 reason=playback
+1165387103.1 20270101-204752-de2d INFO [pipeline] [turn.latency] turn=3 final=0 prefill=276 first_token=3018 first_audio=3887 speech_start=4165 first_token_after_final=3018 partial_prefill=true route=local backchannel=Good question. predicted=8219
+1165388964.8 20270101-204752-de2d INFO [tts] [tts.stage] chars=35 frames=39 prefill_ms=56 flowlm_ms=1637 flowdec_ms=603 mimi_ms=839 wall_ms=2298 llmBusy=true
+1165388965.3 20270101-204752-de2d INFO [tts] [tts.rt] audioS=3.12 rate=1.36 llmBusy=true
+1165388965.4 20270101-204752-de2d INFO [tts] speak generation done: 39 chunks
+1165388965.5 20270101-204752-de2d INFO [tts] speak end
+1165390248.5 20270101-204752-de2d INFO [tts] [tts.in] raw="with maybe a tiny smudge in the upper middle and a few specks along the top right." normalized="with maybe a tiny smudge in the upper middle and a few specks along the top right."
+1165390252.8 20270101-204752-de2d INFO [tts] speak start: "with maybe a tiny smudge in the upper middle and a few specks along the top right."
+1165390256.0 20270101-204752-de2d INFO [tts] [tts.stage] setup_ms=3
+1165390545.6 20270101-204752-de2d INFO [pipeline] [tts] start seg=1 begun=2
+1165390674.6 20270101-204752-de2d INFO [face] [face] blink dt=5.0s
+1165392514.3 20270101-204752-de2d INFO [audio] [audio.in] interval_ms=10.0 p95=10.4 max=11.0 level_step_ms=11.6 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+1165396878.7 20270101-204752-de2d INFO [tts] [tts.stage] chars=82 frames=71 prefill_ms=123 flowlm_ms=4631 flowdec_ms=1863 mimi_ms=2539 wall_ms=6623 llmBusy=true
+1165396879.0 20270101-204752-de2d INFO [tts] [tts.rt] audioS=5.68 rate=0.86 llmBusy=true
+1165396879.1 20270101-204752-de2d INFO [tts] speak generation done: 71 chunks
+1165396879.2 20270101-204752-de2d INFO [tts] speak end
+1165397445.5 20270101-204752-de2d INFO [llm] [tool] pass format=qwen35 first="[m" call=false grammar=armed calls=0 dropped_after_call=0
+1165397445.8 20270101-204752-de2d INFO [llm] [think] stripped chars=0 blocks=0
+1165397446.2 20270101-204752-de2d INFO [llm] [llm.prefix] mode=checkpoint reused=1049/1316 ttft_ms=1666 prefill_ms=1629 history=3
+1165397446.5 20270101-204752-de2d INFO [llm] [llm.gen] done id=86 tokens=45 think_tokens=0 tps=3.42 reason=eog
+1165397448.8 20270101-204752-de2d INFO [tts] [tts.in] raw="Could you switch on a light and let me try again?" normalized="Could you switch on a light and let me try again?"
+1165397452.9 20270101-204752-de2d INFO [tts] speak start: "Could you switch on a light and let me try again?"
+1165397456.2 20270101-204752-de2d INFO [tts] [tts.stage] setup_ms=3
+1165397605.5 20270101-204752-de2d INFO [pipeline] [tts] start seg=2 begun=3
+1165398341.9 20270101-204752-de2d INFO [face] [face] blink dt=7.7s
+1165399439.5 20270101-204752-de2d INFO [tts] [tts.stage] chars=49 frames=27 prefill_ms=37 flowlm_ms=1413 flowdec_ms=531 mimi_ms=730 wall_ms=1983 llmBusy=false
+1165399439.9 20270101-204752-de2d INFO [tts] [tts.rt] audioS=2.16 rate=1.09 llmBusy=false
+1165399440.0 20270101-204752-de2d INFO [tts] speak generation done: 27 chunks
+1165399440.0 20270101-204752-de2d INFO [tts] speak end
+1165400552.4 20270101-204752-de2d INFO [face] [face] phase=speaking->listening
+1165400554.5 20270101-204752-de2d INFO [pipeline] [turn] end reason=complete rev=4
+1165400628.0 20270101-204752-de2d INFO [harness] [harness] done id=c179886186022687 cmd=wait_turn ok=true ms=14755.8
+1165401444.5 20270101-204752-de2d INFO [harness] [harness] cmd id=c17988618769310 cmd=tool_state t=1165401444.4
+1165401452.3 20270101-204752-de2d INFO [harness] [harness] done id=c17988618769310 cmd=tool_state ok=true ms=7.8
+1165402385.1 20270101-204752-de2d INFO [harness] [harness] cmd id=c17988618766526 cmd=state t=1165402385.0
+1165402478.1 20270101-204752-de2d INFO [harness] [harness] done id=c17988618766526 cmd=state ok=true ms=93.1
+1165402516.5 20270101-204752-de2d INFO [audio] [audio.in] interval_ms=10.0 p95=10.4 max=11.1 level_step_ms=10.8 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+1165402574.9 20270101-204752-de2d INFO [face] [face] blink dt=4.2s

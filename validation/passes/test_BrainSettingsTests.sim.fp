@@ -1,4 +1,4 @@
-bc3954385c33869ae2740655a489bb365810c42f39e72bab0bf55259a2db867a
+d83660021b3d778743a6a8da0ed51c2e7820dabdc163dc55b3e3d28bd0457db4
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -301,7 +301,7 @@ b67a134f871d698f  Volocal/LLM/LLMManager.swift :: LLMManager.loadSeq#0
 1b466e0a4f186de7  Volocal/LLM/LLMManager.swift :: LLMManager.local#0
 4a3f978dfee88824  Volocal/LLM/LLMManager.swift :: LLMManager.modelSizeBytes#0
 ae093b77bf5647ea  Volocal/LLM/LLMManager.swift :: LLMManager.pendingModelID#0
-a3d69ea7c66068b9  Volocal/LLM/LLMManager.swift :: LLMManager.remote#0
+27c8fb87e85c5cb9  Volocal/LLM/LLMManager.swift :: LLMManager.remote#0
 202c584632f42999  Volocal/LLM/LLMManager.swift :: LLMManager.remoteCut#0
 746440fe705643ae  Volocal/LLM/LLMManager.swift :: LLMManager.remoteIfBuilt#0
 75028a257f92a840  Volocal/LLM/LLMManager.swift :: LLMManager.remoteRuleCount#0

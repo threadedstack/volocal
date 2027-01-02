@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_state",
-  "endMs" : 1124591476.926125,
-  "id" : "c17988210662481",
-  "launch" : "20270101-091207-f51d",
+  "endMs" : 1159054068.983,
+  "id" : "c17988555284966",
+  "launch" : "20270101-184836-68b5",
   "ok" : true,
   "result" : {
     "build" : {
@@ -11,9 +11,9 @@
       "readMs" : 0
     },
     "exchangesFinal" : true,
-    "footprintMB" : 1024.0999999999999,
+    "footprintMB" : 1030.3,
     "forced" : null,
-    "historyKept" : 329,
+    "historyKept" : 333,
     "historyMessages" : 0,
     "historyStart" : 0,
     "idle" : {
@@ -37,31 +37,32 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "build-read" : 4,
-        "prewarm" : 6
+        "build-read" : 5,
+        "prewarm" : 5
       },
       "stops" : {
         "configuration" : 5,
-        "reset" : 4,
-        "speech" : 2
+        "input" : 1,
+        "reset" : 3,
+        "speech" : 3
       },
       "stopStates" : {
         "reset" : {
-          "job" : "prewarm"
+          "job" : "build-read"
         },
         "speech" : {
-          "done" : 1046,
+          "done" : 384,
           "job" : "build-read",
-          "total" : 1135
+          "total" : 967
         }
       }
     },
     "inPlaceRewrites" : 0,
     "jobs" : {
       "build-read" : {
-        "restarts" : 0,
+        "restarts" : 1,
         "swaps" : 0,
-        "tokensRead" : 1135
+        "tokensRead" : 2432
       },
       "notes" : {
         "accepted" : 0,
@@ -87,8 +88,8 @@
       },
       "prewarm" : {
         "doneKey" : null,
-        "reads" : 3,
-        "tokensRead" : 115
+        "reads" : 2,
+        "tokensRead" : 127
       }
     },
     "lanes" : {
@@ -102,11 +103,11 @@
       "trimsInPlace" : false
     },
     "lastPrefix" : {
-      "maxChunkMs" : 374.35912500000001,
+      "maxChunkMs" : 366.08516700000001,
       "mode" : "checkpoint",
-      "ms" : 374.61720800000001,
-      "reused" : 32758,
-      "total" : 32783
+      "ms" : 366.42108300000001,
+      "reused" : 32760,
+      "total" : 32781
     },
     "mechanism" : 2,
     "mechanismLabel" : "second sequence in shared cells",
@@ -119,5 +120,5 @@
     "swaps" : 0,
     "swapWay" : 1
   },
-  "startMs" : 1124591475.649416
+  "startMs" : 1159054067.7153749
 }

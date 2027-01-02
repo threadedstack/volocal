@@ -2,9 +2,10 @@
 # L01 (spec section K, the perception loop): a situation report goes through the normal reply path to the Mac's model and what comes back is handled
 # by the loop's rules. Mechanics only, never the model's words: the request carries the perception paragraph and a `Situation:` message; a spoken answer
 # is an act `said` with the report in the history before the reply and the phone speaking it, a quiet one leaves no act and no report in the history; an
-# addressed utterance settles the pending act `answered`; a tick with nothing new settles nothing twice.
+# addressed utterance settles the pending act `answered`; the answer is two steps: a decision request first (lowest temperature, short max_tokens, the
+# tools in the prompt and no call allowed), then the turn's streaming request only when the decision did not say `[quiet]`; a tick with nothing new settles nothing twice.
 # covers: Volocal/Perception/PerceptionLoop.swift Volocal/Perception/PerceptionStore.swift Volocal/Pipeline/IdleWork.swift Volocal/Pipeline/VoicePipeline.swift
-# covers: Volocal/Debug/HarnessCommandsPerception.swift Volocal/LLM/RemoteOpenAIProvider.swift Volocal/LLM/LLMManager.swift Volocal/Memory/TimelineTypes.swift
+# covers: Volocal/Perception/PerceptionDecision.swift Volocal/LLM/NoteWriters.swift Volocal/Debug/HarnessCommandsPerception.swift Volocal/LLM/RemoteOpenAIProvider.swift Volocal/LLM/LLMManager.swift Volocal/Memory/TimelineTypes.swift
 # serial-audio
 # Needs the device lock (VOLOCAL_LOCK_OWNER) and the Mac's llama-server on the tailnet. Evidence -> docs/ai/evidence/L01/.
 set -uo pipefail
@@ -53,7 +54,44 @@ c state0 state
 echo "== a report goes to the Mac and is handled by the loop"
 c tick1 perception_tick '{}' 150
 ck 'r["tick1"]["sent"]' "the report was sent"
-c body1 last_remote_body '{}'
+c llmcfg llm_config '{}'
+c dbody1 last_remote_body '{"decision":true}'
+# The turn's request exists only when the decision did not say quiet.
+if python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));d=d.get('result',d);sys.exit(0 if 'turn' in d.get('requests',[]) else 1)" "$EV/tick1.json"; then
+  c body1 last_remote_body '{}'; TURN=1
+else cp "$EV/dbody1.json" "$EV/body1.json"; TURN=0; fi
+python3 -I - "$EV" "$BASE" "$TURN" <<'PY' || fail=1
+import json,sys,os,urllib.request
+ev,base,turn=sys.argv[1],sys.argv[2],sys.argv[3]=="1"
+def load(n):
+    d=json.load(open(os.path.join(ev,n+".json"))); return d.get("result",d)
+t=load("tick1"); cfg=load("llmcfg"); dec=t.get("decision")
+if dec is None: print("FAIL the tick recorded no decision"); sys.exit(1)
+db=json.loads(load("dbody1")["body"])
+def tokens(text):
+    r=urllib.request.Request(base+"/tokenize",json.dumps({"content":text,"parse_special":False}).encode(),{"Content-Type":"application/json"})
+    return len(json.load(urllib.request.urlopen(r,timeout=10))["tokens"])
+def out(ok,msg):
+    print(("PASS " if ok else "FAIL ")+msg); return ok
+ok=True
+ok&=out(dec is not None and dec["answer"] in ("quiet","speak") and dec["ms"]>0 and t["requests"][:1]==["decision"],"the tick made the decision request first and recorded it (answer=%s, %s ms)"%(dec and dec["answer"],dec and dec["ms"]))
+ok&=out(db["temperature"]==0 and db["temperature"]<cfg["temperature"],"the decision request is at the lowest temperature (%s), below the voice's (%s)"%(db["temperature"],cfg["temperature"]))
+want=tokens("[quiet]")+tokens(dec["longestTag"])
+ok&=out(db["max_tokens"]==want==dec["maxTokens"] and db["max_tokens"]<cfg["maxTokens"],"its max_tokens (%s) is the server's tokens of [quiet] plus the longest mood tag, and short"%db["max_tokens"])
+ok&=out(bool(db.get("tools")) and ("logit_bias" in db or db.get("tool_choice")=="none"),"it offers the tools and allows no call (%s)"%("logit_bias" if "logit_bias" in db else db.get("tool_choice")))
+ok&=out(db.get("chat_template_kwargs",{}).get("enable_thinking") is False,"thinking is off")
+if dec["answer"]=="quiet":
+    ok&=out(not turn and t["quiet"] and t["requests"]==["decision"],"quiet: no second request was sent")
+else:
+    tb=json.loads(load("body1")["body"])
+    ok&=out(turn and t["requests"][:2]==["decision","turn"] and tb["temperature"]==cfg["temperature"] and tb["max_tokens"]==cfg["maxTokens"] and tb.get("stream") is True,"speak: the turn's streaming request followed at the voice's sampling (%s, max_tokens %s)"%(tb["temperature"],tb["max_tokens"]))
+    r,paths=t["requests"],t["paths"]
+    ok&=out(paths in (["first"],["first","retry"],["first","retry","lowTemp"]) and (t["suppressed"] or t["outcome"] in ("said","face") or t.get("reason")!="quiet" or paths==["first","retry","lowTemp"]),"a decided report is never dropped on the model's [quiet]: the turn was asked again and then at the lowest temperature (paths=%s, outcome=%s)"%(paths,t["outcome"]))
+    ok&=out(t["outcome"] not in ("said","face") or (t.get("spokeVia") in ("first","retry","lowTemp") and t["spokeVia"]==paths[-1]),"the reply came by one of the three paths, the last one tried (spokeVia=%s)"%t.get("spokeVia"))
+    ok&=out(r[0]=="decision" and r.count("lowTemp")==("lowTemp" in paths) and (("lowTemp" not in paths) or r[-1]=="lowTemp"),"the requests went decision first, the low-temperature one last and only on the third path (%s)"%r)
+    if t["requests"].count("turn")==1: ok&=out(tb["messages"]==db["messages"],"the turn sent the same messages as the decision")
+sys.exit(0 if ok else 1)
+PY
 python3 -I - "$EV/body1.json" "$ROOT/VolocalTests/Resources/perception-instruction.txt" <<'PY' || fail=1
 import json,sys
 d=json.load(open(sys.argv[1])); d=d.get("result",d); body=json.loads(d["body"])

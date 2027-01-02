@@ -361,6 +361,7 @@
 		81556EA4DACF3744584DBEB0 /* PromptAssembly.swift in Sources */ = {isa = PBXBuildFile; fileRef = F17698CAD8E32C17B7D25E4B /* PromptAssembly.swift */; };
 		81966CDAC76CEACB0679DCD1 /* RemoteSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96E92BB903F809A0738B5F85 /* RemoteSettingsTests.swift */; };
 		81ACEF1BA8F009493D285588 /* VisionContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = E014F3527529C61CC6764717 /* VisionContext.swift */; };
+		82BDEF5710792167132A2F54 /* PerceptionDecision.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56453B21673903D636DBC567 /* PerceptionDecision.swift */; };
 		82E7DA482C7E0D749A157431 /* AudioLevels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BD63D947CFB9934EED68FC0 /* AudioLevels.swift */; };
 		82FC67BC09F9B3DC2CCA3B72 /* Utf8StreamDecoderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BA416362942E3B71D533134 /* Utf8StreamDecoderTests.swift */; };
 		83931EE6A3F4816787E6C629 /* FaceLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C37BDF6DED4D36F2EE91A97 /* FaceLayoutTests.swift */; };
@@ -407,6 +408,7 @@
 		91304267999C29FCD88B2AE7 /* FluidAudio in Frameworks */ = {isa = PBXBuildFile; productRef = 85D4C9D7DD1C1EDD76869C82 /* FluidAudio */; };
 		916C0907797B5E91F9BBA4AE /* FaceHomeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B437175F521F1A2892A3EBD1 /* FaceHomeTests.swift */; };
 		919FA43B3966DB46288D8FA3 /* GrammarCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C0FFDB2E6D69E7BE1880B5B /* GrammarCheck.swift */; };
+		93027AD0D9531995E7AB29B1 /* PerceptionDecision.swift in CopyFiles */ = {isa = PBXBuildFile; fileRef = 56453B21673903D636DBC567 /* PerceptionDecision.swift */; };
 		936225C44C510B181F6D6FAB /* memory-block.txt in Resources */ = {isa = PBXBuildFile; fileRef = 913C5ADAC607563C6F786ED2 /* memory-block.txt */; };
 		939394F34DB81743A0DA16EE /* RuleEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 870ECA42C3D1B9C698C5F322 /* RuleEditorView.swift */; };
 		93A2CC6AE1E7D496E1538E50 /* tool-golden.json in Resources */ = {isa = PBXBuildFile; fileRef = 8EBB41ADD6929E08AE571EF0 /* tool-golden.json */; };
@@ -715,20 +717,20 @@
 		1AC32C4677AC7616C49E9C0E /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = K01;
+			dstPath = K02;
 			dstSubfolderSpec = 7;
 			files = (
-				44ACBA87509E7C8FEF9A0383 /* calibration.json in CopyFiles */,
+				6D6F2BCF61A99A8238D73FD5 /* calibration.json in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		467FE644B975779AA60F2652 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = K02;
+			dstPath = K01;
 			dstSubfolderSpec = 7;
 			files = (
-				6D6F2BCF61A99A8238D73FD5 /* calibration.json in CopyFiles */,
+				44ACBA87509E7C8FEF9A0383 /* calibration.json in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -895,6 +897,7 @@
 				9B56CA2CA536E85AD685845C /* OpenAIToolFormat.swift in CopyFiles */,
 				114DD99EE437AEC5F46A66B2 /* OrientationController.swift in CopyFiles */,
 				0F7DDFFAE6394B5A3E27FC76 /* PassageSplitter.swift in CopyFiles */,
+				93027AD0D9531995E7AB29B1 /* PerceptionDecision.swift in CopyFiles */,
 				D9A6BD2A6F901D2807458ABF /* PerceptionLoop.swift in CopyFiles */,
 				756C41C69711049B32231F5E /* PerceptionPrompt.swift in CopyFiles */,
 				A270735EA520E63DE2EE9E2B /* PerceptionSense.swift in CopyFiles */,
@@ -1148,6 +1151,7 @@
 		550AE1862A1064383A46F805 /* MoodTagParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodTagParser.swift; sourceTree = "<group>"; };
 		55BD8F6E3E50B75C4A76AC5C /* VoicePipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoicePipeline.swift; sourceTree = "<group>"; };
 		56145527C4154E11A68CE15E /* ModelRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelRecord.swift; sourceTree = "<group>"; };
+		56453B21673903D636DBC567 /* PerceptionDecision.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerceptionDecision.swift; sourceTree = "<group>"; };
 		57C17C8F7BF40A15623C3236 /* HarnessCommandsGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandsGallery.swift; sourceTree = "<group>"; };
 		59BD5AF3433B04ECDD93AD8B /* HarnessCommandsCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandsCore.swift; sourceTree = "<group>"; };
 		5AD0604AA85D306663E6837E /* tool-phrases.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "tool-phrases.json"; sourceTree = "<group>"; };
@@ -1801,6 +1805,7 @@
 		56363D95E8233C92DB4FBFAB /* Perception */ = {
 			isa = PBXGroup;
 			children = (
+				56453B21673903D636DBC567 /* PerceptionDecision.swift */,
 				32730D2BCD17A8229D645394 /* PerceptionLoop.swift */,
 				E6488F64F1B7F43BB171E935 /* PerceptionPrompt.swift */,
 				92672CBEED78BEEB01604B2D /* PerceptionSenses.swift */,
@@ -2715,6 +2720,7 @@
 				7A8154BE48769A0FFB12CEB7 /* OpenAIToolFormat.swift in Sources */,
 				06AFA17C4584709214B1E4A5 /* OrientationController.swift in Sources */,
 				549B8EEDE522371CD81E1595 /* PassageSplitter.swift in Sources */,
+				82BDEF5710792167132A2F54 /* PerceptionDecision.swift in Sources */,
 				48EC2F1329C8AB8C83FC5EFE /* PerceptionLoop.swift in Sources */,
 				ED9CE439426D65F76D450FA7 /* PerceptionPrompt.swift in Sources */,
 				4A7B437CDC5C0586FDB41A51 /* PerceptionSense.swift in Sources */,

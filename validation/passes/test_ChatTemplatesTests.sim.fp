@@ -1,4 +1,4 @@
-c1e722884bb6e9727cfea2b90bac19e7501a693c535e58c4a9f05e0cb8fd4875
+c02ab9064011c4274407e5ad730c263da2deb93c1219596408bcd7a251c4cb55
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -362,6 +362,19 @@ cb3526d49f554df8  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType[
 97411cec92747421  Volocal/Models/ModelRegistry.swift :: ModelRegistry.llmModelPath#0
 094565b5e6538420  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#0
 a916254124264b5d  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#1
+55aac2c2aa641984  Volocal/Perception/PerceptionDecision.swift :: <rest>
+8b7a27d743821b15  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Answer[hdr]#0
+64ed0723eb68904f  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Path[hdr]#0
+1613885c340fcdcd  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Result.answer#0
+2938947d09ba60e2  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Result.maxTokens#0
+5d5f9342f17cdebf  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Result.ms#0
+e29dae25f09be5eb  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Result.text#0
+bd2e23b8d1e10a47  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.Result[hdr]#0
+dac3aeaf96ffcd22  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.maxTokens#0
+da901b5db62ef8ce  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.next#0
+2e6af787604be0f5  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.read#0
+4b982e80e5d03a08  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision.sampling#0
+c51b8bce315cbe73  Volocal/Perception/PerceptionDecision.swift :: PerceptionDecision[hdr]#0
 3427deb3c0f96076  VolocalTests/ChatTemplatesTests.swift :: <rest>
 2f7415e5168963fb  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesModelTests.ctx#0
 f946888c74e060a9  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesModelTests.testRealMarkersAreSingleTokensAndInjectedOnesAreNot#0

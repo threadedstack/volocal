@@ -1,17 +1,17 @@
 {
   "cmd" : "bg_state",
-  "endMs" : 1125011914.95825,
-  "id" : "c17988214868014",
-  "launch" : "20270101-091207-f51d",
+  "endMs" : 1159523327.4175,
+  "id" : "c17988559969401",
+  "launch" : "20270101-184836-68b5",
   "ok" : true,
   "result" : {
     "build" : {
-      "cellsRead" : 0,
-      "footprintMB" : 0,
-      "readMs" : 0
+      "cellsRead" : 128,
+      "footprintMB" : 1781.3,
+      "readMs" : 641.892833
     },
     "exchangesFinal" : true,
-    "footprintMB" : 1792.2,
+    "footprintMB" : 1547.4000000000001,
     "forced" : null,
     "historyKept" : 181,
     "historyMessages" : 182,
@@ -20,7 +20,7 @@
       "blocker" : null,
       "break" : true,
       "breakSamples" : 5,
-      "breakSeconds" : 22.588810016587377,
+      "breakSeconds" : 26.268235025089233,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -34,34 +34,35 @@
       "lastStop" : "speech",
       "maxConcurrent" : 1,
       "paused" : false,
-      "pending" : false,
-      "running" : null,
+      "pending" : true,
+      "running" : "build-read",
       "runs" : {
-        "build-read" : 7,
-        "prewarm" : 13
+        "build-read" : 9,
+        "prewarm" : 12
       },
       "stops" : {
         "configuration" : 5,
-        "reset" : 4,
-        "speech" : 3
+        "input" : 1,
+        "reset" : 3,
+        "speech" : 4
       },
       "stopStates" : {
         "reset" : {
-          "job" : "prewarm"
+          "job" : "build-read"
         },
         "speech" : {
-          "done" : 1176,
+          "done" : 1432,
           "job" : "build-read",
-          "total" : 17264
+          "total" : 17272
         }
       }
     },
     "inPlaceRewrites" : 0,
     "jobs" : {
       "build-read" : {
-        "restarts" : 0,
+        "restarts" : 1,
         "swaps" : 2,
-        "tokensRead" : 29549
+        "tokensRead" : 31381
       },
       "notes" : {
         "accepted" : 0,
@@ -86,41 +87,41 @@
         }
       },
       "prewarm" : {
-        "doneKey" : 5161346863372339814,
-        "reads" : 6,
-        "tokensRead" : 232
+        "doneKey" : 8034643181475537150,
+        "reads" : 5,
+        "tokensRead" : 243
       }
     },
     "lanes" : {
-      "build" : 0,
-      "buildCells" : 0,
-      "checkpointBytes" : 502118852,
+      "build" : 256,
+      "buildCells" : 384,
+      "checkpointBytes" : 502561940,
       "contextCells" : 36864,
-      "live" : 17305,
-      "liveCells" : 17305,
+      "live" : 17333,
+      "liveCells" : 17333,
       "sideSequence" : true,
       "trimsInPlace" : false
     },
     "lastBuild" : {
-      "buildTokens" : 17279,
-      "cellsRead" : 17305,
-      "footprintMB" : 1794,
+      "buildTokens" : 17287,
+      "cellsRead" : 17333,
+      "footprintMB" : 1783.3,
       "forced" : false,
       "k" : 5,
       "leaving" : 2,
-      "readMs" : 118186.86424700003
+      "readMs" : 128625.84437400007
     },
     "lastPrefix" : {
-      "maxChunkMs" : 319.16224999999997,
+      "maxChunkMs" : 366.566667,
       "mode" : "checkpoint",
-      "ms" : 319.34470800000003,
-      "reused" : 17647,
-      "total" : 17661
+      "ms" : 366.659583,
+      "reused" : 17655,
+      "total" : 17669
     },
     "lastSwap" : {
-      "entries" : 17305,
-      "ms" : 4.0190830000000002,
-      "positions" : 17305,
+      "entries" : 17333,
+      "ms" : 4.6635419999999996,
+      "positions" : 17333,
       "way" : 1
     },
     "mechanism" : 2,
@@ -129,18 +130,18 @@
     "model" : "volocal-v5-Q4_K_S.gguf",
     "nCtx" : 36864,
     "plan" : {
-      "build" : 17320,
-      "due" : false,
+      "build" : 17168,
+      "due" : true,
       "k" : 6,
-      "leaving" : 0,
+      "leaving" : 1,
       "path" : "sharedCells",
-      "threshold" : 19432.134831460673
+      "threshold" : 19283.91011235955
     },
-    "readCells" : 51667,
-    "readTokensPerSecond" : 148.98864960978645,
-    "stepInProgress" : false,
+    "readCells" : 52020,
+    "readTokensPerSecond" : 136.16846439098899,
+    "stepInProgress" : true,
     "swaps" : 2,
     "swapWay" : 1
   },
-  "startMs" : 1125011911.95575
+  "startMs" : 1159522501.6945
 }

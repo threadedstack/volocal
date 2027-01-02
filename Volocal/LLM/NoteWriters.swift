@@ -127,9 +127,20 @@ extension RemoteOpenAIProvider {
     /// reply is read as a stream so the endpoint's own timeout (idle time between packets) means what it does for a turn; nothing of a turn is touched:
     /// its stream, its stats and its read measurements are not used, and no tool is offered.
     nonisolated static func complete(messages: [ChatMessage], params: SamplingParams, config cfg: RemoteServerConfig, thinkingOff: Bool) async throws -> NoteOutput {
+        guard let data = completionBody(messages: messages, params: params, config: cfg, thinkingOff: thinkingOff) else { throw RemoteError.badURL("request body") }
+        return try await complete(body: data, config: cfg)
+    }
+
+    /// The request's JSON. `tools` are offered with the definitions the prompt carries and `callsAllowed` false bans the call (`requestBody`).
+    nonisolated static func completionBody(messages: [ChatMessage], params: SamplingParams, config cfg: RemoteServerConfig, thinkingOff: Bool,
+                                           tools: [ToolValue] = [], callsAllowed: Bool = true, openerToken: Int? = nil) -> Data? {
+        let body = requestBody(messages: messages, params: params, config: cfg, thinkingOff: thinkingOff, tools: tools, callsAllowed: callsAllowed,
+                               openerToken: openerToken, includeUsage: true)
+        return encode(body, tools: tools)
+    }
+
+    nonisolated static func complete(body data: Data, config cfg: RemoteServerConfig) async throws -> NoteOutput {
         guard let url = endpoint(base: cfg.baseURL, path: "chat/completions") else { throw RemoteError.badURL(cfg.baseURL) }
-        let body = requestBody(messages: messages, params: params, config: cfg, thinkingOff: thinkingOff, includeUsage: true)
-        guard let data = encode(body, tools: []) else { throw RemoteError.badURL("request body") }
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.httpBody = data

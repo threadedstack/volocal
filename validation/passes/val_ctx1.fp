@@ -1,4 +1,4 @@
-18ea00198751e22647afc2073232f634ca220fc9fae1e8ed262544b306b47a68
+48ac0c66213fb87e41319163679a799ec8fa918190e3f7529908f93593bb8528
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -382,7 +382,7 @@ b67a134f871d698f  Volocal/LLM/LLMManager.swift :: LLMManager.loadSeq#0
 4a3f978dfee88824  Volocal/LLM/LLMManager.swift :: LLMManager.modelSizeBytes#0
 87db8ef11d462aab  Volocal/LLM/LLMManager.swift :: LLMManager.onInterrupted#0
 ae093b77bf5647ea  Volocal/LLM/LLMManager.swift :: LLMManager.pendingModelID#0
-a3d69ea7c66068b9  Volocal/LLM/LLMManager.swift :: LLMManager.remote#0
+27c8fb87e85c5cb9  Volocal/LLM/LLMManager.swift :: LLMManager.remote#0
 202c584632f42999  Volocal/LLM/LLMManager.swift :: LLMManager.remoteCut#0
 746440fe705643ae  Volocal/LLM/LLMManager.swift :: LLMManager.remoteIfBuilt#0
 75028a257f92a840  Volocal/LLM/LLMManager.swift :: LLMManager.remoteRuleCount#0

@@ -1,53 +1,53 @@
 {
   "cmd" : "memory_search",
-  "endMs" : 1128432376.592541,
-  "id" : "c17988249072614",
-  "launch" : "20270101-103428-42a9",
+  "endMs" : 1170770073.6307499,
+  "id" : "c179886724426874",
+  "launch" : "20270101-222015-f060",
   "ok" : true,
   "result" : {
-    "embedMs" : 28.196750000000002,
+    "embedMs" : 25.736332999999998,
     "excluded" : [
 
     ],
     "fts" : "\"hello\"*",
     "hits" : [
       {
-        "cosine" : 0.7673182487487793,
-        "id" : "181C8688-1075-4FE1-89A7-413ECDE1B32A",
-        "neighbour" : {
-          "id" : "7F79BD71-FF89-47F7-8788-26A44BED50B7",
-          "seq" : 2,
-          "speaker" : "assistant",
-          "text" : "Hello! Good to hear you.",
-          "ts" : 1798824890.6528711
-        },
-        "score" : 0.032786885245901641,
-        "seq" : 1,
-        "speaker" : "user",
-        "text" : "Say hello in three words.",
-        "textRank" : 1,
-        "ts" : 1798824885.562979,
-        "vectorRank" : 1
-      },
-      {
-        "cosine" : 0.68888413906097412,
-        "id" : "B9962726-542F-4560-BBE9-CFE1EC67C743",
+        "cosine" : 0.67310106754302979,
+        "id" : "248D5FB2-A4E7-465C-947D-6D85364E206C",
         "score" : 0.032786885245901641,
         "seq" : 1,
         "speaker" : "assistant",
-        "text" : "The user asked for a three-word hello; the assistant said hello.",
+        "text" : "The user asked for a three-word hello; the assistant said it.",
         "textRank" : 1,
-        "ts" : 1798824890.6528711,
+        "ts" : 1798867236.857507,
+        "vectorRank" : 1
+      },
+      {
+        "cosine" : 0.77390825748443604,
+        "id" : "8B84BBA8-A4A7-4631-9325-2A2843ECAA08",
+        "neighbour" : {
+          "id" : "108A8CC9-20CB-4AB2-9A1B-3BC19AAD99EF",
+          "seq" : 1,
+          "speaker" : "user",
+          "text" : "Say hello in three words.",
+          "ts" : 1798867231.877593
+        },
+        "score" : 0.03252247488101534,
+        "seq" : 2,
+        "speaker" : "assistant",
+        "text" : "Hello! So good to hear your voice.",
+        "textRank" : 2,
+        "ts" : 1798867236.857507,
         "vectorRank" : 1
       }
     ],
-    "scanMs" : 1.9999169999999999,
+    "scanMs" : 0.37262499999999998,
     "textCandidates" : 2,
-    "textMs" : 1.780834,
-    "totalMs" : 45.686916681006551,
+    "textMs" : 5.3291250000000003,
+    "totalMs" : 45.145874843001366,
     "usedVectors" : true,
     "vectorCandidates" : 2,
     "vectorsScanned" : 2
   },
-  "startMs" : 1128432330.275291
+  "startMs" : 1170770027.9985831
 }

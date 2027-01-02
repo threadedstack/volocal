@@ -93,6 +93,12 @@ final class PerceptionStore: ObservableObject {
         for i in snapshot.acts.indices where snapshot.acts[i].outcome == .pending { snapshot.acts[i].outcome = outcome; changed = true }
         if changed { save() }
     }
+    /// Puts acts settled for a report that was not sent back to pending (by their times).
+    func unsettleActs(at times: [Date]) {
+        var changed = false
+        for i in snapshot.acts.indices where times.contains(snapshot.acts[i].time) && snapshot.acts[i].outcome == .ignored { snapshot.acts[i].outcome = .pending; changed = true }
+        if changed { save() }
+    }
     /// The reflection step's answer: the agenda is replaced whole.
     func reflected(_ out: ReflectionPrompt.Output, at: Date = Date(), timeZone: TimeZone = .current) {
         snapshot.agenda = out.intentions.map { AgendaItem(what: $0.what, when: $0.when, why: $0.why) }

@@ -1,32 +1,32 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 1128977362.747416,
-  "id" : "c179882544626305",
-  "launch" : "20270101-104157-0f70",
+  "endMs" : 1164543640.959208,
+  "id" : "c179886101118649",
+  "launch" : "20270101-203439-638e",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 1642.9092916660011,
+    "firstTokenMs" : 1929.8450832720846,
     "history" : 16,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 1437,
-      "total" : 1629
+      "reused" : 1449,
+      "total" : 1653
     },
     "recall" : {
-      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-12, the user said: My sister Dana's wedding is on June 14.\n2026-12-12, you replied: I'll remember that.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
-      "ceiling" : 8033,
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-12, the user said: My sister Dana's wedding is on June 14.\n2026-12-13, you replied: I'll remember that.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 8521,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 35279,
-      "gap" : 4.1491507197931874,
+      "freeCells" : 35255,
+      "gap" : 4.1445742164197323,
       "gapRows" : [
         1
       ],
       "passed" : 1,
       "query" : "When is Dana getting married?",
-      "readSpeed" : 133.88578833521882,
+      "readSpeed" : 142.03097265921079,
       "rows" : [
         1,
         2
@@ -35,9 +35,9 @@
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 30.469875084236264,
+      "searchMs" : 31.809416599571705,
       "seq" : 109,
-      "spread" : 0.13118945165180698,
+      "spread" : 0.13136968175616728,
       "termRows" : [
 
       ],
@@ -48,18 +48,18 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 42.676458368077874,
+      "totalMs" : 49.849083181470633,
       "used" : 2,
       "waitSeconds" : 60
     },
-    "reply" : "June fourteenth. That's Dana's wedding day.",
+    "reply" : "June fourteenth. That's the day you can start saving for it.",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 5557.3943750932813
+    "totalMs" : 6357.2749164886773
   },
-  "startMs" : 1128971804.7607081
+  "startMs" : 1164537283.19875
 }

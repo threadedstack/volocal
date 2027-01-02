@@ -1,4 +1,4 @@
-97872632384bf49e9cdacd7f7a93312b69e93e395521d8c5de83259a5bfc2583
+e997d1880789d4b80d3506d2de89b052545c421b161ed4a0f7ad8bd8fca69a4a
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -324,7 +324,9 @@ a6714bf11b055b66  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.thinkingOff#
 73aaf42cc4672d12  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.window#0
 34e972a1fd21dbc0  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.write#0
 525ccb307d4a3c44  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter[hdr]#0
-c09f1b62e7a4cf0c  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider.complete#0
+22419de8aebccbc4  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider.complete#0
+5fcfcf4e1b6257e0  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider.complete#1
+038e42d15c157cc3  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider.completionBody#0
 899e84acf85e5835  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider[hdr]#0
 55aac2c2aa641984  Volocal/LLM/RemoteOpenAIProvider.swift :: <rest>
 e1c9adff3b55355f  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteError.errorDescription#0
@@ -338,6 +340,7 @@ cc023fa03067d4bd  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider
 71334a1cdabb2974  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.confirmAfter#0
 192d236f16384202  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.cutHistory#0
 e9362604aa1562ea  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.debugLastRequestBody#0
+87e2c6330e5a1e73  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.debugRequestOrder#0
 dee343db8c7ca0d8  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.encode#0
 c3c491b86fc64be0  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.endpoint#0
 d07d35d470ac1a84  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.errorDetail#0
@@ -362,7 +365,7 @@ fda3c66e8dd28112  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider
 7856ea702391b8e3  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.seq#0
 a1154d945026f954  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.serverRoot#0
 cab322658b82aedc  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.stallGap#0
-c35ba3dfc7f30d12  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.streamResponse#0
+c08b2592fafbeec9  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.streamResponse#0
 97df7c0c0e468391  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.systemParts#0
 d6c31fd6bef427c1  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.systemPrompt#0
 a6714bf11b055b66  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.thinkingOff#0
@@ -370,6 +373,7 @@ a6714bf11b055b66  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider
 020eb570ee16fe6f  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.wireMessage#0
 a5f51b115604a33b  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.wireMessages#0
 4889648ad097d250  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider[hdr]#0
+899e84acf85e5835  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider[hdr]#1
 ecd715e56d97916b  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteStall[hdr]#0
 e409612e350dd8ac  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.connectMs#0
 e6d11faee94f5def  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.maxGapMs#0

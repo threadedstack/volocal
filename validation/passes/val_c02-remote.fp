@@ -1,8 +1,8 @@
-325c7f7cceb3abc9ac62d61a11fde4ee539e001f824b264199601511a7e05311
+56aa01ed98e4cf868a309ba7b157142d346b3fd9c35d1408b6494703d4f9d613
 v2
 f3bdecaa1fcfb3d5  Volocal/Debug/HarnessCommands.swift :: <rest>
 663c519b5498b74a  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.cmd:get_settings#0
-347e3aca94ee613d  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.cmd:last_remote_body#0
+a65125b3bd6ae82b  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.cmd:last_remote_body#0
 a23d5b2f9a9cdc59  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.cmd:reset_chat#0
 1e16017c0301dca3  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.cmd:set_llm_mode#0
 061f5893cab95c3f  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.cmd:set_remote#0
@@ -250,6 +250,7 @@ cc023fa03067d4bd  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider
 1aa39d2d8b19c6cb  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.cancel#0
 2495727c87a21b20  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.cancelActive#0
 59e034ff6efe6b29  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.config#0
+8f014b81d6bbee97  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.debugLastDecisionBody#0
 e9362604aa1562ea  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.debugLastRequestBody#0
 dee343db8c7ca0d8  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.encode#0
 c3c491b86fc64be0  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.endpoint#0
@@ -264,7 +265,9 @@ a1154d945026f954  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider
 97df7c0c0e468391  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.systemParts#0
 d6c31fd6bef427c1  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.systemPrompt#0
 a6714bf11b055b66  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.thinkingOff#0
+5349c9cd5d1de015  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.tokenCount#0
 4889648ad097d250  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider[hdr]#0
+899e84acf85e5835  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider[hdr]#1
 ecd715e56d97916b  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteStall[hdr]#0
 e409612e350dd8ac  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.connectMs#0
 e6d11faee94f5def  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.maxGapMs#0
