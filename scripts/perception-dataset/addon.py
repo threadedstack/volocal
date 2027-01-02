@@ -293,7 +293,7 @@ def finish(workdir, outdir):
     import judge
     workdir, outdir = os.path.abspath(workdir), os.path.abspath(outdir)
     if os.path.exists(os.path.join(outdir, "heldout-reports.jsonl")):
-        raise SystemExit("outdir holds a earlier release: pick a new directory")
+        raise SystemExit("outdir holds an earlier release: pick a new directory")
     os.makedirs(outdir, exist_ok=True)
     res = json.load(open(os.path.join(workdir, "out", "judge-verdicts.json")))
     bad = {x["id"]: x for x in res if x["bad"]}
