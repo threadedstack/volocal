@@ -21,6 +21,9 @@ if __name__ == "__main__":
     elif stage == "v3":
         import topup
         topup.v3(*sys.argv[2:5])
+    elif stage == "addon-finish":
+        import addon
+        addon.finish(*sys.argv[2:4])
     elif stage == "readme":
         import check
         check.readme(*sys.argv[2:])

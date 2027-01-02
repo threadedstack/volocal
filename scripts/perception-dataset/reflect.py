@@ -95,10 +95,13 @@ def sanitize(o, f, now):
 
 def apply_agenda(out, f):
     """Items of the agenda the scene keeps stay exactly as they were; a finished item is gone."""
-    done = f["expect"].get("complete")
+    dones = ([f["expect"]["complete"]] if "complete" in f["expect"] else []) + f["expect"].get("completes", [])
+
+    def finished(text):
+        return any(hits(text, d["kw"]) >= min(2, len(d["kw"])) for d in dones)
     kept = []
     for a in f["agenda"]:
-        if done and hits(a["what"], done["kw"]) >= min(2, len(done["kw"])):
+        if finished(a["what"]):
             continue
         kept.append(a)
     ints = []
@@ -106,7 +109,7 @@ def apply_agenda(out, f):
         match = next((a for a in kept if key(a["what"]) == key(i["what"]) or (hits(i["what"], a["what"].lower().split()[2:]) >= 2 and key(a["when"]) == key(i["when"]))), None)
         if match:
             continue
-        if done and hits(i["what"], done["kw"]) >= min(2, len(done["kw"])):
+        if finished(i["what"]):
             continue
         ints.append(i)
     return {**out, "intentions": ([{"what": a["what"], "when": a["when"], "why": a["why"]} for a in kept] + ints)[:6]}
