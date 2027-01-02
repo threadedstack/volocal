@@ -155,7 +155,7 @@ def build_plan(u, c, affected=True, speak=True):
     return S.set_(s, "quiet", "plan_unaffected", why)
 
 
-PLAN_STYLE = "Say the plan and the reading, or the clash, or the new time, in one or two short sentences, using the words of the calendar and weather lines exactly as written (for example 'heavy rain', '42 °F', 'strong wind'), with no other description of the weather and no guess about what the user will do. Add no advice."
+PLAN_STYLE = "Say the plan and the reading, or the clash, or the new time, in one or two short sentences, using the words of the calendar and weather lines exactly as written (for example 'heavy rain' or 'strong wind'; say a temperature as 'N degrees'), with no other description of the weather and no guess about what the user will do. Add no advice."
 
 
 def refl_records(users, total, seed, prefix):
